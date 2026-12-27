@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>The best settings we found for the simulated beamline</title>
+<meta name="description" content="What one wants from an electron beamline, the best settings found in simulation for each charge and goal, today's settings beside them, and how far to trust the numbers.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="results.css">
+</head>
+<body>
+{{header}}
+<main>
+<section id="answer">
+  <h1>What we found, and whether you can trust it</h1>
+  <p id="intro">We looked for better settings of a simulated electron beamline, the Argonne Wakefield Accelerator's. This is every result so far, in one table.</p>
+  <div id="results-table"></div>
+  <p id="honest"></p>
+</section>
+<section id="steps-part">
+  <h2>How we got here</h2>
+  <ol id="steps"></ol>
+</section>
+<section id="choose">
+  <h2>The best setting for your wish</h2>
+  <p id="lead"></p>
+  <p id="reason"></p>
+  <div class="row"><span id="l-goal">I want</span><div role="group" aria-labelledby="l-goal" id="goals"></div></div>
+  <div class="row"><span id="l-charge">with a charge of</span><div role="group" aria-labelledby="l-charge" id="charges"></div></div>
+  <div id="case" aria-live="polite">
+    <div id="sight"><canvas id="picture" role="img"></canvas><p id="scale"></p></div>
+    <div id="words"><h2 id="verdict"></h2><p id="status"></p><div id="gains"></div><p id="acts"></p></div>
+  </div>
+  <div id="knobs"></div>
+</section>
+<section>
+  <h2 id="cases-h">Every case in one table</h2>
+  <p>Only a setting that RF-Track, the project's own simulation, has confirmed with 10,000 particles counts as the best one here, and only if it loses at most 3 percent more electrons than today's setting. Press a heading to sort. Press a case to see it above.</p>
+  <div id="cases"></div>
+  <p class="files"><a href="cases.csv" download>Download the table as CSV</a> <a href="cases.yaml" download>Download all settings as YAML</a></p>
+</section>
+<section id="attack" hidden>
+  <h2>How we tried to prove ourselves wrong</h2>
+  <p id="attack-lead"></p>
+  <div id="attack-table"></div>
+</section>
+<section id="curves" hidden>
+  <h2>What one gives up for what</h2>
+  <p id="curves-lead"></p>
+  <div id="charts"></div>
+  <p id="point" aria-live="polite">Point at a dot to read its numbers. Press it to open that setting.</p>
+</section>
+<section id="others" hidden></section>
+<section id="try">
+  <h2>Settings to try on the machine, at 2,000 pC</h2>
+  <p>Each one says what the simulation expects and what would show that the simulation is wrong. Open one to see the numbers at every screen.</p>
+  <div id="tries"></div>
+  <p class="files"><a href="configurations.csv" download>Download the list as CSV</a> <a href="configurations.yaml" download>Download the settings as YAML</a></p>
+</section>
+<section id="why">
+  <h2>What one can want from the beam</h2>
+  <p>The laboratory builds accelerating structures: narrow tubes in which one bunch makes a strong wave and the next one rides on it. So the first wish is to bring as many electrons as possible through a narrow tube without touching its wall. The other wishes serve this one or a different experiment.</p>
+  <div id="wants"></div>
+</section>
+<section>
+  <h2>Which wishes fight each other</h2>
+  <div id="fights"></div>
+</section>
+<section id="limits">
+  <h2>How far to trust this</h2>
+  <div id="trust"></div>
+</section>
+</main>
+{{footer}}
+<noscript><p>The chooser and the tables on this page need JavaScript. The same numbers are in <a href="cases.csv">cases.csv</a>.</p></noscript>
+<script src="results.js"></script>
+</body>
+</html>
