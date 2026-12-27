@@ -61,7 +61,8 @@ export class BeamDoor {
     NUMBERS.forEach(([, of], i) => { const t = few(of(n)); if (this.values[i].textContent !== t) this.values[i].textContent = t; });
     if (calm || now - (this.read || 0) > 1500) { this.read = now; this.says.textContent = this.machine.flight.reads(z, this.kind).replace("What a screen here would show. The orange ring is one rms, the width and the height below.", this.machine.flight.shape(z)); }
     const b = this.machine.beam;
-    this.source.textContent = b.live ? "Computed in your browser by Pocketbeam, our own small tracker, not by RF-Track. Simulated, not measured." : b.mixed ? "Between two stored runs of RF-Track." : "The numbers: a stored run of RF-Track with 6,000 particles. The dots: Pocketbeam, our own small tracker, fitted to them. Simulated, not measured.";
+    const gun = this.machine.gun;
+    this.source.textContent = `${gun.name}${gun.rebuilt ? `: ${gun.rebuilt}` : ""}. ${b.live ? "Computed in your browser by Pocketbeam, our own small tracker, not by RF-Track. Simulated, not measured." : b.mixed ? "Between two stored runs of RF-Track." : "The numbers: a stored run of RF-Track with 6,000 particles. The dots: Pocketbeam, our own small tracker, fitted to them. Simulated, not measured."}`;
     const q = Setting.write(new URLSearchParams());
     if (this.link !== `${q}`) {
       this.link = `${q}`;
