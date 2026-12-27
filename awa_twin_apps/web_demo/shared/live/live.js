@@ -26,10 +26,6 @@ const RULES = [
   [/^work_function_eV$/, (v) => v < 4.73, "less than the photons' 4.73 eV"],
 ];
 
-// The built tracker kicks the wrong way vertically: against RF-Track at 24 settings off the grid its beam was up to 26 mm
-// off, with this turned 0.32 mm. To be taken out when rust/src/line.rs has it right and both .wasm are built again
-const TURNED = /_strength_y$/;
-
 let worker = null, count = 0;
 const jobs = new Map();
 
@@ -92,7 +88,7 @@ function checked(state) {
     if (!Number.isFinite(v)) throw new RangeError(`${k} is not a number: ${x}`);
     for (const [name, ok, must] of RULES) if (name.test(k) && !ok(v)) throw new RangeError(`${k} must be ${must}`);
     if (!KNOBS.has(k)) throw new RangeError(`not a knob: ${k}`);
-    res[k] = TURNED.test(k) ? -v : v;
+    res[k] = v;
   }
   return res;
 }

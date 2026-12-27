@@ -103,9 +103,16 @@ const PLAINLY = {
 let on = { changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
 const values = {}, d = () => Runs.index;
 
+// Knobs the tracker does not have right yet, shown but not to be changed: it kicks the wrong way vertically (against
+// RF-Track at 24 settings off the grid up to 26 mm off, with the sign turned 0.32 mm). `null` when it is repaired
+const WAITING = /_strength_y$/;
+// The tracker's build, in a link that was made with a live result
+const TRACKER = "2026-12-26.1";
+const waits = (k) => Boolean(WAITING && WAITING.test(k.replace(".steering", "")));
+
 const isKick = (k) => /_strength_[xy]$/.test(k);
 const steeringOf = (k) => `${k}.steering`;
-const known = (k) => k in RANGE && !(k in DEAD) || (k.endsWith(".steering") && isKick(k.slice(0, -9)));
+const known = (k) => !waits(k) && ((k in RANGE && !(k in DEAD)) || (k.endsWith(".steering") && isKick(k.slice(0, -9))));
 const start = (k) => (k.endsWith(".steering") ? 0 : k in Runs.axes() ? Runs.start()[k] : d().base[k]);
 const get = (k) => values[k] ?? start(k);
 const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -176,14 +183,32 @@ async function go(moving) {
 }
 
 // The setting in an address: only what is changed
-function write(q) { for (const k of changes()) q.set(k, clean(values[k])); return q; }
-function read(q) { reset(); for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); }
+function write(q) { for (const k of changes()) q.set(k, clean(values[k])); if (!stored()) q.set("tracker", TRACKER); return q; }
+function read(q) { reset(); for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); read.older = q.has("tracker") && q.get("tracker") !== TRACKER; }
+
+// `button` copies a link that opens this page as it is; on a phone it opens the phone's own sheet
+function share(button) {
+  const name = button.textContent;
+  button.addEventListener("click", async () => {
+    const u = new URL(location.href);
+    for (const k of ["mode", "task", "hold"]) u.searchParams.delete(k);
+    let told = "Link copied";
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: document.title, url: u.href }); return; }
+      await navigator.clipboard.writeText(u.href);
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      told = "Copy it from the address bar";
+    }
+    button.textContent = told; clearTimeout(share.late); share.late = setTimeout(() => { button.textContent = name; }, 2200);
+  });
+}
 
 // What is known of a knob: {key, name, unit, note, plain, lo, hi: its usual range, from, to: compared with RF-Track there
 // (undefined: not), part: the name of its element or null}
 function about(k) {
   const n = k.replace(".steering", ""), [name, unit, note] = d().knobs[n], [lo, hi, from, to] = RANGE[n], part = n.split("_")[0];
-  return { key: n, name, unit: unit.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0"), note: note === "zone 2" ? "" : note, plain: PLAINLY[n] || "", lo, hi, from, to, part: part in LINES ? part : null, unused: DEAD[n] || "" };
+  return { key: n, name, unit: unit.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0"), note: note === "zone 2" ? "" : note, plain: PLAINLY[n] || "", lo, hi, from, to, part: part in LINES ? part : null, unused: DEAD[n] || (waits(n) ? "Vertical kicks are being repaired in the live tracker. They open when it agrees with RF-Track." : "") };
 }
 
 // --- a value moved by the pointer. Near the track it goes to the stops (`stops`) or in fine steps; pulled away from the
@@ -219,11 +244,11 @@ function field(k, props) {
   const e = make("input", { type: "text", inputMode: "decimal", autocomplete: "off", spellcheck: false, className: "exact", ...props });
   e.dataset.key = k; e.value = typed(get(k));
   const by = (n) => set(k, clean(get(k) + n * step(k)), "steps");
-  const take = () => { if (e.value === typed(get(k))) return; const v = e.value.trim() === "" ? start(k) : Number(e.value.trim().replace("\u2212", "-").replace(/^(-?\d+),(\d+)$/, "$1.$2")); if (same(v, get(k))) e.value = typed(get(k)); else set(k, v); };
+  const take = () => { if (e.value === typed(get(k))) return true; const v = e.value.trim() === "" ? start(k) : Number(e.value.trim().replace("\u2212", "-").replace(/^(-?\d+),(\d+)$/, "$1.$2")); if (same(v, get(k))) { e.value = typed(get(k)); return true; } return set(k, v); };
   e.addEventListener("keydown", (ev) => {
     const s = { ArrowUp: 1, ArrowDown: -1 }[ev.key];
     if (s) { ev.preventDefault(); by(s * (ev.shiftKey ? 10 : 1)); }
-    if (ev.key === "Enter") { take(); e.select(); }
+    if (ev.key === "Enter") { if (!take()) ev.preventDefault(); e.select(); }
     if (ev.key === "Escape") { e.value = typed(get(k)); ev.stopPropagation(); }
   });
   e.addEventListener("wheel", (ev) => { if (document.activeElement !== e) return; ev.preventDefault(); by(-Math.sign(ev.deltaY) * (ev.shiftKey ? 10 : 1)); }, { passive: false });
@@ -299,5 +324,5 @@ const HERE = new URL("live/live.js", document.currentScript.src).href;
 
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-return { REPOSITORY, LINES, source, RANGE, DEAD, values, start, get, set, go, reset, state, stored, nearest, changes, edited, isKick, steeringOf, known, refused, range, step, clean, typed, read, write, about, field, stepper, movable, live, open(to) { Object.assign(on, to); reset(); } };
+return { REPOSITORY, LINES, source, RANGE, DEAD, values, start, get, set, go, reset, state, stored, nearest, changes, edited, isKick, steeringOf, known, refused, range, step, clean, typed, read, write, share, about, field, stepper, movable, live, open(to) { Object.assign(on, to); reset(); } };
 })();

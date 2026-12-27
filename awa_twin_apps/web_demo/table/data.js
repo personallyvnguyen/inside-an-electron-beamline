@@ -44,10 +44,10 @@ function build() {
   $("rows").replaceChildren(...Object.keys(d.knobs).flatMap((k) => [...(GROUPS[k] ? [el("h2", { textContent: GROUPS[k] })] : []), row(k)]),
     ...MEASURED.map(([name, key, , why]) => { const r = el("div", { className: "knob" }, el("span", { className: "what" }, el("b", { textContent: name }), el("code", { textContent: key })), el("span", { className: "none", textContent: why })); r.dataset.key = key; r.dataset.words = `${name} ${key}`.toLowerCase(); return r; }));
   // Enter goes on to the next field, with Shift to the one before
-  $("rows").addEventListener("keydown", (ev) => { if (ev.key !== "Enter" || !ev.target.matches(".exact")) return; const f = [...$("rows").querySelectorAll(".exact")].filter((x) => x.offsetParent), n = f[f.indexOf(ev.target) + (ev.shiftKey ? -1 : 1)]; if (n) n.focus(); });
+  $("rows").addEventListener("keydown", (ev) => { if (ev.key !== "Enter" || ev.defaultPrevented || !ev.target.matches(".exact")) return; const f = [...$("rows").querySelectorAll(".exact")].filter((x) => x.offsetParent), n = f[f.indexOf(ev.target) + (ev.shiftKey ? -1 : 1)]; if (n) n.focus(); });
   $("seek").addEventListener("input", filter); $("changed").addEventListener("change", filter);
   $("reset").addEventListener("click", () => { Setting.reset(); numbers(); Setting.go(); });
-  $("views").replaceChildren(...screens().map((s) => { const b = el("button", { type: "button", id: `view-${s}`, onclick: () => { page.screen = s; draw(); } }, el("canvas", { width: 160, height: 160 }), s); return b; }));
+  $("views").replaceChildren(...screens().map((s) => { const b = el("button", { type: "button", id: `view-${s}`, onclick: () => { page.screen = s; draw(); carry(); } }, el("canvas", { width: 160, height: 160 }), s); return b; }));
   new ResizeObserver(() => page.beam && graph()).observe($("graph"));
   document.addEventListener("mode", () => page.beam && graph());
 }
@@ -119,6 +119,7 @@ const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)), q = v / p; retu
 // The setting goes with the address, and to the simulator
 function carry() {
   const q = Setting.write(new URLSearchParams()), was = new URLSearchParams(location.search);
+  if (page.screen !== "YAG7") q.set("screen", page.screen);
   if (was.has("mode")) q.set("mode", was.get("mode"));
   const t = String(q) ? `?${q}` : "";
   history.replaceState(null, "", t || location.pathname); $("fly").href = `../simulator/${t}`;
@@ -131,7 +132,9 @@ async function init() {
     Setting.open({ changed: numbers, about: tell, working: () => page.beam && where(), beam(b, quick) { page.beam = b; draw(); if (!quick) carry(); }, say: (a, b) => $("hint").replaceChildren(el("b", { textContent: `${a} ` }), b) });
     page.start = Runs.find({});
     Setting.read(new URLSearchParams(location.search));
-    build(); numbers(); filter(); await Setting.go();
+    if (screens().includes(new URLSearchParams(location.search).get("screen"))) page.screen = new URLSearchParams(location.search).get("screen");
+    build(); numbers(); Setting.share($("share")); filter(); await Setting.go();
+    if (Setting.read.older) $("hint").replaceChildren(el("b", { textContent: "This link was made with an older live tracker. " }), "Its numbers may have been a little different.");
   } catch (e) { $("where").textContent = `The page could not load its stored results. ${e.message}`; }
 }
 init();

@@ -10,7 +10,7 @@ def test_export():
     r = d.join("runs").ensure(dir=True)
     with pkunit.pkexcept("no index.json"):
         export.export(r, d.join("sites"))
-    r.join("index.json").write('{"elements": [], "positions": {}}')
+    r.join("index.json").write('{"elements": [], "positions": {}, "stats1": [], "stats2": []}')
     r.join("z1_0.bin").write("x")
     o, n = export.export(r, d.join("sites"))
     # the twin viewer's script and style as they are, its page with nothing taken out

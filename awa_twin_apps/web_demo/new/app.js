@@ -934,7 +934,7 @@ async function init() {
     page.start = page.now = prepare(await Runs.beam(page.startAt));
     page.at = page.now.at = page.startAt;
     if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
-    build(); sync(); views(); begin();
+    Setting.share($("share")); build(); sync(); views(); begin();
     if (calm) page.t = FLIGHT.s;
     resize(); writeNumbers();
     await Setting.go();
