@@ -120,6 +120,11 @@ function drift(p) {
   const size = (z) => { const n = machine.beam.numbers(z); return Math.hypot(n.rms_x_mm, n.rms_y_mm); }, change = size(p.to) / size(p.from) - 1;
   return Math.abs(change) < 0.03 ? "It keeps its size." : change > 0 ? "By itself it gets wider." : "It is still getting narrower.";
 }
+// A part one flies through that is switched off
+function idle(z) {
+  const e = machine.elements.find((q) => ["cavity", "solenoid", "quadrupole", "corrector"].includes(q.kind) && q.name !== "SolBF" && Math.abs(q.z_m - z) <= q.width_m / 2);
+  return e ? `Through the ${EXPERT[e.kind]} ${e.name}, which is switched off.` : "";
+}
 // What came into the part and what is there now
 function effect(now) {
   const p = page.phase, was = machine.beam.numbers(Math.max(0.01, p.from - 0.02)), d = (v) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
@@ -147,6 +152,7 @@ function draw(now) {
     const [change, unit] = effect(at.numbers || beam.numbers(page.z));
     put($("change"), change);
     put($("change-unit"), unit);
+    if (p.kind === "free") put($("now"), idle(page.z) || drift(p));
     bar.show(page.z, page.playing, true);
   } else bar.show(page.z, page.playing, false);
   doors.Beam.show(page.z, still);
