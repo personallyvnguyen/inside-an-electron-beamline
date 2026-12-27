@@ -64,7 +64,7 @@ export function settling(box, { settling: all }) {
 export function comparison(box, { comparison: R }) {
   let screen = "YAG4", now = R.find((r) => r.id === "base"); const stage = el("div"), say = el("p", { className: "say" }); say.setAttribute("aria-live", "polite");
   const head = choices("Screen", ["YAG1", "YAG4", "YAG7"].map((y) => [y, y]), screen, (y) => { screen = y; head.set(y); redraw(); });
-  const key = el("p", { className: "key", innerHTML: '<span><i class="one"></i>one knob changed</span><span><i class="two"></i>many knobs changed</span>' });
+  const key = el("p", { className: "key", innerHTML: '<span><i class="one"></i>one knob changed, both computed finely</span><span><i class="two"></i>many knobs changed, both coarsely</span>' });
   box.append(head, key, stage, say); const off = (r, i) => 100 * (r.at[screen][i][1] / r.at[screen][i][0] - 1);
   const named = (r) => { const k = Object.entries(r.knobs); return !k.length ? (r.id === "base" ? "The start settings" : "A setting with parts moved out of line") : k.length === 1 ? `${k[0][0]} at ${show(k[0][1])}` : `A setting with ${k.length} knobs changed`; };
   function tell() {

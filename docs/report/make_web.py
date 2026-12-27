@@ -183,11 +183,21 @@ def figure(name: str) -> str:
     )
 
 
+# What the pictures of the machine show, for people who cannot see them
+SAYS = {
+    "machine": "The beamline in 3D, cut open, showing the gun, solenoids, cavities L1 to L6, screens and quadrupoles from the gun side.",
+    "gun": "Close-up 3D view of the electron gun, cut open, with its field lines drawn inside.",
+    "screen": "Close-up 3D view of the first screen, YAG1, inserted in the beamline.",
+    "magnets": "Close-up 3D view of the quadrupole magnet DQ5 with its field lines drawn inside.",
+    "kick": "Close-up 3D view of the steering magnet DT1 with its field lines drawn inside.",
+}
+
+
 def there(view: str) -> str:
     """The still of a view of the 3D scene, taken once by a browser (there-VIEW-light.webp and -dark.webp)."""
     if not (OUT / f"there-{view}-dark.webp").exists():
         return ""
-    return "".join(f'<img class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="">' for m in ("light", "dark"))
+    return "".join(f'<img class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="{SAYS.get(view, "")}">' for m in ("light", "dark"))
 
 
 def _still(name: str) -> tuple:

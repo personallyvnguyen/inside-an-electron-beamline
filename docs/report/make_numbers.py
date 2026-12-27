@@ -49,19 +49,23 @@ row = lambda l, c, f, k=1: l + " & " + " & ".join(f.format(o[y][c] * k).replace(
 co = D("comparison")["rows"]; er = {}
 for r in co:
     for y, o in r["at"].items():
+        if "quick" in o:
+            for c, w in (("size", "s"), ("emit", "e")): er.setdefault(("quick", y, c), []).extend(100 * (o["quick"][w + z] / o["rf"][w + z] - 1) for z in "xy")
         a, b = o["rf"], o["pb"]; f = lambda c: [100 * (b[c + w] / a[c + w] - 1) for w in "xy"]  # the two directions apart: a mean of both would hide differences
         for c, v in (("size", f("s")), ("emit", f("e")), ("energy", [100 * (b["K"] / a["K"] - 1)]), ("pos", [max(abs(b["x"] - a["x"]), abs(b["y"] - a["y"]))])): er.setdefault((r["kind"], y, c), []).extend(v)
-q = lambda k, p: float(np.quantile(np.abs(er[k]), p)); t = [r"\begin{tabular}{@{}llrrrrrr@{}}", r"\toprule", r" & & \multicolumn{3}{c}{Size (\%)} & \multicolumn{3}{c}{Emittance (\%)}\\", r"Settings & Screen & med. & 95\,\% & worst & med. & 95\,\% & worst\\", r"\midrule"]
-for kind, l in (("knob", "131, one knob"), ("off", "24, many knobs")):
+def q(k, p):  # the middle, and the value that 95 of 100 stay below
+    u = np.sort(np.abs(er[k])); return float(np.median(u) if p == .5 else u[-1] if p == 1 else u[int(p * len(u))])
+t = [r"\begin{tabular}{@{}llrrrrrr@{}}", r"\toprule", r" & & \multicolumn{3}{c}{Size (\%)} & \multicolumn{3}{c}{Emittance (\%)}\\", r"Settings & Screen & med. & 95\,\% & worst & med. & 95\,\% & worst\\", r"\midrule"]
+for kind, l in (("knob", "130, both finely"), ("quick", "130, ours coarsely"), ("off", "24, both coarsely")):
     for y in ("YAG1", "YAG4", "YAG7"): t.append((l if y == "YAG1" else "") + f" & {y} & " + " & ".join(f"{q((kind, y, c), p):.1f}" for c in ("size", "emit") for p in (.5, .95, 1)) + r"\\")
-    if kind == "knob": t.append(r"\midrule")
+    if kind != "off": t.append(r"\midrule")
 (H / "tables/comparison.tex").write_text("\n".join(t + [r"\bottomrule", r"\end{tabular}"]) + "\n")
 put("CmpEmitMed", q(("knob", "YAG7", "emit"), .5), "{:.1f}"); put("CmpSizeMed", q(("knob", "YAG7", "size"), .5), "{:.1f}"); put("CmpOffEmitWorst", max(q(("off", y, "emit"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpOffSizeWorst", max(q(("off", y, "size"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpEnergyWorst", max(q((k, y, "energy"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}"); put("CmpPosWorst", max(q((k, y, "pos"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}")
 put("CrowdMax", max(r["crowding"] for r in co), "{:.2f}")
 # where the largest difference in emittance comes from, step by step
 ac = D("accuracy")["steps"]; ch = lambda i, c: sg(100 * (ac[i][c] / ac[i - 1][c] - 1)) if i else ""
 (H / "tables/parts.tex").write_text("\\begin{tabular}{@{}p{4.1cm}rrrr@{}}\n\\toprule\n & $\\varepsilon_x$ & \\% & $\\sigma_x$ & \\%\\\\\n\\midrule\n" + "\n".join(f"{r[0]} & {r[1]:.2f} & {ch(i, 1)} & {r[2]:.2f} & {ch(i, 2)}\\\\" for i, r in enumerate(ac)) + "\n\\bottomrule\n\\end{tabular}\n")
-put("KnobSizeMost", q(("knob", "YAG7", "size"), .95), "{:.1f}"); put("KnobSizeWorst", q(("knob", "YAG7", "size"), 1), "{:.1f}"); put("KnobEmitWorst", q(("knob", "YAG7", "emit"), 1), "{:.0f}")
+put("KnobSizeMost", q(("knob", "YAG7", "size"), .95), "{:.1f}"); put("KnobSizeWorst", q(("knob", "YAG7", "size"), 1), "{:.1f}"); put("KnobEmitWorst", q(("knob", "YAG7", "emit"), 1), "{:.1f}")
 # ---- 4 the four magnets
 fm4 = D("four_magnets"); S, U, V = fm4["strict"], fm4["usual"], fm4["random_draw"]; G = "/grid64x32"; sp = lambda o: gm(o, "YAG7", "s"); tu = lambda o: o["S0.3.r95"]
 for n, o in (("Today", S["today" + G]), ("Spot", S["spot4" + G]), ("Tube", S["tube4" + G])):

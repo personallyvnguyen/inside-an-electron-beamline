@@ -141,14 +141,14 @@
     "sources": "Two open data sets of the laboratory, from 2021 and 2024."
   },
   "report": {
-    "top": ["3 to 4 %", "apart in size, 2 to 3 in emittance"],
+    "top": ["3 %", "apart in size, 1 in emittance, both computed finely"],
     "an-electron-beamline-in-the-browser-simulation-c": "We built a faster model and asked how far to trust it.",
     "sec-check": ["1 of 9", "checks is done"],
     "machine": ["44.6 MeV", "with four of six cavities on"],
     "loop": "Fields, magnets and the electrons' own push act on every electron.",
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
-    "comparison": ["4.2 %", "or less apart at YAG7 in 95 of 100 runs"],
+    "comparison": ["3.3 %", "or less apart in size at YAG7, in 95 of 100"],
     "sec-magnets": ["0.08 mm", "spot with four magnets, simulated"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",

@@ -46,8 +46,8 @@ def ball():
 def comparison():
     f, ax = plt.subplots(1, 2, figsize=(C1, 2.05), sharey=True, gridspec_kw=dict(wspace=.12))
     for a, c, t in zip(ax, ("size", "emit"), ("(a) size", "(b) emittance")):
-        for k, co, ls in (("knob", BL, "-"), ("off", OR, "--")):
-            v = np.sort(np.abs(N.er[k, "YAG4", c])); a.step(np.r_[0, v], np.r_[0, np.arange(1, len(v) + 1) / len(v)] * 100, where="post", color=co, ls=ls, label="131, one knob" if k == "knob" else "24, many knobs")
+        for k, co, ls in (("knob", BL, "-"), ("quick", MU, ":"), ("off", OR, "--")):
+            v = np.sort(np.abs(N.er[k, "YAG4", c])); a.step(np.r_[0, v], np.r_[0, np.arange(1, len(v) + 1) / len(v)] * 100, where="post", color=co, ls=ls, label=dict(knob="130, finely", quick="130, ours coarsely", off="24, many knobs")[k])
         a.set(title=t, xlabel=r"difference (\%)", xlim=(0, 20 if c == "emit" else 12), ylim=(0, 101))
     ax[0].set_ylabel(r"settings below it (\%)"); ax[1].legend(loc="lower right", handlelength=1.8); save(f, "comparison")
 # 6 the spot

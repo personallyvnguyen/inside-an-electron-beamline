@@ -8,5 +8,6 @@
  "SpotThree": ["0.080", "mm, the spot's setting with 300 emission steps, 10,000 macroparticles, tolerance 1e-9, 32x32x64 (goals, e10, 27 Dec 2026)"],
  "TubeThree": ["0.59", "mm, the tube's setting, the same run"],
  "KeptThree": ["99.6", "percent of the electrons that arrive, the same run"],
- "RealLo": ["17", "percent, how far simulated beam heights are from the laboratory's measurements of 2021, the better guesses of the laser (page real-beam)"],
- "RealHi": ["34", "percent, the worse guesses"]}
+ "RealHeld": ["12.5", "percent, how far simulated beam heights are from the laboratory's measurements of 2021 at 37 settings the fit had not seen, best answer of the fit (page real-beam, datasets.held.height)"],
+ "RealGuess": ["26", "percent, the same with the first guess of the laser, before the fit"],
+ "RealMissing": ["23", "mm mrad, emittance that has to be added to the simulated beam to match the measured spread of directions (datasets.missing.emittance, 20.5 to 24.8)"]}
