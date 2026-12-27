@@ -1,0 +1,66 @@
+# The beamline in the browser
+
+`live.js` runs the beamline at any setting in the visitor's browser, with no server. It is **our own small tracker, not
+RF-Track**: written from the physics in Rust (`rust/`), compiled to WebAssembly, run in a Web Worker. RF-Track, through
+`awa_twin_apps/twin.py`, stays the reference; `COMPARISON.md` says how near the two are.
+
+```html
+<script type="module">
+  import { run, SAYS } from "./live/live.js";
+
+  const job = run(
+    { SolM_current: 412.5, charge_pC: 1300, DT8_strength_x: 0.07 },
+    { preview: true },
+    ({ progress, preview }) => {
+      bar.value = progress;
+      if (preview) draw(preview); // once, a rough answer with 500 macroparticles
+    },
+  );
+  stopButton.onclick = () => job.cancel();
+  try {
+    const r = await job;
+    draw(r);
+    note.textContent = `${SAYS}; ${r.seconds.toFixed(1)} s`;
+  } catch (e) {
+    if (e.name !== "AbortError") note.textContent = e.message;
+  }
+</script>
+```
+
+## `run(state, options, onProgress)`
+
+`state`: any of the twin's knobs (`KNOBS`) and their values, numbers or what a visitor typed; the rest are at the web
+demo's start state. An unknown knob, no number or an impossible value rejects with a `RangeError` that can be shown.
+
+| option | |
+|---|---|
+| `particles` | 50 to 20000; 2000, or 800 on a phone |
+| `preview` | a rough answer first, once, as `onProgress`'s `preview` |
+| `rough` | coarser steps throughout |
+| `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids, linacs and quads |
+| `points` | the envelope's points, `{z1: 160, z2: 90}` |
+| `signal` | an `AbortSignal` |
+
+The promise has a `cancel()`; a cancelled run rejects with an `AbortError`. For a slider, cancel the run before and start
+the next. `stop()` ends the worker.
+
+The result has the stored runs' names and units (`runs.py`), so a page draws both alike:
+
+- `stats1`, `stats2`: as `index.json`'s of one setting, `STATS` at YAG1 to YAG4 and at YAG5, YAG7; `stats`: the same by name,
+  `r.stats.YAG7.rms_x_mm`. `null` where nothing arrived.
+- `z1`, `z2`: the envelope, `z` [m] and a `Float32Array` for each of `ENVELOPE`.
+- `screens`: at each, a `Float32Array` for each of `PARTICLE` (also as `x`, `y`) and `id`, of the macroparticles that arrived.
+- `seconds`, and `says`, the sentence to show beside every live result, with a link to the comparison.
+
+Serve this folder as it is (`live.js`, `worker.js`, the two `.wasm`), from the page's own site. The same setting gives the
+same numbers each time.
+
+## What it leaves out
+
+The branch to EYG1; the gun's 3D field map; everything the twin leaves out too. Do not use it for a result to publish: run
+the twin.
+
+## Building
+
+`./build.sh`, then `python rust/make_maps.py` only if a field map of `lattices/` changed (before the build). `python/` has the
+same tracker for Python.

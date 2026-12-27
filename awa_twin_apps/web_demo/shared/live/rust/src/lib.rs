@@ -2,6 +2,7 @@
 //! It is written from the physics, not from RF-Track, whose results (awa_twin_apps/twin.py) stay the reference.
 
 pub mod bunch;
+pub mod capi;
 pub mod knobs;
 pub mod line;
 pub mod space;

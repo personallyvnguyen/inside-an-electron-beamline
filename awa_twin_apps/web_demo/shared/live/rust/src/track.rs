@@ -56,6 +56,8 @@ pub struct Run {
     k: Vec<f64>,
     fields: Vec<Field>,
     trims: Vec<Trim>,
+    /// DQ1's to DQ10's x and y [mm] and roll [rad] from their places
+    quads: [[f64; 3]; 10],
     steps: Steps,
     /// each macroparticle's charge [pC]
     charge: f64,
@@ -110,6 +112,7 @@ impl Run {
         Run {
             fields: line::fields(k, crests()).into_iter().filter(|f| f.strength != 0.0).collect(),
             trims: line::trims(k),
+            quads: [[0.0; 3]; 10],
             k: k.to_vec(),
             steps,
             charge: k[CHARGE] / n as f64,
@@ -131,11 +134,23 @@ impl Run {
         }
     }
 
-    /// Moves an element of zone 1 by `m` [mm] and turns it by `t` (pitch, yaw [rad])
-    pub fn misalign(&mut self, name: &str, m: [f64; 3], t: [f64; 2]) {
-        for f in self.fields.iter_mut().filter(|f| f.name == name) {
-            f.moved = m;
-            f.turned = t;
+    /// Moves an element by `m` [mm] and turns it by `t` (roll, pitch, yaw [rad]); `element` as `capi::ft_misalign`. False if
+    /// there is none
+    pub fn misalign(&mut self, element: usize, m: [f64; 3], t: [f64; 3]) -> bool {
+        const NAMES: [&str; 11] = ["L1", "L2", "L3", "L4", "L5", "L6", "SolBF", "SolM", "SolL1", "SolL2", "SolL4"];
+        match element {
+            1..=11 => {
+                for f in self.fields.iter_mut().filter(|f| f.name == NAMES[element - 1]) {
+                    f.moved = m;
+                    f.turned = [t[1], t[2]];
+                }
+                true
+            }
+            101..=110 => {
+                self.quads[element - 101] = [m[0], m[1], t[0]];
+                true
+            }
+            _ => false,
         }
     }
 
@@ -440,7 +455,7 @@ impl Run {
                 };
                 let l = z1.min(s) - z;
                 for (_, v) in a.iter_mut() {
-                    self::two(kind, &self.k, l, v);
+                    self::two(kind, &self.k, &self.quads, l, v);
                 }
                 a.retain(|(_, v)| v[0].hypot(v[1]) < APERTURE);
                 z += l;
@@ -503,7 +518,7 @@ impl Run {
 }
 
 /// One macroparticle, x, y [mm], its slopes, uz and t, through `l` [mm] of an element of zone 2 or a drift
-fn two(e: Option<&Two>, k: &[f64], l: f64, v: &mut [f64; 6]) {
+fn two(e: Option<&Two>, k: &[f64], quads: &[[f64; 3]; 10], l: f64, v: &mut [f64; 6]) {
     let u = v[4] * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt();
     let b = u / (1.0 + u * u).sqrt();
     let path = l * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt() / b;
@@ -511,6 +526,17 @@ fn two(e: Option<&Two>, k: &[f64], l: f64, v: &mut [f64; 6]) {
         Some(Two::Quad(_, _, i)) => {
             // K1 is for the design momentum; positive focuses in x
             let q = k[*i] * 1e-6 * TWO_P / u;
+            let n = TWO.iter().filter(|e| matches!(e, Two::Quad(_, _, j) if j < i)).count();
+            let [dx, dy, roll] = quads[n];
+            let (s, c) = roll.sin_cos();
+            // into the magnet's own axes, and back
+            let turn = |v: &mut [f64; 6], s: f64| {
+                (v[0], v[1]) = (c * v[0] + s * v[1], c * v[1] - s * v[0]);
+                (v[2], v[3]) = (c * v[2] + s * v[3], c * v[3] - s * v[2]);
+            };
+            v[0] -= dx;
+            v[1] -= dy;
+            turn(v, s);
             for (a, q) in [(0, q), (1, -q)] {
                 let (x, s) = (v[a], v[a + 2]);
                 let w = q.abs().sqrt();
@@ -524,6 +550,9 @@ fn two(e: Option<&Two>, k: &[f64], l: f64, v: &mut [f64; 6]) {
                 v[a] = c * x + d * s;
                 v[a + 2] = g * x + c * s;
             }
+            turn(v, -s);
+            v[0] += dx;
+            v[1] += dy;
         }
         Some(Two::Kick(_, m, i)) => {
             let q = line::kick(k, *i, *m);
