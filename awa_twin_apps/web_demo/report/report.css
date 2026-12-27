@@ -54,3 +54,27 @@ blockquote { padding: 14px 18px; background: var(--raised); max-width: 78ch; } b
   .wide td::before { content: attr(data-head) ": "; color: var(--ink-2); }
 }
 @media print { .draft { position: static; } }
+
+/* the figures one can use (report.js): blue round, copper square, pale triangle */
+.live { --one: var(--solenoid); --two: var(--copper-lit); --three: var(--pale); }
+.plot { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+.plot text { fill: var(--ink-2); font-size: 15px; } .plot .name { fill: var(--ink); font-weight: 600; }
+.grid { stroke: var(--edge); opacity: .4; } .zero { stroke: var(--ink-2); stroke-width: 1.5; }
+.line { fill: none; stroke-width: 2.5; } .line.one { stroke: var(--one); } .line.two { stroke: var(--two); stroke-dasharray: 8 5; } .line.three { stroke: var(--three); stroke-dasharray: 2 5; } .line.guide { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.dot { cursor: pointer; outline: none; stroke: var(--room); stroke-width: 1; } .dot.one { fill: var(--one); } .dot.two { fill: var(--two); } .dot.three { fill: var(--three); }
+.faint { opacity: .38; } .dot.on { stroke: var(--ink); stroke-width: 3; } .dot:focus-visible { stroke: var(--ink); stroke-width: 4; } .dot.open { fill: var(--room); stroke: var(--one); stroke-width: 2.5; }
+.middle { stroke: var(--ink); stroke-width: 3; }
+.bar { cursor: pointer; outline: none; } .bar .back { fill: transparent; } .bar:hover .back, .bar.on .back { fill: var(--raised); } .bar:focus-visible .back { stroke: var(--ink); stroke-width: 2; } .stick { stroke: var(--one); stroke-width: 4; }
+.choices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; font-size: 16px; } .choices > span { min-width: 9em; color: var(--ink-2); } .choices > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { min-height: 38px; padding: 6px 13px; background: var(--raised); } .choices button:hover { background: var(--hover); } .choices button[aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 600; }
+.readout { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 18px 0 14px; } .readout span, .readout small { display: block; font-size: 16px; color: var(--ink-2); } .readout b { display: block; font-size: 28px; line-height: 1.25; }
+.say { min-height: 3em; margin-top: 12px; max-width: 78ch; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 8px; font-size: 16px; color: var(--ink-2); } .key span { display: inline-flex; align-items: center; gap: 8px; } .key i { width: 12px; height: 12px; background: var(--one); border-radius: 50%; } .key .two { background: var(--two); border-radius: 0; }
+.slide { display: block; margin: 14px 0; } .slide span { display: block; } .slide output { font-weight: 600; } input[type="range"] { width: 100%; max-width: 640px; height: 36px; accent-color: var(--ink); touch-action: pan-y; }
+.pair { display: flex; flex-wrap: wrap; gap: 26px 36px; } .pair .plot { flex: 1 1 320px; min-width: 0; }
+@media (max-width: 860px) { .choices > span { width: 100%; } .readout { gap: 12px 26px; } .readout > div { flex: 1 1 40%; } .readout b { font-size: 24px; } }
+.again:not(li) { padding: 12px 16px; background: var(--raised); border-left: 6px solid var(--corrector); }
+.t-parts { max-width: 820px; }
+.magnets { margin: 14px 0 4px; max-width: 760px; } .magnet { display: grid; grid-template-columns: 3em minmax(0, 1fr) 6em; gap: 0 16px; align-items: center; } .magnet input[type="range"] { max-width: none; }
+.magnet input[type="number"] { height: 38px; width: 100%; padding: 0 9px; border: 1px solid var(--edge); background: none; } .unit { font-size: 16px; color: var(--ink-2); }
+progress { display: block; width: 100%; max-width: 760px; height: 6px; margin: 12px 0; accent-color: var(--ink); } .cloud { display: block; } .pair h3 { margin: 6px 0 8px; } .way { margin-top: 26px; }

@@ -22,7 +22,7 @@
 <div class="short">
 <ul><li><b>Do the two programs agree on the beam's size?</b><span>Yes, to about [[n:CmpSizeMed]] percent in the usual case, and on its energy to [[n:CmpEnergyWorst]] percent.</span><span>[[settings]] settings compared</span></li>
 <li><b>Do they agree on how finely the beam can be focused?</b><span>Less well: [[n:CmpEmitMed]] percent apart in the usual case, up to [[n:CmpOffEmitWorst]] when many settings change at once.</span><span>Part of that is the reference itself</span></li>
-<li><b>Can the spot on the last screen be made smaller?</b><span>In the simulation, four magnets that are off at the start shrink it from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</span><span>Nobody has tried it on the machine</span></li>
+<li><b>Can the spot on the last screen be made smaller?</b><span>In the simulation, four magnets that are off at the start shrink it from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</span><span>Nobody has tried it on the machine, and the runs are being repeated</span></li>
 <li><b>Was any of this measured?</b><span>No. Every number here is computed.</span><span>See what must be checked</span></li></ul></div>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
 <p class="who">Research and text by Claude, an AI (Anthropic), for somebody who is learning about accelerators. Not peer reviewed. Simulation only, no measurement. Contact: <a href="mailto:vnnguyen@utexas.edu">vnnguyen@utexas.edu</a>, a personal project, not a work of the university.</p>
@@ -61,10 +61,13 @@
 
 <section id="comparison"><h2>The two programs agree much better on size than on emittance</h2>
 <p>We ran both at [[one-knob]] settings that change one knob and at [[many-knobs]] that change many. The reference had few particles and the coarse grid, so these differences are not Pocketbeam's error. They are what a user of both programs would see.</p>
-[[figure:comparison]]</section>
+[[figure:comparison]]
+<p>Changing one setting at a time, our quick calculation, run with 10,000 macroparticles on the finer grid, gives beam sizes within [[n:KnobSizeMost]] percent of RF-Track's at the last screen in 95 of 100 runs and [[n:KnobSizeWorst]] percent apart at worst. Emittances differ by up to [[n:KnobEmitWorst]] percent, and most of the worst difference comes from the comparison runs themselves, which had too few macroparticles. So we do not yet know how exact either program is.</p>
+<details open><summary>What the largest difference is made of</summary>[[table:tab:parts]]</details></section>
 
 <section id="sec-magnets"><h2>Four magnets shrink the simulated spot about [[n:SpotFactor]]-fold</h2>
 <p>With DQ4 to DQ7 set, the spot at YAG7 falls from [[n:TodaySeven]] to [[n:SpotSeven]] mm, and [[n:SpotKept]] percent of the electrons arrive, as many as before. The emittance does not improve; it rises. The magnets focus the beam, they do not make it better.</p>
+<p class="again"><b>Being repeated.</b> RF-Track's losses at the cathode depend on how many steps the emission is computed in. These runs used its default of ten; they are being computed again with 300. Until then the electrons kept, and the settings themselves, are provisional.</p>
 [[figure:spot]]
 <p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings were not chosen for a small spot: this is no comparison with a tuned machine.</p>
 [[table:tab:magnets]]</section>
