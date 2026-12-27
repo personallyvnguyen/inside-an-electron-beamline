@@ -170,7 +170,9 @@
     "sources": "Each entry says how much we read and what we took."
   },
   "results": {
-    "top": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
+    "top": ["1.4 mm mrad", "emittance at 1 nC on YAG7, simulated"],
+    "best": "1 nC holds in two programs; 50 nC is not settled.",
+    "narrow": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
     "look": "Every page's question, its answer and how sure it is.",
     "found-part": "The two programs agree within 8 percent, but not on the smallest spots.",
     "steps-part": ["37,000", "settings searched, none tried for real"],

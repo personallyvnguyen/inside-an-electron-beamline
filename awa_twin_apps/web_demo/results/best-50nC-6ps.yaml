@@ -1,0 +1,24 @@
+# Pocketbeam: the best setting we found at 50 nC with a laser pulse of 6 ps. Simulated, not measured.
+# It assumes a straight machine, a round, even laser spot, and a pipe of 25 mm radius to YAG4 and 15 mm behind it.
+# The electrons push each other along the whole line. Every knob that is not named is as in lattices/state_2026-11-19.yaml.
+# mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c. The simulator loads this file: Save and load, Load a file.
+knobs:
+  SolBF_current: 550.0
+  L4_P_actual: 1.0
+  L6_P_actual: 1.0
+  charge_pC: 50000.0
+  SolM_current: 474.83011
+  laser_sigma_mm: 3.75205
+  laser_length_ps: 6.00383
+  Gun_phid: -22.9635
+  L1_phid: -8.25872
+  SolL1_current: 1.82603
+  L2_phid: -6.89796
+  SolL2_current: 119.31387
+  SolL4_current: 123.85194
+  DQ4_K1: -5.70064
+  DQ5_K1: 1.58681
+  DQ6_K1: 5.37053
+  DQ7_K1: -0.7328
+  pipe_front_mm: 25
+  pipe_back_mm: 15
