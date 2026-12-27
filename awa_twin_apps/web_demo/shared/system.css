@@ -129,3 +129,10 @@ p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px
 #flight .whatis { right: 128px; } [data-way="bench"] .whatis, [data-way="analyse"] .whatis { display: none; } #stage > .whatis { top: 14px; }
 @media (max-width: 860px) { .whatis button { display: none; } p.whatis, #film .whatis { right: 10px; font-size: 13px; } #film .whatis { display: none; } #flight .whatis { display: none; } #stage > .whatis { top: auto; bottom: 34px; } }
 body:has(.views) .head .at { display: none; } @media (max-width: 1240px) { .head .at { display: none; } }
+/* the menu under a group's name (menu.js) */
+#menu { position: fixed; z-index: 60; top: 47px; padding: 14px 10px 16px; border-radius: 0 0 14px 14px; background: var(--room); color: var(--ink); box-shadow: 0 14px 40px rgb(0 0 0 / .32); max-height: calc(100vh - 60px); overflow-y: auto; }
+#menu > div { display: flex; gap: 6px; } #menu section { width: 330px; } #menu h3 { margin: 4px 14px 6px; font-size: 15px; font-weight: 600; color: var(--ink-2); } #menu ul { list-style: none; margin: 0; padding: 0; }
+#menu li a { display: block; padding: 8px 14px; border-radius: 8px; font-size: 18px; font-weight: 600; line-height: 1.25; text-decoration: none; } #menu li a:is(:hover, :focus-visible) { background: var(--raised); text-decoration: none; } #menu li a[aria-current] { box-shadow: inset 3px 0 0 #7bbf4a; }
+#menu small, #way small { display: block; margin-top: 1px; font-size: 15px; font-weight: 400; line-height: 1.3; color: var(--ink-2); } #way small { font-size: 14px; }
+.head nav a[aria-expanded="true"] { text-decoration: underline 2px; text-underline-offset: 6px; }
+body:has(.views) .head nav { column-gap: 15px; }
