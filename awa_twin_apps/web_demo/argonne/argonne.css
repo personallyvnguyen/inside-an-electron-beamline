@@ -40,3 +40,4 @@ b.n, .bars b { font-size: 26px; }
   .years ol, .years .down { height: auto; } .years .down { margin-top: 14px; padding-top: 12px; } .years li, .years .end { position: static; height: auto; white-space: normal; border: 0; border-left: 4px solid var(--steel); padding: 5px 0 5px 12px; } .years .down li { display: block; }
   #ride { height: 330px; } .turn { column-gap: 14px; }
 }
+#short { padding-top: 30px; } .short { max-width: 1080px; }

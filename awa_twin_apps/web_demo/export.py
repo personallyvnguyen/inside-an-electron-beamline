@@ -103,8 +103,16 @@ READING = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
-# The pages where terms.js finds the words itself and explains them in a card; the others have a place of their own for it
-CARDS = READING
+# The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
+OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+# The page of words: terms.json's groups, in this order
+WORDS = {
+    "units": "Units",
+    "beam": "The beam",
+    "machine": "The machine",
+    "computing": "Computing and code",
+    "names": "Laboratories and programs",
+}
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -279,6 +287,7 @@ def _pages(out, index):
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
             ("beside", " data-beside open" if k in READING else ""),
+            ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
@@ -290,7 +299,7 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
-        if k in CARDS:
+        if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
                 f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
@@ -560,6 +569,28 @@ def _terms(shared, page: bool) -> list:
         ]
         for k, v in json.loads(f.read_text()).items()
     ]
+
+
+def _words(shared, here: dict) -> str:
+    """The lists of the page of words: terms.json by `WORDS`, each word at an address of its own."""
+    t = json.loads((shared / "terms.json").read_text())
+    res = ""
+    for g, name in WORDS.items():
+        res += f'<section id="{g}"><h2>{name}</h2>\n<dl>\n'
+        for k, v in sorted(
+            (x for x in t.items() if x[1].get("group") == g),
+            key=lambda x: x[1]["term"].lower(),
+        ):
+            d = f'<span class="drawing">{v["drawing"]}</span>' if v["drawing"] else ""
+            a = (
+                f' <a href="{{{{root}}}}learn/#deeper-{v["lesson"]}">Open the lesson about it</a>'
+                if v["lesson"] and "learn" in here
+                else ""
+            )
+            e = [html.escape(v[x]) for x in ("term", "plain", "text")]
+            res += f'<div id="{k}">{d}<dt>{e[0]}<span>{e[1]}</span></dt><dd>{e[2]}{a}</dd></div>\n'
+        res += "</dl></section>\n"
+    return res
 
 
 def _way(page: str, here: dict) -> str:

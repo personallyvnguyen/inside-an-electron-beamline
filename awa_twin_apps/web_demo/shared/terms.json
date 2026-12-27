@@ -7,7 +7,8 @@
   "lesson": "numbers",
   "words": [
    "rms"
-  ]
+  ],
+  "group": "beam"
  },
  "mm": {
   "term": "mm",
@@ -17,7 +18,8 @@
   "lesson": "",
   "words": [
    "mm"
-  ]
+  ],
+  "group": "units"
  },
  "MeV": {
   "term": "MeV",
@@ -27,7 +29,8 @@
   "lesson": "numbers",
   "words": [
    "MeV"
-  ]
+  ],
+  "group": "units"
  },
  "energy": {
   "term": "mean energy",
@@ -37,7 +40,8 @@
   "lesson": "numbers",
   "words": [
    "mean energy"
-  ]
+  ],
+  "group": "beam"
  },
  "pC": {
   "term": "pC",
@@ -47,7 +51,8 @@
   "lesson": "charge",
   "words": [
    "pC"
-  ]
+  ],
+  "group": "units"
  },
  "charge": {
   "term": "bunch charge",
@@ -57,7 +62,8 @@
   "lesson": "charge",
   "words": [
    "bunch charge"
-  ]
+  ],
+  "group": "beam"
  },
  "A": {
   "term": "A",
@@ -68,7 +74,8 @@
   "words": [
    "A"
   ],
-  "number": true
+  "number": true,
+  "group": "units"
  },
  "Tmm": {
   "term": "T·mm",
@@ -78,7 +85,8 @@
   "lesson": "steering",
   "words": [
    "T·mm"
-  ]
+  ],
+  "group": "units"
  },
  "K1": {
   "term": "1/m²",
@@ -89,7 +97,8 @@
   "words": [
    "K1",
    "1/m²"
-  ]
+  ],
+  "group": "units"
  },
  "deg": {
   "term": "°",
@@ -100,7 +109,8 @@
   "words": [
    "°"
   ],
-  "number": true
+  "number": true,
+  "group": "units"
  },
  "centroid": {
   "term": "centroid",
@@ -110,7 +120,8 @@
   "lesson": "numbers",
   "words": [
    "centroid"
-  ]
+  ],
+  "group": "beam"
  },
  "emittance": {
   "term": "emittance",
@@ -120,7 +131,8 @@
   "lesson": "numbers",
   "words": [
    "emittance"
-  ]
+  ],
+  "group": "beam"
  },
  "twiss": {
   "term": "Twiss parameters",
@@ -137,7 +149,8 @@
   "lesson": "numbers",
   "words": [
    "energy spread"
-  ]
+  ],
+  "group": "beam"
  },
  "length": {
   "term": "bunch length",
@@ -147,7 +160,8 @@
   "lesson": "numbers",
   "words": [
    "bunch length"
-  ]
+  ],
+  "group": "beam"
  },
  "phase-space": {
   "term": "phase space",
@@ -157,7 +171,8 @@
   "lesson": "numbers",
   "words": [
    "phase space"
-  ]
+  ],
+  "group": "beam"
  },
  "macroparticle": {
   "term": "macroparticle",
@@ -167,7 +182,8 @@
   "lesson": "charge",
   "words": [
    "macroparticle"
-  ]
+  ],
+  "group": "computing"
  },
  "YAG": {
   "term": "YAG screen",
@@ -184,7 +200,8 @@
    "YAG4",
    "YAG5",
    "YAG7"
-  ]
+  ],
+  "group": "machine"
  },
  "solenoid": {
   "term": "solenoid",
@@ -194,7 +211,8 @@
   "lesson": "solenoid",
   "words": [
    "solenoid"
-  ]
+  ],
+  "group": "machine"
  },
  "corrector": {
   "term": "corrector",
@@ -205,7 +223,8 @@
   "words": [
    "corrector",
    "steering magnet"
-  ]
+  ],
+  "group": "machine"
  },
  "quadrupole": {
   "term": "quadrupole",
@@ -215,7 +234,8 @@
   "lesson": "quadrupole",
   "words": [
    "quadrupole"
-  ]
+  ],
+  "group": "machine"
  },
  "cavity": {
   "term": "RF cavity",
@@ -227,7 +247,8 @@
    "RF cavity",
    "cavity",
    "cavities"
-  ]
+  ],
+  "group": "machine"
  },
  "gun": {
   "term": "RF gun",
@@ -239,21 +260,24 @@
    "RF gun",
    "gun",
    "photoinjector"
-  ]
+  ],
+  "group": "machine"
  },
  "live": {
   "term": "Live",
   "plain": "computed in your browser just now",
   "text": "By a small tracker of our own, not by RF-Track. Compared at 24 settings with up to 46 knobs changed: width and height 2 % apart in half of the cases, 10 % at worst; position within 0.3 mm; energy within 0.02 %. Both with 2,000 particles.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--edge)\" cx=\"24\" cy=\"24\" r=\"19\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"27\" cy=\"16\" r=\"2\"/><circle cx=\"31\" cy=\"25\" r=\"2\"/><circle cx=\"23\" cy=\"27\" r=\"2\"/><circle cx=\"16\" cy=\"29\" r=\"2\"/><circle cx=\"28\" cy=\"34\" r=\"2\"/></g></svg>",
-  "lesson": ""
+  "lesson": "",
+  "group": "computing"
  },
  "stored": {
   "term": "RF-Track, stored",
   "plain": "computed ahead of time",
   "text": "RadiaSoft's twin ran 875 settings with RF-Track, the simulation program from CERN. This is one of them. Any other value is computed live in your browser.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--edge)\" cx=\"24\" cy=\"24\" r=\"19\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"27\" cy=\"16\" r=\"2\"/><circle cx=\"31\" cy=\"25\" r=\"2\"/><circle cx=\"23\" cy=\"27\" r=\"2\"/><circle cx=\"16\" cy=\"29\" r=\"2\"/><circle cx=\"28\" cy=\"34\" r=\"2\"/></g></svg>",
-  "lesson": ""
+  "lesson": "",
+  "group": "computing"
  },
  "nC": {
   "term": "nC",
@@ -263,7 +287,8 @@
   "lesson": "charge",
   "words": [
    "nC"
-  ]
+  ],
+  "group": "units"
  },
  "mm-mrad": {
   "term": "mm mrad",
@@ -274,7 +299,8 @@
   "words": [
    "mm mrad",
    "mm·mrad"
-  ]
+  ],
+  "group": "units"
  },
  "normalized": {
   "term": "normalized",
@@ -284,7 +310,8 @@
   "lesson": "numbers",
   "words": [
    "normalized"
-  ]
+  ],
+  "group": "beam"
  },
  "projected": {
   "term": "projected",
@@ -294,7 +321,8 @@
   "lesson": "numbers",
   "words": [
    "projected"
-  ]
+  ],
+  "group": "beam"
  },
  "slice": {
   "term": "slice",
@@ -304,7 +332,8 @@
   "lesson": "numbers",
   "words": [
    "slice"
-  ]
+  ],
+  "group": "beam"
  },
  "thermal": {
   "term": "thermal emittance",
@@ -316,7 +345,8 @@
    "thermal emittance",
    "cathode part",
    "cathode alone"
-  ]
+  ],
+  "group": "beam"
  },
  "space-charge": {
   "term": "space charge",
@@ -328,7 +358,8 @@
    "space charge",
    "electrons' own push",
    "push between electrons"
-  ]
+  ],
+  "group": "beam"
  },
  "MV/m": {
   "term": "MV/m",
@@ -338,8 +369,9 @@
   "lesson": "",
   "words": [
    "MV/m",
-   "gradient"
-  ]
+   "accelerating gradient"
+  ],
+  "group": "units"
  },
  "MeV/m": {
   "term": "MeV per metre",
@@ -350,7 +382,8 @@
   "words": [
    "MeV per metre",
    "MeV/m"
-  ]
+  ],
+  "group": "units"
  },
  "ps": {
   "term": "ps",
@@ -360,7 +393,8 @@
   "lesson": "numbers",
   "words": [
    "ps"
-  ]
+  ],
+  "group": "units"
  },
  "ms": {
   "term": "ms",
@@ -370,7 +404,8 @@
   "lesson": "",
   "words": [
    "ms"
-  ]
+  ],
+  "group": "units"
  },
  "cathode": {
   "term": "cathode",
@@ -381,7 +416,8 @@
   "words": [
    "cathode",
    "photocathode"
-  ]
+  ],
+  "group": "machine"
  },
  "laser-spot": {
   "term": "laser spot",
@@ -392,7 +428,8 @@
   "words": [
    "laser spot",
    "laser disk"
-  ]
+  ],
+  "group": "machine"
  },
  "bunch": {
   "term": "bunch",
@@ -403,7 +440,8 @@
   "words": [
    "bunch",
    "bunches"
-  ]
+  ],
+  "group": "beam"
  },
  "linac": {
   "term": "linac",
@@ -413,7 +451,8 @@
   "lesson": "",
   "words": [
    "linac"
-  ]
+  ],
+  "group": "machine"
  },
  "RF": {
   "term": "RF",
@@ -424,7 +463,8 @@
   "words": [
    "RF",
    "radio power"
-  ]
+  ],
+  "group": "machine"
  },
  "phase": {
   "term": "phase",
@@ -435,7 +475,9 @@
   "words": [
    "gun phase",
    "phase"
-  ]
+  ],
+  "group": "machine",
+  "single": true
  },
  "SolM": {
   "term": "SolM",
@@ -446,7 +488,8 @@
   "words": [
    "SolM",
    "focusing coil"
-  ]
+  ],
+  "group": "machine"
  },
  "field-map": {
   "term": "field map",
@@ -456,7 +499,8 @@
   "lesson": "",
   "words": [
    "field map"
-  ]
+  ],
+  "group": "machine"
  },
  "digital-twin": {
   "term": "digital twin",
@@ -467,7 +511,8 @@
   "words": [
    "digital twin",
    "the twin"
-  ]
+  ],
+  "group": "computing"
  },
  "tracker": {
   "term": "tracker",
@@ -477,7 +522,8 @@
   "lesson": "",
   "words": [
    "tracker"
-  ]
+  ],
+  "group": "computing"
  },
  "RF-Track": {
   "term": "RF-Track",
@@ -487,7 +533,8 @@
   "lesson": "",
   "words": [
    "RF-Track"
-  ]
+  ],
+  "group": "names"
  },
  "OPAL": {
   "term": "OPAL",
@@ -497,7 +544,8 @@
   "lesson": "",
   "words": [
    "OPAL"
-  ]
+  ],
+  "group": "names"
  },
  "ASTRA": {
   "term": "ASTRA",
@@ -507,7 +555,8 @@
   "lesson": "",
   "words": [
    "ASTRA"
-  ]
+  ],
+  "group": "names"
  },
  "GPT": {
   "term": "GPT",
@@ -517,7 +566,8 @@
   "lesson": "",
   "words": [
    "GPT"
-  ]
+  ],
+  "group": "names"
  },
  "Impact-T": {
   "term": "Impact-T",
@@ -527,7 +577,8 @@
   "lesson": "",
   "words": [
    "Impact-T"
-  ]
+  ],
+  "group": "names"
  },
  "Ocelot": {
   "term": "Ocelot",
@@ -537,7 +588,8 @@
   "lesson": "",
   "words": [
    "Ocelot"
-  ]
+  ],
+  "group": "names"
  },
  "Cheetah": {
   "term": "Cheetah",
@@ -547,7 +599,8 @@
   "lesson": "",
   "words": [
    "Cheetah"
-  ]
+  ],
+  "group": "names"
  },
  "neural-network": {
   "term": "neural network",
@@ -558,7 +611,8 @@
   "words": [
    "neural network",
    "the network"
-  ]
+  ],
+  "group": "computing"
  },
  "converged": {
   "term": "converged",
@@ -569,7 +623,8 @@
   "words": [
    "converged",
    "convergence"
-  ]
+  ],
+  "group": "computing"
  },
  "median": {
   "term": "middle case",
@@ -580,7 +635,8 @@
   "words": [
    "median",
    "middle case"
-  ]
+  ],
+  "group": "computing"
  },
  "geometric-mean": {
   "term": "geometric mean",
@@ -590,7 +646,8 @@
   "lesson": "",
   "words": [
    "geometric mean"
-  ]
+  ],
+  "group": "computing"
  },
  "quasi-random": {
   "term": "quasi-random",
@@ -600,7 +657,8 @@
   "lesson": "",
   "words": [
    "quasi-random"
-  ]
+  ],
+  "group": "computing"
  },
  "quad-scan": {
   "term": "quadrupole scan",
@@ -610,7 +668,8 @@
   "lesson": "quadrupole",
   "words": [
    "quadrupole scan"
-  ]
+  ],
+  "group": "machine"
  },
  "flat-beam": {
   "term": "flat beam",
@@ -621,7 +680,8 @@
   "words": [
    "flat beam",
    "round-to-flat transformer"
-  ]
+  ],
+  "group": "beam"
  },
  "wakefield": {
   "term": "wakefield",
@@ -631,7 +691,8 @@
   "lesson": "",
   "words": [
    "wakefield"
-  ]
+  ],
+  "group": "beam"
  },
  "PITZ": {
   "term": "PITZ",
@@ -641,7 +702,8 @@
   "lesson": "",
   "words": [
    "PITZ"
-  ]
+  ],
+  "group": "names"
  },
  "SwissFEL": {
   "term": "SwissFEL",
@@ -651,7 +713,8 @@
   "lesson": "",
   "words": [
    "SwissFEL"
-  ]
+  ],
+  "group": "names"
  },
  "LCLS": {
   "term": "LCLS",
@@ -661,7 +724,8 @@
   "lesson": "",
   "words": [
    "LCLS"
-  ]
+  ],
+  "group": "names"
  },
  "SLAC": {
   "term": "SLAC",
@@ -671,7 +735,8 @@
   "lesson": "",
   "words": [
    "SLAC"
-  ]
+  ],
+  "group": "names"
  },
  "CERN": {
   "term": "CERN",
@@ -681,7 +746,8 @@
   "lesson": "",
   "words": [
    "CERN"
-  ]
+  ],
+  "group": "names"
  },
  "thread": {
   "term": "thread",
@@ -694,6 +760,826 @@
    "cores",
    "core"
   ],
-  "number": true
+  "number": true,
+  "group": "computing"
+ },
+ "micrometre": {
+  "term": "µm",
+  "plain": "micrometre",
+  "text": "A thousandth of a millimetre. A hair is about 70 wide. As a unit of emittance it is the same as mm mrad.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"20\" r=\"13\"/><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "",
+  "words": [
+   "µm",
+   "micrometre"
+  ],
+  "group": "units"
+ },
+ "mrad": {
+  "term": "mrad",
+  "plain": "thousandth of a radian",
+  "text": "A small angle: 1 mm to the side after 1 metre.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "mrad"
+  ],
+  "number": true,
+  "group": "units"
+ },
+ "eV": {
+  "term": "eV",
+  "plain": "electronvolt",
+  "text": "The energy one electron gains from one volt. A battery of 1.5 volts gives it 1.5 eV.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M5 41h8v-8h9v-9h9v-9h12\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"38\" cy=\"9\" r=\"3\"/></g></svg>",
+  "lesson": "numbers",
+  "words": [
+   "eV"
+  ],
+  "group": "units"
+ },
+ "GeV": {
+  "term": "GeV",
+  "plain": "giga-electronvolt",
+  "text": "A thousand MeV: what an electron gains across a thousand million volts.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M5 41h8v-8h9v-9h9v-9h12\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"38\" cy=\"9\" r=\"3\"/></g></svg>",
+  "lesson": "numbers",
+  "words": [
+   "GeV"
+  ],
+  "group": "units"
+ },
+ "ns": {
+  "term": "ns",
+  "plain": "nanosecond",
+  "text": "A thousandth of a millionth of a second. Light flies 30 cm in one.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "ns"
+  ],
+  "group": "units"
+ },
+ "GHz": {
+  "term": "GHz",
+  "plain": "gigahertz",
+  "text": "A thousand million swings in a second. The radio waves here swing at 1.3 GHz.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "gun",
+  "words": [
+   "GHz"
+  ],
+  "group": "units"
+ },
+ "MHz": {
+  "term": "MHz",
+  "plain": "megahertz",
+  "text": "A million swings in a second.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "MHz"
+  ],
+  "group": "units"
+ },
+ "kHz": {
+  "term": "kHz",
+  "plain": "kilohertz",
+  "text": "A thousand swings in a second.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "kHz"
+  ],
+  "group": "units"
+ },
+ "MW": {
+  "term": "MW",
+  "plain": "megawatt",
+  "text": "A million watts, as much as some hundred electric kettles. Here it flows only for a few millionths of a second at a time.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "MW"
+  ],
+  "group": "units"
+ },
+ "kW": {
+  "term": "kW",
+  "plain": "kilowatt",
+  "text": "A thousand watts. An electric kettle takes about 2 kW.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "kW"
+  ],
+  "group": "units"
+ },
+ "T": {
+  "term": "T",
+  "plain": "tesla",
+  "text": "The strength of a magnetic field. A fridge magnet has about a hundredth of a tesla, a hospital scanner 1.5 or 3.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "lesson": "solenoid",
+  "words": [
+   "T",
+   "tesla"
+  ],
+  "number": true,
+  "group": "units"
+ },
+ "mT": {
+  "term": "mT",
+  "plain": "millitesla",
+  "text": "A thousandth of a tesla. A fridge magnet has about 10.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "lesson": "",
+  "words": [
+   "mT"
+  ],
+  "group": "units"
+ },
+ "Tm": {
+  "term": "T·m",
+  "plain": "tesla metre",
+  "text": "How hard it is to bend this beam: the strength of field times length that a given angle needs. More energy, more of it.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "T·m"
+  ],
+  "group": "units"
+ },
+ "torr": {
+  "term": "torr",
+  "plain": "a unit of pressure",
+  "text": "Ordinary air presses with 760 torr.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "torr"
+  ],
+  "group": "units"
+ },
+ "mbar": {
+  "term": "mbar",
+  "plain": "millibar",
+  "text": "A unit of pressure. Ordinary air presses with about 1,000 mbar.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "mbar"
+  ],
+  "group": "units"
+ },
+ "kB": {
+  "term": "kB",
+  "plain": "kilobyte",
+  "text": "A thousand bytes. A page of plain text has about 3 kB, a photo from a phone some thousand.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "kB"
+  ],
+  "group": "units"
+ },
+ "MB": {
+  "term": "MB",
+  "plain": "megabyte",
+  "text": "A million bytes. A photo from a phone has a few.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "MB"
+  ],
+  "group": "units"
+ },
+ "px": {
+  "term": "px",
+  "plain": "pixel",
+  "text": "One point of a screen, as web pages count them.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "px"
+  ],
+  "number": true,
+  "group": "units"
+ },
+ "dielectric": {
+  "term": "dielectric",
+  "plain": "a material that carries no current",
+  "text": "Glass and ceramics are dielectrics. A tube of it slows the wave a bunch leaves behind, so that a second bunch can stay on it.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "dielectric",
+   "ceramic tube"
+  ],
+  "group": "machine"
+ },
+ "twiss": {
+  "term": "Twiss beta and alpha",
+  "plain": "the shape of the beam at one place",
+  "text": "Beta says how wide the beam is for its emittance. Alpha says whether it is getting narrower (above 0) or wider (below 0).",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--edge)\" d=\"M24 4v40M4 24h40\"/><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"17\" ry=\"5\" transform=\"rotate(-35 24 24)\"/></svg>",
+  "lesson": "numbers",
+  "words": [
+   "Twiss beta",
+   "Twiss alpha",
+   "Twiss"
+  ],
+  "group": "beam"
+ },
+ "percentile": {
+  "term": "percentile",
+  "plain": "how many lie below",
+  "text": "95 of 100 values lie below the 95th percentile. It says how bad it gets, without the few worst cases.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "percentile",
+   "95 of 100"
+  ],
+  "group": "computing"
+ },
+ "r95": {
+  "term": "r95",
+  "plain": "the circle that holds 95 of 100",
+  "text": "The distance from the middle within which 95 of 100 electrons lie.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"20\" r=\"13\"/><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "numbers",
+  "words": [
+   "r95"
+  ],
+  "group": "beam"
+ },
+ "core": {
+  "term": "core",
+  "plain": "the dense middle of the beam",
+  "text": "Many beams have a dense middle and a thin haze around it. A size of the core leaves the haze out.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"20\" r=\"13\"/><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "numbers",
+  "words": [
+   "beam's core",
+   "core of the beam",
+   "core of the bunch"
+  ],
+  "group": "beam"
+ },
+ "tails": {
+  "term": "tails",
+  "plain": "the thin outer parts of the beam",
+  "text": "Few electrons are there, but far from the middle, so they make the rms size much larger.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"20\" r=\"13\"/><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "numbers",
+  "words": [
+   "tails"
+  ],
+  "group": "beam"
+ },
+ "waist": {
+  "term": "waist",
+  "plain": "where the beam is narrowest",
+  "text": "Behind a magnet lens the beam gets narrower, reaches its waist, and spreads again.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "lesson": "solenoid",
+  "words": [
+   "waist"
+  ],
+  "group": "beam"
+ },
+ "drive-beam": {
+  "term": "drive beam",
+  "plain": "the strong beam that makes the wave",
+  "text": "Its many electrons leave a wave behind and lose energy to it. This website computes the drive beam only.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"17\" cy=\"22\" r=\"2\"/><circle cx=\"20\" cy=\"27\" r=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"2\"/><circle cx=\"28\" cy=\"21\" r=\"2\"/><circle cx=\"31\" cy=\"26\" r=\"2\"/><circle cx=\"24\" cy=\"30\" r=\"2\"/><circle cx=\"24\" cy=\"18\" r=\"2\"/></g><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "",
+  "words": [
+   "drive beam",
+   "drive beamline",
+   "drive bunches"
+  ],
+  "group": "beam"
+ },
+ "witness-beam": {
+  "term": "witness beam",
+  "plain": "the weak beam that rides the wave",
+  "text": "It shows what the wave does: how much energy its electrons win.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M5 41h8v-8h9v-9h9v-9h12\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"38\" cy=\"9\" r=\"3\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "witness beam"
+  ],
+  "group": "beam"
+ },
+ "beam-breakup": {
+  "term": "beam breakup",
+  "plain": "a wave that shakes its own bunch",
+  "text": "If a bunch flies a little beside the middle, its own wave pushes its tail further out, until the bunch falls apart.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"17\" cy=\"22\" r=\"2\"/><circle cx=\"20\" cy=\"27\" r=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"2\"/><circle cx=\"28\" cy=\"21\" r=\"2\"/><circle cx=\"31\" cy=\"26\" r=\"2\"/><circle cx=\"24\" cy=\"30\" r=\"2\"/><circle cx=\"24\" cy=\"18\" r=\"2\"/></g><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
+  "lesson": "",
+  "words": [
+   "beam breakup"
+  ],
+  "group": "beam"
+ },
+ "dark-current": {
+  "term": "dark current",
+  "plain": "electrons nobody asked for",
+  "text": "Very strong fields pull electrons out of the metal by themselves, without the laser.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 6h40v11h-7V11h-7v6h-3v-6h-7v6h-3v-6h-6v6H4zM4 42h40V31h-7v6h-7v-6h-3v6h-7v-6h-3v6h-6v-6H4z\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"24\" cy=\"24\" r=\"3\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "dark current"
+  ],
+  "group": "beam"
+ },
+ "image-charge": {
+  "term": "image of the bunch",
+  "plain": "how the metal plate answers",
+  "text": "Close to metal, a bunch is pulled back as if a mirror copy of opposite charge stood behind the surface.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"20\" cy=\"24\" r=\"2\"/><circle cx=\"24\" cy=\"20\" r=\"2\"/><circle cx=\"28\" cy=\"24\" r=\"2\"/><circle cx=\"24\" cy=\"28\" r=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"2\"/></g><path style=\"stroke:var(--glow)\" d=\"M15 24H7m4-4-4 4 4 4M33 24h8m-4-4 4 4-4 4M24 15V7m-4 4 4-4 4 4M24 33v8m-4-4 4 4 4-4\"/></svg>",
+  "lesson": "charge",
+  "words": [
+   "image of the bunch",
+   "image in the cathode"
+  ],
+  "group": "beam"
+ },
+ "work-function": {
+  "term": "work function",
+  "plain": "the price of leaving the metal",
+  "text": "The energy an electron needs to get out of the plate. A packet of laser light must bring at least that much.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "gun",
+  "words": [
+   "work function"
+  ],
+  "group": "machine"
+ },
+ "photon": {
+  "term": "photon",
+  "plain": "one packet of light",
+  "text": "Light comes in packets. One packet can free one electron from the metal.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "photon"
+  ],
+  "group": "machine"
+ },
+ "quantum-efficiency": {
+  "term": "quantum efficiency",
+  "plain": "how many packets of light free an electron",
+  "text": "If 100 photons free 1 electron, it is 1 percent.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "gun",
+  "words": [
+   "quantum efficiency"
+  ],
+  "group": "machine"
+ },
+ "telluride": {
+  "term": "caesium telluride",
+  "plain": "the film on the metal plate",
+  "text": "It gives up electrons far more easily than bare copper, but only in a very good vacuum.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "gun",
+  "words": [
+   "caesium telluride"
+  ],
+  "group": "machine"
+ },
+ "crest": {
+  "term": "crest",
+  "plain": "the top of the radio wave",
+  "text": "Electrons that arrive on the crest get the hardest push. Settings of the phase are counted from there.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 24q7-28 14 0t14 0 12-14\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M11 13v29\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"11\" cy=\"10\" r=\"4\"/></g></svg>",
+  "lesson": "gun",
+  "words": [
+   "crest"
+  ],
+  "group": "machine"
+ },
+ "klystron": {
+  "term": "klystron",
+  "plain": "a very strong amplifier for radio waves",
+  "text": "It turns a weak radio signal into short bursts of millions of watts, which fill the cavities.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 6h40v11h-7V11h-7v6h-3v-6h-7v6h-3v-6h-6v6H4zM4 42h40V31h-7v6h-7v-6h-3v6h-7v-6h-3v6h-6v-6H4z\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"24\" cy=\"24\" r=\"3\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "klystron"
+  ],
+  "group": "machine"
+ },
+ "linacs": {
+  "term": "L1 to L6",
+  "plain": "the six accelerating cavities",
+  "text": "Counted from the gun. Four of them are switched on here: L1, L2, L3 and L5.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 6h40v11h-7V11h-7v6h-3v-6h-7v6h-3v-6h-6v6H4zM4 42h40V31h-7v6h-7v-6h-3v6h-7v-6h-3v6h-6v-6H4z\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"24\" cy=\"24\" r=\"3\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L6"
+  ],
+  "group": "machine"
+ },
+ "SolBF": {
+  "term": "SolBF",
+  "plain": "the pair of coils around the gun",
+  "text": "One focuses the beam. The other cancels the field at the plate, so that the electrons start without a twist.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "lesson": "solenoid",
+  "words": [
+   "SolBF"
+  ],
+  "group": "machine"
+ },
+ "SolL": {
+  "term": "SolL1, SolL2, SolL4",
+  "plain": "focusing coils between the cavities",
+  "text": "Each squeezes the beam together again on its way through the accelerator.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "lesson": "solenoid",
+  "words": [
+   "SolL1",
+   "SolL2",
+   "SolL3",
+   "SolL4"
+  ],
+  "group": "machine"
+ },
+ "DT": {
+  "term": "DT1 to DT12",
+  "plain": "the steering magnets",
+  "text": "Counted from the gun. Each pushes the whole beam sideways, or up and down.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "DT1",
+   "DT2",
+   "DT3",
+   "DT4",
+   "DT5",
+   "DT6",
+   "DT7",
+   "DT8",
+   "DT9",
+   "DT10",
+   "DT11",
+   "DT12"
+  ],
+  "group": "machine"
+ },
+ "ET2": {
+  "term": "ET2",
+  "plain": "the last steering magnet",
+  "text": "It stands between the four-pole magnets DQ9 and DQ10, near the last screen.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "ET2"
+  ],
+  "group": "machine"
+ },
+ "DQ": {
+  "term": "DQ1 to DQ10",
+  "plain": "the four-pole magnets",
+  "text": "Counted along the line, all behind the screen YAG4. Each makes the beam narrower one way and longer the other.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"6\" ry=\"16\"/><path style=\"stroke:var(--quadrupole)\" d=\"M4 24h9m-4-4 4 4-4 4M44 24h-9m4-4-4 4 4 4\"/></svg>",
+  "lesson": "quadrupole",
+  "words": [
+   "DQ1",
+   "DQ2",
+   "DQ3",
+   "DQ4",
+   "DQ5",
+   "DQ6",
+   "DQ7",
+   "DQ8",
+   "DQ9",
+   "DQ10"
+  ],
+  "group": "machine"
+ },
+ "EYG": {
+  "term": "EYG1",
+  "plain": "a screen on a side branch",
+  "text": "It stands on the branch for emittance exchange (EEX), which this website does not compute.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 5 22 43\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h20\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"26\" cy=\"24\" r=\"5\"/></g><g style=\"stroke:var(--glow)\"><path d=\"m33 17 5-4M35 24h6M33 31l5 4\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "EYG1"
+  ],
+  "group": "machine"
+ },
+ "EEX": {
+  "term": "EEX",
+  "plain": "emittance exchange",
+  "text": "A side branch of the beamline where bending magnets swap the beam's disorder sideways with the one along its flight.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"stroke:var(--glow)\"><path d=\"M4 9h14m-3-3 3 3-3 3M4 20h14m-3-3 3 3-3 3\"/></g><g><path d=\"m30 13 13-8m-4 0 4 0-2 4M30 18l13 5m-2-4 2 4-4 1\"/></g><path style=\"stroke:var(--edge)\" d=\"M4 32h40\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"8\" cy=\"40\" r=\"2\"/><circle cx=\"14\" cy=\"40\" r=\"2\"/><circle cx=\"20\" cy=\"40\" r=\"2\"/></g><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"30\" cy=\"37\" r=\"2\"/><circle cx=\"37\" cy=\"43\" r=\"2\"/><circle cx=\"42\" cy=\"36\" r=\"2\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "EEX"
+  ],
+  "group": "machine"
+ },
+ "ICT": {
+  "term": "ICT",
+  "plain": "the meter for the charge",
+  "text": "Integrating current transformer: a ring around the pipe that tells how much charge flew through, without touching the beam.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"20\" cy=\"24\" r=\"2\"/><circle cx=\"24\" cy=\"20\" r=\"2\"/><circle cx=\"28\" cy=\"24\" r=\"2\"/><circle cx=\"24\" cy=\"28\" r=\"2\"/><circle cx=\"24\" cy=\"24\" r=\"2\"/></g><path style=\"stroke:var(--glow)\" d=\"M15 24H7m4-4-4 4 4 4M33 24h8m-4-4 4 4-4 4M24 15V7m-4 4 4-4 4 4M24 33v8m-4-4 4 4 4-4\"/></svg>",
+  "lesson": "charge",
+  "words": [
+   "ICT"
+  ],
+  "group": "machine"
+ },
+ "trim": {
+  "term": "trim",
+  "plain": "a small steering magnet",
+  "text": "Another name for corrector: it moves the beam a little and leaves its shape alone.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "trim"
+  ],
+  "group": "machine"
+ },
+ "zones": {
+  "term": "zone 1 and zone 2",
+  "plain": "the line in two halves",
+  "text": "Zone 1 goes from the gun to the screen YAG4, zone 2 on from there. Zone 2 can be computed again without zone 1, which saves most of the time.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "zone 1",
+   "Zone 1",
+   "zone 2",
+   "Zone 2"
+  ],
+  "group": "machine"
+ },
+ "calibration": {
+  "term": "calibration",
+  "plain": "the scale between reading and truth",
+  "text": "A number that turns what a device shows into the real value, found by comparing the two.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "calibration"
+  ],
+  "group": "machine"
+ },
+ "lattice": {
+  "term": "lattice",
+  "plain": "the list of all parts of the line",
+  "text": "It says which magnet, cavity or screen stands where, and how long it is.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "lattice"
+  ],
+  "group": "machine"
+ },
+ "seed": {
+  "term": "seed",
+  "plain": "the number that starts a random generator",
+  "text": "With the same seed a computer draws the same “random” numbers again, so a run can be repeated.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "generator's seed",
+   "another seed"
+  ],
+  "group": "computing"
+ },
+ "runge-kutta": {
+  "term": "Runge-Kutta",
+  "plain": "a careful way to take a step",
+  "text": "The program tries each step in parts before it takes it, so that a curved path is followed closely.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Runge-Kutta"
+  ],
+  "group": "computing"
+ },
+ "boris": {
+  "term": "Boris' scheme",
+  "plain": "a quick way to take a step",
+  "text": "It splits the push of the electric field in two halves and turns the particle in the magnetic field between them.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Boris' scheme"
+  ],
+  "group": "computing"
+ },
+ "lorentz": {
+  "term": "Lorentz force",
+  "plain": "how fields push a charge",
+  "text": "An electric field pushes along its own direction, a magnetic one sideways to the flight.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "lesson": "steering",
+  "words": [
+   "Lorentz force"
+  ],
+  "group": "computing"
+ },
+ "fourier": {
+  "term": "Fourier transform",
+  "plain": "a sum taken apart into waves",
+  "text": "It lets a computer add up the pushes of all boxes on all others very quickly.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Fourier transform"
+  ],
+  "group": "computing"
+ },
+ "green": {
+  "term": "Green's function",
+  "plain": "the push of one single point",
+  "text": "Once it is known, the push of any crowd is the sum over its points.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Green's function"
+  ],
+  "group": "computing"
+ },
+ "webassembly": {
+  "term": "WebAssembly",
+  "plain": "fast programs inside a web page",
+  "text": "It lets a browser run a compiled program nearly as fast as one that is installed.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "WebAssembly"
+  ],
+  "group": "computing"
+ },
+ "webgl": {
+  "term": "WebGL",
+  "plain": "drawing with the graphics chip",
+  "text": "The way a web page draws in 3D, or very many points at once.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "WebGL"
+  ],
+  "group": "computing"
+ },
+ "rust": {
+  "term": "Rust",
+  "plain": "a programming language",
+  "text": "Made for fast programs. Our small tracker is written in it.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Rust"
+  ],
+  "group": "computing"
+ },
+ "svg": {
+  "term": "SVG",
+  "plain": "a drawing made of lines",
+  "text": "It stays sharp at any size, because the file says what to draw and not which points to colour.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "SVG"
+  ],
+  "group": "computing"
+ },
+ "css": {
+  "term": "CSS",
+  "plain": "the language for the look of web pages",
+  "text": "It sets colours, sizes and places.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "CSS"
+  ],
+  "group": "computing"
+ },
+ "float32": {
+  "term": "float32 and int16",
+  "plain": "two ways to store a number",
+  "text": "A float32 takes four bytes and has about seven digits. An int16 takes two and has only whole steps.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "float32",
+   "int16"
+  ],
+  "group": "computing"
+ },
+ "gzip": {
+  "term": "gzip",
+  "plain": "a way to make files smaller",
+  "text": "Nothing is lost: the browser gets back exactly what was packed.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "gzip"
+  ],
+  "group": "computing"
+ },
+ "readme": {
+  "term": "README",
+  "plain": "the first page of a code project",
+  "text": "It says what the project is and how to start it.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "README"
+  ],
+  "group": "computing"
+ },
+ "pull-request": {
+  "term": "pull request",
+  "plain": "a change offered to a project",
+  "text": "Its makers look at it and decide whether to take it in.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "pull request"
+  ],
+  "group": "computing"
+ },
+ "gpl": {
+  "term": "GPL",
+  "plain": "a licence for free software",
+  "text": "Everybody may use and change the program, but must pass it on under the same terms.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "GPL"
+  ],
+  "group": "computing"
+ },
+ "AWA": {
+  "term": "AWA",
+  "plain": "Argonne Wakefield Accelerator",
+  "text": "The laboratory near Chicago whose beamline this website shows.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "AWA",
+   "Argonne Wakefield Accelerator"
+  ],
+  "group": "names"
+ },
+ "RadiaSoft": {
+  "term": "RadiaSoft",
+  "plain": "the company behind the digital twin",
+  "text": "It designs and computes accelerators. It did not make this website.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "RadiaSoft"
+  ],
+  "group": "names"
+ },
+ "XFEL": {
+  "term": "European XFEL",
+  "plain": "an X-ray laser near Hamburg",
+  "text": "Its accelerator is about 2 km long and gives electrons up to 17.5 GeV.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "European XFEL"
+  ],
+  "group": "names"
+ },
+ "LHC": {
+  "term": "LHC",
+  "plain": "the largest accelerator in the world",
+  "text": "The Large Hadron Collider at CERN: a ring of 27 km under the ground, for protons.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "LHC",
+   "Large Hadron Collider"
+  ],
+  "group": "names"
+ },
+ "APS": {
+  "term": "Advanced Photon Source",
+  "plain": "a ring that makes X-rays",
+  "text": "At the Argonne laboratory. Thousands of people use its light every year to look into materials.",
+  "drawing": "",
+  "lesson": "",
+  "words": [
+   "Advanced Photon Source"
+  ],
+  "group": "names"
  }
 }
