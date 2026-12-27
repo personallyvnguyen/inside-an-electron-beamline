@@ -11,23 +11,25 @@
 const Hero = { it: null, asked: false, film: $("reel") };
 
 function hero() {
-  const c = navigator.connection, gl = document.createElement("canvas").getContext("webgl2"), phone = Math.min(screen.width, screen.height) < 600;
+  const c = navigator.connection, phone = Math.min(screen.width, screen.height) < 600;
   if (c?.saveData) moving = false; label();
-  if (!gl) { Hero.asked = true; return; }
-  gl.getExtension("WEBGL_lose_context")?.loseContext();
   if (/2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { Hero.asked = true; return; }
   if (moving) soon();
 }
-// when nothing else is being loaded any more, the film's rest included
+// The film is enough until somebody wants to turn the machine: the scene is made when the pointer comes over it, or when the
+// visitor has been still for a while; not before the film is wholly here, except when it is pressed
 function soon() {
-  const v = Hero.film, start = () => { v.removeEventListener("canplaythrough", start); window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200); };
-  const loaded = () => { if (v.readyState > 3 || v.paused || v.networkState === 3) start(); else { v.addEventListener("canplaythrough", start); v.addEventListener("error", start, true); setTimeout(start, 15000); } };
-  if (document.readyState === "complete") loaded(); else addEventListener("load", loaded, { once: true });
+  if (Hero.waits) return; Hero.waits = true;
+  const v = Hero.film, F = $("film"), t0 = performance.now(), EV = ["scroll", "pointermove", "pointerdown", "keydown", "wheel"]; let last = t0, whole = false, over = false;
+  const here = () => { last = performance.now(); }, end = () => { clearInterval(watch); for (const n of EV) removeEventListener(n, here); F.removeEventListener("pointermove", come); $("hall").removeEventListener("pointerdown", go); };
+  const go = () => { if (Hero.asked || !moving) return; end(); enter(); }, come = (e) => { if (e.pointerType === "mouse") { over = true; if (whole) go(); } };
+  const watch = setInterval(() => { const now = performance.now(); whole ||= document.readyState === "complete" && (v.readyState > 3 || v.networkState === 3 || now - t0 > 15000); if (whole && (over || (now - t0 > 6000 && now - last > 3000 && scrollY < innerHeight / 3 && !document.hidden))) go(); }, 250);
+  for (const n of EV) addEventListener(n, here, { passive: true }); F.addEventListener("pointermove", come); $("hall").addEventListener("pointerdown", go);
 }
 async function enter() {
   if (Hero.asked) return; Hero.asked = true;
   try {
-    const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
+    const { hero, possible } = await import("./hero.js"); await new Promise((ok) => setTimeout(ok, 20)); if (!possible()) throw new Error("this browser cannot draw it");
     const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
     it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live");
     // while one fades into the other both show the same moment
