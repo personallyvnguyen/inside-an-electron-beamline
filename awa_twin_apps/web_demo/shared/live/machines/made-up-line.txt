@@ -1,0 +1,16 @@
+# A second beamline that does not exist, to try whether a search works on a machine it was not made for.
+# A machine file of Pocketbeam: rust/src/line.rs, Machine::read(). Against Argonne's: the gun gives a quarter less field, the coil behind it
+# stands 60 mm further on and is a fifth weaker, the first tank stands 350 mm later and is stronger, the third and fifth later and weaker, the
+# four-pole magnets stand further apart and are longer, and the last screen is 1.2 m further away.
+cavity Gun peak 60
+solenoid SolM at 60 amperes 550
+cavity L1 at 937.448 peak 25
+solenoid SolL1 at 1917.052 amperes 420
+cavity L2 at 3400.448
+cavity L3 at 5050 peak 18
+cavity L5 at 8450 peak 18
+quad DQ4 at 13400 length 200
+quad DQ5 at 13800 length 200
+quad DQ6 at 14200 length 200
+quad DQ7 at 14600 length 200
+screen YAG7 at 18992.7

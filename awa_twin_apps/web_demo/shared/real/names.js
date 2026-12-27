@@ -28,12 +28,14 @@ WAYS.sort((a, b) => a[2] - b[2]);
 const RAD = Math.PI / 180;
 
 // The three positions of "Names". The visitor's choice is remembered for all pages
-const KEPT = "names-mode", TAP = matchMedia("(hover: none)").matches, MODES = [["all", "All"], ["hover", TAP ? "On tap" : "On hover"], ["off", "Off"]];
-export function switcher(change, first = "all") {
-  let now = first; try { const k = localStorage.getItem(KEPT); if (MODES.some((m) => m[0] === k)) now = k; } catch { /* a browser that keeps nothing */ }
+const TAP = matchMedia("(hover: none)").matches, MODES = [["all", "All"], ["hover", TAP ? "On tap" : "On hover"], ["off", "Off"]];
+// `kept` is where the choice is remembered: the room and the simulator each have their own, so that names switched on in
+// the room do not follow into the simulator
+export function switcher(change, first = "all", kept = "names-mode") {
+  let now = first; try { const k = localStorage.getItem(kept); if (MODES.some((m) => m[0] === k)) now = k; } catch { /* a browser that keeps nothing */ }
   const e = document.createElement("div"), word = document.createElement("span"); e.className = "names-switch"; e.setAttribute("role", "group"); e.setAttribute("aria-label", "Names of the things"); word.textContent = "Names"; e.append(word);
   const set = (m) => { now = m; buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(MODES[i][0] === now))); };
-  const buttons = MODES.map(([id, text]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.addEventListener("click", () => { set(id); try { localStorage.setItem(KEPT, id); } catch { /* as above */ } change(id); }); e.append(b); return b; }); set(now);
+  const buttons = MODES.map(([id, text]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.addEventListener("click", () => { set(id); try { localStorage.setItem(kept, id); } catch { /* as above */ } change(id); }); e.append(b); return b; }); set(now);
   return { element: e, set, get now() { return now; } };
 }
 

@@ -70,6 +70,12 @@ pub struct Options {
     /// the push behind the fourth screen as well
     pub after_yag4: bool,
     pub way: bool,
+    /// the pipe's radius [mm], beyond which electrons are lost, their middle's place counted; 0: only the tracker's 60 mm and
+    /// only by the size. A slice counts as a round Gaussian; what is lost is not cut out of its size
+    pub pipe: f64,
+    /// end the run as soon as more than this part of the electrons is lost on the pipe before the fourth screen (what is lost
+    /// stays lost, so no setting that would keep them is given up); 1: never. Then every number behind is 0 and `kept` too
+    pub stop: f64,
     /// the first time step [mm/c] and its growth a mm/c in the gun
     pub first: f64,
     pub growth: f64,
@@ -77,7 +83,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { push: true, after_yag4: false, way: false, first: 0.12, growth: 0.05 }
+        Options { push: true, after_yag4: false, way: false, pipe: 0.0, stop: 1.0, first: 0.12, growth: 0.05 }
     }
 }
 
@@ -250,6 +256,29 @@ fn plan() -> &'static Plan {
     })
 }
 
+/// The plan in words of a file (JSON), for the same calculation elsewhere, such as on a graphics card
+pub fn plan_text() -> String {
+    let (p, m) = (plan(), machine());
+    let steps: Vec<String> = p.steps.iter().map(|s| format!(
+        "{{\"z0\":{},\"z1\":{},\"push\":{},\"screen\":{},\"trim\":{},\"pairs\":[{}],\"turns\":[{}],\"linacs\":[{}]}}",
+        s.z0, s.z1, s.push, s.screen.map_or(-1, |i| i as i32), s.trim.map_or(-1, |i| i as i32),
+        s.pairs.iter().map(|p| format!("[{},{},{:e},{:e}]", p.0, p.1, p.2, p.3)).collect::<Vec<_>>().join(","),
+        s.turns.iter().map(|t| format!("[{},{:e}]", t.0, t.1)).collect::<Vec<_>>().join(","),
+        s.linacs.iter().map(|l| format!("[{},{:?}]", l.0, l.1)).collect::<Vec<_>>().join(","),
+    )).collect();
+    format!(
+        "{{\"gun\":{:?},\"gun_per\":{},\"from\":{},\"near_pairs\":[{}],\"near_turns\":[{}],\"cathode\":{:?},\"crests\":{:?},\"cavities\":{:?},\"solenoids\":{:?},\"trims\":{:?},\"steps\":[{}]}}",
+        p.gun, p.gun_per, p.from,
+        p.pairs.iter().map(|(i, j, v)| format!("[{i},{j},{v:?}]")).collect::<Vec<_>>().join(","),
+        p.turns.iter().map(|(i, v)| format!("[{i},{v:?}]")).collect::<Vec<_>>().join(","),
+        p.cathode, crests(),
+        m.cavities.iter().zip(m.peak).map(|(c, p)| (-FIELD * p, c.2, if c.3 < COUNT { c.3 as i32 } else { -1 })).map(|c| [c.0, c.1 as f64, c.2 as f64]).collect::<Vec<_>>(),
+        m.solenoids.iter().zip(m.amperes).map(|(s, a)| [-FIELD * C_MM_NS / a, s.3 as f64]).collect::<Vec<_>>(),
+        m.trims.iter().map(|t| [t.1, t.2 as f64]).collect::<Vec<_>>(),
+        steps.join(",")
+    )
+}
+
 /// How many steps in place there are, and how many of them ask for the push
 pub fn steps() -> (usize, usize) {
     let s = &plan().steps;
@@ -266,6 +295,7 @@ fn read<T: Num, const N: usize>(v: &[[f64; N]], per: f64, z: T) -> [T; N] {
 }
 
 /// The bunch: one number a slice, the rays `LANES` a slice
+#[derive(Clone)]
 struct Slices<T, const S: usize> {
     /// charge [pC]
     q: [T; S],
@@ -323,6 +353,33 @@ fn face<T: Num>(h: T, s: T) -> (T, T) {
     let across_s = t * (((d(&A, 3) * t2 + d(&A, 2)) * t2 + d(&A, 1)) * t2 + d(&A, 0));
     let along_s = n * (((d(&B, 3) * n + d(&B, 2)) * n + d(&B, 1)) * n + d(&B, 0));
     (h.known(s, across, across_h, across_s), h.known(s, along, along_h, along_s))
+}
+
+/// How near each slice has come to the pipe: the least of its way to it over its rms size, and how far out its middle was
+/// then, over that and the size
+#[derive(Clone)]
+struct Near<T, const S: usize>([[T; 2]; S]);
+
+impl<T: Num, const S: usize> Near<T, S> {
+    /// Slice `j` with its middle `x`, `y` and its rms size squared, the mean of both directions, in a pipe of radius `pipe`
+    #[inline(always)]
+    fn pass(&mut self, j: usize, x: T, y: T, size2: T, pipe: f64) {
+        let c = (x * x + y * y + 1e-12).sqrt();
+        let i = (size2 + 1e-12).sqrt().inv();
+        let d = (-c + pipe) * i;
+        if d.v() < self.0[j][0].v() {
+            self.0[j] = [d, c / (c + i.inv())];
+        }
+    }
+
+    /// The part of each slice that is lost: exact for a Gaussian on the axis, a half-plane's for one far out, mixed between
+    fn lost(&self) -> [T; S] {
+        self.0.map(|[d, w]| {
+            let axis = if d.v() > 0.0 { (-(d * d) * 0.5).exp() } else { T::of(1.0) };
+            let edge = if d.v() < -20.0 { T::of(1.0) } else { ((d * 1.702).exp() + 1.0).inv() };
+            axis + w * (edge - axis)
+        })
+    }
 }
 
 impl<T: Num, const S: usize> Slices<T, S> {
@@ -449,8 +506,39 @@ fn leaves<T: Num>(length: T, rise: T, y: f64) -> T {
     (length * 0.5 - l / a) * (sign * C_MM_PS)
 }
 
+/// The bunch at the fourth screen: each slice's own second moments {x x, x x', x' x'} and middles {x, x'}, x and y, its charge
+/// and what turns a K1 into its focusing, and the way before
+#[derive(Clone)]
+pub struct Front<T: Num, const S: usize> {
+    b: Slices<T, S>,
+    pub moments: [[[T; 3]; 2]; S],
+    pub mids: [[[T; 2]; 2]; S],
+    /// one over each slice's momentum
+    pub slope: [T; S],
+    near: Near<T, S>,
+    lost: [T; S],
+    pub at: [Beam<T>; 6],
+    pub widest: [T; 2],
+    pub way: Vec<[f64; 6]>,
+}
+
+impl<T: Num, const S: usize> Front<T, S> {
+    pub fn charge(&self) -> &[T; S] {
+        &self.b.q
+    }
+}
+
 /// One run at the settings `k` (`knobs`)
 pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
+    let f = front::<T, S>(k, o);
+    if o.stop < 1.0 && f.at[3].kept.v() == 0.0 {
+        return Answer { at: f.at, widest: f.widest, way: f.way };
+    }
+    behind(k, o, f)
+}
+
+/// From the cathode to the fourth screen: nine tenths of a run's time. Behind it only the magnets there matter
+pub fn front<T: Num, const S: usize>(k: &[T], o: Options) -> Front<T, S> {
     let (m, plan, crest) = (machine(), plan(), crests());
     let (zero, one) = (T::of(0.0), T::of(1.0));
     let mut way = vec![];
@@ -490,6 +578,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
     let lean = [k[GUN_YAW] * 1e-3, -(k[GUN_PITCH] * 1e-3)];
     let mut widest = [zero; 2];
     let mut lost = [zero; S];
+    let mut near = Near([[T::of(40.0), zero]; S]);
     // 1. through the gun, step by step in time
     let start = faces[0].v();
     let mut time = start;
@@ -653,6 +742,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
     let nothing = Beam { kept: zero, x: [zero; 2], size: [zero; 2], emittance: [zero; 2], tilt: [zero; 2], slice: [zero; 2], length: zero, energy: zero, spread: zero };
     let mut at = [nothing; 6];
     let steer = |i: usize, l: f64| line_kick(k, i, l);
+    let mut looked = 0;
     let mut moments = [[[zero; 3]; 2]; S];
     let mut mids = [[[zero; 2]; 2]; S];
     for s in &plan.steps {
@@ -685,9 +775,22 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             }
             let w = (w / k[CHARGE]).sqrt() * 0.5;
             widest[0] = widest[0].max(w);
+            looked += 1;
+            if o.stop < 1.0 && o.pipe > 0.0 && looked % 4 == 0 {
+                let (l, mut a) = (near.lost(), 0.0);
+                for j in 0..S {
+                    a += b.q[j].v() * l[j].v();
+                }
+                if a > o.stop * k[CHARGE].v() {
+                    let slope = [one; S];
+                    return Front { b, moments, mids: [[[T::of(1e3); 2]; 2]; S], slope, near, lost: [one; S], at: [nothing; 6], widest, way };
+                }
+            }
             for j in 0..S {
                 let r2 = b.radius2(j);
-                if r2.v() > APERTURE * APERTURE {
+                if o.pipe > 0.0 {
+                    near.pass(j, b.c[j][0], b.c[j][1], r2 * 0.25, o.pipe);
+                } else if r2.v() > APERTURE * APERTURE {
                     lost[j] = lost[j].max(-(r2.inv() * (APERTURE * APERTURE)) + 1.0);
                 }
             }
@@ -786,11 +889,15 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
                     moments[j][a] = std::array::from_fn(|n| v[n] * f + w[n]);
                 }
             }
+            if o.pipe > 0.0 {
+                let l = near.lost();
+                lost = std::array::from_fn(|j| lost[j].max(l[j]));
+            }
             at[i] = b.beam(&moments, &mids, b.left(&lost));
         }
     }
     // 3. behind it: thick four-pole magnets, each slice's moments with its own energy
-    let mut slope: [T; S] = std::array::from_fn(|j| b.u[j].inv());
+    let slope: [T; S] = std::array::from_fn(|j| b.u[j].inv());
     for j in 0..S {
         for a in 0..2 {
             let v = &mut moments[j][a];
@@ -799,6 +906,15 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             mids[j][a][1] = mids[j][a][1] * slope[j];
         }
     }
+    Front { b, moments, mids, slope, near, lost, at, widest, way }
+}
+
+/// From the fourth screen to the last, with the magnets of `k` there
+pub fn behind<T: Num, const S: usize>(k: &[T], o: Options, f: Front<T, S>) -> Answer<T> {
+    let m = machine();
+    let (zero, one) = (T::of(0.0), T::of(1.0));
+    let steer = |i: usize, l: f64| line_kick(k, i, l);
+    let Front { b, mut moments, mut mids, slope, mut near, mut lost, mut at, mut widest, mut way } = f;
     let end = m.screens[5].1 - m.zone2();
     let five = m.screens[4].1 - m.zone2();
     let pushed = o.push && o.after_yag4;
@@ -865,6 +981,11 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
         }
         z = to;
         let (mut wx, mut wy) = (zero, zero);
+        if o.pipe > 0.0 {
+            for j in 0..S {
+                near.pass(j, mids[j][0][0], mids[j][1][0], (moments[j][0][0] + moments[j][1][0]) * 0.5, o.pipe);
+            }
+        }
         for j in 0..S {
             wx += moments[j][0][0] * b.q[j];
             wy += moments[j][1][0] * b.q[j];
@@ -906,11 +1027,14 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
                         c[j][a][1] = c[j][a][1] * b.u[j];
                     }
                 }
+                if o.pipe > 0.0 {
+                    let l = near.lost();
+                    lost = std::array::from_fn(|j| lost[j].max(l[j]));
+                }
                 at[i] = b.beam(&v, &c, b.left(&lost));
             }
         }
     }
-    let _ = &mut slope;
     Answer { at, widest, way }
 }
 

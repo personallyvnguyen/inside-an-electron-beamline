@@ -30,7 +30,8 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   body:has(> .siblings):has([data-way="show"]) > :is(.head, .siblings) { background: none; }
   body:has(> .siblings):has([data-way="show"]) > .head::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -60px; background: linear-gradient(color-mix(in srgb, var(--room) 92%, transparent) 45%, transparent); pointer-events: none; }
   body:has(> .siblings):has([data-way="show"]) > .siblings { z-index: 22; } body:has([data-way="show"]) > .siblings a { color: var(--ink); }
-  body:has(> .siblings) #flight[data-way="show"] { margin-top: 0; height: 100dvh; } #flight[data-way="show"] :is(#doors, #corner, .whatis) { margin-top: var(--row, 0px); }
+  body:has(> .siblings) #flight[data-way="show"] { margin-top: 0; height: 100dvh; } #flight[data-way="show"] :is(#doors, #corner, .whatis, #shut) { margin-top: var(--row, 0px); }
+  #flight[data-way="show"]:not(.expanded) #panel { padding-top: calc(104px + var(--row, 0px)); }
 }
 @media (max-width: 860px) { body > .siblings { display: none; } }
 
@@ -259,7 +260,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #flight[data-way="show"] #here { right: 28px; bottom: calc(var(--bar) + 38px); box-shadow: none; background: none; }
 #flight[data-way="show"] #here figcaption { top: 100%; left: 50%; right: auto; width: max-content; transform: translateX(-50%); padding: 0; background: none; color: var(--ink-2); font-size: var(--t2); }
 #flight[data-way="show"] #here b { color: var(--ink); }
-[data-way="show"] #panel { bottom: 0; z-index: 5; }
+[data-way="show"] #panel { bottom: 0; z-index: 5; } [data-way="show"] .machine-view .names-switch { display: none; }
 body > .head, body > .siblings, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
 .rests :is(body > .head, body > .siblings, #doors, #ways, #corner, .machine-view) { opacity: 0; pointer-events: none; }
 .rests #flight { cursor: none; } .rests #stage canvas { cursor: none; }

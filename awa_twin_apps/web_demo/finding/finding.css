@@ -1,0 +1,23 @@
+.odds svg { width: 100%; height: auto; display: block; }
+.odds text { fill: var(--ink-2); font-size: 15px; }
+.odds .who { fill: var(--ink); font-weight: 600; }
+.odds .grid { stroke: var(--edge); stroke-width: 1; }
+.odds .line { fill: none; stroke: var(--ink); stroke-width: 3; }
+.odds .line.all { stroke-dasharray: 9 6; }
+.odds .band { fill: var(--ink); opacity: .13; }
+.odds .mark { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.leads { list-style: none; margin: var(--s3) 0; padding: 0; display: grid; gap: var(--s2); }
+.leads li { display: grid; grid-template-columns: minmax(180px, 290px) 48px 1fr 48px; gap: var(--s2); align-items: center; font-size: var(--t2); }
+.leads small { font-size: var(--t1); color: var(--ink-2); text-align: right; }
+.leads small:last-child { text-align: left; }
+.leads .cells { display: grid; grid-template-columns: repeat(20, 1fr); height: 26px; background: var(--panel); }
+.leads i { background: var(--ink); opacity: var(--on); }
+[data-kind="read"] main :is(.tries, #which .tabs) { width: 100%; max-width: var(--column); margin-left: auto; margin-right: auto; }
+.tries + p { margin-top: var(--s3); }
+.tries { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: center; }
+.tries p { margin: 0; }
+.tries b { display: block; font-size: var(--t5); line-height: 1.2; font-variant-numeric: tabular-nums; min-width: 4.6ch; }
+@media (max-width: 860px) {
+  .leads li { grid-template-columns: 44px 1fr 44px; }
+  .leads li > span:first-child { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--s1)); }
+}

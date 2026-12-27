@@ -11,7 +11,8 @@
   box.id = "menu"; box.hidden = true;
   nav.parentElement.append(box);
   const parts = new Map([...list].map((h) => { const own = []; for (let e = h.nextElementSibling; e && e.tagName !== "H2"; e = e.nextElementSibling) own.push(e); return [h.textContent.trim(), own]; }));
-  const links = [...nav.querySelectorAll("a:not(.code)")].filter((a) => (parts.get(a.textContent.trim()) || []).some((e) => e.querySelectorAll?.("li > a").length > 1) || (parts.get(a.textContent.trim()) || []).length > 1);
+  // Wiki is a list itself, so its name opens none
+  const links = [...nav.querySelectorAll("a:not(.code)")].filter((a) => a.textContent.trim() !== "Wiki" && ((parts.get(a.textContent.trim()) || []).some((e) => e.querySelectorAll?.("li > a").length > 1) || (parts.get(a.textContent.trim()) || []).length > 1));
 
   function open(a) {
     clearTimeout(wait);
