@@ -77,7 +77,7 @@
 </section>
 <section id="built" aria-labelledby="built-h">
 <h2 id="built-h">What was built, and why</h2>
-<p class="lead">The new <a href="{{root}}simulator/">simulator</a> beside <a href="https://awa-twin-old.funplannrweb.workers.dev">your viewer</a>.</p>
+<p class="lead">The new <a href="{{root}}simulator/">simulator</a> beside <a href="https://awa-twin-old.funplannrweb.workers.dev">your viewer</a>. How each piece is made: <a href="{{root}}changes/">what changed</a>.</p>
 <article id="b-stored">
 <details><summary><h3>The twin runs ahead of time, and the page shows the stored runs.</h3></summary>
 <div class="more"><h4>Before</h4><p>The viewer runs the twin on a server for every step. That needs Python, RF-Track and the data.</p><h4>Now</h4><p>875 combinations of four settings were run once with your <code>Twin</code>, at 2000 macroparticles. The page is plain files and opens on a phone.</p><h4>Why</h4><p>Anyone with the link can use it, and nothing has to be kept running.</p><h4>The price</h4><p>Only settings that were run can be shown. The controls stop at those; nothing in between is made up.</p></div></details>
@@ -180,10 +180,10 @@
 <h2 id="take-over-h">How to take it over</h2>
 <p class="lead">If you want it, it is yours.</p>
 <article id="k-branch">
-<details><summary><h3>Everything is on one branch, <code>web-demo</code>, which starts from your main.</h3></summary>
-<div class="more"><p><a href="https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo">See the branch</a>. It adds the directory <code>awa_twin_apps/web_demo/</code> with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.</p><h4>Get it</h4><pre><code>git fetch https://github.com/personallyvnguyen/awa-twin-apps.git web-demo
-git switch -c web-demo FETCH_HEAD</code></pre><h4>Changes to your own programs</h4><p>The ideas above are not in this branch. If they become code, each gets a branch of its own from your main, so that you can take one without the others.</p></div></details>
-<a class="link" href="#k-branch" aria-label="Link to: Everything is on one branch, web-demo, which starts from your main.">Link</a>
+<details><summary><h3>Everything is on one branch, <code>website</code>, which starts from your main.</h3></summary>
+<div class="more"><p><a href="https://github.com/personallyvnguyen/awa-twin-apps/tree/website">See the branch</a>. It adds the directory <code>awa_twin_apps/web_demo/</code> with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.</p><h4>Get it</h4><pre><code>git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git switch -c website FETCH_HEAD</code></pre><h4>Changes to your own programs</h4><p>The ideas above are not in this branch. If they become code, each gets a branch of its own from your main, so that you can take one without the others.</p></div></details>
+<a class="link" href="#k-branch" aria-label="Link to: Everything is on one branch, website, which starts from your main.">Link</a>
 </article>
 <article id="k-run">
 <details><summary><h3>Two commands make the site again.</h3></summary>

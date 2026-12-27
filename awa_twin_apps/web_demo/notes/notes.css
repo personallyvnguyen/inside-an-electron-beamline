@@ -9,7 +9,7 @@ html { scroll-padding-top: 20px; }
 .parts li a[aria-current] { font-weight: 600; }
 .parts li span { color: var(--ink-2); }
 .parts button, .pick button { font-size: 17px; line-height: 24px; padding: 8px 14px; background: var(--raised); white-space: nowrap; }
-.parts button:hover, .pick button:hover { background: var(--hover); }
+.parts button:hover, .pick button:not([aria-pressed="true"]):hover { background: var(--hover); }
 .intro { grid-column: 2; } .intro p { max-width: 68ch; margin-bottom: 12px; }
 main { grid-column: 2; grid-row: 2; }
 h1 { font-size: 40px; line-height: 1.1; margin-bottom: 16px; }

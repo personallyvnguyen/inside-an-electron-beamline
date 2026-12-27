@@ -1,0 +1,20 @@
+/* What changed: the look of the notes (notes/notes.css), entries open, only the technique folded */
+.intro .pick { margin: 18px 0 0; }
+h2 { margin-bottom: 12px; }
+article { padding: 15px 0 20px; }
+article h3 { padding-right: 64px; }
+article p { max-width: 66ch; }
+.marks { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 2px 0 8px; font-size: 16px; color: var(--ink-2); }
+article summary { display: inline-block; margin: 8px 0 0; padding: 4px 0 4px 24px; font-weight: 600; }
+article summary::before { left: 2px; top: 13px; }
+article summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+article details p { padding: 2px 0 4px 24px; }
+article h4 { display: inline; margin: 0 14px 0 0; }
+.look { display: inline; line-height: 1.9; } .look a { margin-right: 14px; white-space: nowrap; }
+article details + h4 { display: inline-block; margin-top: 8px; }
+.wait { margin-top: 8px; color: var(--ink-2); }
+.pic { margin: 14px 0 4px; } .pic svg { display: block; width: 100%; max-width: 380px; height: auto; font-family: inherit; }
+.pic table { max-width: 520px; } .pic td, .pic thead th:not(:first-child) { text-align: right; } .pic th, .pic td { padding-block: 5px; }
+#take h4 { display: block; margin-top: 16px; }
+#none { margin-top: 44px; max-width: 66ch; }
+@media (max-width: 560px) { article summary { margin-right: 0; } }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>What changed, for developers</title>
+<meta name="description" content="What the website adds to awa-twin-apps, how it is done, and how to take only a part.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="{{root}}notes/notes.css">
+<link rel="stylesheet" href="changes.css">
+</head>
+<body>
+{{header}}
+<div class="page">
+<div class="intro"><h1>What changed</h1>
+<p>What this website adds to <a href="https://github.com/radiasoft/awa-twin-apps">awa-twin-apps</a> and how it is done, newest first within each part. All of it was made on 26 December 2026. Unofficial, made from outside.</p>
+<div class="pick" role="group" aria-label="Show"><button type="button" data-mark="" aria-pressed="true">All 14</button><button type="button" data-mark="site" aria-pressed="false">Website only 6</button><button type="button" data-mark="use" aria-pressed="false">Usable without the website 7</button><button type="button" data-mark="yours" aria-pressed="false">Change to your code 0</button><button type="button" data-mark="soon" aria-pressed="false">Coming 3</button></div></div>
+<nav class="parts" aria-label="Parts of this page"><ol><li><a href="#tracker">The tracker in the browser</a> <span>2</span></li><li><a href="#data">Data and speed</a> <span>4</span></li><li><a href="#simulator">Simulator page</a> <span>5</span></li><li><a href="#front">Front page</a> <span>1</span></li><li><a href="#viewer">Original viewer</a> <span>1</span></li><li><a href="#notes">Notes</a> <span>1</span></li><li><a href="#take">Take only this</a></li></ol></nav>
+<main>
+<p id="none" hidden>Nothing yet. No file of your programs is changed. When there is one, it gets a branch of its own from your main.</p>
+<section id="tracker" aria-labelledby="tracker-h">
+<h2 id="tracker-h">The tracker in the browser</h2>
+<article id="own-tracker" data-marks="soon use">
+<h3>A full run in 0.7 seconds on one thread: half of the settings within about 1 percent of RF-Track, 95 of 100 within about 4.</h3><a class="link" href="#own-tracker" aria-label="Link to: A full run in 0.7 seconds on one thread: half of the settings within about 1 percent of RF-Track, 95 of 100 within about 4.">Link</a>
+<p class="marks"><span>Coming</span><span>Usable without the website</span></p>
+<p>Settings between the stored ones could then be computed on the spot. RF-Track took 60 to 72 seconds on four threads for the same line.</p><div class="pic"><table><thead><tr><th scope='col'>Screen</th><th scope='col'>Median</th><th scope='col'>95 of 100 below</th><th scope='col'>Worst</th></tr></thead><tbody><tr><th scope='row'>YAG1</th><td>1.4 %</td><td>4.1 %</td><td>7.2 %</td></tr><tr><th scope='row'>YAG2</th><td>1.0 %</td><td>2.7 %</td><td>6.1 %</td></tr><tr><th scope='row'>YAG3</th><td>0.8 %</td><td>3.4 %</td><td>7.1 %</td></tr><tr><th scope='row'>YAG4</th><td>0.8 %</td><td>3.3 %</td><td>4.5 %</td></tr><tr><th scope='row'>YAG5</th><td>0.7 %</td><td>2.8 %</td><td>4.2 %</td></tr><tr><th scope='row'>YAG7</th><td>0.7 %</td><td>3.5 %</td><td>7.8 %</td></tr></tbody></table></div>
+<details><summary>How</summary><p>It is a small tracker of our own in Rust, meant to compile to WebAssembly for the page and to a native module for Python. RF-Track's source is not public, so it was used only as a program to compare with. Space charge is solved on a grid that moves with the bunch. The table is the error in rms size over all 875 stored settings, with nothing fitted to RF-Track. The largest errors are at spots of 0.13 to 0.56 mm.</p></details><p class="wait">Not on the site yet, and its code is not public yet.</p>
+</article>
+<article id="emission-time" data-marks="soon">
+<h3>A gun phase wrong by 1.65 degrees was found by comparing a whole phase scan.</h3><a class="link" href="#emission-time" aria-label="Link to: A gun phase wrong by 1.65 degrees was found by comparing a whole phase scan.">Link</a>
+<p class="marks"><span>Coming</span></p>
+<p>One matching number proves little; a curve shows what is wrong.</p>
+<details><summary>How</summary><p>The first version started the emission at time zero, where RF-Track centres it on zero. At one setting the two still agreed to 1.3 percent. A scan over the gun phase showed the shift; a test now guards it.</p></details><p class="wait">Not on the site yet, and its code is not public yet.</p>
+</article>
+</section>
+<section id="data" aria-labelledby="data-h">
+<h2 id="data-h">Data and speed</h2>
+<article id="particles-6d" data-marks="soon use">
+<h3>Angles, time and energy of every kept particle, not only its position.</h3><a class="link" href="#particles-6d" aria-label="Link to: Angles, time and energy of every kept particle, not only its position.">Link</a>
+<p class="marks"><span>Coming</span><span>Usable without the website</span></p>
+<p>With these the page can show emittance, bunch length and phase space.</p>
+<details><summary>How</summary><p>The next set of runs tracks 6,000 macroparticles and keeps 2,000. Neighbouring settings are stored as differences and packed with gzip. A third axis, the gun phase, makes it 105 runs of zone 1 instead of 35.</p></details><p class="wait">Not on the site yet, and its code is not public yet.</p>
+</article>
+<article id="stored-runs" data-marks="use">
+<h3>875 settings from 35 full runs: about an hour of computing.</h3><a class="link" href="#stored-runs" aria-label="Link to: 875 settings from 35 full runs: about an hour of computing.">Link</a>
+<p class="marks"><span>Usable without the website</span></p>
+<p>Tracking each of the 875 from the cathode would take roughly 15 times as long.</p>
+<details><summary>How</summary><p>The grid is split where the machine is. Seven SolM currents times five charges need zone 1, about a minute each. The 25 combinations of DQ4 and DT8 come after it and reuse its beam, a fraction of a second each. A finished run leaves a small file, so an interrupted grid carries on.</p></details><h4>Look</h4><p class="look"><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/runs.py#L233-L283">_run() in runs.py</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/89a99b0">commit 89a99b0</a> <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py#L282-L287">the original: Twin</a></p>
+</article>
+<article id="small-files" data-marks="use">
+<h3>Turning DQ4 loads 18 kB, a new charge 53 kB.</h3><a class="link" href="#small-files" aria-label="Link to: Turning DQ4 loads 18 kB, a new charge 53 kB.">Link</a>
+<p class="marks"><span>Usable without the website</span></p>
+<p>int16 is half the size of float32, and its steps are far finer than a camera's pixel.</p><div class="pic"><svg viewBox="0 0 350 96" role="img" aria-label="A file: 3.2 kB of curves along the line, then x and y at each of four screens, 8 kB each"><g stroke="currentColor" stroke-width="2"><rect x="2" y="30" width="32" height="34" fill="currentColor" fill-opacity=".45"/><g fill="currentColor" fill-opacity=".14"><rect x="34" y="30" width="78" height="34"/><rect x="112" y="30" width="78" height="34"/><rect x="190" y="30" width="78" height="34"/><rect x="268" y="30" width="78" height="34"/></g></g><g fill="currentColor" font-size="16"><text x="2" y="20">curves, 3.2 kB</text><text x="2" y="88">35.2 kB in all</text><text x="54" y="53">YAG1</text><text x="132" y="53">YAG2</text><text x="210" y="53">YAG3</text><text x="288" y="53">YAG4</text><text x="190" y="88">x and y, 8 kB each</text></g></svg></div>
+<details><summary>How</summary><p>A file starts with the beam's curves along the line as float32, then holds x and y of 2,000 macroparticles at each screen as int16, in steps of 0.002 mm. The browser reads it into typed arrays without parsing. Each file is fetched once and kept.</p></details><h4>Look</h4><p class="look"><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/runs.py#L104-L117">pack() in runs.py</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/shared/runs.js#L65-L81">runs.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/89a99b0">commit 89a99b0</a></p>
+</article>
+<article id="no-library" data-marks="site">
+<h3>4.5 MB of plotting library became none.</h3><a class="link" href="#no-library" aria-label="Link to: 4.5 MB of plotting library became none.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>On a phone the library alone would weigh more than everything else on the page.</p>
+<details><summary>How</summary><p>The curves are short SVG strings and the pictures are canvas. The original viewer draws with Plotly, which is worth its size there: it brings zoom and values at the pointer for any plot.</p></details><h4>Look</h4><p class="look"><a href="{{root}}simulator/">simulator</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/app.js#L475-L489">drawCurves() in app.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/218d638">commit 218d638</a> <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin_viewer/static/app.js#L174-L265">the original: its plots</a></p>
+</article>
+</section>
+<section id="simulator" aria-labelledby="simulator-h">
+<h2 id="simulator-h">Simulator page</h2>
+<article id="fixed-readout" data-marks="site">
+<h3>Values are read in a fixed place, and nothing covers the beam.</h3><a class="link" href="#fixed-readout" aria-label="Link to: Values are read in a fixed place, and nothing covers the beam.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>A box that follows the pointer hides just what one is looking at.</p>
+<details><summary>How</summary><p>One cursor belongs to graph, machine and beam together, because they share one axis in metres. The numbers stand in columns that do not move. Pointing at a control's curve shows that setting's beam as an ellipse on the picture before it is chosen.</p></details><h4>Look</h4><p class="look"><a href="{{root}}simulator/">simulator</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/app.js#L621-L627">writeReadout() in app.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/app.js#L490-L495">aim() in app.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/0097f3b">commit 0097f3b</a></p>
+</article>
+<article id="light-dark" data-marks="site">
+<h3>Light and dark, following the visitor's system or their choice.</h3><a class="link" href="#light-dark" aria-label="Link to: Light and dark, following the visitor's system or their choice.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>A control room is dark and an office is not.</p>
+<details><summary>How</summary><p>Every colour is a CSS variable with two values. A small script in the head sets the mode before the first paint, so nothing flashes, and sends an event to the canvases, which read the same variables. The choice is kept in the browser and in the address.</p></details><h4>Look</h4><p class="look"><a href="{{root}}simulator/?mode=light">light</a> <a href="{{root}}simulator/?mode=dark">dark</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/shared/theme.js#L6-L36">theme.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/shared/site.css#L15-L21">site.css</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/0097f3b">commit 0097f3b</a></p>
+</article>
+<article id="one-screen" data-marks="site">
+<h3>A page 2,970 px long became one screen of 900.</h3><a class="link" href="#one-screen" aria-label="Link to: A page 2,970 px long became one screen of 900.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>A control and its effect belong in one look.</p><div class="pic"><svg viewBox="0 0 350 190" role="img" aria-label="Page heights to scale: before 2,970 px, now 900 px, in a window of 900 px"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="80" height="172"/><rect x="190" y="8" width="80" height="54"/></g><rect x="2" y="8" width="80" height="54" fill="currentColor" opacity=".22"/><rect x="190" y="8" width="80" height="54" fill="currentColor" opacity=".22"/><g fill="currentColor" font-size="16"><text x="90" y="40">seen at once</text><text x="90" y="100">2,970 px</text><text x="90" y="120">before</text><text x="278" y="32">900 px</text><text x="278" y="52">now</text></g></svg></div>
+<details><summary>How</summary><p>Machine, curves and screens share the distance from the cathode as their axis, so three pictures became one. Each control stands under the curve of what it does. The tables moved to one sheet with a search. Measured in a window of 1440 by 900.</p></details><h4>Look</h4><p class="look"><a href="{{root}}simulator/">simulator</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/app.js#L339-L359">lay() in app.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/218d638">commit 218d638</a></p>
+</article>
+<article id="light" data-marks="use">
+<h3>Each macroparticle is a point of light, and light adds up.</h3><a class="link" href="#light" aria-label="Link to: Each macroparticle is a point of light, and light adds up.">Link</a>
+<p class="marks"><span>Usable without the website</span></p>
+<p>This is how a screen looks to a camera, and it shows shape better than equal dots.</p>
+<details><summary>How</summary><p>The points are drawn with WebGL 2 into a half-float texture with additive blending. A second pass turns the sum into colour, with a curve that keeps a dense core from burning out and lets a single particle show. Where WebGL 2 is missing, a simpler 2D drawing takes over. The class needs no other file.</p></details><h4>Look</h4><p class="look"><a href="{{root}}simulator/?SolM_current=460">a small spot</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/light.js#L64-L109">light.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/light.js#L67-L85">light.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/218d638">commit 218d638</a></p>
+</article>
+<article id="false-ring" data-marks="use">
+<h3>A ring in the beam that was not real is gone.</h3><a class="link" href="#false-ring" aria-label="Link to: A ring in the beam that was not real is gone.">Link</a>
+<p class="marks"><span>Usable without the website</span></p>
+<p>Worth knowing for anyone who thins the twin's bunches.</p>
+<details><summary>How</summary><p>To draw fewer particles, the page first took every fourth. RF-Track's generator places them in a quasi-random order, and every fourth of such a sequence is not a fair sample. Now it takes the first ones.</p></details><h4>Look</h4><p class="look"><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/new/app.js#L239-L240">app.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/218d638">commit 218d638</a></p>
+</article>
+</section>
+<section id="front" aria-labelledby="front-h">
+<h2 id="front-h">Front page</h2>
+<article id="front-page" data-marks="site">
+<h3>A front page with small experiments, and real runs where it matters.</h3><a class="link" href="#front-page" aria-label="Link to: A front page with small experiments, and real runs where it matters.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>Most visitors have never heard of a beamline.</p>
+<details><summary>How</summary><p>Each experiment is a canvas that runs only while it is in view and stops demonstrating when it is touched. Beams on a screen come from the stored runs; what is a sketch is called a sketch. Visitors who ask for less motion get still pictures, and the text reads without JavaScript.</p></details><h4>Look</h4><p class="look"><a href="{{root}}">front page</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/home/home.js#L14-L34">home.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/d956096">commit d956096</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/675bbb4">commit 675bbb4</a></p>
+</article>
+</section>
+<section id="viewer" aria-labelledby="viewer-h">
+<h2 id="viewer-h">Original viewer</h2>
+<article id="viewer-static" data-marks="use">
+<h3>Your viewer works without its server, its script and style unchanged.</h3><a class="link" href="#viewer-static" aria-label="Link to: Your viewer works without its server, its script and style unchanged.">Link</a>
+<p class="marks"><span>Usable without the website</span></p>
+<p>It keeps following your version instead of becoming a copy of it.</p>
+<details><summary>How</summary><p>The page asks for /api/ as always. A small script answers those requests in the browser, in the server's own form, from the stored runs. A value that was not run is refused with a sentence, never estimated. The export stops with an error if your page changes where it adds something.</p></details><h4>Look</h4><p class="look"><a href="https://awa-twin-old.funplannrweb.workers.dev">the viewer online</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/old/adapter.js#L8-L20">adapter.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/export.py#L121-L132">_old_page() in export.py</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/89a99b0">commit 89a99b0</a> <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin_viewer/server.py#L104-L135">the original: the server's answers</a></p>
+</article>
+</section>
+<section id="notes" aria-labelledby="notes-h">
+<h2 id="notes-h">Notes</h2>
+<article id="notes-page" data-marks="site">
+<h3>Questions, reasons and ideas for the team, each with an address of its own.</h3><a class="link" href="#notes-page" aria-label="Link to: Questions, reasons and ideas for the team, each with an address of its own.">Link</a>
+<p class="marks"><span>Website only</span></p>
+<p>So that one can send exactly the entry that matters.</p>
+<details><summary>How</summary><p>Every entry says its point in one line and opens for the rest. An address with an entry's name opens that entry. The page and the text file in the repository come from one source.</p></details><h4>Look</h4><p class="look"><a href="{{root}}notes/">notes</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/3a659d794719b165848210f90115714fea12430c/awa_twin_apps/web_demo/notes/notes.js#L6-L12">openNamed() in notes.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/commit/a363d38">commit a363d38</a></p>
+</article>
+</section>
+<section id="take" aria-labelledby="take-h"><h2 id="take-h">Take only this</h2>
+<p class="lead">In a clone of your repository.</p>
+<h4>The whole website</h4><pre><code>git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git switch -c website FETCH_HEAD</code></pre><h4>Only the stored runs of the twin</h4><pre><code>git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git checkout FETCH_HEAD -- awa_twin_apps/web_demo/__init__.py awa_twin_apps/web_demo/runs.py
+python -m awa_twin_apps.web_demo.runs RUNS</code></pre><h4>Only the drawing with light</h4><pre><code>git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git checkout FETCH_HEAD -- awa_twin_apps/web_demo/new/light.js</code></pre>
+</section>
+</main>
+</div>
+{{footer}}
+<script src="changes.js"></script>
+</body>
+</html>

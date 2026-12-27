@@ -39,6 +39,8 @@ PAGES = {
     "learn": ("learn", "Learn"),
     "how-it-works": ("how", "How it works"),
     "notes": ("notes", "Notes for the team"),
+    # linked from the foot only
+    "changes": ("changes", None),
 }
 # At the first address, while it has no page of its own: on to the simulator, with the settings in the address
 _FORWARD = """<!doctype html>
