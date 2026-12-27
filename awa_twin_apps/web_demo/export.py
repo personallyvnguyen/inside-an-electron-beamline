@@ -115,8 +115,8 @@ READING = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("research", "notes", "changes", "continue", "argonne", "results", "better-machine")
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
+DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine")
+WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
 # The page of words: terms.json's groups, in this order
