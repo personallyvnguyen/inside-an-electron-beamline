@@ -1,5 +1,6 @@
 // The door "Compare": the spots of several settings at the last screen, beside each other at one scale; the visitor's own
-// come first, and each electron gun at the same setting. A press takes a setting into the machine. More of it, in 3D and along the line, is one link further.
+// come first, and each electron gun at the same setting. A press shows one large; from there it goes into the machine. More of it, in
+// 3D and along the line, is one link further.
 import { Eye } from "../eye.js";
 
 const KEPT = "flight-kept";
@@ -25,8 +26,9 @@ export class CompareDoor {
       const fly = make("a", { className: "btn", textContent: "Fly them side by side in 3D", href: `../simulator-before/?compare=${id}&full=1` });
       return [id, make("section", {}, make("h3", { textContent: `${name}, with the gun of today` }), this._tiles(list), fly)];
     }));
+    this._largeView();
     if (this.guns) this.sets.guns = this.guns;
-    box.append(make("p", { className: "door-says", textContent: "The spot at the last screen, each group at one scale. Press one to set the machine like that." }), keep, this.mine, ...(this.guns ? [this.guns] : []),
+    box.append(this.large, make("p", { className: "door-says", textContent: "The spot at the last screen, each group at one scale. Press one to see it large." }), keep, this.mine, ...(this.guns ? [this.guns] : []),
       ...Object.values(this.sets).filter((s) => s !== this.guns), make("nav", { className: "door-more" }, this.more));
   }
   // The same setting with each gun, and each gun at its own start; every one computed here by Pocketbeam, else a difference
@@ -37,8 +39,8 @@ export class CompareDoor {
     const all = machine.guns.length === 2 ? "The two guns" : "The guns";
     const row = (start) => make("div", { className: "tiles pair" }, ...machine.guns.map((gun) => {
       const canvas = make("canvas"), size = make("span"), b = make("button", { type: "button", className: "tile twin" }, canvas, make("b", { textContent: gun.name }), size);
-      b.addEventListener("click", () => machine.setGun(gun.id, start ? {} : Setting.state()));
-      return Object.assign(b, { gun, start, canvasOf: canvas, sizeOf: size });
+      b.addEventListener("click", () => this._open(b));
+      return Object.assign(b, { gun, start, name: `${gun.name}, at ${start ? "its own start setting" : "the setting you have now"}`, use: () => machine.setGun(gun.id, start ? {} : Setting.state()), canvasOf: canvas, sizeOf: size });
     }));
     const note = (text) => make("p", { className: "door-source", textContent: text });
     return make("section", {}, make("h3", { textContent: `${all}, each at its own start setting` }), row(true), make("h3", { textContent: `${all}, at the setting you have now` }), row(false),
@@ -66,6 +68,7 @@ export class CompareDoor {
           }
           const at = this.ran.get(key), n = at?.numbers;
           t.shown = key;
+          t.seen = n?.rms_x_mm ? { at, n, half: 20 } : null;
           new Eye(t.canvasOf).draw(n?.rms_x_mm ? at : null, { half: 20, marks: false });
           t.sizeOf.textContent = n?.rms_x_mm ? `${size(n)} mm, ${n.energy_mev.toFixed(1)} MeV, ${Math.round(n.charge_pc)} pC` : "almost no electron arrives";
           if (this.want || this.box.hidden) break;
@@ -73,6 +76,36 @@ export class CompareDoor {
         if (this.box.hidden) break;
       }
     } finally { this.twinning = false; }
+  }
+  // One of them over the whole width of the panel, in place of the row
+  _largeView() {
+    const back = make("button", { type: "button", className: "btn", textContent: "Back to all" }), use = make("button", { type: "button", className: "btn main", textContent: "Set the machine like this" });
+    this.large = make("section", { className: "tile-large", hidden: true }, make("h2"), make("canvas"), make("p"), make("div", { className: "door-presets" }, use, back));
+    back.addEventListener("click", () => this._close());
+    use.addEventListener("click", () => { this.opened.use(); this._close(); });
+  }
+  _open(tile) {
+    this.opened = tile;
+    this.from = this.box.parentElement.scrollTop;
+    this.box.classList.add("one-large");
+    this.large.hidden = false;
+    this.box.parentElement.scrollTop = 0;
+    this.large.querySelector("h2").textContent = tile.name;
+    this._drawLarge();
+  }
+  _close() {
+    this.box.classList.remove("one-large");
+    this.large.hidden = true;
+    this.box.parentElement.scrollTop = this.from;
+    this.opened.focus({ preventScroll: true });
+    this.opened = null;
+  }
+  _drawLarge() {
+    const { seen } = this.opened, says = this.large.querySelector("p"), canvas = this.large.querySelector("canvas"), f = (v) => v.toFixed(2);
+    canvas.hidden = !seen;
+    if (!seen) { says.textContent = "This one is not computed yet. Set the machine like this, and it will be."; return; }
+    new Eye(canvas).draw(seen.at, { half: seen.half });
+    says.textContent = `${f(seen.n.rms_x_mm)} mm wide and ${f(seen.n.rms_y_mm)} mm high (rms), with an emittance of ${f(seen.n.emit_x_um)} mm mrad and ${seen.n.energy_mev.toFixed(1)} MeV. The marks are millimetres from the middle.`;
   }
   _keep() {
     const gun = this.machine.gun, values = Object.fromEntries(this.machine.changed.map((k) => [k, this.machine.get(k)])), set = Object.entries(values).map(([k, v]) => `${Settings.list[k].label.replace(/ (current|power)$/, "")} ${Settings.value(k, v)}`).join(", ") || (gun.id === "today" ? "As it ran" : "Its start setting");
@@ -91,8 +124,8 @@ export class CompareDoor {
   _tiles(list) {
     return make("div", { className: "tiles" }, ...list.filter(([, , gun = "today"]) => this.machine.guns.some((g) => g.id === gun)).map(([name, values, gun = "today"]) => {
       const canvas = make("canvas"), size = make("span"), b = make("button", { type: "button", className: "tile" }, canvas, make("b", { textContent: name }), size);
-      b.addEventListener("click", () => this.machine.setGun(gun, values));
-      Object.assign(b, { values, gun: this.machine.guns.find((g) => g.id === gun), canvasOf: canvas, sizeOf: size });
+      b.addEventListener("click", () => this._open(b));
+      Object.assign(b, { values, gun: this.machine.guns.find((g) => g.id === gun), name, use: () => this.machine.setGun(gun, values), canvasOf: canvas, sizeOf: size });
       return b;
     }));
   }
@@ -111,6 +144,7 @@ export class CompareDoor {
       if (turn !== this.turn) return;
       if (!beam) { t.sizeOf.textContent = "press to compute"; continue; }
       const at = beam.at(data.end), n = beam.numbers(data.end);
+      t.seen = { at, n, half: 14 };
       new Eye(t.canvasOf).draw(at, { half: 14, marks: false });
       t.sizeOf.textContent = `${size(n)} mm`;
       t.done = beams.known(values);
