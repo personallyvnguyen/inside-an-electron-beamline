@@ -4,45 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>The real room, rebuilt in 3D after a photograph</title>
-<meta name="description" content="From the electron gun to the first screen of the Argonne Wakefield Accelerator, reconstructed in 3D after photographs of 2012 and 2013.">
+<title>The real room, rebuilt in 3D after photographs</title>
+<meta name="description" content="The whole beamline of the Argonne Wakefield Accelerator, 17.8 metres in its bunker, rebuilt in 3D after photographs of 2012 to 2017.">
 <script src="{{root}}theme.js"></script>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="style.css">
+{{run}}
 </head>
 <body>
 {{header}}
 <main id="real">
-  <h1>The real room: the first three metres</h1>
-  <p class="say">This is a reconstruction after photographs, not a photograph. Drag to look round it; the wheel or two fingers bring you nearer.</p>
+  <h1 class="unseen">The real room, rebuilt in 3D after photographs</h1>
   <div id="stage">
-    <img id="still" src="data/still.jpg" width="1549" height="1155" alt="The beamline in its bunker: two steel crosses with round windows, a bright blue magnet, a tank under an aluminium sheet, and two turquoise magnets at the far end, all on an aluminium table">
-    <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in 3D. Arrow keys turn it, plus and minus go nearer and away, 0 goes back to the photographer's place"></canvas>
-    <div id="other" hidden><img alt=""></div>
-    <input id="split" type="range" min="0" max="1000" value="0" aria-label="How much of the other picture is shown" hidden>
-    <span id="left" class="tag" hidden></span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
+    <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in its bunker, in 3D. Arrow keys turn it, with Shift they move it, plus and minus go nearer and away"></canvas>
+    <img id="still" src="data/still.jpg" alt="The beamline in its bunker: steel pipe with round windows, a bright blue magnet, a tank under an aluminium sheet and turquoise magnets at the far end, on an aluminium table">
+    <div id="photo" hidden><img alt="The same place on a photograph of 2012"></div>
+    <input id="split" type="range" min="0" max="1000" value="500" aria-label="How much of the photograph is shown" hidden>
+    <span id="left" class="tag" hidden>Photograph, 2012</span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
+    <p id="state" role="status"></p>
+    <section id="more" hidden aria-label="Details">
+      <button type="button" id="less" aria-label="Close the details">Close</button>
+      <div id="part"><h2>Press a part of the machine</h2><p>Its name appears here, and its cables can be followed to their supply.</p></div>
+      <div class="set">
+        <button type="button" id="follow" aria-pressed="false" hidden>Follow its cables</button>
+        <button type="button" id="wiring" aria-pressed="false">Show only the cables</button>
+        <label>Detail <select id="size"><option value="auto">chosen for this device</option><option value="full">full, up to 21 MB</option><option value="light">light, about 4 MB</option></select></label>
+      </div>
+      <h2>What is seen on photographs, and what is ours</h2>
+      <p>This is a reconstruction, not a photograph. The places and lengths of the parts are the machine's own.</p>
+      <p><b>After photographs of 2012 to 2017:</b> the gun's turquoise coils, the copper tanks under their sheets, the blue coils, the steel crosses with windows, the valves, the ring-shaped four-pole magnets, the table, the bunker, the waveguides, and that cables hang from trays.</p>
+      <p><b>Inferred, on no photograph:</b> the steering magnets, the housing of the coil behind the gun, the windings and the thickness of all walls, what stands between 14.5 and 16 metres and under the table, the cabinets in the aisle, and the way of every single cable. The shape of the tanks' cells is the published one.</p>
+      <p>The bunch is a stored simulation run. It is drawn 4 times wider and 30 times longer than it is; in reality it cannot be seen.</p>
+      <p>Photograph: Figure 1 of <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">M. E. Conde and others, LINAC 2012</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cut to its edges. Surfaces: <a href="https://ambientcg.com/">ambientCG</a> and <a href="https://polyhaven.com/">Poly Haven</a>, CC0.</p>
+    </section>
   </div>
-  <div id="beam">
-    <button type="button" id="inside" aria-pressed="false">Look inside at the beam</button>
-    <button type="button" id="fly" hidden>Let the bunch fly to the screen</button>
-    <label id="along" hidden>Place of the bunch <input id="z" type="range" min="0" max="2990" value="1900"></label>
-    <output id="nums" hidden></output>
+  <div id="bar">
+    <button type="button" id="play">Stop the bunch</button>
+    <label id="opener"><span>Closed</span><input type="range" id="open" min="0" max="1" step="0.01" value="1" aria-label="The machine, from closed to cut open"><span>Cut open</span></label>
+    <label id="where">Stand <select id="place"><option value="photo">where the photographer stood</option><option value="gun">at the electron gun</option><option value="tank">at a copper tank</option><option value="quads">at the four-pole magnets</option><option value="end">at the far end</option><option value="ride">beside the flying bunch</option></select></label>
+    <button type="button" id="compare" aria-pressed="false">Compare with the photograph</button>
+    <button type="button" id="details" aria-expanded="false" aria-controls="more">Details</button>
   </div>
-  <div id="ways">
-    <button type="button" data-with="photo" aria-pressed="false">Compare with the photograph of 2012</button>
-    <button type="button" data-with="old" aria-pressed="false">Compare with the 3D view until now</button>
-    <button type="button" id="home">Go back to the photographer's place</button>
-    <label>Detail <select id="size"><option value="auto">chosen for this device</option><option value="4096">full</option><option value="2048">light</option><option value="0">still picture</option></select></label>
-  </div>
-  <p id="state" role="status"></p>
-  <section>
-    <h2>What is measured and what is ours</h2>
-    <p>Where each part stands along the beam comes from the machine's own list of positions. Shapes, colours and the room follow the photographs. No photograph shows the housing of the magnet SolM, the two small steering magnets DT1 and DT2, or what lies under the table: those are ours.</p>
-    <p>The bunch is a stored simulation run at the start setting, 2,000 of its particles. It is drawn 2 times wider and 30 times longer than it is, and it lights the metal only in this drawing: a real bunch cannot be seen from outside.</p>
-    <p>The photograph is Figure 1 of <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">M. E. Conde and others, LINAC 2012, MOPLB11</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cut to its edges. Surface scans: <a href="https://ambientcg.com/">ambientCG</a> and <a href="https://polyhaven.com/">Poly Haven</a>, CC0.</p>
-  </section>
 </main>
 {{footer}}
+<noscript><p>The 3D room needs JavaScript.</p></noscript>
+<script src="{{root}}runs.js"></script>
 <script type="module" src="page.js"></script>
 </body>
 </html>

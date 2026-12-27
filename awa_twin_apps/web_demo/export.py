@@ -186,6 +186,7 @@ DATED = (
     "report",
 )
 WHOLE = (
+    "room",
     "ride",
     "laboratory",
     "story",
