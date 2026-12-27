@@ -194,28 +194,29 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
     if (k.more) { const a = make("a", { href: `${root}parts/#${k.more}`, textContent: "More about it" }); row.append(a); }
     const all = same(t); if (all.length > 1) { const i = all.indexOf(t), step = (d, text) => make("button", { type: "button", textContent: text, onclick: () => { press(all[(i + d + all.length) % all.length]); [...card.querySelectorAll("button")].find((b) => b.textContent === text)?.focus({ preventScroll: true }); } }); row.append(make("span", { className: "step" }, step(-1, "Before"), ` ${i + 1} of ${all.length} `, step(1, "Next"))); }
     row.append(make("button", { type: "button", textContent: "Close", onclick: () => { close(); scene.canvas.focus({ preventScroll: true }); } })); text.append(row);
-    const photo = k.pic.endsWith(".jpg"), pic = k.pic ? [make("img", { src: `${root}parts/pictures/${k.pic}${photo ? "" : ".webp"}`, alt: photo ? "A photograph that shows it, mirrored" : "Our model of it", className: photo ? "photo" : "" })] : [];
+    // its picture out of this room (make/pictures.mjs)
+    const pic = [make("img", { src: new URL(`./pictures/${t.id}.webp`, HERE).href, alt: `${k.name} in our 3D room`, width: 400, height: 300, onerror() { this.remove(); } })];
     card.replaceChildren(...pic, text); card.hidden = false; seen = ""; onopen(t.element || null); for (const f of heard) f(t); scene.dirty = true;
   }
   function close() { chosen?.b?.setAttribute("aria-pressed", "false"); chosen = null; card.hidden = true; shine(null); seen = ""; scene.dirty = true; onopen(null); for (const f of heard) f(null); }
   // The view of a thing: from where one stands now, or from another side where something stands before it. Each of these views is drawn
   // small and one looks how much of the thing is in it
-  async function view(t) {
+  async function view(t, only = null) {
     const [x, y, z] = t.element ? [t.at[0], 0.02, 0] : t.at, big = t.element ? Math.max(0.45, t.element.width_m) : t.k.size, to = [eye.x - x, eye.y - y, eye.z - z], long = Math.hypot(...to) || 1, back = t.k.back;
     const from = (turn, el) => { const out = Math.abs(Math.cos(turn * RAD) * Math.cos(el * RAD)), d = Math.max(clamp(big * 1.7 + 0.5, 0.8, 2.1), back ? 2.3 : z > 0.2 ? (z + 0.62) / out : 0); return { x, y, z, az: 180 - turn, el, d, fov: clamp(2 * Math.atan((big * 0.8 + 0.22) / d) / RAD, 24, 46) }; };
     const off = clamp(((Math.atan2(to[0], to[2]) / RAD - (back ? 0 : 180)) % 360 + 540) % 360 - 180, -50, 50), up = clamp(Math.asin(to[1] / long) / RAD, -25, 38), straight = back ? 0 : 180, tries = [[straight + off, back ? 14 : up]];
     for (const a of back ? [0, -30, 30] : [0, -28, 28, -50, 50]) for (const e of back ? [14, 4] : y < -0.3 ? [2, 24] : [9, 28]) tries.push([straight + a, e]);
-    const b = t.own ? reach(t) : null, buffer = new Uint8Array(160 * 100 * 4); let best = null, most = -1;
+    const b = only || (t.own ? reach(t) : null), buffer = new Uint8Array(160 * 100 * 4); let best = null, most = -1;
     for (const [i, [turn, el]] of tries.entries()) {
       const v = from(turn, el), keep = [scene.view, scene.turned, scene.shift]; Object.assign(scene, { view: { ...scene.view, ...v }, turned: { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }, shift: 0 }); scene._place(); const q = draw(small); [scene.view, scene.turned, scene.shift] = keep; scene._place();
-      await scene.renderer.readRenderTargetPixelsAsync(small, 0, 0, 160, 100, buffer); let n = 0; for (let Y = 4; Y < 96; Y += 2) for (let X = 6; X < 154; X += 2) { const p = spot(q, buffer, X, Y); if (p && (b ? within(p, b) && (t.k.wire || belongs(p) === t) : belongs(p)?.id === t.id)) n++; }
-      const c = n * (i ? 1 : 1.35); if (c > most) { most = c; best = v; } if (!i && n > 260) break;
+      await scene.renderer.readRenderTargetPixelsAsync(small, 0, 0, 160, 100, buffer); let n = 0; for (let Y = 4; Y < 96; Y += 2) for (let X = 6; X < 154; X += 2) { const p = spot(q, buffer, X, Y); if (p && (b ? within(p, b) && (t.k.wire || belongs(p)?.id === t.id) : belongs(p)?.id === t.id)) n++; }
+      const c = n * (i ? 1 : 1.35); if (c > most) { most = c; best = v; } if (!i && n > 260 && !only) break;
     }
-    return best;
+    return [best, most];
   }
   let going = 0;
   async function press(t) {
-    const mine = ++going; if (t.k.inside && scene.opened < 0.95) cut(1); open(t); const to = await view(t).catch((e) => { console.error(e); return null; }); if (mine === going && to) { fly(to, t.element); shine(t); }
+    const mine = ++going; if (t.k.inside && scene.opened < 0.95) cut(1); open(t); const [to] = await view(t).catch((e) => { console.error(e); return []; }); if (mine === going && to) { fly(to, t.element); shine(t); }
   }
   const keys = (e) => { if (e.key !== "Escape") return; if (!tip.hidden) hint(null); else if (!card.hidden) close(); }; document.addEventListener("keydown", keys);
   scene.on("frame", watch);
@@ -223,9 +224,10 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
     get on() { return on; }, get now() { return mode; }, show(yes) { return api.mode(yes ? "all" : "off"); },
     mode(m) { mode = m; on = m === "all"; layer.hidden = !on; seen = ""; pointer = null; hint(null); if (!on) for (const t of things) { t.b?.remove(); t.was = t.is = false; t.off = null; } if (m === "off") close(); stale = true; scene.dirty = true; return api; },
     // for the list (inventory.js): the groups in their order, the thing of a kind that is nearest and in view, the light on one thing
-    groups: [...new Set(["Makes and speeds up the beam", "Steers and focuses it", "Watches it", ...Object.values(kinds).map((k) => k.group)])].map((g) => [g, Object.entries(kinds).filter(([, k]) => k.group === g).sort((a, b) => a[1].order - b[1].order).map(([id, k]) => { const all = same(things.find((t) => t.id === id)); return { id, name: k.name, expert: terms[k.term] && !k.name.toLowerCase().includes(terms[k.term].term.toLowerCase()) ? terms[k.term].term : "", say: k.say, things: all, count: all.length }; })]),
+    groups: [...new Set(["Makes and speeds up the beam", "Steers and focuses it", "Watches it", ...Object.values(kinds).map((k) => k.group)])].map((g) => [g, Object.entries(kinds).filter(([, k]) => k.group === g).sort((a, b) => a[1].order - b[1].order).map(([id, k]) => { const all = same(things.find((t) => t.id === id)); return { id, place: Object.keys(kinds).indexOf(id), name: k.name, expert: terms[k.term] && !k.name.toLowerCase().includes(terms[k.term].term.toLowerCase()) ? terms[k.term].term : "", say: k.say, things: all, count: all.length }; })]),
     nearest(id) { const l = things.filter((t) => t.id === id), p = scene.projects(l.map((t) => t.at)), cost = (t, i) => Math.hypot(t.at[0] - eye.x, t.at[1] - eye.y, t.at[2] - eye.z) + (chosen === t ? -99 : 0) + (t.hid ? 6 : 0) + (p[i] && p[i][0] > 0 && p[i][0] < scene.cssw && p[i][1] > 0 && p[i][1] < scene.cssh ? 0 : 20); return l.map((t, i) => [cost(t, i), t]).reduce((a, b) => (b[0] < a[0] ? b : a))[1]; },
-    point(t) { shine(t || chosen); }, get current() { return chosen; }, follow(f) { heard.add(f); return () => heard.delete(f); }, keep(yes) { kept = yes; stale = true; },
+    point(t) { shine(t || chosen); }, // for make/pictures.mjs
+    view, all: (id) => things.filter((t) => t.id === id), reach: (t) => (t.own ? reach(t) : null), get current() { return chosen; }, follow(f) { heard.add(f); return () => heard.delete(f); }, keep(yes) { kept = yes; stale = true; },
     touch(x, y) { const u = under(x, y); if (!u) { if (!card.hidden) close(); return false; } open(u.t); shine(u.t, u.p); return true; }, at: (x, y) => under(x, y)?.t.text || null,
     words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, redraw() { seen = ""; }, few(yes) { few = Boolean(yes); seen = ""; }, press: (id) => { const t = typeof id === "object" ? id : things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { mode = "off"; on = false; lit = null; light.lit.value = 0; layer.remove(); card.remove(); tip.remove(); far.dispose(); small.dispose(); document.removeEventListener("keydown", keys); scene.canvas.removeEventListener("pointermove", move); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
   return api;

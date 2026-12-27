@@ -49,3 +49,6 @@ the picture of the distances, so nothing is searched while the pointer moves. Th
 
 `inventory.js` is the list of the same things in groups, with a search field, in /room/, Show and Watch. It takes its words from `names.js`. Pointing at a
 line lights the thing, pressing it flies there; "Before" and "Next" in the card lead to the others of its kind.
+
+`pictures/` has a picture of each of them, out of this room: `small.webp` for the list (loaded when it opens), the others for the card. Made anew by
+`node make/pictures.mjs <OUT/new> pictures`; which side and which one of its kind is shown stands there.

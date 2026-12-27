@@ -6,6 +6,7 @@
 //   i.show(true); i.on; i.end()                            // `button`, an option, is marked while the list stands
 //
 // Pointing at a line, or reaching it by keyboard, lights the thing in the room; pressing it flies there. On a narrow window it is a sheet.
+const SHEET = new URL("./pictures/small.webp", import.meta.url).href, ACROSS = 8; // the small pictures, 8 in a row, in the order of names.json
 const OPEN = 3; // so many groups stand open: the important parts
 
 export function inventory(names, box, { space = () => {}, button = null } = {}) {
@@ -13,12 +14,13 @@ export function inventory(names, box, { space = () => {}, button = null } = {}) 
   const narrow = matchMedia("(max-width: 860px)"), list = make("aside", { className: "inventory", hidden: true }), find = make("input", { type: "search", placeholder: "Search, for example: L3", autocomplete: "off" }), shut = make("button", { type: "button", className: "shut", textContent: "Close" }), none = make("p", { className: "none", textContent: "Nothing here has that name.", hidden: true }), body = make("div", { className: "groups" });
   list.setAttribute("aria-label", "Inventory of the room"); find.setAttribute("aria-label", "Search the inventory"); none.setAttribute("role", "status");
   list.append(make("header", {}, make("h2", { textContent: "Inventory" }), shut, find), body, none);
+  const shots = [], shot = (i) => { const e = make("i", { className: "shot" }); e.setAttribute("aria-hidden", "true"); e.style.backgroundPosition = `${-64 * (i % ACROSS)}px ${-48 * Math.floor(i / ACROSS)}px`; shots.push(e); return e; };
   const lines = [], groups = names.groups.map(([title, kinds], i) => {
     const head = make("button", { type: "button", className: "group" }, make("span", { textContent: title }), make("i", { textContent: String(kinds.length) })), inside = make("div"), g = { head, inside, open: i < OPEN };
     head.setAttribute("aria-expanded", String(g.open)); inside.hidden = !g.open;
     head.addEventListener("click", () => { g.open = inside.hidden; draw(g, g.open); });
     for (const k of kinds) {
-      const many = k.count > 1, count = make("span", { className: "many", textContent: many ? `${k.count} of them` : "" }), b = make("button", { type: "button", className: "item" }, make("b", { textContent: k.name }), make("em", { textContent: k.expert }), count, make("span", { className: "say", textContent: k.say })), l = { k, b, g, count, one: null };
+      const many = k.count > 1, count = make("span", { className: "many", textContent: many ? `${k.count} of them` : "" }), b = make("button", { type: "button", className: "item" }, shot(k.place), make("b", { textContent: k.name }), make("em", { textContent: k.expert }), count, make("span", { className: "say", textContent: k.say })), l = { k, b, g, count, one: null };
       const text = [k.name, k.expert, k.say, title].join(" ").toLowerCase();
       l.fits = (w) => { l.one = null; if (!w || text.includes(w)) return true; l.one = k.things.find((t) => t.text.toLowerCase().split(" ").at(-1) === w) || k.things.find((t) => t.text.toLowerCase().includes(w)) || null; return Boolean(l.one); };
       const point = () => names.point(l.one || names.nearest(k.id)), leave = () => names.point(null);
@@ -49,7 +51,7 @@ export function inventory(names, box, { space = () => {}, button = null } = {}) 
   for (const n of ["wheel", "pointerdown"]) list.addEventListener(n, (e) => e.stopPropagation(), { passive: true });
   let on = false;
   const settle = () => space(on && !narrow.matches ? list.offsetWidth : 0);
-  function show(yes) { on = yes; (narrow.matches ? document.body : box).append(list); list.classList.toggle("sheet", narrow.matches); list.hidden = !on; button?.setAttribute("aria-pressed", String(on)); names.keep(on); if (!on) names.point(null); settle(); names.again(); if (on) { follow(names.current); if (!narrow.matches) find.focus({ preventScroll: true }); } }
+  function show(yes) { on = yes; if (on) for (const e of shots.splice(0)) e.style.backgroundImage = `url("${SHEET}")`; (narrow.matches ? document.body : box).append(list); list.classList.toggle("sheet", narrow.matches); list.hidden = !on; button?.setAttribute("aria-pressed", String(on)); names.keep(on); if (!on) names.point(null); settle(); names.again(); if (on) { follow(names.current); if (!narrow.matches) find.focus({ preventScroll: true }); } }
   const turned = () => { if (on) show(true); }; narrow.addEventListener("change", turned); const stop = names.follow(follow);
   return { get on() { return on; }, show, end() { on = false; stop(); narrow.removeEventListener("change", turned); list.remove(); space(0); } };
 }
