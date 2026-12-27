@@ -73,6 +73,9 @@ pub struct Options {
     /// the pipe's radius [mm], beyond which electrons are lost, their middle's place counted; 0: only the tracker's 60 mm and
     /// only by the size. A slice counts as a round Gaussian; what is lost is not cut out of its size
     pub pipe: f64,
+    /// end the run as soon as more than this part of the electrons is lost on the pipe before the fourth screen (what is lost
+    /// stays lost, so no setting that would keep them is given up); 1: never. Then every number behind is 0 and `kept` too
+    pub stop: f64,
     /// the first time step [mm/c] and its growth a mm/c in the gun
     pub first: f64,
     pub growth: f64,
@@ -80,7 +83,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { push: true, after_yag4: false, way: false, pipe: 0.0, first: 0.12, growth: 0.05 }
+        Options { push: true, after_yag4: false, way: false, pipe: 0.0, stop: 1.0, first: 0.12, growth: 0.05 }
     }
 }
 
@@ -504,7 +507,11 @@ impl<T: Num, const S: usize> Front<T, S> {
 
 /// One run at the settings `k` (`knobs`)
 pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
-    behind(k, o, front::<T, S>(k, o))
+    let f = front::<T, S>(k, o);
+    if o.stop < 1.0 && f.at[3].kept.v() == 0.0 {
+        return Answer { at: f.at, widest: f.widest, way: f.way };
+    }
+    behind(k, o, f)
 }
 
 /// From the cathode to the fourth screen: nine tenths of a run's time. Behind it only the magnets there matter
@@ -712,6 +719,7 @@ pub fn front<T: Num, const S: usize>(k: &[T], o: Options) -> Front<T, S> {
     let nothing = Beam { kept: zero, x: [zero; 2], size: [zero; 2], emittance: [zero; 2], tilt: [zero; 2], slice: [zero; 2], length: zero, energy: zero, spread: zero };
     let mut at = [nothing; 6];
     let steer = |i: usize, l: f64| line_kick(k, i, l);
+    let mut looked = 0;
     let mut moments = [[[zero; 3]; 2]; S];
     let mut mids = [[[zero; 2]; 2]; S];
     for s in &plan.steps {
@@ -744,6 +752,17 @@ pub fn front<T: Num, const S: usize>(k: &[T], o: Options) -> Front<T, S> {
             }
             let w = (w / k[CHARGE]).sqrt() * 0.5;
             widest[0] = widest[0].max(w);
+            looked += 1;
+            if o.stop < 1.0 && o.pipe > 0.0 && looked % 4 == 0 {
+                let (l, mut a) = (near.lost(), 0.0);
+                for j in 0..S {
+                    a += b.q[j].v() * l[j].v();
+                }
+                if a > o.stop * k[CHARGE].v() {
+                    let slope = [one; S];
+                    return Front { b, moments, mids: [[[T::of(1e3); 2]; 2]; S], slope, near, lost: [one; S], at: [nothing; 6], widest, way };
+                }
+            }
             for j in 0..S {
                 let r2 = b.radius2(j);
                 if o.pipe > 0.0 {
@@ -872,7 +891,7 @@ pub fn behind<T: Num, const S: usize>(k: &[T], o: Options, f: Front<T, S>) -> An
     let m = machine();
     let (zero, one) = (T::of(0.0), T::of(1.0));
     let steer = |i: usize, l: f64| line_kick(k, i, l);
-    let Front { mut b, mut moments, mut mids, slope, mut near, mut lost, mut at, mut widest, mut way } = f;
+    let Front { b, mut moments, mut mids, slope, mut near, mut lost, mut at, mut widest, mut way } = f;
     let end = m.screens[5].1 - m.zone2();
     let five = m.screens[4].1 - m.zone2();
     let pushed = o.push && o.after_yag4;

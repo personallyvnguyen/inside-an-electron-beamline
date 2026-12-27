@@ -1,4 +1,4 @@
-//! many test|count ranges=FILE [fronts=N] [first=N] [second=N] [threads=N] [seed=N] out=NAME
+//! many test|count|beams ranges=FILE [fronts=N] [first=N] [second=N] [threads=N] [seed=N] out=NAME
 //!
 //! `test`: the matrix product against the quick Pocketbeam's own way behind the fourth screen, and settings a second.
 //! `count`: for each beam at the fourth screen drawn evenly, first x second magnet settings; counts of the spot without the push,
@@ -58,6 +58,28 @@ fn main() {
     track::crests();
     front::<f64, S>(&knobs::START, o);
     let test = a[0] == "test";
+    if a[0] == "beams" {
+        // beams that keep their electrons, for a graphics card: the moments at the fourth screen, weighted, then each slice's slope
+        let (mut b, mut n, mut i) = (vec![], 0, 0u64);
+        while n < fronts {
+            let mut r = Rng((seed << 40) + (i << 12));
+            i += 1;
+            let mut k = knobs::START.to_vec();
+            for f in &free {
+                k[f.0] = f.1 + r.next() * (f.2 - f.1);
+            }
+            let f = front::<f64, S>(&k, o);
+            if f.at[3].kept >= 0.97 {
+                n += 1;
+                let mut v = vec![0f32; width(S)];
+                first(&f, &[], &[], 0.0, &mut v);
+                v.iter().map(|v| *v as f64).chain(f.slope).for_each(|x| b.extend(x.to_le_bytes()));
+            }
+        }
+        std::fs::write(get("out", "out/beams.f64"), b).unwrap();
+        println!("{n} beams of {i} drawn");
+        return;
+    }
     let next = AtomicUsize::new(0);
     let none = Out { fronts: 0, good: 0, settings: 0, plain: vec![0; BINS], full: vec![0; BINS * (BINS + 1)], seconds: [0.0; 4] };
     let clock = Instant::now();
@@ -101,22 +123,27 @@ fn main() {
                 }
                 c.seconds[1] += t.elapsed().as_secs_f64();
                 let mut picked = vec![];
+                // how many of each bin are still to come before the next one that is worked out in full
+                let every: [u32; BINS] = std::array::from_fn(|g| if test { 997 } else { EVERY[g / 10] });
+                let mut wait: [u32; BINS] = std::array::from_fn(|g| 1 + (r.next() * every[g] as f64) as u32);
+                let (lut, mut plain) = (LUT.get_or_init(lut), [0u32; BINS]);
                 let t = Instant::now();
                 // the bin from the number's own bits: a table over the exponent and 9 bits behind it
                 for i in 0..na {
                     for b in 0..nb / TOGETHER {
                         row(&fa[i * w..(i + 1) * w], &fb[b * w..(b + 1) * w], &mut r2);
                         for (j, v) in r2.iter().enumerate() {
-                            let g = LUT.get_or_init(lut)[(v.to_bits() >> 14).min(0x1ffff) as usize] as usize;
-                            c.plain[g] += 1;
-                            // one in so many of each bin is worked out in full
-                            let every = if test { 997 } else { EVERY[g / 10] };
-                            if c.plain[g] % every == 0 {
+                            let g = lut[(v.to_bits() >> 14) as usize & 0x1ffff] as usize;
+                            plain[g % BINS] += 1;
+                            wait[g % BINS] -= 1;
+                            if wait[g % BINS] == 0 {
+                                wait[g] = every[g];
                                 picked.push((i, b * TOGETHER + j, g, *v));
                             }
                         }
                     }
                 }
+                c.plain.iter_mut().zip(&plain).for_each(|(a, b)| *a += *b as u64);
                 c.settings += (na * nb) as u64;
                 c.seconds[2] += t.elapsed().as_secs_f64();
                 let t = Instant::now();
@@ -165,7 +192,7 @@ fn main() {
 }
 
 /// By tens of bins (half a factor of ten): how thinly those are drawn that are worked out in full
-const EVERY: [u64; 10] = [1, 1, 1, 1, 31, 1009, 100003, 1000003, 1000003, 1000003];
+const EVERY: [u32; 10] = [1, 1, 1, 1, 31, 1009, 100003, 1000003, 1000003, 1000003];
 static LUT: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
 /// The bin of a size from the first bits of its square
 fn lut() -> Vec<u8> {

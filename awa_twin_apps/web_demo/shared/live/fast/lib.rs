@@ -48,15 +48,16 @@ pub extern "C" fn fp_settings() -> *mut f64 {
     &raw mut SETTINGS as *mut f64
 }
 
-/// Runs the settings; `push` not 0: the electrons' push behind YAG4 as well. The answer: for each of the six screens the part
+/// Runs the settings; `push` not 0: the electrons' push behind YAG4 as well; `pipe` its radius [mm]
+/// beyond which electrons are lost, 0 for the tracker's wide one, and then `kept` says nothing of what is lost behind YAG4. The answer: for each of the six screens the part
 /// kept, size x, y [mm], emittance x, y [mm mrad], length [ps], energy [MeV], spread [keV]; then for `places` even places
 /// from the cathode to the last screen z [mm], size x, y, emittance x, y, energy
 #[no_mangle]
-pub extern "C" fn fp_run(places: usize, push: i32) -> *const f64 {
+pub extern "C" fn fp_run(places: usize, push: i32, pipe: f64) -> *const f64 {
     let n = places.min(PLACES);
     // one thread, and nothing else holds these
     let (k, out) = unsafe { (&*(&raw const SETTINGS), &mut *(&raw mut ANSWER)) };
-    let a = envelope::run::<f64, { envelope::SLICES }>(k, envelope::Options { way: n > 0, after_yag4: push != 0, ..Default::default() });
+    let a = envelope::run::<f64, { envelope::SLICES }>(k, envelope::Options { way: n > 0, after_yag4: push != 0, pipe, stop: if pipe > 0.0 && n == 0 { 0.5 } else { 1.0 }, ..Default::default() });
     for (o, b) in out.chunks_exact_mut(AT).zip(&a.at) {
         o.copy_from_slice(&[b.kept, b.size[0], b.size[1], b.emittance[0], b.emittance[1], b.length, b.energy, b.spread]);
     }
