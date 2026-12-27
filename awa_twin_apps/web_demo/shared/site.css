@@ -114,3 +114,14 @@ html { scroll-padding-top: 58px; }
 @media (min-width: 861px) {
   body > .head { padding-left: 28px; padding-right: 28px; }
 }
+
+/* every page and its bar use the whole window, however wide; only lines of text stop where they can still be read */
+html body { max-width: none; }
+html body > main,
+html body main > section,
+html body > section,
+html body main .lesson,
+html body main #read-a-beam,
+html body main #learn-more { max-width: none; }
+html body > main p,
+html body > main li { max-width: 80ch; }
