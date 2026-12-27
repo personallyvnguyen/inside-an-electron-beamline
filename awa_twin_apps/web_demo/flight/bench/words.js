@@ -27,7 +27,7 @@ export const GROUPS = [
 ];
 
 export const NAMES = {
-  pipe_front_mm: ["Pipe radius to YAG4", ""], pipe_back_mm: ["Pipe radius behind YAG4", ""],
+  pipe_front_mm: ["Pipe to YAG4", ""], pipe_back_mm: ["Pipe behind YAG4", ""],
   charge_pC: ["Bunch charge", ""], laser_sigma_mm: ["Laser spot size", "rms"], laser_length_ps: ["Laser pulse length", ""], laser_rise_ps: ["Laser pulse rise", ""],
   laser_x_mm: ["Laser off centre", "x"], laser_y_mm: ["Laser off centre", "y"], laser_scale_x: ["Laser spot stretch", "x"], laser_scale_y: ["Laser spot stretch", "y"],
   laser_thin: ["Laser spot thinned", ""], laser_thin_deg: ["Thinned towards", ""], work_function_eV: ["Cathode work function", ""],

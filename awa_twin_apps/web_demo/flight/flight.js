@@ -6,6 +6,7 @@ import { address, chosen, views } from "../views.js";
 import { Bar } from "./bar.js";
 import { Eye } from "./eye.js";
 import { Gauge, shown } from "./gauge.js";
+import { warnings } from "./warn.js";
 import { Machine } from "./machine.js";
 import { Show } from "./show.js";
 import { called, isOff, phaseAt, phaseOf, phases, sign, verdict } from "./phases.js";
@@ -218,7 +219,7 @@ function last() {
   end.draw(at, { half: scale.now, marks: false });
   // how sure it is: a quiet word, only while the run is not through
   const { how, error } = machine.about || {};
-  put($("sure"), how === "estimate" ? `estimate, within ${within(error)} %` : "");
+  put($("sure"), how === "estimate" ? `estimate, within ${within(error)} %` : warnings(machine).lost);
   put($("end-size"), `${size < 10 ? size.toFixed(1) : size.toFixed(0)} mm`);
   if (task) { const done = task[1](n); $("task").classList.toggle("done", done); put($("task-text"), done ? "Done. " + task[0] : task[0]); }
 }
