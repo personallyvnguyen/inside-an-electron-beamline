@@ -18,6 +18,7 @@ our own files 35 kB, field lines 10 kB, the models of ../models/ 1.3 MB, compres
 
 `embed`: the wheel and a finger moving up or down scroll the page; "Skip the film" is there. It plays by itself and stops
 while it is out of view. Without WebGL it shows `beam3d/story.mp4`. `film.pause()`, `film.run()`, `film.seek(seconds)`.
+The film shows the real machine or the simple drawing, as the visitor chose for the website (../machine-view.js); the flight, words and times are the same.
 The same setting and place for the simulator: `simulator/?SolM_current=460&DQ4_K1=1&DT8_strength_x=0.15&screen=YAG7`, and
 `&hold=DT8_strength_x` names the control the visitor came for (please put the focus on it).
 
@@ -106,6 +107,8 @@ ahead of time (`hall.js`, files in `../real/line/`). All calls stay as they are.
 | `wires(name)` | lights one part's own cables up to their supply and gives `{way, to, kind}`; null puts them out. The ways are ours |
 | `wiring(true)` | only cables and hoses, all else as thin glass |
 | `theme("dark")` | the same room with its lamps turned down |
+
+`s.machine.shared.end.value = 17.79` takes away what stands round the beam beyond that place, so that the last screen can be seen from behind (99: nothing). `s.aisle = -2.25` keeps the camera before the cabinets.
 
 No depth of field and no shadows of the page's own. The light is right from one direction (22 degrees to the end of the line, 14 above the beam);
 from others the change of the reflections is added. /lab/hall.js reaches into the old machine's parts and still uses that one.
