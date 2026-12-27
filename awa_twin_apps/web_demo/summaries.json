@@ -151,7 +151,7 @@
     "settling": ["6.3 %", "emittance change with a finer grid"],
     "comparison": ["3.3 %", "or less apart in size at YAG7, in 95 of 100"],
     "sec-magnets": ["0.08 mm", "spot with four magnets, simulated"],
-    "smallest": ["0.0159 mm", "smallest spot found, more settings changed, simulated"],
+    "smallest": ["0.02 mm", "smallest spot found, more settings changed, simulated"],
     "errors": "With four magnets, errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",
     "knobs": "Few knobs matter much, says our fast program alone.",

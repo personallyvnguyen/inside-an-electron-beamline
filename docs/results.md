@@ -4,7 +4,7 @@ Simulated, not measured. We do not know whether the team of the machine knows th
 
 With 2,000 pC, about 12 billion electrons in one bunch, 95 of 100 electrons pass a tube with a radius of 0.24 mm in RF-Track. That is the narrowest we found with the magnets DQ4 to DQ7, and it needs the laser, the gun, the solenoids and the phases changed as well. The four magnets alone reach 0.59 mm.
 
-On one screen the beam gets smaller. The smallest spot we found on the last screen, YAG7, is 0.0159 mm rms with 2,000 pC, 0.0131 mm wide and 0.0182 mm high, and 99.1 percent of the electrons arrive. The laser spot and its length, the gun phase, the solenoids, the cavity phases and the magnets DQ4 to DQ7 change for it. It is hard to hold: magnets off by 0.1 percent typically give 0.036 mm. With the four magnets alone the spot is 0.074 mm.
+On one screen the beam gets smaller. With 50,000 particles the same setting gives 0.0147 mm in RF-Track, 0.0181 mm in Impact-T and 0.0193 mm in Pocketbeam. So we say about 0.02 mm. The details that follow are RF-Track's with 10,000 particles: 0.0159 mm rms, 0.0131 mm wide and 0.0182 mm high, and 99.1 percent of the electrons arrive. The laser spot and its length, the gun phase, the solenoids, the cavity phases and the magnets DQ4 to DQ7 change for it. It is hard to hold: magnets off by 0.1 percent typically give 0.036 mm. With the four magnets alone the spot is 0.074 mm.
 
 The start setting in the tables is the machine's state of 19 November 2026. We do not know what it was set for, so it is no measure of how narrow that beam could have been made.
 
