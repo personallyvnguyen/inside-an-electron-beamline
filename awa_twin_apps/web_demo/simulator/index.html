@@ -48,8 +48,10 @@
   <section id="one" aria-label="The controls and the beam">
     <div id="desk">
       <div id="knobs"></div>
-      <p id="more"><a id="every" href="../data/">All 63 settings</a><button type="button" id="link">Copy link</button><button type="button" id="reset">Put all back to the start</button></p>
+      <div id="parts" role="group" aria-label="All parts that can be set"></div>
+      <p id="more"><button type="button" id="faders" aria-pressed="false">All settings at once</button><a id="every" href="../data/">Tables of this setting</a><button type="button" id="link">Copy link</button><button type="button" id="reset">Put all back to the start</button></p>
     </div>
+    <div id="mixer" role="group" aria-label="All settings"></div>
     <div id="beam">
       <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption><canvas role="img"></canvas><button type="button" id="zoom" aria-pressed="false">Zoom in</button></figure>
       <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span></figcaption><div class="hole"></div></figure>
@@ -75,6 +77,7 @@
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
 <script src="{{root}}terms.js" defer></script>
 <script src="{{root}}setting.js" defer></script>
+<script src="{{root}}settings.js" defer></script>
 <script src="{{root}}glow.js"></script>
 <script src="{{root}}spot.js"></script>
 <script type="module" src="sim.js"></script>
