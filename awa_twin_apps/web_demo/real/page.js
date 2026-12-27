@@ -77,4 +77,6 @@ async function begin() {
   $("size").value = want || "auto"; $("size").addEventListener("change", () => { const v = $("size").value; v === "auto" ? q.delete("detail") : q.set("detail", v); location.search = q; });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else return; e.preventDefault(); s.start(); });
 }
-begin().catch((e) => { console.error(e); $("load").hidden = true; say("The 3D room did not load, so you see a still picture of it."); });
+// In the first seconds after a release a file may not have reached every server yet: once more after a moment, but only once
+const again = () => { try { const last = Number(sessionStorage.getItem("room-again")); if (Date.now() - last < 60000) return false; sessionStorage.setItem("room-again", Date.now()); } catch { return false; } say("A file was missing. The room loads once more."); setTimeout(() => location.reload(), 6000); return true; };
+begin().catch((e) => { console.error(e); if (again()) return; $("load").hidden = true; say("The 3D room did not load, so you see a still picture of it."); });
