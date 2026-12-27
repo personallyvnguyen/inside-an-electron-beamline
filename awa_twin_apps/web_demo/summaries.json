@@ -46,10 +46,11 @@
   "continue": {
     "top": "This guide says what exists, what is missing and how to start. The best help would be somebody who can compare the results with the real beam.",
     "the-question": "The work asks which of the twin's 63 settings really move the beam, whether a much faster program can answer for all of them, and which settings are best.",
-    "what-is-there-in-one-picture": "Both programs take the same 63 settings: RF-Track needs 1 to 4 minutes for each, our Pocketbeam about 1 second. A trained copy that answers at once is planned.",
+    "what-is-there-in-one-picture": "Both programs take the same 63 settings: RF-Track needs 1 to 4 minutes for each, our Pocketbeam about 1 second. A first trained model answers at once, but not yet exactly.",
     "what-is-known-and-how-sure": "Our tracker follows RF-Track's beam size to about 2 percent in the middle and 10 percent at worst. Emittance is still open, because both programs change with the number of particles.",
     "what-was-tried-and-did-not-work": "RF-Track could not be brought into the browser, and a model trained on about 200 of its runs was wrong by 10 to 20 percent. One steering direction had the wrong sign until every knob was compared.",
     "open-questions-the-most-useful-first": "The most useful question is whether the real beam agrees, and we have no measurements. Next comes why our emittance at 1 nC is higher than the published one.",
+    "data-and-3d-models": "About 55,000 simulated runs, the programs behind them, the trained model and the 3D machine are on GitHub. One command makes each figure again.",
     "set-it-up": "The small tracker can be set up in about 2 minutes with Rust and Python. It was tried once in an empty folder on Linux, and its last command gave 2.494 mm at YAG1.",
     "how-to-add-something": "A new knob or screen takes a few lines in named files and then a comparison with RF-Track. Another accelerator needs changes in the source, because there is no text format for a beamline yet.",
     "where-the-tracker-ends": "The tracker loses too few particles, because its pipe is 60 mm in radius and the real one is narrower. Do not publish a number from it alone: run the twin at that setting.",
