@@ -23,14 +23,14 @@ export const CHAPTERS = [
 const FLIGHT = [[0, -0.2], [12.6, -0.2], [13.0, -0.06], [16, 0.03], [18.5, 0.1], [23, 0.2], [27, 0.262], [31, 0.36], [34, 0.62], [37, 1.0], [40, 2.2], [44, 5.2], [47.5, 9.0], [51, 11.55], [54.5, 12.02], [57.5, 12.6], [60, 13.2], [63.5, 13.56], [66, 14.5], [69, 16.0], [72, 17.2], [73.6, 17.74], [74.2, 17.95], [75, 18.6], [82.8, 18.6]];
 // [time, 1: x is from the bunch, 0: on the line, x, y, from which side [degrees], how high, how far, opening]
 const CAMERA = [
-  [0, 0, 1.1, 0.02, -60, 9, 4.3, 38], [5, 0, 1.9, -0.02, -48, 12, 5.0, 38], [9.5, 0, 0.5, 0.02, -8, 18, 2.8, 36], [12.6, 0, 0.13, 0, 30, 20, 0.98, 34], [18.5, 0, 0.16, 0, 38, 17, 0.72, 34],
-  [23, 0, 0.23, 0, 22, 15, 0.62, 34], [27, 0, 0.3, 0.02, 24, 20, 1.15, 34], [31, 0, 0.36, 0.03, 34, 20, 1.45, 34], [34.5, 1, 0.05, 0, 40, 15, 1.1, 36], [38, 1, 0.22, 0, 14, 14, 1.35, 38],
-  [41, 1, 0.1, 0, -30, 17, 1.75, 44], [45, 1, 0.2, 0, 20, 15, 1.7, 46], [48.5, 1, 0.1, 0, 42, 17, 1.7, 42], [52, 1, 0.16, 0, 34, 17, 1.05, 36], [56, 1, 0.0, -0.01, 52, 22, 0.95, 36], [60, 1, 0.2, 0, 26, 15, 0.98, 36],
-  [64, 1, 0.02, 0, 46, 15, 0.92, 36], [67.5, 1, 0.1, 0, 60, 14, 1.0, 38], [70.5, 0, 17.55, 0, 66, 12, 1.0, 36], [73, 0, 17.78, 0, 82, 4, 0.62, 36], [76.5, 0, 17.79, 0, 86, 2, 0.56, 36],
-  [80.5, 0, 13.2, -0.3, 56, 12, 7.2, 42], [85, 0, 9.3, -0.45, 24, 9, 12.6, 40], [88.4, 0, 11.4, -0.3, 42, 10, 9.6, 40], [92.4, 0, 17.6, 0, 80, 5, 1.0, 35], [94.5, 0, 17.7927, 0, 90, 0, 0.5, 34], [96, 0, 17.7927, 0, 90, 0, 0.5, 34],
+  [0, 0, 1.1, 0.02, -60, 7, 3.096, 38], [5, 0, 1.9, -0.02, -48, 7, 3.6, 38], [9.5, 0, 0.5, 0.01, -8, 18, 1.568, 36], [12.6, 0, 0.13, 0, 30, 20, 0.549, 34], [18.5, 0, 0.16, 0, 38, 17, 0.403, 34],
+  [23, 0, 0.23, 0, 22, 15, 0.347, 34], [27, 0, 0.3, 0.01, 24, 20, 0.644, 34], [31, 0, 0.36, 0.015, 34, 20, 0.812, 34], [34.5, 1, 0.05, 0, 40, 15, 0.616, 36], [38, 1, 0.22, 0, 14, 14, 0.756, 38],
+  [41, 1, 0.1, 0, -30, 17, 0.98, 44], [45, 1, 0.2, 0, 20, 15, 0.952, 46], [48.5, 1, 0.1, 0, 42, 17, 0.952, 42], [52, 1, 0.16, 0, 34, 17, 0.588, 36], [56, 1, 0, -0.005, 52, 22, 0.532, 36], [60, 1, 0.2, 0, 26, 15, 0.549, 36],
+  [64, 1, 0.02, 0, 46, 15, 0.515, 36], [67.5, 1, 0.1, 0, 60, 14, 0.56, 38], [70.5, 0, 17.55, 0, 66, 12, 0.56, 36], [73, 0, 17.78, 0, 82, 4, 0.347, 36], [76.5, 0, 17.79, 0, 86, 2, 0.314, 36],
+  [80.5, 0, 13.2, -0.3, 56, 6, 6.12, 42], [85, 0, 9.3, -0.45, 24, 6, 10.71, 40], [88.4, 0, 11.4, -0.3, 42, 6, 8.16, 40], [92.4, 0, 17.6, 0, 80, 5, 0.5, 35], [94.5, 0, 17.7927, 0, 90, 0, 0.18, 34], [96, 0, 17.7927, 0, 90, 0, 0.18, 34],
 ];
 // [from, to, the name, what kind of part it is, its place]
-const LABELS = [[14, 18.2, "Gun", "", 0.17, 0.165], [28, 34, "SolM", "focusing solenoid", 0.3017, 0.4], [38.2, 40.6, "L1", "cavity", 1.1875, 0.21], [51.8, 57, "DT8", "corrector", 12.0142, 0.16], [61, 66, "DQ4", "quadrupole", 13.5923, 0.33], [70, 73.6, "YAG7", "screen", 17.7927, 0.2]];
+const LABELS = [[14, 18.2, "Gun", "", 0.17, 0.13], [28, 34, "SolM", "focusing solenoid", 0.3017, 0.15], [38.2, 40.6, "L1", "cavity", 1.1875, 0.145], [51.8, 57, "DT8", "corrector", 12.0142, 0.1], [61, 66, "DQ4", "quadrupole", 13.5923, 0.17], [70, 73.6, "YAG7", "screen", 17.7927, 0.09]];
 
 // Smooth through every key, never past it where the keys rise or stand
 function curve(keys, c) {
@@ -49,10 +49,10 @@ export function pose(s, t) {
   s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k, az, el, d, fov });
   const dusk = during(84.2, 91.8, t, 1.6), dawn = step(0.2, 4.5, t);
   s.power = (0.10 + 0.90 * dawn) * (1 - (s.mode === "dark" ? 0.84 : 0.55) * dusk); s.black = 1 - step(0, 1.2, t);
-  s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 8 * during(0.1, 6.6, t, 1.2);
-  s.flash.intensity = 1.6 * Math.exp(-Math.abs(t - 13.05) * 2.6) * step(12.5, 13.0, t);
+  s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 5 * during(0.1, 6.6, t, 1.2);
+  s.flash.intensity = 0.22 * Math.exp(-Math.abs(t - 13.05) * 2.6) * step(12.5, 13.0, t);
   s.flow = t * 0.09; s.field(null);
-  s.field("laser", 2.6 * step(12.35, 12.8, t) * Math.exp(-Math.max(0, t - 12.95) * 1.9));
+  s.field("laser", 1.7 * step(12.35, 12.8, t) * Math.exp(-Math.max(0, t - 12.95) * 1.9));
   s.field("Gun", 0.85 * during(13.2, 22, t, 1.5)); s.field("SolM", during(27.6, 36, t, 1.4)); s.field("SolM current", 0.95 * during(27.2, 35, t, 1.2));
   s.field("DT8", during(51.6, 57.6, t, 1)); s.field("DQ4", 1.1 * during(60.4, 66.6, t, 1));
   if (t < 83.6) for (const e of s.index.elements) if (e.kind === "cavity" && e.name !== "Gun" && e.name !== "L4" && e.name !== "L6") { const a = Math.abs(z - e.z_m); if (a < 1.3) { s.field(e.name, 0.95 * (1 - step(0.42, 1.0, a))); } }
@@ -109,7 +109,7 @@ export async function mount(box, options = {}) {
   const next = (d) => { const i = clamp(chapter() + d, 0, CHAPTERS.length - 1); seek(calm ? CHAPTERS[i][6] : CHAPTERS[i][0] + 0.02); };
   (options.embed ? box : document).addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key, on = e.target === canvas, a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[k];
-    if (on && a && scene) { turned(); scene.turn(...a); scene.start(); } else if (on && scene && "+=-".includes(k)) { turned(); scene.nearer(k === "-" ? 1.1 : 0.9); scene.start(); }
+    if (on && a && scene) { turned(); e.shiftKey ? scene.slide(-a[0] * 8, a[1] * 9) : scene.turn(...a); scene.start(); } else if (on && scene && "+=-".includes(k)) { turned(); scene.nearer(k === "-" ? 1.1 : 0.9); scene.start(); }
     else if ((k === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") || k === "k") film.on ? pause() : run();
     else if (!on && k === "ArrowLeft") next(-1); else if (!on && k === "ArrowRight") next(1); else if (k === "f" && box.requestFullscreen) full.click(); else return;
     e.preventDefault();
