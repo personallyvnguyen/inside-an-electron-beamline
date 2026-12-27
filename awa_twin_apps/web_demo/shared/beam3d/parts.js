@@ -232,9 +232,16 @@ function screen(e, M) {
 
 export function machine(index, fields, M) {
   const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.14;
+  // a part like an earlier one is that one's shapes again, at its own place: made once, and once in the graphics' memory
+  const like = new Map(), again = (e) => {
+    const k = e.kind === "solenoid" && /^Sol(BF|M)$/.test(e.name) || e.name === "Gun" ? e.name : `${e.kind} ${e.width_m}`, first = like.get(k);
+    if (!first) { const g = make(e); like.set(k, [g, e.z_m]); return g; }
+    // clone() would write out all that `userData` holds
+    const was = first[0].userData; first[0].userData = {}; const g = first[0].clone(); first[0].userData = was; g.name = e.name; g.position.x = e.z_m - first[1]; if (e.kind === "screen") g.userData.plate = g.getObjectByName("plate"); return g;
+  };
+  const make = (e) => (e.kind === "cavity" ? cavity(e, e.name === "Gun" ? fields.Gun : fields.L, M, e.name === "Gun") : e.kind === "solenoid" ? solenoid(e, M) : e.kind === "corrector" ? corrector(e, M) : e.kind === "quadrupole" ? quadrupole(e, M) : screen(e, M));
   for (const e of index.elements) {
-    const g = e.kind === "cavity" ? cavity(e, e.name === "Gun" ? fields.Gun : fields.L, M, e.name === "Gun") : e.kind === "solenoid" ? solenoid(e, M) : e.kind === "corrector" ? corrector(e, M) : e.kind === "quadrupole" ? quadrupole(e, M) : screen(e, M);
-    g.userData.element = e; parts.set(e.name, g); all.add(g);
+    const g = again(e); g.userData.element = e; parts.set(e.name, g); all.add(g);
   }
   // the pipe: wherever no cavity and no screen's box is
   const s = kit("steel", "steelCut", "dark", "inside"), gaps = index.elements.filter((e) => e.kind === "cavity" || e.kind === "screen").map((e) => e.name === "Gun" ? [0, e.width_m + 0.02] : e.kind === "screen" ? [e.z_m - 0.085, e.z_m + 0.085] : [e.z_m - e.width_m / 2, e.z_m + e.width_m / 2]).sort((a, b) => a[0] - b[0]);
