@@ -5,9 +5,9 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
 \usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.1)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
 \input{numbers}
-\newcommand{\version}{0.1}\newcommand{\rdate}{27 December 2026}
+\newcommand{\version}{0.1.1}\newcommand{\rdate}{27 December 2026}
 \newcommand{\site}{https://awa-twin-new.funplannrweb.workers.dev/}
 \newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
 \newcommand{\mmmrad}{mm\,mrad}
@@ -30,7 +30,7 @@
 
 \textbf{What this is not.} Nobody has tried any of this on the machine. The table in Section~\ref{sec:check} lists what has to be checked before anyone relies on it.\vspace{3pt}\end{minipage}}
 \vspace{9pt}
-\begin{quote}\small\textbf{Abstract.} We study the drive beamline of the Argonne Wakefield Accelerator from the photocathode to the screen YAG7 with RadiaSoft's digital twin, which is built on RF-Track 2.7.3, and with Pocketbeam, a particle-in-cell tracker of our own that runs natively and in a browser. Pocketbeam reproduces formulas for drifts, quadrupoles, solenoids, a cavity and a charged ball. At 2\,nC, refining the twin's space-charge grid from $16\times16\times32$ to $32\times32\times64$ changes the rms size at YAG1 by \nGridSize\,\% and the normalized emittance by \nGridEmit\,\%. Without space charge the twin's usual integration tolerance overstates the emittance by \nNoscOver\,\%. From the same 50,000 electrons the two codes differ by \nSameSizeDiff\,\% in size and \nSameEmitDiff\,\% in emittance at YAG1; the cause of the difference in size is not settled. In strict RF-Track runs, the quadrupoles DQ4 to DQ7 alone reduce the rms spot at YAG7 from \nTodaySeven\ to \nSpotSeven\,mm with \nSpotKept\,\% of the electrons kept. The start settings were not chosen for a small spot, so this is not a comparison with a tuned machine. A scan of the gun phase with a fixed steering kick locates the energy crest in simulation without knowing the gun's field. No result has been compared with a measurement.\end{quote}
+\begin{quote}\small\textbf{Abstract.} We study the drive beamline of the Argonne Wakefield Accelerator from the photocathode to the screen YAG7 with RadiaSoft's digital twin, which is built on RF-Track 2.7.3, and with Pocketbeam, a particle-in-cell tracker of our own that runs natively and in a browser. Pocketbeam reproduces formulas for drifts, quadrupoles, solenoids, a cavity and a charged ball. At 2\,nC, refining the twin's space-charge grid from $16\times16\times32$ to $32\times32\times64$ changes the rms size at YAG1 by \nGridSize\,\% and the normalized emittance by \nGridEmit\,\%. Without space charge the twin's usual integration tolerance overstates the emittance by \nNoscOver\,\%; with it, by \nTightLo\ to \nTightHi\,\%. From the same 50,000 electrons the two codes differ by \nSameSizeDiff\,\% in size and \nSameEmitDiff\,\% in emittance at YAG1; the cause of the difference in size is not settled. In strict RF-Track runs, the quadrupoles DQ4 to DQ7 alone reduce the rms spot at YAG7 from \nTodaySeven\ to \nSpotSeven\,mm with \nSpotKept\,\% of the electrons kept. The start settings were not chosen for a small spot, so this is not a comparison with a tuned machine. A scan of the gun phase with a fixed steering kick locates the energy crest in simulation without knowing the gun's field. No result has been compared with a measurement.\end{quote}
 \vspace{6pt}
 \end{@twocolumnfalse}]
 
@@ -114,7 +114,7 @@ A simulation is converged when more particles, a finer grid or smaller steps no 
 \begin{itemize}
 \item \textbf{Particles.} With 2,000 macroparticles, the number behind the stored runs of the website, the emittance at YAG4 is \nFewEmit\,\% to \nFewEmitFoc\,\% above that with 10,000 at 2\,nC. The size is nearly unchanged. From 10,000 to 50,000 the largest change in the table is below 1\,\%.
 \item \textbf{Grid.} At 2\,nC the finer grid changes the size by about 1 to 3\,\% and the emittance at YAG1 by 5 to 6\,\%. Whether $32\times32\times64$ is enough is open: a still finer run has not finished.
-\item \textbf{Tolerance.} Without space charge the usual $10^{-6}$ gives \nNoscUsual\,\mmmrad\ at YAG1, while $10^{-9}$ and $10^{-10}$ give \nNoscTight\ and small fixed steps \nNoscRk. Shorter output steps alone do not cure it (\nNoscShort). With the push between electrons the effect is much smaller: \nTightEmit\,\% at 2\,nC and \nTightLow\,\% at 0.1\,nC. We think the integrator steps over a sharp bend in the gun's field map near \nSpikeLo\,mm; that is an explanation, not a proof.
+\item \textbf{Tolerance.} Without space charge the usual $10^{-6}$ gives \nNoscUsual\,\mmmrad\ at YAG1, while $10^{-9}$ and $10^{-10}$ give \nNoscTight\ and small fixed steps \nNoscRk. Shorter output steps alone do not cure it (\nNoscShort). That large error holds only without space charge. With the push between electrons a tolerance of $10^{-9}$ lowers the emittance by only \nTightLo\ to \nTightHi\,\% at the three settings of Table~\ref{tab:conv}. We think the integrator steps over a sharp bend in the gun's field map near \nSpikeLo\,mm; that is an explanation, not a proof.
 \item \textbf{Emission steps.} In progress, not reported here.
 \end{itemize}
 The best run we have (50,000 macroparticles, $32\times32\times64$, fixed steps of 0.05\,mm$/c$, \nFineSeconds\,s on four threads) gives $\sigma=\nFineSize$\,mm and $\varepsilon=\nFineEmit$\,\mmmrad\ at YAG1, against \nRefSize\ and \nRefEmit\ in the usual one.
@@ -199,7 +199,7 @@ The spot matters because the cathode alone gives a beam its first emittance: \nT
 \multicolumn{2}{@{}l}{\textbf{Confirmed in simulation}}\\
 Pocketbeam's magnets, cavity and solenoids follow the formulas & exact cases\\
 The twin's usual grid is too coarse for emittance at 2\,nC & RF-Track, two settings\\
-The usual tolerance overstates emittance without space charge & RF-Track, four tighter ways\\
+The usual tolerance overstates emittance clearly only without space charge & RF-Track, four tighter ways\\
 DQ4 to DQ7 give a spot of about 0.08\,mm at 2\,nC & strict RF-Track\\
 A kick finds the energy crest & RF-Track, five disturbed cases\\\midrule
 \multicolumn{2}{@{}l}{\textbf{Likely, not confirmed}}\\
@@ -287,6 +287,7 @@ The model of the beamline, its field maps and its calibration are the work of Ra
 
 \section*{Changes}
 \begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.1.1] \rdate. Contact address; the effect of the tolerance with space charge stated beside the one without.
 \item[0.1] \rdate. First version. Left out because it is not finished: small laser spots, other charges, cathode materials, the small model of all knobs, better source settings.
 \end{description}
 

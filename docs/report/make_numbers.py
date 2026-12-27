@@ -27,7 +27,8 @@ t += [l + " & " + " & ".join(sg(v) for s in names for v in chg[s, k]) + r"\\" fo
 (H / "tables/convergence.tex").write_text("\n".join(t) + "\n")
 put("RefSize", Z("nom.n10000", "YAG1"), "{:.2f}"); put("RefEmit", E("nom.n10000", "YAG1"), "{:.2f}"); put("FineSize", Z("nom.n50000_g32_rk2", "YAG1"), "{:.2f}"); put("FineEmit", E("nom.n50000_g32_rk2", "YAG1"), "{:.2f}")
 pc("GridSize", Z("nom.n10000_g32", "YAG1"), Z("nom.n10000", "YAG1")); pc("GridEmit", E("nom.n10000_g32", "YAG1"), E("nom.n10000", "YAG1")); pc("FewEmit", E("nom.n2000", "YAG4"), E("nom.n10000", "YAG4")); pc("FewEmitFoc", E("foc.n2000", "YAG4"), E("foc.n10000", "YAG4"))
-pc("TightEmit", E("nom.tight_n10000", "YAG1"), E("nom.n10000", "YAG1")); pc("TightLow", E("low.tight_n2000", "YAG1"), E("low.n2000", "YAG1")); put("FineSeconds", R["nom.n50000_g32_rk2"]["seconds"], "{:.0f}")
+pc("TightEmit", E("nom.tight_n10000", "YAG1"), E("nom.n10000", "YAG1")); pc("TightLow", E("low.tight_n2000", "YAG1"), E("low.n2000", "YAG1")); _t = [abs(100 * (E("nom.tight_n10000", y) / E("nom.n10000", y) - 1)) for y in ("YAG1", "YAG4")] + [abs(chg[k, "tight"][i]) for k in names for i in (1, 3)]
+put("TightLo", min(_t), "{:.1f}"); put("TightHi", max(_t), "{:.1f}"); put("FineSeconds", R["nom.n50000_g32_rk2"]["seconds"], "{:.0f}")
 ns = [("usual", "nom.nosc_usual"), ("$10^{-8}$", "nom.nosc_eps1e-8"), ("$10^{-9}$", "nom.nosc_eps1e-9"), ("$10^{-10}$", "nom.nosc_eps1e-10"), ("rk2, 0.05", "nom.nosc_rk2_0.05"), ("rk2, 0.02", "nom.nosc_n2000_rk2_0.02")]
 put("NoscUsual", E("nom.nosc_usual", "YAG1"), "{:.2f}"); put("NoscTight", E("nom.nosc_eps1e-9", "YAG1"), "{:.2f}"); put("NoscTighter", E("nom.nosc_eps1e-10", "YAG1"), "{:.2f}"); put("NoscShort", E("nom.nosc_dt0.05", "YAG1"), "{:.2f}"); put("NoscRk", E("nom.nosc_rk2_0.05", "YAG1"), "{:.2f}")
 pc("NoscOver", E("nom.nosc_usual", "YAG1"), E("nom.nosc_eps1e-9", "YAG1"), 0)
