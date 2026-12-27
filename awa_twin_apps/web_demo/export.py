@@ -17,6 +17,7 @@ Usage: awa-web-demo-export RUNS OUT
 from __future__ import annotations
 
 import subprocess
+import sys
 import datetime
 import argparse
 import gzip
@@ -315,8 +316,38 @@ def export(runs, out) -> list:
             shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
+    for x in _older(res[1]):
+        print(f"OLDER THAN THE SITE: simulator/doors/compare.json, {x}. Run flight/make/compare.mjs", file=sys.stderr)
     _packed(res[1])
     _fixed(res[1])
+    return res
+
+
+def _older(site) -> list:
+    """What has changed since the stored pictures of the door Compare were made (flight/make/compare.mjs), in words"""
+
+    def total(f):
+        return hashlib.sha256(f.read_bytes()).hexdigest()[:16]
+
+    f = site / "simulator" / "doors" / "compare.json"
+    if not f.is_file():
+        return []
+    d, live = json.loads(f.read_text()), site / "live"
+    res = []
+    if d["tracker"] != total(live / "fast_twin.wasm"):
+        res.append(f"made with the tracker of {d['version']}, which has changed")
+    guns = json.loads((live / "machines" / "machines.json").read_text())["machines"]
+    if d["guns"] != {
+        g["id"]: {
+            "file": total(live / "machines" / g["file"]) if g.get("file") else "",
+            "start": g.get("start", {}),
+        }
+        for g in guns
+    }:
+        res.append("a gun has changed or is new")
+    x = site / "data2" / "index.json"
+    if x.is_file() and json.loads(x.read_text()).get("made") != d["runs"]:
+        res.append("the stored runs are newer or others")
     return res
 
 

@@ -176,3 +176,4 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .gun-notes table { width: 100%; border-collapse: collapse; margin-top: 6px; } .gun-notes :is(td, th) { padding: 5px 0; border-top: 1px solid var(--slot); text-align: right; font-weight: 400; } .gun-notes td:first-child { text-align: left; } .gun-notes :is(td, th) + * { padding-left: 14px; }
 .door-presets .btn { white-space: normal; } .tiles.pair { grid-template-columns: repeat(2, 1fr); }
 #gun-choice { scroll-margin-top: 150px; }
+.tile-line { display: block; height: 2px; margin: -4px 0 4px; background: var(--ink-2); transform-origin: 0 0; }

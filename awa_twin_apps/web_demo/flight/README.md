@@ -11,6 +11,7 @@ set and what becomes of the beam; the line at the foot. `flight.js` wires it, it
 | `eye.js` | the beam looking down the pipe |
 | `gauge.js`, `bar.js` | the strength of a part; play, line and speed |
 | `doors/` | Settings, Beam, Compare; `gun.js`: which electron gun computes, with its notes |
+| `doors/compare.json`, `doors/answers.js` | the pictures that Compare shows at once, by `make/compare.mjs`; the others, estimated and then computed |
 | `strengths.json` | what each setting alone does to the last screen, by `make/strengths.mjs` (Pocketbeam, 2,000 particles) |
 
 "Right" on the gauge of a focusing coil is the stretch of currents whose spot at the last screen is within 15 percent of the
