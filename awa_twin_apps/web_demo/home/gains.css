@@ -12,6 +12,7 @@
 #gains .pair { display: flex; gap: 14px; } #gains figure { margin: 0; width: 108px; }
 #gains :is(img, svg) { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
 #gains figcaption { margin-top: 6px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; }
+#gains figcaption small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--ink-2); }
 #gains b { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; letter-spacing: -.005em; }
 #gains p { margin-top: 3px; font-size: 15px; line-height: 1.3; text-wrap: pretty; }
 /* a tube seen from its end, a clock's minute, the settings that can be turned */
