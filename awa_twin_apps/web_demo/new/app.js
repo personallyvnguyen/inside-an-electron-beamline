@@ -141,7 +141,7 @@ const narrow = () => view.w <= 860;
 const pipe = () => { const t = narrow() ? 3 : 5, m = Math.round(view.h * 0.21), h = view.h - 2 * m - 2 * t; return { t, m, h, top: m + t, y: view.h / 2, mm: h / 2 / PIPE_MM }; };
 
 function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), b = canvas.getBoundingClientRect();
+  const r = Light.sharp(), b = canvas.getBoundingClientRect();
   const w = Math.round(b.width * r), h = Math.round(b.height * r);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const c = canvas.getContext("2d");
@@ -276,8 +276,8 @@ const place = () => (page.t < FLIGHT.s ? page.t / FLIGHT.s * end() : null);
 
 function drawFlight() {
   const z0 = place();
-  threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 });
-  drawOver(z0);
+  // not while it is scrolled out of the window
+  if (flight.seen !== false) { threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 }); drawOver(z0); }
   $("bunch-e").textContent = `${along(page.now, "energy_mev", z0 ?? end()).toFixed(1)} MeV`; $("bunch-z").textContent = `bunch at ${(z0 ?? end()).toFixed(1)} m`;
   // a screen lights up as the bunch goes through it, and fades
   for (const n of names()) {
@@ -364,17 +364,19 @@ function lay() {
 
 // --- the screens
 
-// The macroparticles of `beam` at `z` [m]: a screen's own, or between two moved from the one's places to the other's, in
-// the size and at the place the run has there
-function dotsAt(beam, z) {
+// The macroparticles of `beam` at `z` [m], or the first `most` of them: a screen's own, or between two moved from the
+// one's places to the other's, in the size and at the place the run has there
+function dotsAt(beam, z, most = Infinity) {
   const s = names(), at = s.map((n) => d.positions[n]), near = at.findIndex((x) => Math.abs(x - z) < 0.004);
-  if (near >= 0) return beam.screens[s[near]];
+  if (near >= 0) { const b = beam.screens[s[near]]; return b.x.length <= most ? b : { x: b.x.subarray(0, most), y: b.y.subarray(0, most) }; }
   let i = 0;
   while (i < at.length - 1 && z > at[i + 1]) i++;
   const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)), j = Math.min(i + 1, at.length - 1);
   return Object.fromEntries(["x", "y"].map((a) => {
     const u = beam.places[a][i], v = beam.places[a][j], m = along(beam, `${a}_mm`, z), q = along(beam, `rms_${a}_mm`, z) / mixed(beam, a, i, g);
-    return [a, Float32Array.from({ length: Math.min(u.length, v.length) }, (_, k) => m + q * (u[k] * (1 - g) + v[k] * g))];
+    const o = new Float32Array(Math.min(u.length, v.length, most));
+    for (let k = 0; k < o.length; k++) o[k] = m + q * (u[k] * (1 - g) + v[k] * g);
+    return [a, o];
   }));
 }
 
@@ -402,10 +404,10 @@ const reach = (b) => [b.x, b.y].map((v) => { let m = 0; for (const x of v) m = M
 const looks = () => page.peek ?? page.z ?? d.positions[page.screen];
 
 // The macroparticles at `z` while a change glides: the same ones, on their way from one run to the next
-function dotsNow(z) {
-  const b = dotsAt(page.now, z), a = page.from && page.glide < 1 ? dotsAt(page.from, z) : null;
+function dotsNow(z, most) {
+  const b = dotsAt(page.now, z, most), a = page.from && page.glide < 1 ? dotsAt(page.from, z, most) : null;
   if (!a) return b;
-  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => Float32Array.from({ length: n }, (_, i) => u[i] * (1 - g) + v[i] * g);
+  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = u[i] * (1 - g) + v[i] * g; return o; };
   return { x: mix(a.x, b.x), y: mix(a.y, b.y) };
 }
 const onScreen = (n) => dotsNow(d.positions[n]);
@@ -426,16 +428,20 @@ function layStrip() {
 
 function drawStrip() {
   const { c, w, h } = size($("strip")), q = strip.size, g = strip.glow ||= el("canvas", { width: 56, height: 56 }), z0 = looks();
-  c.clearRect(0, 0, w, h);
+  // on the way from one beam to the next every picture is new only each second time: half the work, and no eye sees it
+  const all = !page.from || page.glide === 1, turn = strip.turn = 1 - (strip.turn || 0);
+  if (all) c.clearRect(0, 0, w, h);
   let near = null;
-  // one scale for all of them, in which the widest beam has room
-  const few = strip.cells.map((z) => { const b = dotsNow(z); return { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }; });
+  // one scale for all of them, in which the widest beam has room; the first macroparticles stand for all in so small a
+  // picture
+  const few = strip.cells.map((z) => dotsNow(z, 700));
   strip.mm = Math.max(DISC_MM, ...few.flatMap(reach).map((v) => v * 1.04));
   for (const [i, z] of strip.cells.entries()) {
     const x = px(z) - q / 2;
+    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
+    if (!all) { if (i % 2 !== turn) continue; c.clearRect(x - 0.5, 0, q + 1, h); }
     drawGlow(g, few[i], strip.mm, size2(statsAt(page.now, z)));
     c.drawImage(g, x, (h - q) / 2, q, q);
-    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
   }
   strip.near = near;
   markStrip();
@@ -758,7 +764,7 @@ function show(b, quick) {
 
 function fail(text) { $("result").className = "bad"; $("result").textContent = text; }
 
-function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
+function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); if (page.glide === 1) redraw(); }
 
 // Everything that follows the beam's shape
 function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); drawMarks(); if (!page.playing) drawFlight(); }
@@ -791,6 +797,7 @@ function choose(screen) { page.screen = screen; drawCurves(); drawGraph(); slide
 
 let last = null;
 function frame(now) {
+  if (last !== null && (page.playing || page.glide < 1) && Light.pace((now - last) / 1000)) resize();
   if (page.glide < 1) {
     const g = Math.min(1, (now - page.glideFrom) / GLIDE_MS);
     page.glide = g < 1 ? g * g * (3 - 2 * g) : 1;
@@ -831,6 +838,8 @@ function build() {
     Setting.movable(input, k, () => xs, () => (narrow() ? 12 : 10));
     for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
     input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" && !ev.buttons) aim(k, ev); });
+    // a hand on its way to it: the next stored results are fetched before they are asked for
+    for (const t of ["focus", "pointerenter"]) input.addEventListener(t, () => Runs.near(k, Setting.nearest()));
     for (const t of ["pointerleave", "pointerup", "pointercancel"]) input.addEventListener(t, (ev) => { if (t !== "pointerup" || ev.pointerType !== "mouse") aim(k, null); });
     const box = el("div", { className: "dial" }, drawing(k), el("label", { htmlFor: input.id }, (WORDS[k] || [a.meaning])[0], TERM[k] ? Terms.mark(TERM[k][0], a.term) : el("span", { textContent: a.term })), el("span", { className: "value" }, Setting.field(k, { id: `exact-${k}`, ariaLabel: `${(WORDS[k] || [a.meaning])[0]}, exact value` }), " ", TERM[k] ? Terms.mark(TERM[k][1], unit(d.knobs[k][1])) : unit(d.knobs[k][1])), el("output", { id: `out-${k}`, htmlFor: input.id }), el("p", { textContent: (WORDS[k] || ["", d.knobs[k][2]])[1] }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input), Setting.stepper(k, -1), Setting.stepper(k, 1));
     box.style.setProperty("--c", `var(${a.color})`);
@@ -859,12 +868,14 @@ function build() {
   handleLine();
   const over = (ev) => { const r = $("picture").getBoundingClientRect(); page.mouse = [ev.clientX - r.left, ev.clientY - r.top]; drawMarks(); };
   $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => { page.mouse = null; drawMarks(); });
-  let w = "";
-  const seen = new ResizeObserver(() => { const n = `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`; if (n !== w) { w = n; resize(); } });
+  const seen = new ResizeObserver(() => { if (room() !== resize.room) resize(); });
   for (const x of [$("line"), $("picture")]) seen.observe(x);
+  new IntersectionObserver((es) => { flight.seen = es[es.length - 1].isIntersecting; if (flight.seen && !page.playing) drawFlight(); }).observe($("machine"));
 }
 
-function resize() { lay(); drawMachine(); drawCurves(); redraw(); }
+// The sizes all drawings follow
+const room = () => `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`;
+function resize() { resize.room = room(); lay(); drawMachine(); drawCurves(); redraw(); }
 
 // Pointing shows the beam there in the large picture; when the pointer leaves, it is again where it was
 function peek(z) {
@@ -936,7 +947,9 @@ async function init() {
     if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
     Setting.share($("share")); build(); sync(); views(); begin();
     if (calm) page.t = FLIGHT.s;
-    resize(); writeNumbers();
+    // at the start's own settings go() draws the beam, and once is enough
+    if (!Setting.changes().length) { resize.room = room(); lay(); drawMachine(); } else resize();
+    writeNumbers();
     await Setting.go();
     requestAnimationFrame(frame);
     // the film sends people here with a control in hand, `?hold=`

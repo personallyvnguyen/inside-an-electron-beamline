@@ -1,5 +1,12 @@
 "use strict";
 
+// The glow's colour from dark to the brightest, as one number a point: worked out once and not for every point
+const SHADES = (() => {
+  const o = new Uint8ClampedArray(4 * 4096);
+  for (let i = 0; i < 4096; i++) { const v = (i / 4095) ** 0.8, q = Math.max(0, v - 0.7) / 0.3; o.set([4 + 122 * v * v + 110 * q, 6 + 225 * v + 24 * q, 5 + 80 * v + 130 * q, 255], 4 * i); }
+  return new Uint32Array(o.buffer);
+})();
+
 // `b` {x, y} [mm] as a camera sees it on a canvas, `mm` from its middle to its top: smoothed over the macroparticles'
 // spacing
 function drawGlow(canvas, b, mm, rms) {
@@ -12,14 +19,8 @@ function drawGlow(canvas, b, mm, rms) {
   const g = blur(blur(h, w, n, s[0], true), w, n, s[1], false);
   let top = 0;
   for (const v of g) top = Math.max(top, v);
-  const c = canvas.getContext("2d"), im = c.createImageData(w, n);
-  for (let i = 0; i < g.length; i++) {
-    const v = top ? (g[i] / top) ** 0.8 : 0, q = Math.max(0, v - 0.7) / 0.3;
-    im.data[4 * i] = 4 + 122 * v * v + 110 * q;
-    im.data[4 * i + 1] = 6 + 225 * v + 24 * q;
-    im.data[4 * i + 2] = 5 + 80 * v + 130 * q;
-    im.data[4 * i + 3] = 255;
-  }
+  const c = canvas.getContext("2d"), im = c.createImageData(w, n), o = new Uint32Array(im.data.buffer), per = top ? (SHADES.length - 1) / top : 0;
+  for (let i = 0; i < g.length; i++) o[i] = SHADES[Math.round(g[i] * per)];
   c.putImageData(im, 0, 0);
 }
 
@@ -31,7 +32,8 @@ function blur(h, w, n, sigma, rows) {
     for (let i = 0; i < length; i++) {
       const v = h[a * next + i * step];
       if (!v) continue;
-      for (let j = Math.max(0, i - r); j <= Math.min(length - 1, i + r); j++) o[a * next + j * step] += v * f[Math.abs(i - j)];
+      const to = Math.min(length - 1, i + r);
+      for (let j = Math.max(0, i - r), q = a * next + j * step; j <= to; j++, q += step) o[q] += v * f[j < i ? i - j : j - i];
     }
   }
   return o;

@@ -283,7 +283,7 @@ const live = {
     Object.assign(this, { moving, part: 0, running: !moving }); on.working();
     let r;
     try {
-      this.mod ||= await import(HERE);
+      this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
       this.job = this.mod.run(state, moving ? { particles: 500, rough: true } : { preview: true }, ({ progress, preview }) => {
         if (turn !== this.turn) return;
@@ -319,7 +319,7 @@ const live = {
     return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
   },
 };
-const HERE = new URL("live/live.js", document.currentScript.src).href;
+const HERE = document.currentScript.src;
 
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
