@@ -377,7 +377,7 @@ async function begin() {
   machine.tell("setting");
 
   // links to a task, a door, a comparison or a control are links into the machine
-  const into = ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
+  const into = ["task", "door", "compare", "hold", "at", "ride"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
   const first = !READY ? "watch" : known(query.get("way")) || (into ? "watch" : known(chosen()) || "bench");
   page.still = query.has("at");
   edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
@@ -399,6 +399,8 @@ async function begin() {
   if (open) door(open.textContent);
   ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show" || id === "analyse") { page.still = false; show(id); return true; } return false; } });
   show(first);
+  // ?ride=behind or inside: along with the bunch from the start
+  if (["behind", "inside"].includes(query.get("ride"))) stage?.look(query.get("ride"));
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");
