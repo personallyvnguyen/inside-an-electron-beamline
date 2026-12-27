@@ -25,7 +25,9 @@ th button { font-weight: 600; text-align: inherit; text-decoration: underline; t
 #cases tr[aria-current] td { background: var(--raised); } .no { color: var(--ink-2); }
 #wants dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 48px; } #wants dt { font-weight: 600; } #wants dd { margin: 0; } #wants .f { color: var(--ink-2); font-size: 16px; }
 #trust li { margin: 0 0 10px; max-width: 76ch; } #trust ul { padding-left: 22px; }
+#tries details { border-bottom: 1px solid var(--raised); } #tries summary { padding: 11px 0; cursor: pointer; } #tries summary b { margin-right: 10px; } #tries summary span { color: var(--ink-2); display: block; padding-left: 18px; } #tries details > :not(summary) { margin: 0 0 12px 18px; } #tries table { width: calc(100% - 18px); } #tries p { overflow-wrap: anywhere; } .files button { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--edge); }
 @media (max-width: 860px) {
+  #tries td, #tries th { padding-right: 6px; font-size: 14px; } #tries details > :not(summary) { margin-left: 0; } #tries table { width: 100%; }
   #case { grid-template-columns: minmax(0, 1fr); gap: 18px; } .row { flex-direction: column; } .row > span { flex: none; } #knobs ul { columns: 1; } #wants dl { grid-template-columns: minmax(0, 1fr); } h1 { max-width: none; }
   #cases table, #cases tbody, #cases tr, #cases td, #fights table, #fights tbody, #fights tr, #fights td { display: block; } #cases thead, #fights thead { display: none; } #cases tr, #fights tr { padding: 10px 0; border-bottom: 1px solid var(--edge); } #cases td, #fights td { border: 0; padding: 2px 0; text-align: left; } #cases td[data-h]::before { content: attr(data-h) ": "; color: var(--ink-2); }
 }

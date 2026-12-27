@@ -17,7 +17,7 @@ fetch("data.json").then((r) => r.json()).then((d) => {
   $("lead").textContent = d.lead;
   for (const [k, g] of Object.entries(d.goals)) $("goals").append(el("button", { type: "button", textContent: g.want, onclick: () => pick(k, find(k, page.q) ? page.q : (d.cases.find((c) => c.goal === k) || {}).q), disabled: !d.cases.some((c) => c.goal === k) }));
   for (const q of d.charges) $("charges").append(el("button", { type: "button", textContent: pc(q), onclick: () => pick(page.goal, q) }));
-  wants(); fights(); trust(); draw();
+  tries(); wants(); fights(); trust(); draw();
   addEventListener("resize", picture); document.addEventListener("mode", picture);
 });
 function pick(goal, q) { if (!q) return; Object.assign(page, { goal, q }); history.replaceState(null, "", `?goal=${goal}&charge_pC=${q}`); draw(); }
@@ -30,6 +30,7 @@ function draw() {
   $("status").textContent = c.status === "confirmed"
     ? `That is ${times(c.now[g.key], c.best[g.key])}. RF-Track confirmed it with ${c.n.toLocaleString("en-US")} particles${c.sc ? ", with the electrons' push on each other all the way" : ""}.`
     : `That is ${times(c.now[g.key], c.best[g.key])}. Our fast program found it; RF-Track has not confirmed it yet.`;
+  if (c.quads) $("status").textContent += ` Switching on only the four-pole magnets, with the rest as today, gives ${num(c.quads)} ${g.unit}.`;
   $("gains").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "At this setting" }), ...["Today", "Best", ""].map((t, i) => el("th", { textContent: t, className: i < 2 ? "n" : "" })))),
     el("tbody", {}, ...NUMBERS.map(([k, t, u]) => { const a = c.now[k], b = c.best[k], r = b / a; return el("tr", {}, el("td", { textContent: `${t}, ${u}` }), el("td", { className: "n", textContent: num(a) }), el("td", { className: "n", textContent: num(b) }), el("td", { textContent: k === "energy" ? "" : r < .97 ? "better" : r > 1.03 ? "worse" : "same" })); }))));
   $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
@@ -67,6 +68,16 @@ function table() {
   $("cases").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...COLUMNS.map(([k, t]) => el("th", { className: N.includes(k) ? "n" : "" }, el("button", { type: "button", textContent: t, onclick: () => { order = { by: k, up: order.by === k ? !order.up : true }; table(); } }))))),
     el("tbody", {}, ...s.map((c) => { const g = D.goals[c.goal], u = (v) => v == null ? "not run" : `${num(v)} ${g.unit}`; const r = el("tr", {}, ...COLUMNS.map(([k, t]) => el("td", { className: N.includes(k) ? "n" : "", "data-h": k === "goal" ? "" : t },
       k === "goal" ? el("button", { type: "button", textContent: g.want, onclick: () => { pick(c.goal, c.q); $("choose").scrollIntoView(); } }) : k === "q" ? c.q.toLocaleString("en-US") : k === "now" ? u(c.now[g.key]) : k === "best" ? u(c.rft) : k === "fast" ? u(c.fast) : k === "n" ? c.n.toLocaleString("en-US") : k === "spread" ? c.others.map(num).join(", ") : c.status === "confirmed" ? "Confirmed by RF-Track" : "Found by the fast program, not yet confirmed"))); r.querySelector("td").removeAttribute("data-h"); if (c.goal === page.goal && c.q === page.q) r.setAttribute("aria-current", "true"); if (c.status !== "confirmed") r.className = "no"; return r; }))));
+}
+function tries() {
+  const S = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"], name = (k) => D.knobs[k]?.unit ?? (k.includes("_P_") ? "of its power" : k.includes("strength") ? "T·mm" : "pC");
+  $("tries").replaceChildren(...D.tries.map((t) => { const p = new URLSearchParams(t.k), y = Object.entries(t.k).map(([k, v]) => `${k}: ${v}`).join("\n");
+    const ch = Object.entries(t.k).filter(([k, v]) => k !== "charge_pC" || v !== 2000);
+    return el("details", {}, el("summary", {}, el("b", { textContent: t.name }), el("span", { textContent: `${t.goal} ${t.ease}.` })),
+      el("p", {}, el("b", { textContent: "Change: " }), ch.length ? ch.map(([k, v]) => `${k} = ${+v.toFixed(3)} ${name(k)}`).join(", ") : "nothing"),
+      el("table", {}, el("thead", {}, el("tr", {}, ...["Screen", "Width σx, mm", "Height σy, mm", "Shift x, mm", "Shift y, mm", "Emittance x, mm mrad", "Energy, MeV"].map((h, i) => el("th", { textContent: h, className: i ? "n" : "" })))), el("tbody", {}, ...S.filter((s) => t.at[s]).map((s) => { const a = t.at[s]; return el("tr", {}, ...[s, num(a.sx), num(a.sy), a.x.toFixed(2), a.y.toFixed(2), num(a.ex), num(a.K)].map((v, i) => el("td", { textContent: v, className: i ? "n" : "" }))); }))),
+      el("p", {}, el("b", { textContent: "The simulation is wrong if: " }), t.wrong), el("p", { className: "quiet", textContent: t.status === "RF-Track" ? "Computed with RF-Track, 10,000 particles." : "Computed with our fast program, 10,000 particles; RF-Track has not checked it yet." }),
+      el("p", { className: "files" }, el("a", { href: `../simulator/?${p}`, textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(`# ${t.name}. Simulated, not measured\n${y}\n`).then(() => { e.target.textContent = "The setting is copied"; }) }))); }));
 }
 function wants() { $("wants").replaceChildren(el("dl", {}, ...D.wants.map((w) => el("div", {}, el("dt", { textContent: w[0] }), el("dd", { textContent: w[1] }), el("dd", { className: "f", textContent: w[2] }))))); }
 function fights() { $("fights").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["If you want", "you pay with", "because"].map((t) => el("th", { textContent: t })))), el("tbody", {}, ...D.fights.map((f) => el("tr", {}, ...f.map((t) => el("td", { textContent: t }))))))); }

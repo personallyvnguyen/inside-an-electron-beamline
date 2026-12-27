@@ -1,0 +1,144 @@
+# Simulated, not measured. Every other knob as in lattices/state_2026-11-19.yaml
+today:
+  name: "Today's setting"
+  status: RF-Track
+  knobs:
+    charge_pC: 2000.0
+quads:
+  name: "Only the four-pole magnets on, for the narrow tube"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    DQ1_K1: 2.7001
+    DQ2_K1: -0.0246
+    DQ3_K1: -0.2211
+    DQ4_K1: -2.9304
+    DQ5_K1: -3.0
+    DQ6_K1: 2.6957
+    DQ7_K1: 3.0
+tube:
+  name: "The best setting for the narrow tube"
+  status: RF-Track
+  knobs:
+    charge_pC: 2000.0
+    DQ1_K1: 2.5655
+    DQ2_K1: -2.3887
+    DQ3_K1: -2.9592
+    DQ4_K1: 2.7829
+    DQ5_K1: 1.6524
+    DQ6_K1: -2.5055
+    DQ7_K1: -0.6486
+    laser_sigma_mm: 1.0161
+    laser_length_ps: 6.8728
+    SolBF_current: 616.1511
+    Gun_phid: -12.5389
+    SolM_current: 401.0451
+    L1_phid: -18.7087
+    SolL1_current: 94.6892
+    L2_phid: -12.3894
+    SolL2_current: 89.7663
+    SolL4_current: 178.4835
+spot:
+  name: "The best setting for a small spot on YAG7"
+  status: RF-Track
+  knobs:
+    charge_pC: 2000.0
+    DQ1_K1: -0.0259
+    DQ2_K1: -0.1716
+    DQ3_K1: 0.1184
+    DQ4_K1: 0.7866
+    DQ5_K1: -1.1815
+    DQ6_K1: -2.044
+    DQ7_K1: 2.7225
+    DQ8_K1: 1.7243
+    DQ9_K1: 1.7708
+    DQ10_K1: 2.262
+    laser_sigma_mm: 1.0161
+    laser_length_ps: 6.8728
+    SolBF_current: 616.1511
+    Gun_phid: -12.5389
+    SolM_current: 401.0451
+    L1_phid: -18.7087
+    SolL1_current: 94.6892
+    L2_phid: -12.3894
+    SolL2_current: 89.7663
+    SolL4_current: 178.4835
+solm430:
+  name: "Main solenoid at 430 A"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    SolM_current: 430.0
+solm460:
+  name: "Main solenoid at 460 A"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    SolM_current: 460.0
+charge100:
+  name: "Today's setting with only 100 pC"
+  status: fast program only
+  knobs:
+    charge_pC: 100.0
+gun_m20:
+  name: "Gun phase 20 degrees earlier"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    Gun_phid: -18.5
+laser12:
+  name: "A smaller laser spot, 1.2 mm"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    laser_sigma_mm: 1.2
+pulse10:
+  name: "A longer laser pulse, 10 ps"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    laser_length_ps: 10.0
+soll1:
+  name: "First solenoid between the cavities at 100 A"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    SolL1_current: 100.0
+dq4:
+  name: "One four-pole magnet alone, DQ4 at 1 per square metre"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    DQ4_K1: 1.0
+l1phase:
+  name: "First cavity 20 degrees early"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    L1_phid: -20.0
+phase1:
+  name: "Gun phase check, step 1 of 3: 15 degrees before"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    Gun_phid: -13.5
+    L1_P_actual: 0.0
+    L2_P_actual: 0.0
+    DT1_strength_x: 0.1
+phase2:
+  name: "Gun phase check, step 2 of 3: today's phase"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    L1_P_actual: 0.0
+    L2_P_actual: 0.0
+    DT1_strength_x: 0.1
+phase3:
+  name: "Gun phase check, step 3 of 3: 15 degrees after"
+  status: fast program only
+  knobs:
+    charge_pC: 2000.0
+    Gun_phid: 16.5
+    L1_P_actual: 0.0
+    L2_P_actual: 0.0
+    DT1_strength_x: 0.1
