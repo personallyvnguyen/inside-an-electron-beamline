@@ -49,6 +49,7 @@ const Original = {
 
   // The step the viewer shows (`OldViewer.step()`), in this page's address and in the link to the simulator
   shown(r) {
+    this.last = r;
     const axes = Runs.axes(), start = Runs.start(), q = new URLSearchParams(), knob = r.scan.slice(0, -r.screen.length - 1), same = document.getElementById("same");
     if (knob in axes) for (const [k, v] of Object.entries({ ...r.edits, [knob]: r.value })) if (k in axes && v !== start[k]) q.set(k, v);
     if (r.screen !== this.SCREEN) q.set("screen", r.screen);
