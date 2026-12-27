@@ -87,6 +87,7 @@ PAGES = {
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "better-machine": ("better", "Possible changes", "Results"),
+    "what-we-learned": ("rules", "What we learned: seven rules", "Analysis"),
     "real-beam": ("measured", "The real beam beside ours", "Analysis"),
     "research": ("research", "Compared with other research", "Analysis"),
     "tried": ("tried", "Three methods we tried", "Analysis"),
@@ -136,6 +137,7 @@ READING = (
     "results",
     "best-settings",
     "findings",
+    "what-we-learned",
     "real-beam",
     "research",
     "better-machine",
@@ -172,6 +174,7 @@ _FILLED = {
 # The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
 ANSWERS = (
     "results",
+    "what-we-learned",
     "better-machine",
     "report",
     "real-beam",
@@ -190,6 +193,7 @@ ANSWERS = (
 # The reports, which say when they were written
 DATED = (
     "next",
+    "what-we-learned",
     "real-beam",
     "research",
     "notes",

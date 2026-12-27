@@ -188,6 +188,19 @@
     "files": ["0.02 %", "apart behind YAG4, in another program"],
     "others": "No large program that we found runs in a browser."
   },
+  "what-we-learned": {
+    "top": ["24 A", "more for twice the charge"],
+    "charge": ["24 A", "more in the main coil for twice the charge"],
+    "off": ["0.4 mm", "wider at the first screen, 10 A off"],
+    "sign": "A spot that shrinks when the charge grows means too strong a coil.",
+    "steer": "Steer early only as much as needed, and correct the place later.",
+    "density": "A laser that grows with the charge keeps the best current.",
+    "trade": "The shorter the bunch already is, the more emittance further shortening costs.",
+    "emittance": "A small laser spot helps the emittance more than little charge.",
+    "failed": "A straight line for charge and current fails, and so do four other ideas.",
+    "how": "Every rule was judged on runs that were not used to find it.",
+    "sources": "Three papers on scaling, focusing and the cathode."
+  },
   "words": {
     "top": "Every word and unit here, in plain language.",
     "units": "How much: energy, charge, size, time and tidiness.",
