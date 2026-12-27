@@ -193,3 +193,5 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
 @media (max-width: 380px) { :root { --disc: 42px; } header { padding-bottom: 4px; } nav { flex-wrap: wrap; } nav a { padding: 2px 0; } .dial { grid-template-columns: 1fr; } .dial output { text-align: left; } #numbers { gap: 10px 8px; } }
 @media (max-width: 860px) and (min-width: 600px) { :root { --disc: 72px; --graph: 90px; --machine: 180px; --curve: 60px; } #picture { height: 400px; } }
 @media (max-height: 640px) and (min-width: 861px) { #sees { min-height: 330px; } }
+/* a phone: the number under the name, or long names run into it */
+@media (max-width: 480px) { .dial { grid-template-columns: 1fr; } .dial output { text-align: left; } }
