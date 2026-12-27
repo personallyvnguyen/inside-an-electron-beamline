@@ -31,7 +31,9 @@ class Light {
       g.attachShader(p, h);
     }
     g.bindAttribLocation(p, 0, "a"); g.linkProgram(p);
-    return { p, u: (n) => g.getUniformLocation(p, n) };
+    // a uniform's place is asked for once: the answer comes from the graphics process
+    const at = {};
+    return { p, u: (n) => (at[n] ??= g.getUniformLocation(p, n)) };
   }
 
   _build() {

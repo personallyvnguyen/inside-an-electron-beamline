@@ -276,8 +276,8 @@ const place = () => (page.t < FLIGHT.s ? page.t / FLIGHT.s * end() : null);
 
 function drawFlight() {
   const z0 = place();
-  threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 });
-  drawOver(z0);
+  // not while it is scrolled out of the window
+  if (flight.seen !== false) { threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 }); drawOver(z0); }
   $("bunch-e").textContent = `${along(page.now, "energy_mev", z0 ?? end()).toFixed(1)} MeV`; $("bunch-z").textContent = `bunch at ${(z0 ?? end()).toFixed(1)} m`;
   // a screen lights up as the bunch goes through it, and fades
   for (const n of names()) {
@@ -364,6 +364,13 @@ function lay() {
 
 // --- the screens
 
+// The glow's colour from dark to the brightest, as one number a point: worked out once and not for every point
+const SHADES = (() => {
+  const o = new Uint8ClampedArray(4 * 4096);
+  for (let i = 0; i < 4096; i++) { const v = (i / 4095) ** 0.8, q = Math.max(0, v - 0.7) / 0.3; o.set([4 + 122 * v * v + 110 * q, 6 + 225 * v + 24 * q, 5 + 80 * v + 130 * q, 255], 4 * i); }
+  return new Uint32Array(o.buffer);
+})();
+
 // `b` {x, y} [mm] as a camera sees it on a canvas, `mm` from its middle to its top: smoothed over the macroparticles'
 // spacing
 function drawGlow(canvas, b, mm, rms) {
@@ -376,14 +383,8 @@ function drawGlow(canvas, b, mm, rms) {
   const g = blur(blur(h, w, n, s[0], true), w, n, s[1], false);
   let top = 0;
   for (const v of g) top = Math.max(top, v);
-  const c = canvas.getContext("2d"), im = c.createImageData(w, n);
-  for (let i = 0; i < g.length; i++) {
-    const v = top ? (g[i] / top) ** 0.8 : 0, q = Math.max(0, v - 0.7) / 0.3;
-    im.data[4 * i] = 4 + 122 * v * v + 110 * q;
-    im.data[4 * i + 1] = 6 + 225 * v + 24 * q;
-    im.data[4 * i + 2] = 5 + 80 * v + 130 * q;
-    im.data[4 * i + 3] = 255;
-  }
+  const c = canvas.getContext("2d"), im = c.createImageData(w, n), o = new Uint32Array(im.data.buffer), per = top ? (SHADES.length - 1) / top : 0;
+  for (let i = 0; i < g.length; i++) o[i] = SHADES[Math.round(g[i] * per)];
   c.putImageData(im, 0, 0);
 }
 
@@ -395,23 +396,26 @@ function blur(h, w, n, sigma, rows) {
     for (let i = 0; i < length; i++) {
       const v = h[a * next + i * step];
       if (!v) continue;
-      for (let j = Math.max(0, i - r); j <= Math.min(length - 1, i + r); j++) o[a * next + j * step] += v * f[Math.abs(i - j)];
+      const to = Math.min(length - 1, i + r);
+      for (let j = Math.max(0, i - r), q = a * next + j * step; j <= to; j++, q += step) o[q] += v * f[j < i ? i - j : j - i];
     }
   }
   return o;
 }
 
-// The macroparticles of `beam` at `z` [m]: a screen's own, or between two moved from the one's places to the other's, in
-// the size and at the place the run has there
-function dotsAt(beam, z) {
+// The macroparticles of `beam` at `z` [m], or the first `most` of them: a screen's own, or between two moved from the
+// one's places to the other's, in the size and at the place the run has there
+function dotsAt(beam, z, most = Infinity) {
   const s = names(), at = s.map((n) => d.positions[n]), near = at.findIndex((x) => Math.abs(x - z) < 0.004);
-  if (near >= 0) return beam.screens[s[near]];
+  if (near >= 0) { const b = beam.screens[s[near]]; return b.x.length <= most ? b : { x: b.x.subarray(0, most), y: b.y.subarray(0, most) }; }
   let i = 0;
   while (i < at.length - 1 && z > at[i + 1]) i++;
   const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)), j = Math.min(i + 1, at.length - 1);
   return Object.fromEntries(["x", "y"].map((a) => {
     const u = beam.places[a][i], v = beam.places[a][j], m = along(beam, `${a}_mm`, z), q = along(beam, `rms_${a}_mm`, z) / mixed(beam, a, i, g);
-    return [a, Float32Array.from({ length: Math.min(u.length, v.length) }, (_, k) => m + q * (u[k] * (1 - g) + v[k] * g))];
+    const o = new Float32Array(Math.min(u.length, v.length, most));
+    for (let k = 0; k < o.length; k++) o[k] = m + q * (u[k] * (1 - g) + v[k] * g);
+    return [a, o];
   }));
 }
 
@@ -434,10 +438,10 @@ function statsAt(beam, z) {
 const looks = () => page.peek ?? page.z ?? d.positions[page.screen];
 
 // The macroparticles at `z` while a change glides: the same ones, on their way from one run to the next
-function dotsNow(z) {
-  const b = dotsAt(page.now, z), a = page.from && page.glide < 1 ? dotsAt(page.from, z) : null;
+function dotsNow(z, most) {
+  const b = dotsAt(page.now, z, most), a = page.from && page.glide < 1 ? dotsAt(page.from, z, most) : null;
   if (!a) return b;
-  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => Float32Array.from({ length: n }, (_, i) => u[i] * (1 - g) + v[i] * g);
+  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = u[i] * (1 - g) + v[i] * g; return o; };
   return { x: mix(a.x, b.x), y: mix(a.y, b.y) };
 }
 const onScreen = (n) => dotsNow(d.positions[n]);
@@ -461,8 +465,9 @@ function drawStrip() {
   c.clearRect(0, 0, w, h);
   let near = null;
   for (const z of strip.cells) {
-    const b = dotsNow(z), s = statsAt(page.now, z), few = { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }, x = px(z) - q / 2;
-    drawGlow(g, few, DISC_MM, size2(s));
+    // the first macroparticles stand for all in so small a picture
+    const s = statsAt(page.now, z), x = px(z) - q / 2;
+    drawGlow(g, dotsNow(z, 700), DISC_MM, size2(s));
     c.drawImage(g, x, (h - q) / 2, q, q);
     if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
   }
@@ -766,7 +771,7 @@ async function go() {
 
 function fail(text) { $("result").className = "bad"; $("result").textContent = text; }
 
-function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
+function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); if (page.glide === 1) redraw(); }
 
 // Everything that follows the beam's shape
 function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); if (!page.playing) drawFlight(); }
@@ -846,12 +851,14 @@ function build() {
   handleLine(); 
   const over = (ev) => { const r = $("picture").getBoundingClientRect(); drawMarks([ev.clientX - r.left, ev.clientY - r.top]); };
   $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => drawMarks());
-  let w = "";
-  const seen = new ResizeObserver(() => { const n = `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`; if (n !== w) { w = n; resize(); } });
+  const seen = new ResizeObserver(() => { if (room() !== resize.room) resize(); });
   for (const x of [$("line"), $("picture")]) seen.observe(x);
+  new IntersectionObserver((es) => { flight.seen = es[es.length - 1].isIntersecting; if (flight.seen && !page.playing) drawFlight(); }).observe($("machine"));
 }
 
-function resize() { lay(); drawMachine(); drawCurves(); drawMarks(); redraw(); }
+// The sizes all drawings follow
+const room = () => `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`;
+function resize() { resize.room = room(); lay(); drawMachine(); drawCurves(); drawMarks(); redraw(); }
 
 // Point at the line to read it; press and drag to carry the bunch along it
 // Pointing shows the beam there in the large picture; when the pointer leaves, it is again where it was
@@ -920,7 +927,9 @@ async function init() {
     if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
     build(); sync(); views(); begin();
     if (calm) page.t = FLIGHT.s;
-    resize(); writeNumbers();
+    // at the start's own settings go() draws the beam, and once is enough
+    if (Object.entries(page.values).every(([k, v]) => v === Runs.start()[k])) { resize.room = room(); lay(); drawMachine(); } else resize();
+    writeNumbers();
     await go();
     requestAnimationFrame(frame);
   } catch (e) {

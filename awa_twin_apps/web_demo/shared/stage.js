@@ -121,6 +121,13 @@ class Line {
   }
 }
 
+// The glow's colour from dark to the brightest, as one number a point: worked out once and not for every point
+const SHADES = (() => {
+  const o = new Uint8ClampedArray(4 * 4096);
+  for (let i = 0; i < 4096; i++) { const v = (i / 4095) ** 0.8, q = Math.max(0, v - 0.7) / 0.3; o.set([4 + 122 * v * v + 110 * q, 6 + 225 * v + 24 * q, 5 + 80 * v + 130 * q, 255], 4 * i); }
+  return new Uint32Array(o.buffer);
+})();
+
 // A screen's picture of a run: `mm` from the middle to the edge
 function drawGlow(canvas, b, mm, rms) {
   const w = canvas.width, n = canvas.height, h = new Float32Array(w * n), k = n / 2 / mm;
@@ -132,14 +139,8 @@ function drawGlow(canvas, b, mm, rms) {
   const g = blur(blur(h, w, n, s[0], true), w, n, s[1], false);
   let top = 0;
   for (const v of g) top = Math.max(top, v);
-  const c = canvas.getContext("2d"), im = c.createImageData(w, n);
-  for (let i = 0; i < g.length; i++) {
-    const v = top ? (g[i] / top) ** 0.8 : 0, q = Math.max(0, v - 0.7) / 0.3;
-    im.data[4 * i] = 4 + 122 * v * v + 110 * q;
-    im.data[4 * i + 1] = 6 + 225 * v + 24 * q;
-    im.data[4 * i + 2] = 5 + 80 * v + 130 * q;
-    im.data[4 * i + 3] = 255;
-  }
+  const c = canvas.getContext("2d"), im = c.createImageData(w, n), o = new Uint32Array(im.data.buffer), per = top ? (SHADES.length - 1) / top : 0;
+  for (let i = 0; i < g.length; i++) o[i] = SHADES[Math.round(g[i] * per)];
   c.putImageData(im, 0, 0);
 }
 function blur(h, w, n, sigma, rows) {
@@ -149,7 +150,8 @@ function blur(h, w, n, sigma, rows) {
     for (let i = 0; i < length; i++) {
       const v = h[a * next + i * step];
       if (!v) continue;
-      for (let j = Math.max(0, i - r); j <= Math.min(length - 1, i + r); j++) o[a * next + j * step] += v * f[Math.abs(i - j)];
+      const to = Math.min(length - 1, i + r);
+      for (let j = Math.max(0, i - r), q = a * next + j * step; j <= to; j++, q += step) o[q] += v * f[j < i ? i - j : j - i];
     }
   }
   return o;
@@ -219,7 +221,7 @@ function plate(c, spot, x, y, r, flash = 0) {
 // a control: it plays by itself until a hand is on it
 function control(id, say) {
   const input = $(id), out = $(id.startsWith("turn-") ? `now-${id.slice(5)}` : `${id}-now`), k = { input, free: !calm, touch: () => {}, get v() { return Number(input.value); }, set(v) { v = Math.round(v); if (v !== k.v) { input.value = v; k.write(); } }, write() { out.textContent = say(k.v); input.setAttribute("aria-valuetext", out.textContent); } };
-  for (const e of ["pointerdown", "keydown", "input"]) input.addEventListener(e, (ev) => { if (ev.key === "Tab") return; k.free = false; k.write(); again(); k.touch(); });
+  for (const e of ["pointerdown", "keydown", "input"]) input.addEventListener(e, (ev) => { if (ev.key === "Tab") return; k.free = false; k.write(); for (const a of acts) a.stale = true; k.touch(); });
   k.write();
   return k;
 }
