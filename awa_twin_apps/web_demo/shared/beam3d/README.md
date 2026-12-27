@@ -44,6 +44,8 @@ if (possible()) {
 | `screen(name or null)`, `field(name or null, strength)` | the screen in the beam; a part's field lines (`"SolM current"`: the coil's current) |
 | `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; real proportions |
 | `turn(az, el)`, `nearer(factor)`, `settle(1)` | as by hand; `settle` gives the camera back |
+| `change(beam, ms)`, `apart(name, 1 or 0)` | as `show`, gliding over; a part taken apart |
+| `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
 
 Say once on your page: "Positions and lengths are the machine's, the shapes are drawn. The beam is drawn 8 times wider and the

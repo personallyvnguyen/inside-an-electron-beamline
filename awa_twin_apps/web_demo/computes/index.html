@@ -21,16 +21,17 @@
 
 <section id="loop">
 <h2>One small step, over and over</h2>
+<p>Press <b>Next</b> and look at one thing at a time. The thin squares over the dots are the <b>boxes</b>: the space around the bunch is cut into small cells, like graph paper, so that the computer can count what lies where.</p>
 <div class="bench">
 <canvas id="stage" role="img" aria-label="A bunch of dots goes through four phases: counted on a grid, pushed apart, squeezed by a magnet, moved"></canvas>
 <ol id="phases">
-<li><b>Count.</b> How much charge lies in each box?</li>
-<li><b>Push.</b> The boxes give the force that drives the dots apart.</li>
-<li><b>Machine.</b> Add the magnets and the cavities.</li>
-<li><b>Move.</b> Turn the forces into speed, and speed into a new place.</li>
+<li><button type="button"><b>1 Count.</b> How many electrons lie in each box? The number stands in it; a brighter box holds more. Experts call it the charge on a grid.</button></li>
+<li><button type="button"><b>2 Push.</b> Electrons push each other away. The full boxes push the dots outwards: longer arrow, harder push. That is the space charge.</button></li>
+<li><button type="button"><b>3 Machine.</b> The ring magnet pushes back, towards the middle. Real cavities also push forwards.</button></li>
+<li><button type="button"><b>4 Move.</b> Both pushes together change each dot's speed, and the speed takes it to a new place. Then again from 1.</button></li>
 </ol>
 </div>
-<div class="keys"><button type="button" id="run">Pause</button><button type="button" id="one">One phase</button><button type="button" id="own" aria-pressed="true">Own push on</button><button type="button" id="lens" aria-pressed="true">Magnet on</button><button type="button" id="again">Start again</button><output id="say"></output></div>
+<div class="keys"><button type="button" id="back">Back</button><button type="button" id="one" class="main">Next</button><button type="button" id="run">Play</button><label class="pace">Pace <input type="range" id="pace" min="0" max="100" value="25" aria-label="Pace, from slow to fast"></label><button type="button" id="own" aria-pressed="true">Own push on</button><button type="button" id="lens" aria-pressed="true">Magnet on</button><button type="button" id="again">Start again</button><output id="say"></output></div>
 <p class="small">A sketch in a plane, computed here by these same four phases with 500 dots. The real run has 2,000 in space. Switch the push off and the magnet squeezes the dots far smaller.</p>
 <details><summary>For experts</summary>
 <p>Each macroparticle stands for about 6 million electrons at 2,000 pC. Its momentum <i>u</i> = &gamma;&beta; follows the Lorentz force:</p>
