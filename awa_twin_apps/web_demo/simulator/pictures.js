@@ -21,9 +21,19 @@ function fit(canvas) {
 // kinds keep their scale until the beam has outgrown it or is far smaller, so that a change is seen as one
 const held = {}, NICE = [1, 1.5, 2, 3, 4, 5, 6, 8, 10];
 function hold(k, v) { let m = 0; const s = []; for (let i = 0; i < v.length; i += 3) if (v[i] === v[i]) s.push(Math.abs(v[i])); s.sort((a, b) => a - b); m = (s[Math.floor(s.length * 0.99)] || 1e-3) * 1.15; if (!held[k] || m > held[k] || m < held[k] / 3) { const e = 10 ** Math.floor(Math.log10(m)); held[k] = NICE.find((q) => q * e >= m) * e; } return held[k]; }
+// How the beam is drawn: each macroparticle sharp (the start), smoothed as a camera sees it, or as density with contour lines
+const LOOKS = [["dots", "Dots"], ["camera", "As a camera"], ["density", "Density"]]; let look = "dots";
+{
+  const box = document.createElement("span"); box.id = "looks"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "How the beam is drawn");
+  for (const [k, name] of LOOKS) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(k === look));
+    b.addEventListener("click", () => { look = k; for (const c of box.children) c.setAttribute("aria-pressed", String(c === b)); if (globalThis.sim) globalThis.sim.stale = true; }); box.append(b);
+  }
+  document.getElementById("zoom")?.before(box);
+}
 export function spot(canvas, at, kind, half) {
   const [, across, up] = KINDS[kind], a = at[across[0]], b = at[up[0]], shape = kind === "shape", x = [], y = []; for (let i = 0; i < a.length; i++) if (a[i] === a[i] && b[i] === b[i]) { x.push(a[i]); y.push(b[i]); }
-  Spot.draw(canvas, { x, y, how: "camera", mid: [0, 0], half: shape ? [half, half] : [hold(across[0], a), hold(up[0], b)], same: shape, labels: [`${across[1]}, ${across[2]}`, `${up[1]}, ${up[2]}`], ellipse: true });
+  Spot.draw(canvas, { x, y, how: look, mid: [0, 0], half: shape ? [half, half] : [hold(across[0], a), hold(up[0], b)], same: shape, labels: [`${across[1]}, ${across[2]}`, `${up[1]}, ${up[2]}`], ellipse: true });
 }
 // The same without axes, for the corner of a phone
 export function small(canvas, at, half) {
