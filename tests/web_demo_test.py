@@ -56,6 +56,54 @@ def test_way():
     )
 
 
+def test_fixed():
+    import pathlib
+
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    def _names(d):
+        return {
+            f.basename.split(".v-")[0]: f.basename for f in d.visit("*.v-*") if f.check(file=1)
+        }
+
+    d = pkunit.empty_work_dir()
+    d.join("data").ensure(dir=True).join("index.json").write("{}")
+    d.join("theme.js").write("dark")
+    d.join("site.css").write("a { src: url(x.woff2) } /* (b.js) */")
+    d.join("x.woff2").write("font")
+    d.join("b.js").write("export const b = 1;")
+    s = d.join("sub").ensure(dir=True)
+    s.join("a.js").write('import { b } from "../b.js"; fetch(`${root}data/index.json`)')
+    h = (
+        '<head><script src="../theme.js"></script><link rel="stylesheet" href="../site.css">'
+        '</head><script type="module" src="a.js"></script>"none.js"'
+    )
+    s.join("index.html").write(h)
+    export._fixed(pathlib.Path(d))
+    n = _names(d)
+    p = s.join("index.html").read()
+    # named by content, the plain ones still there, and what is not a file left alone
+    pkunit.pkok(f'src="{n["a"]}"' in p, "{}", p)
+    pkunit.pkok(s.join("a.js").check(), "no plain file")
+    pkunit.pkok('"none.js"' in p, "{}", p)
+    pkunit.pkre("b\\.v-", s.join(n["a"]).read())
+    pkunit.pkok("(b.js)" in p, "a comment is changed: {}", p)
+    # the style and the first script are in the page, the font's place as seen from it
+    pkunit.pkok(f"url(../{n['x']})" in p and "<script>\ndark" in p, "{}", p)
+    pkunit.pkok(f'modulepreload" href="../{n["b"]}' in p, "{}", p)
+    pkunit.pkok(f'href="../data/{n["index"]}" as="fetch"' in p, "{}", p)
+    # a change of a module renames what names it, and the names before are gone
+    d.join("b.js").write("export const b = 2;")
+    s.join("index.html").write(h)
+    export._fixed(pathlib.Path(d))
+    m = _names(d)
+    pkunit.pkok(m["a"] != n["a"] and m["b"] != n["b"], "the same names: {}", m)
+    pkunit.pkeq(n["x"], m["x"])
+    pkunit.pkeq(len(m), len([f for f in d.visit("*.v-*")]))
+
+
 def test_pack():
     import numpy
     from pykern import pkunit
