@@ -17,7 +17,7 @@ export async function hero(canvas, Runs) {
   const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true, quiet: true, hands: false, real: true, first: 1.2 }), beam = await Runs.beam(Runs.find({})); await s.rest(true);
   // as home.css chooses its picture
   const narrow = matchMedia("(max-aspect-ratio: 9/10)"), aim = s.index.elements.find((e) => e.name === AIM).z_m;
-  let t = 0, on = false, slow = 0, other = null, off = 0, was = null, home = false;
+  let visit = false, t = 0, on = false, slow = 0, other = null, off = 0, was = null, home = false;
   s.show(beam); await s.rest(true); s.screen(AIM); for (const g of s.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
   const lamp = new T.PointLight(0x9cff60, 0, 3, 1.3); lamp.position.set(aim - 0.12, 0.06, -0.3); s.scene.add(lamp); s.sweep.distance = 2.4;
 
@@ -30,9 +30,9 @@ export async function hero(canvas, Runs) {
     // moved by hand, the camera no longer travels; given back, it returns to its way. Far away one looks at the whole machine
     const w = s.turned, moved = Math.abs(w.az) + Math.abs(w.el) + Math.abs(Math.log(w.d)) + Math.abs(w.x || 0) + Math.abs(w.y || 0) + Math.abs(w.z || 0) > 1e-6, way = f.x - f.way * Math.cos(2 * Math.PI * t / LOOP + 0.8);
     if (moved && !home && was !== null) off = was - way; was = way + off; const away = soft(clamp(Math.log(w.d) / Math.log(3.4), 0, 1));
-    s.shift = mix(f.shift, 0.02, away);
+    if (!visit) s.shift = mix(f.shift, 0.02, away);
     // the scene steps back in a narrow window; here the window crops
-    s.look({ x: mix(was, 8.9, away), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
+    if (!visit) s.look({ x: mix(was, 8.9, away), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
     const u = (t + FIRST) % PASS, q = u - FLIGHT, hit = q > 0 ? Math.exp(-q * 3.4) : 0, z = Math.min(aim + 0.012, -0.1 + (aim + 0.1) * u / FLIGHT);
     s.light = q > 0 ? 1.7 * hit : 1.5; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 0.7 * hit : 0.7;
     const born = clamp(u / 0.15, 0, 1), side = s._side(f.az) * Math.PI / 180, size = q > 0 ? 0.62 + 0.5 * Math.sqrt(hit) : 0.6; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born) * s.opened;
@@ -61,5 +61,12 @@ export async function hero(canvas, Runs) {
   if (seen) s.start();
   return { scene: s, get t() { return t; }, go(yes) { on = yes; },
     // from closed (0) to cut open (1): inside the closed machine the bunch cannot be seen
-    cut(k) { s.cut(k); state(t); if (!s.running) s.render(); }, back() { home = true; s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
+    cut(k) { s.cut(k); state(t); if (!s.running) s.render(); }, back() {
+      if (visit) { // from the thing that was visited the camera glides back to its way
+        const v = s._held(); visit = false; s.fly = null; was = null; off = 0; s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; state(t); const w = s.view, k = Math.tan(v.fov * Math.PI / 360) / Math.tan(w.fov * Math.PI / 360);
+        s.turned = { az: v.az - w.az, el: v.el - w.el, d: v.d * k / w.d, x: v.x - w.x, y: v.y - w.y, z: v.z - w.z };
+      }
+      home = true; s.dirty = true; },
+    // to a thing of the room, away from the way of the film
+    visit(to) { const v = s._held(); visit = true; home = false; s.view = v; s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; s.shift = 0; s.camera(to, 1.4); s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
 }

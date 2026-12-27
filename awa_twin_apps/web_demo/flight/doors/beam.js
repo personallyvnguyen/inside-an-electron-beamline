@@ -15,7 +15,15 @@ export const NUMBERS = [
 ];
 export const few = (v) => (v === undefined || v !== v ? "\u2013" : (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace("-", "\u2212"));
 const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
-const spark = (() => { let c; return () => { if (c) return c; c = make("canvas", { width: 6, height: 6 }); const p = c.getContext("2d"), g = p.createRadialGradient(3, 3, 0, 3, 3, 3); g.addColorStop(0, "rgba(190,255,150,.9)"); g.addColorStop(1, "rgba(120,240,70,0)"); p.fillStyle = g; p.fillRect(0, 0, 6, 6); return c; }; })();
+// One soft dot for each strength, in steps of a tenth
+const sparks = new Map();
+const spark = (strength = 1) => {
+  if (sparks.has(strength)) return sparks.get(strength);
+  const c = make("canvas", { width: 6, height: 6 }), p = c.getContext("2d"), g = p.createRadialGradient(3, 3, 0, 3, 3, 3);
+  g.addColorStop(0, `rgba(170,255,120,${0.9 * strength})`); g.addColorStop(1, "rgba(120,240,70,0)"); p.fillStyle = g; p.fillRect(0, 0, 6, 6);
+  sparks.set(strength, c);
+  return c;
+};
 
 export class BeamDoor {
   constructor(box, machine, on) {
@@ -27,6 +35,7 @@ export class BeamDoor {
       return b;
     }));
     this.canvas = make("canvas");
+    this.plot = new Plot(this.canvas, "shape");
     this.says = make("p", { className: "door-says" });
     this.table = make("dl", { className: "door-numbers" }, ...NUMBERS.flatMap(([name, , unit]) => [make("dt", { textContent: name }), make("dd", {}, make("b"), ` ${unit}`)]));
     this.values = [...this.table.querySelectorAll("b")];
@@ -53,7 +62,8 @@ export class BeamDoor {
     if (this.box.hidden || !this.machine.beam) return;
     for (const b of this.tabs.children) b.setAttribute("aria-pressed", String(b.dataset.kind === this.kind));
     const at = this.machine.beam.at(z);
-    this._draw(at);
+    this.plot.kind = this.kind;
+    this.plot.draw(at);
     const now = performance.now();
     if (!calm && now - (this.words || 0) < 300) return;
     this.words = now;
@@ -69,31 +79,55 @@ export class BeamDoor {
       this.more.replaceChildren(...[["../data/", "All numbers and pictures, 10,000 particles, export"], ["../ride/", "Forces, slices, and one electron alone"], ["../laboratory/", "The laboratory: any two values against each other"], ["../compare/", "Compare with your measurement"]].map(([to, name]) => make("a", { href: `${to}?${q}`, textContent: name })));
     }
   }
+}
 
-  _draw(at) {
+// One picture of the beam in a canvas; `kind` is one of VIEWS. Other runs (`others`: [{at, dash}]) are drawn as their ellipses
+export class Plot {
+  constructor(canvas, kind) { Object.assign(this, { canvas, kind }); }
+  draw(at, others = []) {
     const c = this.canvas, k = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight, p = c.getContext("2d"), [, ax, ay, across, up] = VIEWS[this.kind];
     if (!W) return;
     if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
     p.setTransform(k, 0, 0, k, 0, 0);
     p.fillStyle = "#050807";
     p.fillRect(0, 0, W, H);
-    const [hx, hy] = this._reach(at, ax, ay), left = 50, low = 36, w = W - left - 12, h = H - low - 14, box = this.kind === "shape" ? Math.min(w, h) : 0, bw = box || w, bh = box || h, x0 = left + (w - bw) / 2, y0 = 14, X = (v) => x0 + (v / hx + 1) / 2 * bw, Y = (v) => y0 + (1 - v / hy) / 2 * bh;
+    const [hx, hy] = this._reach([at, ...others.map((o) => o.at)], ax, ay), left = 50, low = 36, w = W - left - 12, h = H - low - 14, box = this.kind === "shape" ? Math.min(w, h) : 0, bw = box || w, bh = box || h, x0 = left + (w - bw) / 2, y0 = 14, X = (v) => x0 + (v / hx + 1) / 2 * bw, Y = (v) => y0 + (1 - v / hy) / 2 * bh;
     p.strokeStyle = "rgba(255,255,255,.16)"; p.fillStyle = "#a9b4ad"; p.font = "15px Barlow, sans-serif"; p.lineWidth = 1;
     p.beginPath(); for (const f of [-1, 0, 1]) { p.moveTo(X(f * hx), y0); p.lineTo(X(f * hx), y0 + bh); p.moveTo(x0, Y(f * hy)); p.lineTo(x0 + bw, Y(f * hy)); } p.stroke();
-    p.textBaseline = "top"; p.textAlign = "left"; p.fillText(few(-hx), X(-hx), y0 + bh + 8); p.textAlign = "right"; p.fillText(few(hx), X(hx), y0 + bh + 8); p.textAlign = "center"; p.fillText(across, X(0), y0 + bh + 8);
+    p.textBaseline = "top"; p.textAlign = "left"; if (bw > 170) p.fillText(few(-hx), X(-hx), y0 + bh + 8); p.textAlign = "right"; p.fillText(few(hx), X(hx), y0 + bh + 8); p.textAlign = "center"; p.fillText(across, X(0), y0 + bh + 8);
     p.textAlign = "right"; p.fillText(few(hy), x0 - 8, y0); p.textBaseline = "bottom"; p.fillText(few(-hy), x0 - 8, y0 + bh);
     p.save(); p.translate(x0 - 14, Y(0)); p.rotate(-Math.PI / 2); p.textAlign = "center"; p.textBaseline = "bottom"; p.fillText(up, 0, 0); p.restore();
     const A = at[ax], B = at[ay], dots = this.dots?.length === 2 * A.length ? this.dots : (this.dots = new Float32Array(2 * A.length)); let n = 0;
     for (let i = 0; i < A.length; i++) if (A[i] === A[i] && B[i] === B[i]) { dots[2 * n] = X(A[i]); dots[2 * n + 1] = Y(B[i]); n++; }
+    // where many dots lie on each other each is fainter, so that the cloud keeps its colour and its shape
+    let mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
+    for (let i = 0; i < n; i++) { const u = dots[2 * i], v = dots[2 * i + 1]; mx += u; my += v; xx += u * u; yy += v * v; xy += u * v; }
+    mx /= n || 1; my /= n || 1;
+    const area = 4 * Math.PI * Math.sqrt(Math.max(9, (xx / (n || 1) - mx * mx) * (yy / (n || 1) - my * my) - (xy / (n || 1) - mx * my) ** 2)), dot = spark(Math.max(0.1, Math.min(1, Number((1.3 / Math.max(0.1, n * 9 / area) ** 0.72).toFixed(1)))));
     p.save(); p.beginPath(); p.rect(x0, y0, bw, bh); p.clip(); p.globalCompositeOperation = "lighter";
-    if (!cloud(p, [0, 0, W, H], dots, n, { sprite: spark() })) for (let i = 0; i < n; i++) p.drawImage(spark(), dots[2 * i] - 3, dots[2 * i + 1] - 3);
+    if (!cloud(p, [0, 0, W, H], dots, n, { sprite: dot })) for (let i = 0; i < n; i++) p.drawImage(dot, dots[2 * i] - 3, dots[2 * i + 1] - 3);
+    p.globalCompositeOperation = "source-over";
+    p.strokeStyle = "#f2f5f1"; p.lineWidth = 2;
+    for (const o of others) this._ellipse(p, o, ax, ay, X, Y);
     p.restore();
   }
+  // Two rms of another run, as an ellipse in its kind of line
+  _ellipse(p, { at, dash }, ax, ay, X, Y) {
+    const A = at[ax], B = at[ay]; let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0;
+    for (let i = 0; i < A.length; i++) if (A[i] === A[i] && B[i] === B[i]) { n++; a += A[i]; b += B[i]; aa += A[i] * A[i]; bb += B[i] * B[i]; ab += A[i] * B[i]; }
+    if (n < 5) return;
+    a /= n; b /= n; aa = Math.sqrt(Math.max(0, aa / n - a * a)) || 1e-9; ab = (ab / n - a * b) / aa; bb = Math.sqrt(Math.max(0, bb / n - b * b - ab * ab));
+    p.setLineDash(dash);
+    p.beginPath();
+    for (let i = 0; i <= 72; i++) { const t = i / 72 * 2 * Math.PI, u = 2 * Math.cos(t), v = 2 * Math.sin(t); p.lineTo(X(a + aa * u), Y(b + ab * u + bb * v)); }
+    p.stroke();
+    p.setLineDash([]);
+  }
   // Half of each axis, rounded up, and only made smaller when the cloud is much smaller: so the axes do not breathe
-  _reach(at, ax, ay) {
+  _reach(all, ax, ay) {
     const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 5, 7.5, 10].find((q) => q * e >= v * 0.999) * e; };
     const edge = (v) => { let m = 0, s = 0, n = 0; for (const a of v) if (a === a) { m += a; s += a * a; n++; } m /= n || 1; return Math.max(1e-3, Math.abs(m) + 3 * Math.sqrt(Math.max(0, s / (n || 1) - m * m))); };
-    const kept = (this.kept ||= {})[this.kind] ||= [0, 0], need = [edge(at[ax]), edge(at[ay])];
+    const kept = (this.kept ||= {})[this.kind] ||= [0, 0], need = [ax, ay].map((c) => Math.max(...all.map((at) => edge(at[c]))));
     if (this.kind === "shape") need[0] = need[1] = Math.max(...need);
     need.forEach((v, i) => { if (v > kept[i] || v < kept[i] * 0.35) kept[i] = nice(v); });
     return kept;

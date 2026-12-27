@@ -34,6 +34,8 @@ export class Bar {
       return `<rect data-part="${e.name}" class="${COLOURS[e.kind] || "part"}${e.name === now ? " now" : ""}" x="${Math.max(0, Math.min(1000 - w, put(e.z_m) - w / 2))}" y="${22 - h / 2}" width="${w}" height="${h}"/>`;
     }).join("");
   }
+  // `yes`: the line runs from right to left, as the beam in the picture of the real machine
+  turn(yes) { if (this.turned === yes) return; this.turned = yes; this.box.classList.toggle("turned", yes); this.parts(this.line.querySelector(".now")?.dataset.part); }
   now(name) { for (const r of this.line.querySelectorAll("rect")) r.classList.toggle("now", r.dataset.part === name); }
 
   _hands() {

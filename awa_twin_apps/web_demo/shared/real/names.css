@@ -1,0 +1,16 @@
+/* The names laid over the 3D scene (names.js) */
+.names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --paper: rgba(252, 252, 249, .9); --word: #14181a; }
+[data-mode="dark"] .names { --paper: rgba(18, 23, 23, .86); --word: #f2f4ef; }
+.names canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.names .name { position: absolute; left: 0; top: 0; pointer-events: auto; font: inherit; font-size: 15px; font-weight: 600; line-height: 20px; white-space: nowrap; color: var(--word); background: var(--paper); border: 0; border-radius: 3px; padding: 2px 7px 3px; cursor: pointer; animation: named .22s ease-out; }
+.names .name::after { content: ""; position: absolute; inset: -4px 0; }
+.names .name:hover, .names .name[aria-pressed="true"] { background: var(--word); color: var(--paper); }
+.names .name:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+@keyframes named { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .names .name { animation: none; } }
+.name-card { position: absolute; z-index: 4; left: var(--card-left, 14px); bottom: var(--card-bottom, 14px); width: min(400px, calc(100% - 28px)); box-sizing: border-box; display: flex; gap: 14px; align-items: flex-start; pointer-events: auto; padding: 12px 14px 13px; border-radius: 4px; background: var(--panel); color: var(--ink); box-shadow: 0 2px 14px rgba(0, 0, 0, .3); }
+.name-card img { flex: none; width: 116px; height: 100px; object-fit: contain; border-radius: 3px; } .name-card img.photo { object-fit: cover; }
+.name-card h2 { font-size: 18px; line-height: 1.2; margin: 0 0 5px; } .name-card p { margin: 0 0 8px; line-height: 1.36; }
+.name-card .more { display: flex; gap: 18px; align-items: center; } .name-card a { font-weight: 600; }
+.name-card button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 860px) { .names .name { font-size: 14px; } .name-card { left: 8px; bottom: var(--card-bottom, 8px); width: calc(100% - 16px); padding: 10px 12px; } .name-card img { width: 92px; height: 80px; } }

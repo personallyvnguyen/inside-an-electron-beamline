@@ -113,6 +113,6 @@ html.one-view { overflow: hidden; }
 @media (max-width: 1540px) { .views { right: 64px; } .tabs.views button { padding: 0 11px; } header a[href*="github.com"] { display: none; } }
 @media (max-width: 1060px) { .tabs.views button { padding: 0 9px; font-size: var(--t1); } }
 @media (max-width: 480px) { .views { flex-wrap: wrap; justify-content: center; } }
-@media (max-width: 860px) { .views { position: static; margin: 0 var(--side); } .tabs.views button { padding: 0 8px; } }
+@media (max-width: 860px) { .views { position: static; margin: 0 var(--side); } .tabs.views { display: grid; grid-template-columns: repeat(3, auto); } .tabs.views button { padding: 0 8px; } }
 /* where head and views do not fit side by side, the menu sign alone leads to the pages */
 @media (max-width: 1430px) and (min-width: 861px) { body:has(.views) header nav[aria-label="Main"] { visibility: hidden; } }
