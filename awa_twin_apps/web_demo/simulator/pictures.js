@@ -3,10 +3,10 @@
 
 // {kind: [its name, what goes across, what goes up, one sentence]}, each value [key, sign, unit]
 export const KINDS = {
-  shape: ["Shape", ["x", "x", "mm"], ["y", "y", "mm"], "What a screen here would show: the bunch seen along the pipe. The thin ring is one rms, which holds the middle of the bunch."],
+  shape: ["Shape", ["x", "x", "mm"], ["y", "y", "mm"], "What a screen here would show. The thin ring is one rms."],
   x: ["Phase space x", ["x", "x", "mm"], ["xp", "x\u2032", "mrad"], "Each electron: how far left or right it is, and which way it is heading. A thin line is an orderly beam that a lens can focus."],
   y: ["Phase space y", ["y", "y", "mm"], ["yp", "y\u2032", "mrad"], "Each electron: how high it is, and which way it is heading. A thin line is an orderly beam that a lens can focus."],
-  energy: ["Energy and time", ["dt", "t", "ps"], ["dk", "\u0394E", "keV"], "Early electrons are at the left. A slope means that early and late electrons differ in energy: a chirp."],
+  energy: ["Energy, time", ["dt", "t", "ps"], ["dk", "\u0394E", "keV"], "Early electrons are at the left. A slope means that early and late electrons differ in energy: a chirp."],
 };
 const STEPS = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 60], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), minus = (t) => String(t).replace("-", "\u2212");
 export const step = (mm) => STEPS.find((s) => s >= mm) || 60;
@@ -46,13 +46,13 @@ export function dots(canvas, at, kind, half, numbers) {
 export function along(canvas, { ways, lit = 0, start, X, half, focus, screens, end }) {
   const c = fit(canvas); if (!c) return; const { g, W, H } = c, font = clamp(W / 100, 14, 19), h = H - font * 1.6, mid = h / 2, k = h / 2 / half;
   g.clearRect(0, 0, W, H); g.fillStyle = "#050807"; g.fillRect(X(0), 0, X(end) - X(0), h);
+  g.save(); g.beginPath(); g.rect(X(0), 0, X(end) - X(0), h); g.clip();
   // where a magnet squeezes: its color, over the whole height
   for (const [z, wide, css] of focus) { const x = X(z - wide / 2), w = Math.max(2, X(z + wide / 2) - x); g.globalAlpha = 0.34; g.fillStyle = css; g.fillRect(x, 0, w, h); } g.globalAlpha = 1;
-  g.save(); g.beginPath(); g.rect(X(0), 0, X(end) - X(0), h); g.clip();
   const edge = (w, m, s) => { const l = w.line; for (let j = 0; j < l.z.length; j++) { const i = s < 0 ? l.z.length - 1 - j : j; g.lineTo(X(l.z[i]), mid - (l.x_mm[i] + s * m * l.rms_x_mm[i]) * k); } };
   ways.forEach(({ way }, i) => { if (i !== lit) return; for (const [m, a] of [[2.1, 0.26], [1.5, 0.3], [0.9, 0.44]]) { g.beginPath(); edge(way, m, 1); edge(way, m, -1); g.closePath(); g.fillStyle = `rgba(84,224,88,${a})`; g.fill(); } });
   const outline = (way) => { for (const s of [1, -1]) { g.beginPath(); edge(way, 2.1, s); g.stroke(); } };
-  g.lineWidth = 1.5; g.strokeStyle = "rgba(190,240,180,.75)"; ways.forEach(({ way }, i) => { if (i !== lit) outline(way); }); if (start) { g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,255,255,.7)"; outline(start); g.setLineDash([]); }
+  g.lineWidth = 1.5; g.strokeStyle = "rgba(190,240,180,.55)"; ways.forEach(({ way }, i) => { if (i !== lit) outline(way); }); if (start) { g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,255,255,.7)"; outline(start); g.setLineDash([]); }
   g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), Math.round(mid) + 0.5); g.lineTo(X(end), Math.round(mid) + 0.5); g.stroke(); g.restore();
   const ink = getComputedStyle(canvas).color; g.font = `${font}px Barlow, sans-serif`; g.fillStyle = ink; let last = -99;
   for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, H - font * 0.35); }
