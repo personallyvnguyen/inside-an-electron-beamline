@@ -39,9 +39,9 @@ PAGES = {
 }
 # At the first address, while it has no page of its own: on to the simulator, with the settings in the address
 _FORWARD = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Electron beamline at Argonne</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Inside an Electron Beamline</title>
 <script>location.replace("simulator/" + location.search + location.hash)</script></head>
-<body><p><a href="simulator/">Electron beamline at Argonne</a></p></body></html>
+<body><p><a href="simulator/">Inside an Electron Beamline</a></p></body></html>
 """
 STATIC = pathlib.Path(__file__).resolve().parent
 VIEWER = pathlib.Path(twin_viewer.__file__).resolve().parent / "static"
