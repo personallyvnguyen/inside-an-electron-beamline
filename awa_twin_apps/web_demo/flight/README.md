@@ -8,6 +8,8 @@ set and what becomes of the beam; the line at the foot. `flight.js` wires it, it
 | `machine.js` | the setting and its beam: a stored run (`../shared/beams.js`), or computed here (`../shared/live`) |
 | `phases.js` | the flight as a row of phases; their names, signs and the verdict on a setting |
 | `stage.js` | the 3D scene and its camera; `REAL` changes over to the photorealistic machine |
+| `show.js` | the way "Show": the sentence, the flight again and again, controls that fade while the pointer rests |
+| `doors/edge.js` | the edge one drags to make the panel wider |
 | `eye.js` | the beam looking down the pipe |
 | `gauge.js`, `bar.js` | the strength of a part; play, line and speed |
 | `doors/` | Settings, Beam, Compare; `gun.js`: which electron gun computes, with its notes |

@@ -50,6 +50,7 @@
     "what-is-known-and-how-sure": "Beam size is well checked, but emittance is still open.",
     "what-was-tried-and-did-not-work": "RF-Track cannot run in the browser, so we wrote our own.",
     "open-questions-the-most-useful-first": "First of all: does the real beam agree?",
+    "data-and-3d-models": ["55,000", "simulated runs, with programs and 3D models"],
     "set-it-up": ["2 minutes", "to set up the small tracker"],
     "how-to-add-something": "A new knob takes a few lines and one comparison.",
     "where-the-tracker-ends": "Never publish a number from the small tracker alone.",
