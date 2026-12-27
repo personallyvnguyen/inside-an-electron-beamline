@@ -9,7 +9,7 @@ import { story } from "./story.js";
 const $ = (id) => document.getElementById(id), el = (tag, more = {}, ...inside) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(more)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...inside); return e; };
 const COLOR = { cavity: "var(--copper)", solenoid: "var(--solenoid)", corrector: "var(--corrector)", quadrupole: "var(--quadrupole)", screen: "var(--steel)" };
 const WORDS = {
-  Gun: ["The gun", "photocathode gun", "Here the electrons start. A laser flash knocks them out of the plate at the left, and an electric field pulls them away."],
+  Gun: ["The gun", "photocathode gun", "Here the electrons start. A laser flash knocks them out of the plate at the closed end, and an electric field pulls them away."],
   cavity: ["A pushing chamber", "accelerating cavity", "Seven copper cells full of radio waves. When the bunch comes by, the wave pushes it on."],
   solenoid: ["A lens for electrons", "focusing solenoid", "Current runs round and round in the coils. The electrons begin to circle and come closer together."],
   corrector: ["A steering magnet", "corrector", "Flat coils on the pipe push the whole bunch aside, and leave its shape alone."],
@@ -28,7 +28,7 @@ const mm = (v) => v.toFixed(2);
 Runs.root = "../";
 function address() {
   const q = new URLSearchParams(), first = Runs.start(); for (const [k, v] of Object.entries(page.values)) if (v !== first[k]) q.set(k, v);
-  const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); if (s.opened < 1) q.set("open", s.opened.toFixed(2)); const mode = new URLSearchParams(location.search).get("mode"); if (mode) q.set("mode", mode);
+  const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); if (s.opened < 1) q.set("open", s.opened.toFixed(2)); const now = new URLSearchParams(location.search); for (const k of ["mode", "detail"]) if (now.get(k)) q.set(k, now.get(k));
   history.replaceState(null, "", `?${q}`);
 }
 const knobs = (name) => Object.entries(KNOBS).filter(([k, v]) => v[0] === name && Runs.axes()[k]);
@@ -64,11 +64,13 @@ function card() {
   if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 1.9 : 1.15, fov: 34 } : p.name); });
   else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { if (s.opened < 0.7) saw(1); hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.42, fov: 34 }); } });
   if (p.kind !== "screen" && !off || mine.length) toggle(p.kind === "cavity" ? "The wave's push" : "Field lines", page.field, (v) => { page.field = v; lines(); });
+  const way = s.machine.wires?.get(p.name)?.userData.way;
+  if (way) { const said = el("p", { className: "calm" }); toggle("Follow its wires", page.wires === p.name, (v) => { page.wires = v ? p.name : null; s.wires(page.wires); said.textContent = v ? `They run behind the line to the tray on the wall, along it, and over the ceiling to supply ${way.to} in the aisle. No photograph shows which supply it is: this way is ours.` : ""; if (v) { hold(true); const far = way.way.at(-1)[0], sign = far > p.z_m ? 1 : -1; s.camera({ x: p.z_m + 0.3 * (far - p.z_m), y: 0.42, z: -0.5, az: -54 * sign, el: 3, d: Math.min(3.4, 2 + Math.abs(far - p.z_m) * 0.3), fov: 62 }, 1.8); } else s.camera(p.name); }); c.append(acts, said); }
   c.append(acts);
 }
 function choose(p, fly = true) {
   if (fly && more.state.space !== "shape") more.back();
-  if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
+  if (page.apart) s.apart(null); page.apart = false; if (page.wires && page.wires !== p?.name) { page.wires = null; s.wires(null); } page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
 }
 // The camera before the bunch. At the last screen it would stand behind the screen's housing: there it looks at the plate
 // from the other side, and the plate is in the beam, so that one sees the bunch come and leave its spot
@@ -115,10 +117,11 @@ async function begin() {
   if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
   const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
   for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true, real: { full: "full", light: "light" }[q.get("detail")] || true, first: Number(q.get("z")) || 1.5 }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of s.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.name === "SolBF" ? 0.09 : e.width_m) / end * 100}%${e.name === "SolBF" ? ";margin-left:-6px" : ""}`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
   $("open").addEventListener("input", () => s.cut(Number($("open").value))); $("open").addEventListener("change", address); if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
+  $("detail").value = q.get("detail") || "auto"; $("detail").addEventListener("change", () => { const u = new URLSearchParams(location.search), v = $("detail").value; v === "auto" ? u.delete("detail") : u.set("detail", v); location.search = u; });
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; tale = page.tale = story(page); trip = ride(s, { calm, strength, story: words, before() { more.back(); if (s.opened < 0.7) saw(1); if (page.apart) { page.apart = false; s.apart(null); card(); lines(); } } });
   more = values(s, page, hold); deep = page.deep = inside(s, page, more, hold);
   // on a phone the words stand under the picture, not over it
@@ -128,7 +131,8 @@ async function begin() {
   trip.on((r) => { $("play").classList.toggle("on", r.playing); $("play").setAttribute("aria-label", r.playing ? "Stop" : "Play"); document.body.classList.toggle("riding", r.playing || r.view !== "still"); }); controls($("ride"), trip, { play: false }); teller($("now"), trip); graph($("graph"), trip, s);
   $("back").addEventListener("click", () => { more.back(); trip.step(-0.05); }); $("on").addEventListener("click", () => { more.back(); trip.step(0.05); });
   $("play").addEventListener("click", () => hold(trip.playing)); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value) > 17.785 ? 17.87 : Number($("z").value)); if (!page.apart && trip.view === "still") front(0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1) s.at(1); front(1.6); });
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 14.6, y: -0.35, z: 0, az: 66, el: 7, d: 4.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1) s.at(1); front(1.6); });
+  $("wiring").addEventListener("click", () => { const on = $("wiring").getAttribute("aria-pressed") !== "true"; $("wiring").setAttribute("aria-pressed", String(on)); s.wiring(on); });
   $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);

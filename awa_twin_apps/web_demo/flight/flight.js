@@ -211,7 +211,7 @@ function remember() {
   clearTimeout(remember.late);
   remember.late = setTimeout(() => {
     const q = Setting.write(new URLSearchParams()), old = new URLSearchParams(location.search);
-    for (const k of ["mode", "expand", "task"]) if (old.has(k)) q.set(k, old.get(k));
+    for (const k of ["mode", "expand", "task", "machine"]) if (old.has(k)) q.set(k, old.get(k));
     if (!page.playing && page.touched) q.set("at", page.z.toFixed(2));
     if (page.door) q.set("door", page.door.toLowerCase());
     history.replaceState(null, "", `${location.pathname}${`${q}` ? `?${q}` : ""}`);
