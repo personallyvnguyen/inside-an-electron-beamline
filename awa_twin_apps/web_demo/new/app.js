@@ -141,7 +141,7 @@ const narrow = () => view.w <= 860;
 const pipe = () => { const t = narrow() ? 3 : 5, m = Math.round(view.h * 0.21), h = view.h - 2 * m - 2 * t; return { t, m, h, top: m + t, y: view.h / 2, mm: h / 2 / PIPE_MM }; };
 
 function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), b = canvas.getBoundingClientRect();
+  const r = Light.sharp(), b = canvas.getBoundingClientRect();
   const w = Math.round(b.width * r), h = Math.round(b.height * r);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const c = canvas.getContext("2d");
@@ -790,6 +790,7 @@ function choose(screen) { page.z = page.peek = null; page.screen = screen; drawA
 
 let last = null;
 function frame(now) {
+  if (last !== null && (page.playing || page.glide < 1) && Light.pace((now - last) / 1000)) resize();
   if (page.glide < 1) {
     const g = Math.min(1, (now - page.glideFrom) / GLIDE_MS);
     page.glide = g < 1 ? g * g * (3 - 2 * g) : 1;

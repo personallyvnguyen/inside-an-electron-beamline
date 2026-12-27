@@ -178,13 +178,14 @@ function act(el, draw) {
 let last = 0;
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (moving && Light.pace(dt)) again();
   for (const a of acts) if (a.seen && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
   requestAnimationFrame(tick);
 }
 const again = () => { for (const a of acts) { a.stale = true; a.resized = true; } };
 
 function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
+  const r = Light.sharp(), w = canvas.clientWidth, h = canvas.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const c = canvas.getContext("2d");
   c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = "round"; c.lineJoin = "round";
