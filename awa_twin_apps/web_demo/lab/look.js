@@ -1,5 +1,6 @@
 // Pictures of the beam: its shape as a screen shows it, and any two of a macroparticle's values against each other, with
 // the points in the beam's own light or coloured by a third. Drawn on a canvas; no scene is needed.
+import { cloud } from "../cloud.js";
 import { color, density, ellipse, range, ticks } from "../beam3d/properties.js";
 
 // {axis: [sign, unit, plain words, its values]}
@@ -67,12 +68,14 @@ export function draw(canvas, v, { paint = null, small = false, box, ring = null,
   g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip();
   const [a, b] = v.lists, n = a.length, fat = small ? 1 : clamp(Math.round(m / 115) / 2, 1, 2.5); // points grow with the picture
   if (paint) { // opaque points, the middle of the scale first, so that both ends can be seen
-    const r = small ? 1.1 : 2.3 * Math.sqrt(fat), [lo, hi] = paint.range; for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; const q = color((c - lo) / (hi - lo), paint.signed); g.fillStyle = `rgb(${q.map((x) => Math.round(x * 255))})`; g.beginPath(); g.arc(px(a[i]), py(b[i]), r, 0, 7); g.fill(); }
+    const r = small ? 1.1 : 2.3 * Math.sqrt(fat), [lo, hi] = paint.range; const at = new Float32Array(2 * n), tones = new Float32Array(3 * n); let m2 = 0; for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; at[2 * m2] = px(a[i]); at[2 * m2 + 1] = py(b[i]); tones.set(color((c - lo) / (hi - lo), paint.signed), 3 * m2++); }
+    if (!cloud(g, [X, Y, w, h], at, m2, { r, colors: tones })) for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; const q = color((c - lo) / (hi - lo), paint.signed); g.fillStyle = `rgb(${q.map((x) => Math.round(x * 255))})`; g.beginPath(); g.arc(px(a[i]), py(b[i]), r, 0, 7); g.fill(); }
   } else {
     // as bright as they are crowded: a dense middle comes near white, a thin edge stays single points of light
     g.globalCompositeOperation = "lighter"; // the first ones stand for all: they come from a quasi-random sequence, of which every second one would not
     const m1 = small ? Math.min(n, 650) : n, r = small ? 1.7 : 2.6 * fat, area = blot(a, b, px, py, r * 2), crowd = m1 * r * r * 4 / area, k1 = clamp(1.5 / crowd, 0.022, 0.9), k2 = clamp(3.2 / crowd, 0.05, 1), dot = glow(r, k1, k2), half = r * 2.8;
-    for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(dot, px(a[i]) - half, py(b[i]) - half);
+    const at = new Float32Array(2 * m1); let c = 0; for (let i = 0; i < m1; i++) if (a[i] === a[i]) { at[2 * c] = px(a[i]) - half + dot.width / 2; at[2 * c++ + 1] = py(b[i]) - half + dot.height / 2; }
+    if (!cloud(g, [X, Y, w, h], at, c, { sprite: dot })) for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(dot, px(a[i]) - half, py(b[i]) - half);
   }
   g.globalCompositeOperation = "source-over"; if (ring) { g.strokeStyle = "#fff"; g.lineWidth = small ? 1 : 1.5; g.beginPath(); ring.forEach(([x, y], i) => i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y))); g.stroke(); }
   if (spot) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(px(spot.x_mm), py(spot.y_mm), Math.abs(px(spot.rms_x_mm) - px(0)), Math.abs(py(spot.rms_y_mm) - py(0)), 0, 0, 7); g.stroke(); }

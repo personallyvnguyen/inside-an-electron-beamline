@@ -41,7 +41,7 @@ const Spot = (() => {
     let outside = 0, smooth = null;
     for (let i = 0; i < o.x.length; i++) if (Math.abs(o.x[i] - mid[0]) > half[0] || Math.abs(o.y[i] - mid[1]) > half[1]) outside++;
     c.save(); c.beginPath(); c.rect(EDGE.left, EDGE.top, w, h); c.clip(); c.fillStyle = "#040605"; c.fillRect(EDGE.left, EDGE.top, w, h);
-    if (o.how === "dots" || o.x.length < 30) dots(c, o, X, Y, r, w); else smooth = cloud(c, o, X, Y, mid, half, w, h);
+    if (o.how === "dots" || o.x.length < 30) dots(c, { ...o, high: h }, X, Y, r, w); else smooth = cloud(c, o, X, Y, mid, half, w, h);
     if (o.ellipse && o.x.length > 2) ellipse(c, o, X, Y);
     c.restore(); axes(c, o, X, Y, mid, half, w, h);
     return { half, mid, outside, smooth };
@@ -50,7 +50,10 @@ const Spot = (() => {
   // Small and round, and lighter where many lie on one another
   function dots(c, o, X, Y, r, w) {
     const n = o.x.length, size = Math.max(1 / r, Math.min(1.5, w / 260) * Math.min(1, (3000 / n) ** 0.25));
-    c.fillStyle = "#b4f57c"; c.globalAlpha = Math.min(0.9, Math.max(0.35, (2500 / n) ** 0.4 * 0.8));
+    const alpha = Math.min(0.9, Math.max(0.35, (2500 / n) ** 0.4 * 0.8)), box = [EDGE.left, EDGE.top, w, o.high];
+    // by the graphics chip where the page has cloud.js
+    if (globalThis.Cloud) { const at = new Float32Array(2 * n); for (let i = 0; i < n; i++) { at[2 * i] = X(o.x[i]); at[2 * i + 1] = Y(o.y[i]); } if (globalThis.Cloud(c, box, at, n, { r: size, color: [180 / 255, 245 / 255, 124 / 255, alpha] })) return; }
+    c.fillStyle = "#b4f57c"; c.globalAlpha = alpha;
     for (let i = 0; i < n; i++) { c.beginPath(); c.arc(X(o.x[i]), Y(o.y[i]), size, 0, 7); c.fill(); }
     c.globalAlpha = 1;
   }
