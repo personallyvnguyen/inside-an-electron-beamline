@@ -213,8 +213,9 @@ pub fn trims(k: &[f64]) -> Vec<Trim> {
         .collect()
 }
 
-/// What a trim's integrated field [T mm] of the knobs `i`, `i` + 1 gives an electron a mm [m c / mm]
+/// What a trim's integrated field [T mm] of the knobs `i`, `i` + 1 gives an electron a mm [m c / mm]: a positive one of x
+/// steers it to -x, a positive one of y to +y, as RF-Track's
 pub fn kick(k: &[f64], i: usize, length: f64) -> [f64; 2] {
     let f = -FIELD * C_MM_NS / length;
-    [f * k[i], f * k[i + 1]]
+    [f * k[i], -f * k[i + 1]]
 }

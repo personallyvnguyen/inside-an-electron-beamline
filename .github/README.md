@@ -72,8 +72,9 @@ make it a bit better, with Claude. Corrections are very welcome in the
 ## Known limits
 
 - The simulator page varies four knobs, at settings that were run ahead of time. More are being added.
-- Our tracker is an approximation of RF-Track, not a replacement. Its accuracy work is still going on, and the vertical
-  steering direction is being checked.
+- Our tracker is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
+  at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
+  more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
 - We do not have AWA's measurements, so nothing here is compared with the real beam.
 
 ## Run the website yourself

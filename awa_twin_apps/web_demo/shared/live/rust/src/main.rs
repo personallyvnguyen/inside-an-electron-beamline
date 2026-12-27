@@ -34,6 +34,7 @@ fn main() {
             "space_charge" => steps.space_charge = f() != 0.0,
             "image" => steps.image = f() != 0.0,
             "first_order" => steps.first_order = f() != 0.0,
+            "after_yag4" => steps.after_yag4 = f() != 0.0,
             "grid" => {
                 let g: Vec<usize> = v.split('x').map(|x| x.parse().unwrap()).collect();
                 steps.grid = fast_twin::space::Size(g[0], g[1], g[2]);
