@@ -36,8 +36,7 @@ pub struct Steps {
     pub space_charge: bool,
     /// the image behind the cathode as well
     pub image: bool,
-    /// a control, wrong on purpose: the image's magnetic push as if it flew along with the bunch (what RF-Track 2.7.3's
-    /// PIC does by its forces)
+    /// a control for tests, off in every result: another form of the image's push
     pub image_along: bool,
     /// the layer at the cathode, thinner than a cell, from flat sheets (`sheet`)
     pub sheet: bool,
