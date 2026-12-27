@@ -96,7 +96,7 @@ main { position: relative; flex: 1; display: flex; flex-direction: column; min-h
 #numbers b { font-size: 25px; line-height: 28px; }
 #numbers b small { font-size: 16px; font-weight: 400; }
 #numbers em { font-style: normal; font-weight: 600; height: 19px; }
-#hint { grid-area: hint; padding-top: 12px; line-height: 20px; color: var(--ink); overflow: hidden; }
+#hint { grid-area: hint; padding-top: 9px; line-height: 20px; color: var(--ink); overflow: hidden; }
 #hint b { font-weight: 600; }
 #acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; align-content: space-between; padding-top: 12px; }
 #result { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -155,7 +155,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
 @media (max-width: 1120px) and (min-width: 861px) { #tools { position: static; padding: 0 var(--side) 2px; } #readout { grid-template-columns: 60px 300px 138px 138px 170px; } #readout em, #scale { display: none; } #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
 @media (max-width: 860px) {
   :root { --disc: 28px; --graph: 78px; --machine: 122px; --cable: 8px; --curve: 36px; }
-  body, main { display: block; }
+  body, main { display: block; } main { overflow-x: clip; }
   header .why { display: none; }
   header { position: relative; } #mode { position: absolute; right: calc(var(--side) - 5px); top: 6px; }
   #tools { position: static; display: flex; justify-content: space-between; gap: 10px; padding: 1px var(--side) 0; }
@@ -181,7 +181,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #picture { order: -2; height: 200px; min-height: 0; margin: 0 calc(-1 * var(--side)); }
   #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding-top: 16px; } #numbers q { max-width: none; } #numbers em { height: auto; }
   #hint { position: sticky; bottom: 0; z-index: 4; order: 9; min-height: 60px; margin: 0 calc(-1 * var(--side)); padding: 9px var(--side); background: var(--raised); }
-  #zoom { bottom: 10px; }
+  #zoom, #follow { top: auto; bottom: 10px; } #zoom { right: 134px; } #follow .long { display: none; }
   #acts button { padding: 11px 14px; }
   .top { padding: 14px 16px 10px; }
   #tabs { gap: 20px; }
@@ -191,7 +191,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #sheet-body.wide table { min-width: 820px; }
   tbody th:first-child { position: sticky; left: 0; background: inherit; }
 }
-@media (max-width: 380px) { :root { --disc: 25px; } #readout .word { display: none; } #windows button { width: 21px; margin-left: -10px; } #numbers { gap: 12px 10px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
+@media (max-width: 380px) { #sees-title span, #around { display: none; } :root { --disc: 25px; } #readout .word { display: none; } #windows button { width: 21px; margin-left: -10px; } #numbers { gap: 12px 10px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
 @media (max-width: 860px) and (max-height: 760px) { #picture { height: 160px; } #hint { position: static; } }
 @media (max-width: 860px) and (min-width: 600px) { :root { --disc: 36px; --graph: 90px; --machine: 160px; --curve: 48px; } #picture { height: 340px; top: 250px; } }
 @media (max-height: 640px) and (min-width: 861px) { #sees { min-height: 330px; } }

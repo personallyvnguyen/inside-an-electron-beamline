@@ -49,8 +49,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 @media (max-width: 860px) {
   :root { --side: 16px; }
   .head { flex-wrap: wrap; position: relative; padding: 10px var(--side) 0; gap: 0 18px; }
-  .head .site { width: calc(100% - 44px); font-size: 21px; line-height: 24px; }
-  .head nav { gap: 0 18px; }
+  .head .site { width: calc(100% - 72px); font-size: 21px; line-height: 24px; }
+  .head nav { gap: 0 16px; flex-wrap: wrap; }
+  .head nav .code { padding: 0; position: absolute; right: calc(var(--side) + 30px); top: 11px; font-size: 0; line-height: 0; }
   .head nav a { padding: 5px 0 4px; }
   .head #mode { position: absolute; right: calc(var(--side) - 5px); top: 3px; }
 }
+@media (max-width: 380px) { .head .site { font-size: 18px; } }

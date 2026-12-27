@@ -36,7 +36,7 @@ const KINDS = {
   solenoid: ["solenoid", "Lens for electrons", "A ring-shaped coil that squeezes the beam together from all sides."],
   quadrupole: ["quadrupole", "Four-pole magnet", "It presses the beam narrower one way and lets it grow the other way."],
   corrector: ["corrector", "Steering magnet", "A pair of small coils beside the pipe that nudges the beam sideways, or up and down."],
-  screen: ["YAG screen", "Glowing screen", "A plate of crystal (yttrium aluminium garnet) that glows where electrons hit. This model has no YAG6: it numbers its screens 1 to 5 and 7."],
+  screen: ["YAG screen", "Glowing screen", "This YAG crystal glows where electrons hit. The model has no YAG6."],
 };
 const GUN = ["RF gun", "Electron gun", "A laser flash knocks electrons out of a metal plate, and a radio field pulls them away before they can spread."];
 const FIRST = ["You are at the controls.", " Drag along the pipe to see the beam at any place. Turn a magnet: the goal is a small, round spot."];
@@ -761,8 +761,9 @@ function readUrl() {
   if (q.get("plane") === "y") page.plane = "y";
   if (Number(q.get("z")) > 0 && Number(q.get("z")) < end()) { const z = Number(q.get("z")), n = names().find((m) => Math.abs(d.positions[m] - z) < 0.006); if (n) page.screen = n; else page.z = z; }
   if (q.get("task") in TASKS) page.task = q.get("task");
+  if (q.get("hold") in Runs.axes()) page.hold = q.get("hold");
   // the first picture goes with the bunch, until something is chosen
-  page.follow = !calm && !["z", "screen", "task"].some((k) => q.has(k)) && "opening";
+  page.follow = !calm && !["z", "screen", "task", "hold"].some((k) => q.has(k)) && "opening";
 }
 
 function sync() {
@@ -960,6 +961,9 @@ async function init() {
     resize(); writeNumbers();
     await go();
     requestAnimationFrame(frame);
+    // the film sends people here with a control in hand, `?hold=`
+    const held = page.hold;
+    if (held) { page.follow = false; choose(page.screen); $(`dial-${held}`).focus(); $(`dial-${held}`).scrollIntoView({ block: "nearest" }); tellKnob(held); }
   } catch (e) {
     fail(`The page could not load its stored results. ${e.message}`);
   }
