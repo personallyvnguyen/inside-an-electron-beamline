@@ -2,6 +2,8 @@
 // before and after it. `ride()` moves the scene of beam3d.js, `controls()` and `graph()` draw what belongs to it into any
 // element of a page (ride.css). How to call it: README.md beside this file.
 
+import { Clock } from "../clock.js";
+
 const C = 299792458, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // [its name, metres a second in the scene]
 export const SPEEDS = [["Very slow", 0.12], ["Slow", 0.45], ["Normal", 1.4], ["Fast", 5]];
@@ -31,6 +33,9 @@ export function ride(scene, options = {}) {
   r.step = (m) => r.go(s.z + m);
   r.look = (view) => { options.before?.(); const was = s._held(); s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; off = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; r.view = view; s.fly = null; const h = s.halo.position; base = view === "still" ? null : { x: was.x - h.x, y: was.y - h.y, z: was.z - h.z, az: was.az, el: was.el, d: was.d, fov: was.fov }; s.look(was); put = s.view; s.start(); tell(); return r; };
 
+  // The time [ns] after the laser flash at which the bunch is at `z`, from the run's own energy along the line
+  let clock = null, set = 0;
+  r.ns = (z = s.z) => { if (!s.way) return 0; if (!clock || set !== s.stamp) { clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); set = s.stamp; } return clock.at(z); };
   // The part the bunch is in, or next to
   r.at = (z = s.z) => { let best = null, near = 9; for (const e of parts) { const d = Math.abs(e.z_m - z) - reach(e) - (e.kind === "screen" ? 0.02 : 0); if (d < near && d < 0.05) { near = d; best = e; } } return best; };
   function pace() {
@@ -91,11 +96,11 @@ export function teller(to, r) {
 export function graph(to, r, scene, end = 17.79) {
   const s = scene, c = el("canvas"), mark = el("i"), what = el("p", {}, el("span", { className: "w", textContent: "wide" }), " ", el("span", { className: "h", textContent: "high" }), " ", el("span", { className: "most" })); to.classList.add("ride-graph"); to.setAttribute("role", "img"); to.setAttribute("aria-label", "How wide and how high the bunch is along the machine"); to.append(c, mark, what); let drawn = "";
   s.on("frame", () => {
-    const w = to.clientWidth, h = to.clientHeight, key = `${s.stamp} ${w} ${h} ${document.documentElement.dataset.mode}`; if (!s.way || !w) return;
+    const w = c.clientWidth, h = c.clientHeight, key = `${s.stamp} ${w} ${h} ${document.documentElement.dataset.mode}`; if (!s.way || !w) return;
     mark.style.transform = `translateX(${(clamp(s.z / end, 0, 1) * w).toFixed(1)}px)`; if (key === drawn) return; drawn = key;
     const q = Math.min(2, devicePixelRatio || 1), g = c.getContext("2d"), way = s.way, style = getComputedStyle(to); let most = 0; for (const k of ["rms_x_mm", "rms_y_mm"]) for (const v of way[k]) most = Math.max(most, v); most = Math.ceil(most * 2) / 2; c.width = w * q; c.height = h * q; g.scale(q, q);
     g.strokeStyle = style.getPropertyValue("--edge"); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke(); g.globalAlpha = 1; g.lineWidth = 2;
     for (const [k, col] of [["rms_y_mm", "--ride-high"], ["rms_x_mm", "--ride-wide"]]) { g.strokeStyle = style.getPropertyValue(col); g.beginPath(); way.z.forEach((z, i) => { const y = h - 1 - way[k][i] / most * (h - 4); i ? g.lineTo(z / end * w, y) : g.moveTo(z / end * w, y); }); g.stroke(); }
-    what.lastChild.textContent = `rms, the top is ${most} mm`;
+    what.lastChild.textContent = `(rms), up to ${most} mm`;
   });
 }
