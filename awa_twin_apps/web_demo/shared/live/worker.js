@@ -121,8 +121,10 @@ function take(r, job, n) {
     res.side = { stats: Array.from(numbers(q, 11), (v) => (Number.isFinite(v) ? v : null)), particles: new Float32Array(numbers(p, 6 * n)) };
     wasm.ft_release(q, 11);
     if (job.planes) {
-      const m = 96, at = new Float32Array(m), all = new Float32Array(m * 6 * n);
-      for (let i = 0; i < m; i++) { at[i] = wasm.ft_plane_at(i) / 1000; wasm.ft_plane(r, i, p); all.set(numbers(p, 6 * n), i * 6 * n); }
+      const m = 96, at = Float32Array.from({ length: m }, (_, i) => wasm.ft_plane_at(i) / 1000), k = 3 * m * n, q = wasm.ft_alloc(k);
+      wasm.ft_planes(r, q);
+      const all = new Float32Array(wasm.memory.buffer, q, 2 * k).slice();
+      wasm.ft_release(q, k);
       res.planes = { z: at, all, n };
     }
     return res;
