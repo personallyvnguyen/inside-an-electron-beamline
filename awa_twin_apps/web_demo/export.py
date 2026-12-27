@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import shutil
 
 from awa_twin_apps import twin_viewer
@@ -32,7 +33,8 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", None),
     "simulator": ("new", "Simulator"),
-    "how-it-works": ("how", "How it works"),
+    "story": ("story", "The story"),
+    "learn": ("learn", "Learn"),
     "notes": ("notes", "Notes for the team"),
 }
 # At the first address, while it has no page of its own: on to the simulator, with the settings in the address
@@ -154,6 +156,13 @@ def _pages(out):
             ("root", root),
         ):
             p = p.replace("{{" + x + "}}", t)
+        # a link to a page that is not there is left out: <a data-needs="its address" ...>
+        p = re.sub(
+            r'<a data-needs="([\w-]+)"(.*?</a>)',
+            lambda m: f"<a{m[2]}" if m[1] in here else "",
+            p,
+            flags=re.DOTALL,
+        )
         (out / k / "index.html").write_text(p)
 
 
