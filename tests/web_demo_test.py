@@ -254,3 +254,23 @@ writeFileSync("b.h5", u);
             pkunit.pkeq(50, int(g.attrs["numParticles"]))
             pkunit.pkeq((50,), g["momentum/z"].shape)
             pkunit.pkeq(11.37285, float(g["position/z"].attrs["value"]))
+
+
+def test_control():
+    """The table for the control room turns `pv_map`'s conversions round, and its file is up to date"""
+    import json
+
+    from pykern import pkunit
+
+    from awa_twin_apps import pv_map
+    from awa_twin_apps.web_demo import control
+
+    t = control.table()
+    pkunit.pkeq(json.loads(control.OUT.read_text()), json.loads(json.dumps(t)))
+    k = t["knobs"]
+    pkunit.pkeq(
+        pv_map.solenoid_current("SolM", 392.0), 392.0 * k["SolM_current"]["per_unit"]
+    )
+    pkunit.pkeq(pv_map.quad_k1("QDZ2002", 0.5), 0.5 * k["DQ2_K1"]["per_unit"])
+    # a trim by the plane it moves the beam in, not by its name
+    pkunit.pkeq("YCZ1001", k["DT1_strength_x"]["device"])

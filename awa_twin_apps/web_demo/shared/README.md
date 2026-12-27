@@ -12,6 +12,7 @@
 | `runs.js` | reads the stored runs of `/data/` |
 | `setting.js` | the setting of the machine: each knob's value, and its beam, stored or computed |
 | `files.js` | a setting and its beam as files |
+| `control.js`, `control.json` | a setting as a table for the control room: names, amperes, order; it only shows, no page writes to a machine. Made by `../control.py` |
 | `moments.js` | the numbers of a beam from its macroparticles: emittance, Twiss parameters |
 | `clock.js` | the bunch's time at a place, and its place at a time |
 | `happens.js` | what is happening to the beam at a place, in words |

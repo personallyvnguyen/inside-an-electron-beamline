@@ -7,6 +7,7 @@ How screen pictures became the project's digital twin, in five steps, each with 
 | `pictures.js` | starts the steps |
 | `five.js` | the five small pictures of the first screen |
 | `taking.js`, `cleaning.js`, `late.js`, `building.js`, `adjusting.js`, `gaps.js` | one step each |
+| `use.js` | a setting as a table for the control room (`shared/control.js`) |
 | `camera.js` | a made-up camera picture, and the way of `beam_image.py` to the spot in it |
 | `beam.js`, `data.json` | beams that Pocketbeam (`shared/live/`) computed with 2,000 macroparticles, and any setting between them |
 | `draw.js` | canvases that draw only while they are in view |
