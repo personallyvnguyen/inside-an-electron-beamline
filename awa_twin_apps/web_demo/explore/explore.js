@@ -1,0 +1,90 @@
+// The machine to hold in one's hands: the scene of ../beam3d/, with a card for the chosen part, its strength where the
+// stored runs vary it, and the bunch to look at from all sides. The address has the same settings as the simulator's.
+import { open, possible } from "../beam3d/beam3d.js";
+
+const $ = (id) => document.getElementById(id), el = (tag, more = {}, ...inside) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(more)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...inside); return e; };
+const COLOR = { cavity: "var(--copper)", solenoid: "var(--solenoid)", corrector: "var(--corrector)", quadrupole: "var(--quadrupole)", screen: "var(--steel)" };
+const WORDS = {
+  Gun: ["The gun", "photocathode gun", "Here the electrons start. A laser flash knocks them out of the plate at the left, and an electric field pulls them away."],
+  cavity: ["A pushing chamber", "accelerating cavity", "Seven copper cells full of radio waves. When the bunch comes by, the wave pushes it on."],
+  solenoid: ["A lens for electrons", "focusing solenoid", "Current runs round and round in the coils. The electrons begin to circle and come closer together."],
+  corrector: ["A steering magnet", "corrector", "Flat coils on the pipe push the whole bunch aside, and leave its shape alone."],
+  quadrupole: ["A four-pole magnet", "quadrupole", "It presses the bunch narrow one way and stretches it the other way. The nearest pole is cut off so that one can look in."],
+  screen: ["A glowing screen", "YAG screen", "A crystal plate that is pushed into the beam. It glows where the electrons hit it."],
+};
+// The part each control belongs to, its name and unit, and how strong its value looks (0 to 1)
+const KNOBS = {
+  SolM_current: ["SolM", "Current in the coil", (v) => [`${Math.round(v)}`, "A"], (v) => v / 490], charge_pC: ["Gun", "Electrons in the bunch", (v) => [`${(v * 6.2415e-3).toFixed(1)}`, "billion"], (v) => 0.4 + v / 5000],
+  Gun_phid: ["Gun", "Moment of the start", (v) => [`${v}`, "° of the wave"], () => 1], DT8_strength_x: ["DT8", "Push to the side", (v) => [v.toFixed(2), "T·mm"], (v) => Math.abs(v) / 0.3], DQ4_K1: ["DQ4", "Strength", (v) => [v.toFixed(1), "1/m²"], (v) => Math.abs(v)],
+};
+const page = { values: {}, part: null, apart: false, field: true, by: "place" };
+let s;
+
+const mm = (v) => v.toFixed(2);
+Runs.root = "../";
+function address() {
+  const q = new URLSearchParams(), first = Runs.start(); for (const [k, v] of Object.entries(page.values)) if (v !== first[k]) q.set(k, v);
+  const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); const mode = new URLSearchParams(location.search).get("mode"); if (mode) q.set("mode", mode);
+  history.replaceState(null, "", `?${q}`);
+}
+const knobs = (name) => Object.entries(KNOBS).filter(([k, v]) => v[0] === name && Runs.axes()[k]);
+function strength(name) { const k = knobs(name).find(([k]) => k !== "Gun_phid"); return k ? k[1][3](page.values[k[0]]) : { L1: 1, L2: 1, L3: 1, L5: 1, SolBF: 0.7 }[name] ?? 0; }
+function lines() { s.field(null); const p = page.part; if (p && page.field && !(page.apart && p.kind === "cavity")) { const k = strength(p.name); s.field(p.name, k); s.field(`${p.name} current`, k); } }
+
+let asked = 0;
+async function change(name, value) {
+  page.values[name] = value; const id = ++asked; address(); lines();
+  try { const b = await Runs.beam(Runs.find(page.values)); if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
+}
+
+function card() {
+  const p = page.part, c = $("card"); c.replaceChildren();
+  for (const b of $("parts").children) b.setAttribute("aria-pressed", String(b.dataset.name === p?.name));
+  if (!p) { c.append(el("h2", { textContent: "Press a part" }), el("p", { textContent: "Drag to turn the machine, scroll or pinch to come nearer. Every magnet and chamber can be taken apart, and four of them can be turned up and down." })); return; }
+  const [plain, term, text] = WORDS[p.name] || WORDS[p.kind], mine = knobs(p.name), off = !strength(p.name) && p.kind !== "screen";
+  c.append(el("h2", { textContent: plain }, el("small", { textContent: `${p.name}, ${term}, at ${p.z_m.toFixed(2)} m` })), el("p", { textContent: text }));
+  for (const [k, [, label, say]] of mine) {
+    const xs = Runs.axes()[k], [v, u] = say(page.values[k]), b = el("b", { textContent: v }), i = el("input", { type: "range", min: 0, max: xs.length - 1, step: 1, value: xs.indexOf(page.values[k]) }); i.setAttribute("aria-label", label); i.setAttribute("aria-valuetext", `${v} ${u}`);
+    i.addEventListener("input", () => { const [v2] = say(xs[i.value]); b.textContent = v2; i.setAttribute("aria-valuetext", `${v2} ${u}`); change(k, xs[i.value]); });
+    c.append(el("label", { className: "strength" }, el("span", {}, label, el("span", { style: "display:inline" }, b, ` ${u}`)), i));
+  }
+  if (["DT8", "DQ4"].includes(p.name)) c.append(el("p", { className: "calm", textContent: "At 0 it does nothing. Turn it up, then follow the bunch further along the line." }));
+  if (!mine.length && p.kind !== "screen") c.append(el("p", { className: "calm", textContent: off ? "It is off, or very weak, in all stored runs." : "Its strength is the same in all stored runs." }));
+  const acts = el("div", { className: "acts" }), toggle = (label, on, f) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); f(v); }); acts.append(b); };
+  if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 2.9 : 2.1, fov: 34 } : p.name); });
+  else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.95, fov: 34 }); } });
+  if (p.kind !== "screen" && !off || mine.length) toggle(p.kind === "cavity" ? "The wave's push" : "Field lines", page.field, (v) => { page.field = v; lines(); });
+  c.append(acts);
+}
+function choose(p, fly = true) {
+  if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
+}
+function hold(yes) { yes ? s.pause() : s.play(1.4); $("play").classList.toggle("on", !yes); $("play").setAttribute("aria-label", yes ? "Let the bunch fly" : "Hold the bunch still"); }
+function show() {
+  const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
+  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>`;
+}
+
+function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
+
+async function begin() {
+  if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
+  const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
+  for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode }), Runs.beam(Runs.find(page.values))]);
+  s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
+  const end = 17.79; for (const e of Runs.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.width_m) / end * 100}%`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
+  const raw = Object.values(beam.screens)[0]; document.querySelector('[data-by="energy"]').hidden = !raw.K; document.querySelector('[data-by="angle"]').hidden = !raw.xp; if (!raw.K && !raw.xp) document.querySelector("[data-by]").parentElement.hidden = true;
+  const by = (k) => { s.shade(k); for (const b of document.querySelectorAll("[data-by]")) b.setAttribute("aria-pressed", String(b.dataset.by === k)); }; by("place"); for (const b of document.querySelectorAll("[data-by]")) b.addEventListener("click", () => by(b.dataset.by));
+  s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
+  document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
+  $("play").addEventListener("click", () => hold(s.flying)); $("z").addEventListener("input", () => { hold(true); s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
+  $("whole").addEventListener("click", () => { choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.16 : 0.48, fov: 34 }); });
+  const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
+  $("real").addEventListener("change", () => { s.real($("real").checked); if ($("real").checked) $("see").click(); });
+  $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
+  const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
+  const first = Runs.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 15, d: 4.4, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  if (q.has("z")) s.at(Number(q.get("z"))); s.start(); page.ready = true; window.page3d = page;
+}
+begin().catch((e) => { console.error(e); fail(`The stored results did not load. ${e.message}`); });

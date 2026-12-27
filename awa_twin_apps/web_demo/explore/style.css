@@ -1,0 +1,27 @@
+body { max-width: none; }
+main { flex: 1; display: flex; flex-direction: column; }
+#stage { position: relative; flex: 1; min-height: min(calc(100dvh - 218px), 1100px); overflow: hidden; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; } #scene:active { cursor: grabbing; } #scene:focus-visible { outline-offset: -4px; }
+#card, #bunch { position: absolute; left: var(--side); top: 14px; width: 330px; padding: 14px 18px 16px; border-radius: 8px; border: 0; background: color-mix(in srgb, var(--room) 86%, transparent); }
+#card h2 { font-size: 26px; line-height: 1.15; } #card h2 small { font-size: 18px; font-weight: 400; color: var(--ink-2); display: block; }
+#card p { margin-top: 8px; line-height: 1.35; } #card .calm { color: var(--ink-2); }
+#card .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#card .acts button, #way > #whole, #see { border: 2px solid var(--edge); border-radius: 20px; padding: 5px 14px 6px; } #card .acts button:hover, #whole:hover, #see:hover { border-color: var(--ink); }
+#card [aria-pressed="true"] { background: var(--ink); color: var(--room); border-color: var(--ink); }
+.strength { margin-top: 14px; display: block; } .strength span { display: flex; justify-content: space-between; } .strength b { font-size: 22px; } .strength input { width: 100%; height: 34px; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
+#bunch { left: auto; right: var(--side); width: 262px; display: grid; gap: 9px; justify-items: start; } #bunch legend { float: left; font-weight: 600; font-size: 20px; } #bunch div { display: flex; gap: 12px; } #bunch label { line-height: 26px; } #bunch div span { color: var(--ink-2); }
+#bunch [data-by] { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); } #bunch [data-by][aria-pressed="true"] { font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+#bunch input[type="checkbox"] { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; } #cut { width: 100%; height: 26px; } #cut:disabled { display: none; }
+#numbers { position: absolute; right: var(--side); bottom: 12px; text-align: right; line-height: 24px; color: var(--ink-2); pointer-events: none; padding: 6px 12px; margin: 0 -12px 0 0; border-radius: 8px; background: color-mix(in srgb, var(--room) 86%, transparent); } #numbers b { color: var(--ink); font-size: 20px; } #numbers span { display: block; }
+#way { display: flex; align-items: center; gap: 20px; padding: 6px var(--side) 0; }
+#play { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--room); } #play:hover { background: var(--ink-2); } #play .stop, #play.on .go { display: none; } #play.on .stop { display: inline; }
+#line { flex: 1; position: relative; height: 66px; min-width: 0; } #z { position: absolute; left: -8px; width: calc(100% + 16px); bottom: 2px; height: 24px; margin: 0; }
+#parts button { position: absolute; bottom: 26px; height: 34px; min-width: 7px; border-radius: 2px; background: var(--c); opacity: .75; } #parts button:hover, #parts button[aria-pressed="true"] { opacity: 1; height: 40px; } #parts button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--room), 0 0 0 4px var(--ink); } #parts button:focus-visible { opacity: 1; }
+#whole { flex: none; } #true { padding: 6px var(--side) 2px; color: var(--ink-2); max-width: 1500px; }
+#failed { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; padding: 20px; background: var(--room); font-size: 20px; }
+@media (max-width: 860px) {
+  #stage { min-height: 74vh; } #card { width: auto; right: var(--side); top: auto; bottom: 10px; padding: 10px 14px 12px; } #card h2 { font-size: 21px; } #card h2 small { display: inline; font-size: 16px; margin-left: 6px; } #card p { margin-top: 4px; line-height: 1.3; } .strength { margin-top: 6px; } #card .acts { margin-top: 8px; }
+  #bunch { top: 8px; right: 8px; left: 8px; width: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; align-items: center; } #bunch legend { display: none; } #numbers { display: none; }
+  #way { flex-wrap: wrap; gap: 4px 14px; } #line { order: -1; flex: 1 0 100%; } #parts button { min-width: 5px; }
+}
