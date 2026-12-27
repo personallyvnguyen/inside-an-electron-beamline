@@ -1,5 +1,5 @@
 /* The missions: the machine across the page, under it the task, the screen and the controls that this mission needs */
-body { max-width: none; overflow-x: hidden; }
+body { max-width: none; overflow-x: clip; }
 :root { --side: clamp(16px, 3.2vw, 56px); }
 main { font-size: 19px; line-height: 1.38; }
 canvas { display: block; }

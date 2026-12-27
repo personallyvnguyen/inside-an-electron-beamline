@@ -68,6 +68,7 @@ PAGES = {
     "simulator": ("new", "Simulator", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
+    "accelerators": ("world", "What an accelerator is", "Understand"),
     "parts": ("parts", "Piece by piece", "Understand"),
     "how-it-computes": ("computes", "How it computes", "Understand"),
     "argonne": ("argonne", "Argonne", "Understand"),
@@ -82,6 +83,7 @@ PAGES = {
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
+    "accelerators",
     "parts",
     "how-it-computes",
     "argonne",

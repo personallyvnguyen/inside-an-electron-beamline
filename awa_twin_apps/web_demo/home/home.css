@@ -1,5 +1,5 @@
 /* The front page: six things to try, each as wide as the page. The words are captions at them. */
-body { max-width: none; overflow-x: hidden; }
+body { max-width: none; overflow-x: clip; }
 main { font-size: 19px; line-height: 1.4; }
 section { position: relative; width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 var(--gap); scroll-margin-top: 16px; }
 :root { --gap: clamp(16px, 4.4vw, 76px); --side: var(--gap); }
