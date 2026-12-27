@@ -1,0 +1,18 @@
+/* What we learned: one rule a section, its picture beside two short paragraphs */
+.pair { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 14px 48px; align-items: center; margin-top: 14px; }
+.pair p + p { margin-top: 14px; }
+figure svg { display: block; width: 100%; height: auto; }
+svg text { font-size: 15px; fill: var(--ink-2); } svg .say { font-weight: 600; }
+figcaption { font-size: var(--t2); line-height: 1.35; color: var(--ink-2); margin-top: 8px; }
+.grid { stroke: var(--edge); opacity: .5; }
+.l { fill: none; stroke-width: 3; stroke-linejoin: round; } .l.blue { stroke: var(--solenoid); } .l.green { stroke: var(--glow); } .l.red { stroke: var(--quadrupole); } .l.grey { stroke: var(--edge); stroke-width: 2; }
+svg text.blue { fill: var(--solenoid); } svg text.green { fill: var(--glow); } svg text.red { fill: var(--quadrupole); }
+.dot { fill: var(--room); stroke: var(--ink); stroke-width: 2.5; } .greenf { fill: var(--glow); } .redf { fill: var(--quadrupole); } .tiny { fill: var(--ink-2); opacity: .55; }
+.expert p { max-width: 68ch; margin-bottom: 12px; font-size: var(--t2); overflow-wrap: anywhere; } summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+table { border-collapse: collapse; width: 100%; line-height: 1.4; } th, td { text-align: left; vertical-align: top; padding: 9px 24px 9px 0; border-bottom: 1px solid var(--edge); } td:first-child { font-weight: 600; width: 40%; }
+.sources { padding-left: 1.4em; } .sources li + li { margin-top: 8px; } .sources span { color: var(--ink-2); }
+@media (max-width: 860px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  svg text { font-size: 18px; }
+  #failed thead { display: none; } #failed :is(table, tbody, tr, td) { display: block; width: auto; } #failed td { border: 0; padding: 0; } #failed tr { padding: 10px 0; border-bottom: 1px solid var(--edge); }
+}

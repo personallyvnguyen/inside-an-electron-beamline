@@ -82,6 +82,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 | [/how-it-computes/](https://pocketbeam.pages.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
 | [/accelerators/](https://pocketbeam.pages.dev/accelerators/) | Accelerators from the beginning, and this one beside others in the world | [`world/`](../awa_twin_apps/web_demo/world) |
 | [/argonne/](https://pocketbeam.pages.dev/argonne/) | Argonne and its wakefield accelerator | [`argonne/`](../awa_twin_apps/web_demo/argonne) |
+| [/what-we-learned/](https://pocketbeam.pages.dev/what-we-learned/) | Seven rules of thumb from all runs, and what did not hold | [`rules/`](../awa_twin_apps/web_demo/rules) |
 | [/research/](https://pocketbeam.pages.dev/research/) | This work beside published research, with sources | [`research/`](../awa_twin_apps/web_demo/research) |
 | [/notes/](https://pocketbeam.pages.dev/notes/) | Notes and questions for the original project's team | [`notes/`](../awa_twin_apps/web_demo/notes) |
 | [/changes/](https://pocketbeam.pages.dev/changes/) | What was changed, technically, with links to the code | [`changes/`](../awa_twin_apps/web_demo/changes) |
