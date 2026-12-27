@@ -18,11 +18,11 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
     const it = Hold.it; $("drag").textContent = !it && (Hold.on || Hold.turned) ? "The 3D machine is loading" : coarse.matches ? "Drag to turn, pinch to zoom" : document.fullscreenElement ? "The wheel zooms, Shift and drag moves" : Hold.on ? "The wheel zooms. Esc: it scrolls the page again" : "Drag to turn it, click to zoom with the wheel";
     button?.show();
   }
-  function take() { if (!Hold.on) { Hold.on = true; say(); } }
+  function take() { if (!Hold.on) { Hold.on = true; busy(); say(); } }
   function release() { if (document.fullscreenElement) return; Hold.on = false; rest(); say(); }
   // the title and its buttons make room while the scene is handled, and come back
   function busy() { F.classList.add("busy"); clearTimeout(quiet); quiet = setTimeout(() => { if (!held.size && !Hold.card) rest(); }, 2500); }
-  function rest() { clearTimeout(quiet); if (!Hold.card) F.classList.remove("busy"); }
+  function rest() { clearTimeout(quiet); if (!Hold.card && !Hold.on) F.classList.remove("busy"); }
 
   function turn(az, el) { const s = scene(), e = Hold.early; if (s) { s.turn(az, el); s.emit("turn"); } else { e.az += az; e.el += el; } did(); }
   function slide(x, y) { const s = scene(), e = Hold.early; if (s) { s.slide(x, y); s.emit("turn"); } else { e.x += x; e.y += y; } did(); }
