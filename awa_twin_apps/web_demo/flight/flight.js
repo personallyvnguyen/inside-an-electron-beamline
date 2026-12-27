@@ -314,6 +314,10 @@ const open3d = () => made ||= (async () => {
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
     stage.moved = () => middle.show();
+    // said once to each visitor, with an arrow at the start of the line
+    let said = false;
+    try { said = Boolean(localStorage.getItem("aisle-said")); localStorage.setItem("aisle-said", "1"); } catch { /* a browser that keeps nothing */ }
+    if (!said && !task) { $("aisle").hidden = false; $("flight").classList.add("tells-way"); setTimeout(() => { $("aisle").hidden = true; $("flight").classList.remove("tells-way"); }, 12000); }
   } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
 })();
 
