@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="{{root}}stage.css">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="doors.css">
+<link rel="stylesheet" href="gains.css">
 </head>
 <body>
 {{header}}
@@ -42,14 +43,28 @@
   </script>
   <canvas id="hall" tabindex="0" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table with a scale in metres on the floor, and a green bunch of electrons flying through"></canvas>
   <div class="say">
-    <h1 id="film-title">Inside an Electron Beamline</h1>
-    <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Turn its magnets and see what the beam does.</p>
-    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="story" class="calm" data-film="film" href="story/"><i aria-hidden="true"></i>Film</a><a data-needs="results" class="calm" data-film="results" href="results/"><i aria-hidden="true"></i>Results</a><a data-needs="report" class="calm" data-film="report" href="report/"><i aria-hidden="true"></i>Report</a></p>
-    <p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, drawn 4 times wider and 30 times longer.</p>
+    <h1 id="film-title">Four magnets make this electron beam 50 times smaller</h1>
+    <p>Simulated, and confirmed by a second program. The machine is an 18 metre beamline at Argonne. Turn its magnets yourself.</p>
+    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">All results</a><a data-needs="story" class="calm film" href="story/">Watch the film</a></p>
   </div>
   <div id="part" hidden><b></b><button type="button" aria-label="Close">&times;</button><p></p><a href="simulator/">Open in the simulator</a></div>
   <p id="hands"><span id="drag" role="status">Drag to turn it</span><button type="button" id="farther" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" id="nearer" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="whole">Full screen</button><button type="button" id="still">Pause</button></p>
+  <!-- what came out, before and after, each pair to one scale. Sources: results/data.json, 2,000 pC, now and best: the spot (its electrons:
+       spot-*.webp, a window of 20 mm) and the tube with the four-pole magnets DQ4 to DQ7 alone (`quads`); one run of 2,000
+       macroparticles: RF-Track 54 to 60 s on 4 threads, live.js 2.6 to 3.0 s in a browser on an Apple M5 Pro; the stored runs
+       turn 4 settings, live.js 62 -->
+  <ul id="gains" aria-label="What came out, before and after">
+    <li><div class="pair" aria-hidden="true"><figure><img src="spot-before.webp" alt="" width="140" height="140"><figcaption>3.70 mm</figcaption></figure><figure><img src="spot-after.webp" alt="" width="140" height="140"><figcaption><span data-from="3.7" data-to="0.074" data-digits="3">0.074</span> mm</figcaption></figure></div>
+      <b>50 times smaller spot</b><p><span class="unseen">From 3.70 to 0.074 mm rms. </span>Four magnets that were off, switched on. Last screen, rms, 2,000 pC</p></li>
+    <li><div class="pair" aria-hidden="true"><figure><svg viewBox="0 0 100 100"><circle class="bore" cx="50" cy="50" r="44.07"/></svg><figcaption>7.87 mm</figcaption></figure><figure><svg viewBox="0 0 100 100"><circle class="bore" cx="50" cy="50" r="3.32"/></svg><figcaption><span data-from="7.87" data-to="0.59" data-digits="2">0.59</span> mm</figcaption></figure></div>
+      <b>13 times narrower tube</b><p><span class="unseen">From 7.87 to 0.59 mm radius. </span>Radius that lets 95 % of the beam through. Same four magnets, set for this</p></li>
+    <li><div class="pair" aria-hidden="true"><figure><svg viewBox="0 0 100 100"><circle class="face" cx="50" cy="50" r="46"/><circle class="time" cx="50" cy="50" r="46"/></svg><figcaption>1 minute</figcaption></figure><figure><svg viewBox="0 0 100 100"><circle class="face" cx="50" cy="50" r="46"/><path class="time" d="M50 50V4A46 46 0 0 1 64.21 6.25z"/></svg><figcaption><span data-from="60" data-to="3" data-digits="0">3</span> seconds</figcaption></figure></div>
+      <b>20 times faster runs</b><p><span class="unseen">From 1 minute to 3 seconds. </span>RF-Track, then our own program in a browser. 2,000 particles</p></li>
+    <li><div class="pair" aria-hidden="true"><figure><svg viewBox="0 0 100 100"><path class="off" d="M38.4 47.9h0M61.0 43.0h0M46.3 63.7h0M43.0 36.5h0M65.2 55.6h0M34.2 56.5h0M57.6 33.7h0M55.6 68.0h0M33.0 40.2h0M69.9 45.6h0M37.8 67.3h0M47.2 28.3h0M67.2 64.5h0M26.8 51.0h0M66.9 33.2h0M48.9 74.5h0M33.9 30.7h0M75.5 53.4h0M28.4 65.0h0M55.9 23.8h0M63.7 73.8h0M23.3 41.5h0M75.9 38.0h0M38.8 76.8h0M40.0 22.1h0M76.7 64.0h0M20.4 57.8h0M66.8 23.8h0M55.4 81.2h0M24.6 30.3h0M82.5 47.3h0M27.5 74.3h0M50.2 16.5h0M72.8 75.2h0M15.7 46.8h0M77.8 28.9h0M43.7 84.8h0M31.0 19.7h0M84.9 59.6h0M17.4 66.7h0M62.9 15.3h0M64.1 84.7h0M15.8 33.8h0M86.6 38.7h0M30.5 83.3h0M41.8 11.8h0M82.2 72.8h0M10.5 54.9h0M76.1 19.4h0M51.5 90.6h0M21.2 20.8h0M91.3 52.1h0M17.8 76.6h0M55.8 8.3h0M74.1 85.0h0M8.3 40.4h0M87.6 28.7h0M36.6 91.4h0"/><path d="M53.9 50.0h0M45.0 54.6h0M50.8 41.3h0M56.3 58.2h0"/></svg><figcaption>4 settings</figcaption></figure><figure><svg viewBox="0 0 100 100"><path d="M53.9 50.0h0M45.0 54.6h0M50.8 41.3h0M56.3 58.2h0M38.4 47.9h0M61.0 43.0h0M46.3 63.7h0M43.0 36.5h0M65.2 55.6h0M34.2 56.5h0M57.6 33.7h0M55.6 68.0h0M33.0 40.2h0M69.9 45.6h0M37.8 67.3h0M47.2 28.3h0M67.2 64.5h0M26.8 51.0h0M66.9 33.2h0M48.9 74.5h0M33.9 30.7h0M75.5 53.4h0M28.4 65.0h0M55.9 23.8h0M63.7 73.8h0M23.3 41.5h0M75.9 38.0h0M38.8 76.8h0M40.0 22.1h0M76.7 64.0h0M20.4 57.8h0M66.8 23.8h0M55.4 81.2h0M24.6 30.3h0M82.5 47.3h0M27.5 74.3h0M50.2 16.5h0M72.8 75.2h0M15.7 46.8h0M77.8 28.9h0M43.7 84.8h0M31.0 19.7h0M84.9 59.6h0M17.4 66.7h0M62.9 15.3h0M64.1 84.7h0M15.8 33.8h0M86.6 38.7h0M30.5 83.3h0M41.8 11.8h0M82.2 72.8h0M10.5 54.9h0M76.1 19.4h0M51.5 90.6h0M21.2 20.8h0M91.3 52.1h0M17.8 76.6h0M55.8 8.3h0M74.1 85.0h0M8.3 40.4h0M87.6 28.7h0M36.6 91.4h0"/></svg><figcaption><span data-from="4" data-to="62" data-digits="0">62</span> settings</figcaption></figure></div>
+      <b>62 settings to turn, live</b><p><span class="unseen">From 4 to 62 settings. </span>At first 4, from stored runs. Now each change is computed in your browser</p></li>
+  </ul>
 </section>
+<p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam in the picture is computed, drawn 4 times wider and 30 times longer.</p>
 
 <!-- what there is, each as a moving picture of itself (doors.js, doors.css; the films: door-*). The results' number is that of results/data.json -->
 <section id="doors" aria-labelledby="doors-title">
@@ -58,7 +73,7 @@
   <a data-needs="story" class="door wide" data-film="film" href="story/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Film</b><span>One bunch, from flash to screen</span></a>
   <a data-needs="explore" class="door" data-film="ride" href="explore/?follow=inside&amp;z=3.55"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Ride along in 3D</b><span>Fly behind the electrons</span></a>
   <a data-needs="simulator" class="door" data-film="compare" href="simulator/?compare=solenoid"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Compare beams</b><span>One magnet at seven strengths</span></a>
-  <a data-needs="results" class="door" data-film="results" href="results/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Results</b><span>3.7 mm shrinks to a dot. <i>Being checked again</i></span></a>
+  <a data-needs="results" class="door" data-film="results" href="results/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Results</b><span>3.7 mm shrinks to a dot.</span></a>
   <a data-needs="report" class="door" data-film="report" href="report/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Report</b><span>The paper, with every check</span></a>
   <a data-needs="wakefield" class="door" data-film="wakefield" href="wakefield/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>The chasing bunch</b><span>It rides the first one’s wave</span></a>
   <a data-needs="learn" class="door" data-film="learn" href="learn/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Learn</b><span>What each magnet does, by playing</span></a>
@@ -78,13 +93,13 @@
   </div>
 </section>
 
-<!-- three results of results/data.json (cases of 2,000 pC: now and best; the comparison of the programs). The circles are to one
-     scale, 22 px a millimetre: a tube's bore is twice its radius, a spot is drawn 2 rms wide -->
+<!-- the rest of the results, from results/data.json: cases of 2,000 pC (tube) and 1,000 pC (spot), now and best, and the
+     comparison of the two programs on 26 Dec 2026. Circles to one scale: a tube's bore is twice its radius, a spot 2 rms wide -->
 <section id="finds" aria-labelledby="finds-title">
-  <h2 id="finds-title">What we found: four magnets make the beam far smaller</h2>
-  <figure class="tube"><p aria-hidden="true"><i style="--mm: 15.8"></i><i style="--mm: 1.18"></i></p><figcaption><b>7.9 to 0.59 mm</b> is the radius of the narrowest tube it fits through. <em>Confirmed by RF-Track</em></figcaption></figure>
-  <figure><p aria-hidden="true"><i style="--mm: 7.4"></i><i style="--mm: .14"></i></p><figcaption><b>3.7 to 0.07 mm</b> is the spot on the last screen. <em>Confirmed by RF-Track</em></figcaption></figure>
-  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.4"></i><i style="--mm: 7.5"></i></p><figcaption><b>1.4 % apart or less</b> are our fast program and RF-Track in half of 875 settings.</figcaption></figure>
+  <h2 id="finds-title">More of what we found</h2>
+  <figure class="tube"><p aria-hidden="true"><i style="--mm: 15.74"></i><i style="--mm: .49"></i></p><figcaption><b>7.87 to 0.24 mm</b> tube radius, 32 times narrower, when laser, solenoids and phases are set anew too. <em>RF-Track, 2,000 pC</em></figcaption></figure>
+  <figure class="spot"><p aria-hidden="true"><i style="--mm: 3.18"></i><i style="--mm: .17"></i></p><figcaption><b>1.59 to 0.084 mm</b> spot with half the charge, by the same four magnets. <em>RF-Track, 1,000 pC</em></figcaption></figure>
+  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.4"></i><i style="--mm: 7.5"></i></p><figcaption><b>1.4 % apart or less</b> were spots by our program (26 Dec) and RF-Track in half of 875 settings, 7.8 % at worst.</figcaption></figure>
   <p class="go"><a class="main" href="simulator/?task=smallest">Make the spot smaller yourself</a><a data-needs="results" href="results/">All results, and how sure they are</a></p>
 </section>
 
@@ -103,7 +118,7 @@
   <dl>
     <div><dt>17.8 m</dt><dd>from the cathode to the last screen</dd></div>
     <div><dt>63 settings</dt><dd>62 of them computed live in your browser</dd></div>
-    <div><dt>0.7 s a run</dt><dd>2,000 macroparticles on one thread, 1.4 to 1.9 s in a browser on an Apple M5 Pro</dd></div>
+    <div><dt>3 s a run</dt><dd>2,000 macroparticles in a browser on an Apple M5 Pro. RF-Track: about a minute on 4 threads</dd></div>
     <div><dt>1.9 % from <span style="white-space: nowrap">RF-Track</span></dt><dd>or closer in half of 24 test settings: spot size at the last screen</dd></div>
     <div><dt>50 to 3,000 pC</dt><dd>charge of one bunch</dd></div>
   </dl>
@@ -116,7 +131,7 @@
     <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website">Code on GitHub</a>
     <a data-needs="parts" href="parts/">The machine piece by piece</a>
   </nav>
-  <details><summary>Where the numbers and photographs come from</summary><p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. Sizes: <a href="https://home.cern/science/accelerators/large-hadron-collider">CERN</a>, <a href="https://en.wikipedia.org/wiki/Linear_particle_accelerator">SLAC</a>. Wakefield acceleration and its 300 MeV per metre: <a href="https://arxiv.org/abs/2203.08275">a report of the people who work on it</a>, and <a href="https://home.cern/science/accelerators/awake">AWAKE at CERN</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>, <a href="https://lcls.slac.stanford.edu/overview">for proteins</a>. The ring in England: <a href="https://en.wikipedia.org/wiki/Diamond_Light_Source">Diamond Light Source</a>. The comparisons are ours, not the laboratory's.</p><p>{{by:hospital}}</p><p>{{by:wafer}}</p><p>{{by:robot}}</p></details>
+  <details><summary>Where the numbers and photographs come from</summary><p>The four results at the top are computed, none is measured. Spot and tube: RF-Track with 10,000 macroparticles, 2,000 pC, the electrons' push on each other included to the end; the spot is the root of width times height, both rms; the tube is 30 cm long and stands where we assume it, 4.6 m behind screen YAG4. Each has its own strengths of the magnets DQ4 to DQ7. Time: 2,000 macroparticles, RF-Track in 54 to 60 seconds on 4 threads of a Linux computer, ours in 2.6 to 3.0 seconds in a browser on an Apple M5 Pro.</p><p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. Sizes: <a href="https://home.cern/science/accelerators/large-hadron-collider">CERN</a>, <a href="https://en.wikipedia.org/wiki/Linear_particle_accelerator">SLAC</a>. Wakefield acceleration and its 300 MeV per metre: <a href="https://arxiv.org/abs/2203.08275">a report of the people who work on it</a>, and <a href="https://home.cern/science/accelerators/awake">AWAKE at CERN</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>, <a href="https://lcls.slac.stanford.edu/overview">for proteins</a>. The ring in England: <a href="https://en.wikipedia.org/wiki/Diamond_Light_Source">Diamond Light Source</a>. The comparisons are ours, not the laboratory's.</p><p>{{by:hospital}}</p><p>{{by:wafer}}</p><p>{{by:robot}}</p></details>
 </section>
 </main>
 {{footer}}
@@ -126,5 +141,6 @@
 <script src="hold.js"></script>
 <script src="home.js"></script>
 <script type="module" src="doors.js"></script>
+<script type="module" src="gains.js"></script>
 </body>
 </html>
