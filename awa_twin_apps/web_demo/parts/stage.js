@@ -27,11 +27,14 @@ export class Stage {
   constructor(canvas, name, view, after) {
     Object.assign(this, { canvas, name, home: { ...view }, view: { ...view }, t: 0, goal: 0, cut: false, seen: false, after });
     new IntersectionObserver((e) => { this.seen = e[e.length - 1].isIntersecting; this.ask(); }, { rootMargin: "150px" }).observe(canvas);
+    // its model is fetched when it is two windows away
+    this.near = new Promise((ok) => { const o = new IntersectionObserver((e) => { if (e[e.length - 1].isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: "200%" }); o.observe(canvas); });
     new ResizeObserver(() => this.ask()).observe(canvas); document.addEventListener("mode", () => this.ask());
     this._hand();
   }
   async load() {
-    this.model = await piece(T, this.name, "../models/"); this.group = new T.Group(); this.group.add(this.model);
+    await this.near;
+    this.model = await piece(T, this.name, "../models/"); if (this.cut) open(this.model, true); this.group = new T.Group(); this.group.add(this.model);
     // a length of the pipe through it
     if (this.home.pipe) { const m = new T.Mesh(new T.CylinderGeometry(0.0254, 0.0254, this.home.pipe, 48, 1, true), new T.MeshStandardMaterial({ color: 0xa3a9ae, metalness: 1, roughness: 0.3, side: T.DoubleSide })); m.rotation.z = Math.PI / 2; m.castShadow = m.receiveShadow = true; this.pipe = m; this.group.add(m); }
     this.ask();
