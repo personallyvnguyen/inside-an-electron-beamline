@@ -65,10 +65,11 @@ class Beam3D {
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.real ? false : options.blur ?? !small; this.baked = Boolean(options.real);
-    // `aisle`: the drawn machine is built the other way round, open towards the aisle, so that one stands where one stands in the baked
-    // room and the beam flies from right to left. The beam, its fields and the numbers are never mirrored, only the hardware
-    this.aisle = Boolean(options.aisle) && !this.baked; this.near = this.aisle ? -1 : 1;
-    if (this.aisle) { m.all.scale.z = -1; const seen = new Set(); m.all.traverse((o) => { for (const k of [o.material].flat()) for (const p of k?.clippingPlanes || []) if (p !== m.sawn.plane && !seen.has(p)) { seen.add(p); p.normal.z *= -1; } }); }
+    // On every picture of this website the beam flies from left to right. The baked room can be seen only from its aisle, where
+    // it flies from right to left: its picture is therefore shown mirrored (`mirrored: false` shows it as it was built). It is
+    // turned round when it is laid on the canvas; project(), pick(), slide() and turn() know of it, so a page need not. The
+    // beam, its fields and the plots are turned round beforehand (`hand`), so that only the hardware is mirrored
+    this.mirrored = this.baked && options.mirrored !== false; this.hand = this.mirrored ? -1 : 1;
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
     this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
@@ -77,7 +78,7 @@ class Beam3D {
   }
   async _make(rest) {
     const { canvas, options } = this;
-    await rest(true); await (this.baked ? this._bunker(this.index, this.M) : this._hall()); await rest(); this._beam(); await this._lines(); this._post(); await rest();
+    await rest(true); await (this.baked ? this._bunker(this.index, this.M) : this._hall()); await rest(); this._beam(); await this._lines(); this._post(); for (const o of [this.points, this.spots, this.tube, ...this.lines.values()]) o.scale.z = this.hand; await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
     this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size(); this.sight = new IntersectionObserver((es) => { this.away = !es[es.length - 1].isIntersecting; if (!this.away) this.dirty = true; }, { rootMargin: "60px" }); this.sight.observe(canvas);
@@ -185,7 +186,7 @@ class Beam3D {
     const w = (o) => o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)];
     u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); if (own) { u.wx.value.set(1, 0); u.wy.value.set(1, 0); u.size.value.set(1, 1); u.mid.value.set(0, 0); } u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
     const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
-    this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
+    this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000 * this.hand);
     const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.born = seen; // the light stays, at nothing: with one light fewer three.js would make every shader anew
     return this;
   }
@@ -221,7 +222,7 @@ class Beam3D {
   cut(k) {
     if (this.baked) { this.opened = clamp(k, 0, 1); this.machine.close(1 - this.opened); this.dirty = true; return this; }
     const { plane, covers, cut } = this.machine.sawn, a = mix(230, 45, (1 - (this.opened = clamp(k, 0, 1))) ** 1.7) * RAD, shut = this.opened < 0.004, open = this.opened > 0.996;
-    plane.normal.set(0, Math.cos(a), Math.sin(a) * this.near); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
+    plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
     this.renderer.shadowMap.needsUpdate = this.dirty = true; return this;
   }
 
@@ -251,7 +252,7 @@ class Beam3D {
   // Look from: "machine", "gun", "bunch", "along", "screen", an element's name, or {x, y, z [m]: what is looked at; az, el
   // [degrees]: from where; d [m]; fov}. `seconds` 0 jumps
   camera(to, seconds = 1.2) {
-    const e = this.index.elements.find((x) => x.name === to), q = this.numbers(), here = { x: this.z, y: q.y_mm * this.wide / 1000, z: -q.x_mm * this.wide / 1000 };
+    const e = this.index.elements.find((x) => x.name === to), q = this.numbers(), here = { x: this.z, y: q.y_mm * this.wide / 1000, z: -q.x_mm * this.wide / 1000 * this.hand };
     const v = typeof to === "object" ? to : e ? { x: e.z_m, y: 0, z: 0, az: 22, el: 16, d: clamp(e.width_m * 2.3, 0.62, 1.75), fov: 34 } : {
       machine: { x: 8.9, y: -0.1, z: 0, az: 0, el: 10, d: 30, fov: 34 }, gun: { x: 0.12, y: 0, z: 0, az: 28, el: 18, d: 0.95, fov: 34 }, bunch: { ...here, az: 25, el: 14, d: this.extent() / 0.306, fov: 34 },
       along: { ...here, az: -68, el: 9, d: 0.8, fov: 44 }, screen: { x: this.stops ? this.stops[this.stops.length - 1].z : 17.79, y: 0, z: 0, az: 90, el: 0, d: 0.17, fov: 34 },
@@ -264,22 +265,22 @@ class Beam3D {
   // The view as it is held now: the scene's own with what the hands have added
   _held() { const v = this.view, t = this.turned; return { ...v, x: v.x + (t.x || 0), y: v.y + (t.y || 0), z: v.z + (t.z || 0), az: v.az + t.az, el: clamp(v.el + t.el, -80, 89), d: v.d * t.d }; }
   look(view) { this.view = view; this.fly = null; this.dirty = true; return this; }
-  _side(az) { return this.baked || this.aisle ? 180 - az : az; }
+  _side(az) { return this.baked ? 180 - az : az; }
   _place() {
     const v = this.view, t = this.turned, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
     const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); if (this.baked) e.position.set(clamp(e.position.x, -6, 20.4), Math.min(e.position.y, 1.3), clamp(e.position.z, -3.0, 0.3)); e.lookAt(X, Y, Z);
-    e.near = clamp(d * 0.04, 0.0004, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
+    e.near = clamp(d * 0.04, 0.0004, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w * this.hand), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
     this.machine.roof.visible = e.position.y < 1.05; this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }
   // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
-  project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
+  project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x * this.hand + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
   // The same for many places [[x, y, z], ...] at once
-  projects(list) { this._place(); const v = new T.Vector3(); return list.map((p) => { v.set(...p).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }); }
+  projects(list) { this._place(); const v = new T.Vector3(); return list.map((p) => { v.set(...p).project(this.eye); return v.z > 1 ? null : [(v.x * this.hand + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }); }
   // Where a place of the bunch is in the scene: x, y [mm] across, `s` along the bunch (as `along` has it)
-  spot3(x, y, s = 0, z = this.z) { return [z + s * this.length_mm * this.long / 1000, y * this.wide / 1000, -x * this.wide / 1000]; }
+  spot3(x, y, s = 0, z = this.z) { return [z + s * this.length_mm * this.long / 1000, y * this.wide / 1000, -x * this.wide / 1000 * this.hand]; }
   // The part under a place on the canvas [CSS px], or null
   pick(px, py) {
-    const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.cssw * 2 - 1, 1 - py / this.cssh * 2), this.eye);
+    const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2((px / this.cssw * 2 - 1) * this.hand, 1 - py / this.cssh * 2), this.eye);
     for (const h of r.intersectObjects([...this.machine.parts.values()], true)) { let o = h.object; while (o && !o.userData.element) o = o.parent; if (o) return o.userData.element; } return null;
   }
 
@@ -300,11 +301,11 @@ class Beam3D {
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
-  turn(az, el) { const t = this.turned; t.az += this.baked || this.aisle ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  turn(az, el) { const t = this.turned; t.az += this.baked && !this.mirrored ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
   // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
   // Not further than the hall
   slide(dx, dy) {
-    const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az);
+    const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az); dx *= this.hand;
     const go = { x: -dx * k * c - dy * k * s * Math.sin(el), y: dy * k * Math.cos(el), z: dx * k * s - dy * k * c * Math.sin(el) };
     for (const [n, lo, hi] of [["x", -1.5, 19.5], ["y", FLOOR, 1.2], ["z", -2, 2]]) t[n] = clamp(v[n] + (t[n] || 0) + go[n], Math.min(lo, v[n]), Math.max(hi, v[n])) - v[n];
     this.dirty = true;
@@ -379,14 +380,14 @@ class Beam3D {
 
   async _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
-    this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6 * this.near);
-    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72 * this.near); if (this.aisle) this.wall.rotation.y = Math.PI;
-    this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75 * this.near); if (this.aisle) this.rule.rotation.z = Math.PI; s.add(this.rule);
-    const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2 * this.near); key.target.position.set(9, -0.3, 0); key.castShadow = true;
+    this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
+    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72);
+    this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75); s.add(this.rule);
+    const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2); key.target.position.set(9, -0.3, 0); key.castShadow = true;
     Object.assign(key.shadow.camera, { left: -11, right: 11, top: 2.6, bottom: -2.6, near: 1, far: 20 }); key.shadow.mapSize.set(4096, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; s.add(key, key.target);
     this.fill = new T.HemisphereLight(0xdfe9ff, 0x4a3c2e, 1); s.add(this.fill);
     this.glow = new T.PointLight(0x9cff60, 0, 0.4, 1.4); s.add(this.glow); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.flash.position.set(0.05, 0.015, 0.02); s.add(this.flash);
-    this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3 * this.near); s.add(this.sweep);
+    this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3); s.add(this.sweep);
     // the lamps the metal mirrors: long tubes overhead, a bright side, dark between
     const e = new T.Scene(), lamp = (x, y, z, w, h, d, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(k, k * 0.95, k * 0.88) })); m.position.set(x, y, z); e.add(m); };
     lamp(0, 0, 0, 1, 1, 1, 0); e.children[0].visible = false;
@@ -402,7 +403,7 @@ class Beam3D {
 
   // Metres, written on the floor
   _rule(color) {
-    const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19, X = (q) => (this.aisle ? 18.5 - q : 0.5 + q) * k; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
+    const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19, X = (q) => (0.5 + q) * k; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
     for (let i = 0; i <= 180; i++) { const x = X(i / 10), m = i % 10 === 0; g.globalAlpha = m ? 1 : 0.5; g.fillRect(x - (m ? 2 : 1), 0, m ? 4 : 2, m ? 26 : 12); }
     g.globalAlpha = 1; for (let i = 0; i <= 18; i++) g.fillText(i === 18 ? "18 m" : i, X(i), 72); g.fillRect(0.5 * k, 0, 18 * k, 3);
     this.rule.material.map?.dispose(); const t = this.rule.material.map = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; this.rule.material.needsUpdate = true;
@@ -485,7 +486,7 @@ class Beam3D {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
         this.lines.set(e.name, this._ribbon(out, [0.22, 0.52, 1.5], 1.5));
-        const rings = [], r0 = e.name === "SolBF" ? 0.142 : 0.054, arc = (r, x, back) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (140 + 245 * (back ? 80 - j : j) / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a) * this.near); } return o; };
+        const rings = [], r0 = e.name === "SolBF" ? 0.142 : 0.054, arc = (r, x, back) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (140 + 245 * (back ? 80 - j : j) / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
         const wide = 0.04 * (e.name === "SolM" ? 0.8 : 1), x0 = e.name === "SolBF" ? 0.034 : z - wide, x1 = e.name === "SolBF" ? 0.096 : z + wide;
         for (let k = 0; k < 9; k++) { rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8), e.name === "SolM" || e.name === "SolBF")]); if (e.name === "SolBF") rings.push([arc(r0 - 0.003, -mix(x0, x1, k / 8), false)]); }
         this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 }));
@@ -530,10 +531,10 @@ class Beam3D {
       vec3 g(vec2 o) { vec3 c = min(texture2D(t, at + o * px).rgb, vec3(24.0)); if (first > 0.5) { float l = max(c.r, max(c.g, c.b)); c *= max(0.0, l - 0.95) / max(l, 1e-4); c /= 1.0 + 0.06 * l; } return c; }
       void main() { vec3 s = g(vec2(0.0)) * 0.25; for (int x = -1; x <= 1; x += 2) for (int y = -1; y <= 1; y += 2) s += g(vec2(x, y)) * 0.125 + g(vec2(x, y) * 2.0) * 0.0625; gl_FragColor = vec4(s, 1.0); }`);
     this.pUp = pass({ t: v(null), px: v(new T.Vector2()), k: v(1) }, `uniform sampler2D t; uniform vec2 px; uniform float k; void main() { vec3 s = texture2D(t, at).rgb * 4.0; for (int x = -1; x <= 1; x += 2) { s += texture2D(t, at + vec2(x, 0) * px).rgb * 2.0 + texture2D(t, at + vec2(0, x) * px).rgb * 2.0; for (int y = -1; y <= 1; y += 2) s += texture2D(t, at + vec2(x, y) * px).rgb; } gl_FragColor = vec4(s / 16.0 * k, 1.0); }`, { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true });
-    this.pEnd = pass({ t: v(null), b: v(null), k: v(1), expo: v(1), shade: v(0.3), black: v(0), photo: v(this.baked ? 1 : 0), room: v(new T.Color()) }, `uniform sampler2D t, b; uniform float k, expo, shade, black, photo; uniform vec3 room;
+    this.pEnd = pass({ t: v(null), b: v(null), k: v(1), expo: v(1), shade: v(0.3), black: v(0), photo: v(this.baked ? 1 : 0), hand: v(this.hand), room: v(new T.Color()) }, `uniform sampler2D t, b; uniform float k, expo, shade, black, photo, hand; uniform vec3 room;
       vec3 film(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-      void main() { vec3 c = (texture2D(t, at).rgb + texture2D(b, at).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
+      void main() { vec2 p = vec2((at.x - 0.5) * hand + 0.5, at.y); vec3 c = (texture2D(t, p).rgb + texture2D(b, p).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
         if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(1.045, 1.0, 1.03), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
         c = film(c * 0.8); c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0); }`);
     this.sheet = new T.Mesh(new T.PlaneGeometry(2, 2), this.pEnd); this.sheet.frustumCulled = false; this.flat = new T.Scene(); this.flat.add(this.sheet); this.lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
