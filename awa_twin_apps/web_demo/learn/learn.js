@@ -31,8 +31,8 @@ function begin(id) {
   m = MISSIONS.find((x) => x.id === id) || MISSIONS.find((x) => !kept.read().includes(x.id)) || MISSIONS[0];
   now = { values: { ...START, ...m.set }, goal: 0, shown: null, next: null, fly: null, tried: {}, ask: 0, touched: false, pull: false, flash: null };
   for (const e of document.querySelectorAll(".mission")) { e.classList.toggle("on", e.id === m.id); e.classList.remove("won"); for (const h of e.querySelectorAll("details")) h.open = false; }
-  for (const e of document.querySelectorAll(".lesson")) e.classList.toggle("on", e.id === `deeper-${m.lesson}`);
-  for (const a of document.querySelectorAll("#route a")) { const i = a.hash.slice(1); if (i === m.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); a.classList.toggle("done", kept.read().includes(i)); a.setAttribute("aria-label", `${a.textContent.trim()}${kept.read().includes(i) ? ", done" : ""}`); }
+  for (const e of document.querySelectorAll("#deeper .lesson")) e.classList.toggle("on", e.id === `deeper-${m.lesson}`);
+  for (const a of document.querySelectorAll("#route li:not(.more) a")) { const i = a.hash.slice(1); if (i === m.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); a.classList.toggle("done", kept.read().includes(i)); a.setAttribute("aria-label", `${a.textContent.trim()}${kept.read().includes(i) ? ", done" : ""}`); }
   document.querySelector(`#${m.id} .deep`).hidden = !document.getElementById(`deeper-${m.lesson}`);
   document.title = `${document.querySelector(`#${m.id} h2`).textContent.trim()}: learn by playing`;
   goals(); controls(); measures(); says(m.fire ? "The screen is dark. Nothing has been fired yet." : "");
@@ -163,6 +163,7 @@ function band() {
       // the flash on the plate; without a pull what comes out stays there and falls back (a sketch)
       now.flash += dt || 2; const f = now.flash; if (!now.pull && f > 0.25) { const n = 160, q = f < 1.6 ? Math.sin(Math.min(1, (f - 0.25) / 1.35) * Math.PI) : 0; points = new Float32Array(n * 4); for (let i = 0; i < n; i++) points.set([line.px(0) + 3 + 26 * q * hash(i) ** 1.5, line.y + line.ph * 0.17 * Math.sin(i * 2.4) * Math.sqrt(i / n), 9, q ? 0.32 : 0], 4 * i); }
       const { c } = size($("ray")); if (f < 0.55) { const x = line.px(0), a = clamp(f / 0.2, 0, 1), b = clamp((f - 0.12) / 0.2, 0, 1), at = (q) => [mix(x + line.w * 0.16, x, q), mix(line.top + 6, line.y, q)]; c.globalAlpha = f < 0.32 ? 1 : 1 - (f - 0.32) / 0.23; path(c, [at(b), at(a)], "#b9a2ff", 5); if (a === 1) dot(c, x, line.y, 13, "rgba(200,180,255,.75)"); }
+      if (f >= 0.55) size($("ray"));
       if (f > 1.7) { if (!now.pull) says("Electrons came out, and fell back onto the plate. Nothing pulls them away."); now.flash = null; }
     }
     light.draw({ points, threads: r && (now.shown || z !== null) ? now.ways : null, each: EACH, z0: z ?? 99 });
@@ -199,7 +200,7 @@ async function init() {
   light = new Light($("light"), false);
   const byHash = () => { const id = location.hash.slice(1), l = id.startsWith("deeper-") && MISSIONS.find((x) => `deeper-${x.lesson}` === id); return l ? l.id : id; };
   begin(byHash()); band(); view(); lessons();
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "deeper") return; if (byHash() !== m.id || !h.startsWith("deeper-")) begin(byHash()); if (MISSIONS.some((x) => x.id === h)) scrollTo({ top: 0 }); else document.getElementById(h)?.scrollIntoView(); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "deeper") return; if (h === "meaning" || h === "learn-more") { document.getElementById(h).scrollIntoView(); return; } if (byHash() !== m.id || !h.startsWith("deeper-")) begin(byHash()); if (MISSIONS.some((x) => x.id === h)) scrollTo({ top: 0 }); else document.getElementById(h)?.scrollIntoView(); });
   if (location.hash.startsWith("#deeper-")) document.querySelector(location.hash)?.scrollIntoView();
   document.addEventListener("mode", () => { again(); measures(); });
   addEventListener("resize", () => measures());

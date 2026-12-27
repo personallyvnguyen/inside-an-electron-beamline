@@ -43,6 +43,11 @@ h1 { font-size: 27px; line-height: 1.15; }
 /* why it works */
 .lesson { padding: 34px var(--side) 40px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px 4vw; max-width: 1560px; margin: 0 auto; scroll-margin-top: 10px; }
 .js .lesson { display: none; } .js .lesson.on { display: grid; }
+.js .lesson.all { display: grid; border-top: 1px solid var(--edge); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4vw; }
+.lesson.wide { grid-template-columns: minmax(0, 1fr); } .lesson.wide .read { grid-template-columns: 1fr 1fr; gap: 12px 4vw; } .lesson.wide figure > canvas { height: 380px; }
+#learn-more { padding: 34px var(--side) 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 4vw; max-width: 1560px; margin: 0 auto; border-top: 1px solid var(--edge); }
+#learn-more h2 { grid-column: 1 / -1; font-size: clamp(28px, 3vw, 44px); line-height: 1.1; } #learn-more h3 { font-size: 21px; font-weight: 600; margin-bottom: 8px; } #learn-more ul { list-style: none; padding: 0; display: grid; gap: 13px; } #learn-more li a { font-weight: 600; } #learn-more li span { display: block; color: var(--ink-2); font-size: 17px; line-height: 1.32; }
 .lesson h2 { grid-column: 1 / -1; font-size: clamp(28px, 3vw, 44px); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
 .lesson figure > canvas { width: 100%; height: 400px; } .lesson .turn { max-width: none; }
 .read { display: grid; gap: 12px; align-content: start; } .read p { max-width: 36em; text-wrap: pretty; }
@@ -57,4 +62,5 @@ h1 { font-size: 27px; line-height: 1.15; }
   #missions { padding: 12px var(--side) 0; } .mission h2 { font-size: 30px; } .goals li { font-size: 19px; }
   #seen { padding: 12px var(--side) 0; } #spot { width: min(74vw, 330px); margin: 0 auto; } #where { padding-bottom: 6px; } #desk { padding: 4px var(--side) 20px; }
   .lesson { grid-template-columns: minmax(0, 1fr); padding-top: 22px; } .lesson figure > canvas { height: 280px; }
+  .two, .lesson.wide .read, #learn-more { grid-template-columns: minmax(0, 1fr); } #toy-quadrupole { height: 540px !important; } #toy-meaning { height: 310px !important; } #route .more { display: none; }
 }

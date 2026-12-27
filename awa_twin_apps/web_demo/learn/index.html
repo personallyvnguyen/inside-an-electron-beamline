@@ -30,6 +30,7 @@
   <li><a href="#flatten"><span>5</span> Flatten</a></li>
   <li><a href="#trade"><span>6</span> The trade</a></li>
   <li><a href="#shift"><span>7</span> Your shift</a></li>
+  <li class="more"><a href="#meaning">What it all means</a></li>
 </ol></nav></div>
 <div id="play">
   <div id="band"><canvas id="machine" role="img" aria-label="The beamline from the gun at the left to the last screen at the right; the part you are turning is lit"></canvas><canvas id="light" aria-hidden="true"></canvas><canvas id="ray" aria-hidden="true"></canvas></div>
@@ -88,7 +89,7 @@
     <ol class="goals"></ol>
     <details class="hints"><summary>Give me a hint</summary><p>Which of the three numbers is furthest off?</p><details><summary>Another one</summary><p>Middle first, then round, then small.</p><details><summary>Show me</summary><p>Steering 0, squeezer 0, lens 460 A.</p></details></details></details>
     <div class="after"><h3>What you just did</h3><p>You brought a crooked, wide and lopsided beam back. Operators do this with dozens of magnets, and programs help them. Experts call it <b>tuning the beam</b>.</p><p><b>Good for.</b> On the computer copy one can practise this, and test the programs, without the real machine.</p>
-    <p class="next"><a class="main" href="../simulator/">Take all the controls</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <p class="next"><a class="main" href="#meaning">What it all means</a><a href="../simulator/">Take all the controls</a><a class="deep" href="#deeper">Why it works</a></p></div>
   </article>
   </div>
   <figure id="seen"><canvas id="spot" role="img" aria-label="The spot on the screen"></canvas><figcaption id="where"></figcaption></figure>
@@ -145,7 +146,51 @@
     <p class="letters">Read on: <a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> (free), <a href="https://en.wikipedia.org/wiki/Cathode-ray_tube">how television tubes did it</a>.</p>
   </div>
 </section>
+<section class="lesson wide" id="deeper-quadrupole" aria-labelledby="title-quadrupole">
+  <h2 id="title-quadrupole">Steering magnet or quadrupole: what is the difference?</h2>
+  <figure><canvas id="toy-quadrupole" role="img" aria-label="The same round beam seen along the pipe in three magnets: a steering magnet moves it, a quadrupole squeezes it one way and stretches it the other, a ring magnet squeezes it from all sides"></canvas><div class="two"><div class="turn" style="--c: var(--steel)"><label for="both">One handle for all three</label><output id="both-now" for="both"></output><input type="range" id="both" min="-100" max="100" value="0"></div><div class="turn" style="--c: var(--glow)"><label for="off">Where the beam goes through</label><output id="off-now" for="off"></output><input type="range" id="off" min="0" max="45" value="0"></div></div></figure>
+  <div class="read">
+    <p><b>Steering magnet:</b> its field is the same everywhere, so every electron gets the same push. The beam moves and keeps its shape.</p>
+    <p><b>Quadrupole:</b> its field is zero in the middle and grows outwards. The middle stays; the outer ones are pushed most, in on one axis and out on the other. That is why one needs a second one, turned by 90 degrees.</p>
+    <p>A beam that misses the middle of a quadrupole <b>is</b> steered. People use this to find magnets that stand a little crooked.</p>
+    <p class="here"><b>On this line.</b> DQ4 is the fourth of ten quadrupoles called DQ, counted from the gun. It stands 4.3 m before the last screen; from −1 to +1 the computed spot goes from 6.9 mm wide and 0.3 mm high to the opposite. <a data-needs="parts" href="../parts/">What these magnets look like</a></p>
+    <p class="formula">steering: F = q v B   quadrupole: F<sub>x</sub> = −k x,  F<sub>y</sub> = +k y</p>
+    <p class="letters"><b>x, y</b> the distance from the middle, <b>k</b> how strong the magnet is. For the ring the push is −k r on every side, and k grows with the square of the current.</p>
+    <p class="letters">Read on: <a href="https://en.wikipedia.org/wiki/Quadrupole_magnet">quadrupole magnet</a>, <a href="https://en.wikipedia.org/wiki/Strong_focusing">why two of them hold a beam</a>, <a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> (free).</p>
+  </div>
+</section>
+<section class="lesson" id="deeper-numbers" aria-labelledby="title-numbers">
+  <h2 id="title-numbers">What the numbers mean</h2>
+  <figure><canvas id="toy-numbers" role="img" aria-label="Above: a beam comes together and spreads again. Below: a map of where each electron is and where it is heading; the shape leans over, its area stays the same"></canvas><div class="turn" style="--c: var(--glow)"><label for="walk">Walk along the pipe</label><output id="walk-now" for="walk"></output><input type="range" id="walk" min="-100" max="100" value="-60"></div></figure>
+  <div class="read">
+    <p><b>Size, in mm (rms).</b> The typical distance from the middle. About two of three electrons land nearer than this, and the whole spot is about four times as wide.</p>
+    <p><b>Energy, in MeV.</b> One MeV is what an electron gains across a million volts. A 1.5-volt battery gives it 1.5 eV.</p>
+    <p><b>Emittance.</b> How untidy the crowd is: how far apart the electrons are, together with how differently they fly. A lens can make the spot small, but it cannot make the crowd tidier.</p>
+    <p class="here"><b>On this line.</b> At the end the electrons have 44.6 MeV: as if 30 million batteries stood in a row.</p>
+    <p class="formula">emittance = area of the shape / π</p>
+    <p class="letters">The map has the place of an electron to the right (<b>x</b>) and its direction upwards (<b>x′</b>). Experts call it <b>phase space</b>.</p>
+    <p class="letters"><b>Where the picture stops being true.</b> The area stays only while nothing but drifts, lenses and steering act. Electrons that push each other can make it grow, most of all near the gun.</p>
+    <p class="letters">Read on: <a href="https://arxiv.org/abs/1404.0923">Introduction to Transverse Beam Dynamics</a> (free).</p>
+  </div>
+</section>
 </div>
+<section class="lesson all wide" id="meaning" aria-labelledby="title-meaning">
+  <h2 id="title-meaning">What it all means</h2>
+  <figure><canvas id="toy-meaning" role="img" aria-label="The computed spot of the chosen lens setting beside a narrow tube: only the electrons inside a hole 6 millimetres wide get into the tube, and the more get in, the stronger the push behind them"></canvas><div class="turn" style="--c: var(--solenoid)"><label for="good">How good is the beam?</label><output id="good-now" for="good"></output><input type="range" id="good" min="0" max="6" value="3"></div></figure>
+  <div class="read">
+    <p><b>A good beam is small, dense and straight.</b> The strong wake that could make accelerators short exists only in narrow tubes, and a wide beam does not fit through. Good settings bring 98 of 100 electrons through this hole, a poor one 3.</p>
+    <p><b>So the chain goes:</b> better settings, better beams, shorter accelerators, more places that can have one. The computer copy helps with the first link.</p>
+    <p><b>Known today.</b> Accelerators treat cancer and make chips. In short tests a wake gave 300 MeV per metre, about 30 times the cavities of this line.</p>
+    <p><b>Still research.</b> Doing that over many metres, one tube after the other, with a second beam that stays good. Nobody can buy such a machine yet.</p>
+    <p class="letters">The hole of 6 mm is our example. The electrons are counted in the computed runs, on the last screen. Sources: <a href="https://arxiv.org/abs/2203.08275">report on wakefield acceleration</a>, <a href="https://en.wikipedia.org/wiki/Particle_accelerator">accelerators by use</a>.</p>
+  </div>
+</section>
+<section id="learn-more" aria-labelledby="title-more">
+  <h2 id="title-more">Learn more</h2>
+  <div><h3>To begin with</h3><ul><li><a href="https://ed.ted.com/lessons/how-does-an-atom-smashing-particle-accelerator-work-don-lincoln">How does an atom-smashing particle accelerator work?</a> <span>A short animated film with a few questions after it. Free.</span></li><li><a href="https://home.cern/science/accelerators/how-accelerator-works">How an accelerator works</a> <span>One page from CERN, in plain words. Two minutes. Free.</span></li><li><a href="https://phet.colorado.edu/en/simulations/magnets-and-electromagnets">Magnets and Electromagnets</a> <span>A battery, a coil and a compass to play with, from the University of Colorado. Free.</span></li><li><a href="https://phet.colorado.edu/en/simulations/charges-and-fields">Charges and Fields</a> <span>Put charges down and see which way they push. Free.</span></li></ul></div>
+  <div><h3>For students</h3><ul><li><a href="https://arxiv.org/abs/1404.0923">Introduction to Transverse Beam Dynamics</a> <span>How magnets guide and focus a beam, 19 pages from a CERN Accelerator School. An evening, with some calculus. Free.</span></li><li><a href="https://arxiv.org/abs/1601.05214">Space Charge Effects</a> <span>Why electrons push each other apart, and what it does to a beam. 26 pages, harder. Free.</span></li><li><a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> <span>Sources, ring magnets, steering magnets and quadrupoles in one lecture. Free.</span></li><li><a href="https://cas.web.cern.ch/previous-schools">CERN Accelerator School</a> <span>The past courses, by subject, for whoever wants all of it.</span></li></ul></div>
+  <div><h3>For experts</h3><ul><li><a href="https://arxiv.org/abs/2203.08275">Structure Wakefield Acceleration Development</a> <span>Where the field stands and what is missing, with results from the Argonne Wakefield Accelerator. Free.</span></li><li><a href="https://arxiv.org/abs/2307.14963">Autonomous Emittance Characterization at the Argonne Wakefield Accelerator</a> <span>A program that measures the beam there by itself. Free.</span></li><li><a href="https://github.com/impact-lbl/IMPACT-T">IMPACT-T</a> <span>A tracking program in three dimensions with space charge and wakefields.</span></li><li><a href="https://github.com/desy-ml/cheetah">Cheetah</a> <span>Fast beam dynamics for machine learning. Open source, GPL-3.0.</span></li><li><a href="https://www.lume.science/">LUME</a> <span>Runs accelerator programs from Python, one after the other. Open source.</span></li><li><a href="https://github.com/ChristopherMayes/openPMD-beamphysics">openPMD-beamphysics</a> <span>Reads, analyses and draws particle data in a common format. Open source.</span></li><li><a href="https://github.com/radiasoft/awa-twin-apps">The digital twin behind this site</a> <span>RadiaSoft’s programs, the model of the beamline and their notebooks. Open source, Apache 2.0.</span></li></ul></div>
+</section>
 </main>
 {{footer}}
 <noscript><style>canvas, .turn, .goals, .hints, #seen { display: none !important; }</style></noscript>
