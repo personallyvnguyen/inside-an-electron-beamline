@@ -33,6 +33,20 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 </tr>
 </table>
 
+## All our work and data
+
+[**research/**](../research/README.md) holds everything behind the website, to check it, use it or go on with it.
+
+<table>
+<tr>
+<td width="50%"><a href="../research/3d/README.md"><img src="../research/3d/pictures/gun.jpg" alt="The gun and the first cavity in 3D, cut open"></a><br><b><a href="../research/3d/README.md">3D models.</a></b> The whole machine and its single pieces, and what is guessed.</td>
+<td width="50%"><a href="../research/notes/findings.md"><img src="../research/figures/source.png" alt="Emittance against size for many settings"></a><br><b><a href="../research/notes/findings.md">Findings.</a></b> What we found, how sure it is, one command for each figure.</td>
+</tr>
+</table>
+
+[Data: about 55,000 simulated runs](../research/data/README.md) · [Programs](../research/programs/README.md) · [Open questions](../research/notes/open-questions.md) ·
+[Continue this work](../docs/CONTINUE.md) · [How to cite](../CITATION.cff)
+
 ## What is the original, and what is new here
 
 | | Original, by RadiaSoft | Added here |
@@ -47,6 +61,8 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 | You want to | Go to |
 |---|---|
 | understand what this machine is | [the front page](https://pocketbeam.pages.dev) or [the film](https://pocketbeam.pages.dev/story/) |
+| get the data or the 3D models | [research/](../research/README.md) |
+| go on with the research | [Continue this work](../docs/CONTINUE.md) |
 | try settings | [the simulator](https://pocketbeam.pages.dev/simulator/) |
 | see how far the numbers can be trusted | [How far to trust the numbers](../docs/web_demo_notes.md#how-far-to-trust-the-numbers) |
 | take something over into the original | [Branches](#branches) and [the notes](../docs/web_demo_notes.md#how-to-take-it-over) |
@@ -61,7 +77,6 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 | [/explore/](https://pocketbeam.pages.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
 | [/simulator/](https://pocketbeam.pages.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
 | [/original/](https://pocketbeam.pages.dev/original/) | RadiaSoft's own viewer inside this website, on the stored runs, with the setting carried over from the simulator and back | [`original/`](../awa_twin_apps/web_demo/original) and [`old/`](../awa_twin_apps/web_demo/old) |
-| [/original/](https://pocketbeam.pages.dev/original/) | RadiaSoft's own viewer, unchanged, on stored runs | [`original/`](../awa_twin_apps/web_demo/original), [`old/`](../awa_twin_apps/web_demo/old) |
 | [/learn/](https://pocketbeam.pages.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
 | [/parts/](https://pocketbeam.pages.dev/parts/) | How each part looks, how it is built and what its field does | [`parts/`](../awa_twin_apps/web_demo/parts) |
 | [/how-it-computes/](https://pocketbeam.pages.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
@@ -78,7 +93,8 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 |---|---|---|
 | [`awa_twin_apps/web_demo/`](../awa_twin_apps/web_demo) | new | the whole website, with its stored-run and export scripts |
 | [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | Pocketbeam, the tracker: Rust source and its WebAssembly build |
-| [`docs/`](../docs) | new | notes for the team, comparison with research |
+| [`research/`](../research) | new | data, 3D models, programs, findings, open questions |
+| [`docs/`](../docs) | new | notes for the team, the report, best settings, comparison with research |
 | the rest of [`awa_twin_apps/`](../awa_twin_apps), [`lattices/`](../lattices), [`notebooks/`](../notebooks), [`reports/`](../reports), [`utils/`](../utils), [`phoebus/`](../phoebus) | original | the twin, its viewers, fits, lattices and virtual accelerator |
 
 ## Branches
@@ -97,7 +113,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 - Pocketbeam, our tracker, is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
   at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
   more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
-- We do not have AWA's measurements, so nothing here is compared with the real beam.
+- We do not have today's measurements of AWA. [One page](https://pocketbeam.pages.dev/real-beam/) compares with two published older sets.
 
 ## Run the website yourself
 
@@ -111,5 +127,5 @@ python3 -m http.server -d SITES/new 8071     # then open http://127.0.0.1:8071
 
 ## Licence
 
-Apache 2.0, as the original: [LICENSE](../LICENSE). The original programs are RadiaSoft's work. Photographs and fonts
+Programs: Apache 2.0, as the original: [LICENSE](../LICENSE). Our data, figures and pictures: CC BY 4.0, [DATA-LICENSE](../DATA-LICENSE). The original programs are RadiaSoft's work. Photographs and fonts
 keep their own licences, named beside them.

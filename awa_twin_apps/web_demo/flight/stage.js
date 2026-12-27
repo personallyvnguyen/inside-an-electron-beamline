@@ -2,7 +2,8 @@
 // between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
 // viewer of the real one stands in the aisle, as the photographers did: the beam runs from right to left there, and the
 // line below with it.
-import { open, possible } from "../beam3d/beam3d.js";
+// the 3D is asked for when the stage is opened, so that the panels do not wait for it
+const DRAWS = () => import("../beam3d/beam3d.js");
 import { machineView, over, which } from "../machine-view.js";
 
 const asked = new URLSearchParams(location.search);
@@ -20,22 +21,36 @@ const smooth = (seconds, dt) => 1 - Math.exp(-dt / seconds);
 const mix = (a, b, k) => a + (b - a) * k;
 
 export class Stage {
-  static possible = possible;
+  static possible = () => typeof WebGL2RenderingContext !== "undefined";
+  // its programs, while the page still reads the runs
+  static ahead() { DRAWS().catch(() => {}); if (which() === "real") import("../beam3d/hall.js").catch(() => {}); }
   constructor(machine) { this.machine = machine; this.z = 0; this.free = false; this.moved = () => {}; this.heard = []; }
 
   async open(canvas, mode) {
     this.mode = mode;
     this.real = which() === "real";
-    await this._scene(canvas);
+    const box = canvas.parentElement, line = this._waits(box);
+    try { await this._scene(canvas, line.at); } finally { line.end(); }
+    box.classList.add("stands");
     this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
-    this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(canvas.parentElement, id === "real") });
+    this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
     this.layout();
     return this;
   }
-  async _scene(canvas) {
+  // The picture of the stage stands there at once (flight/still-*.webp); a thin line says how far the machine is
+  _waits(box) {
+    const e = box.querySelector(".stage-load");
+    const at = (k) => { const n = Math.round(100 * k); e.firstChild.textContent = `Loading the machine, ${n} %`; e.querySelector("b").style.width = `${n}%`; };
+    at(0);
+    return { at: (k) => at(0.1 + 0.85 * k), end: () => e.remove() };
+  }
+  async _scene(canvas, progress) {
+    if (this.real) import("../beam3d/hall.js");
+    const { open } = await DRAWS();
+    progress?.(0);
     const real = this.real && ({ full: "full", light: "light" }[asked.get("detail")] || true);
     // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
-    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, first: this.z || Number(asked.get("at")) || 0.4 });
+    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, progress, first: this.z || Number(asked.get("at")) || 0.4 });
     scene.on("turn", () => { this.free = true; this.moved(true); });
     scene.on("frame", (dt) => { if (scene === this.scene) this._follow(dt); });
     for (const [name, f] of this.heard) scene.on(name, f);
@@ -60,24 +75,22 @@ export class Stage {
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }
 
-  // The part of the window that is free for the machine: right of an open door (or left of it), under the head, above the console
-  _free() {
-    const box = this.scene.canvas.parentElement.getBoundingClientRect(), door = document.getElementById("panel").getBoundingClientRect();
-    const head = document.querySelector("body > .head")?.offsetHeight || 0, low = document.getElementById("console").getBoundingClientRect();
-    const open = door.width > 0 && door.width < box.width * 0.8, left = open && door.left + door.right < box.left + box.right;
-    return { w: box.width, h: box.height, open, from: open && left ? door.right - box.left : 0, to: open && !left ? door.left - box.left : box.width, top: head, low: low.height ? low.top - box.top : box.height };
-  }
-  // Where the beam stands in the picture: in the middle of the free part; without a door a little left, clear of the round window
+  // The stage is the free part of the window, beside an open door and the console (flight.css). The beam stands in the middle
+  // of what the head leaves of it, a little left where the round window reaches into the picture
   layout() {
-    const f = this._free(), wide = innerWidth > 860;
-    this.free_w = (f.to - f.from) / f.h;
-    this.scene.shift = wide ? 0.5 - (f.top + f.low) / 2 / f.h : 0.5 * document.getElementById("console").offsetHeight / f.h;
-    this.aside = !wide ? 0 : f.open ? 0.5 - (f.from + f.to) / 2 / f.w : 0.07;
+    const box = this.scene.canvas.parentElement.getBoundingClientRect(), eye = document.getElementById("here").getBoundingClientRect(), wide = innerWidth > 860;
+    // in the way "Show" the foot of the picture has the sentence
+    const foot = document.getElementById("flight").dataset.way === "show" ? Math.min(190, box.height * 0.3) : 0;
+    this.free_w = box.width / Math.max(1, box.height);
+    this.scene.shift = (foot - (wide ? document.querySelector("body > .head")?.offsetHeight || 0 : 0)) / 2 / Math.max(1, box.height);
+    this.aside = wide && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
     if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
     const style = this.scene.canvas.parentElement.style;
-    style.setProperty("--mv-left", `${f.from + (wide ? 20 : 8)}px`);
-    style.setProperty("--mv-bottom", `${f.h - f.low + 12}px`);
+    style.setProperty("--mv-left", `${wide ? 20 : 8}px`);
+    // in "Show" above the sentence, on a phone above the round inset too
+    const say = foot ? document.querySelector("#say b") : null;
+    style.setProperty("--mv-bottom", say ? `${wide ? 64 + 26 + 46 + 2.24 * parseFloat(getComputedStyle(say).fontSize) : 60 + 178 + 172}px` : "12px");
   }
 
   // The electrons of the machine's beam, each at its own place all along the line

@@ -35,8 +35,8 @@ export class Table {
     const value = make("input", { type: "text", inputMode: "decimal", autocomplete: "off", spellcheck: false, className: "value" }), mark = make("i", { className: "span" }, make("s")), was = make("button", { type: "button", className: "was", tabIndex: -1 });
     value.setAttribute("aria-label", `${nameOf(k)}${unitOf(k) ? `, ${unitOf(k)}` : ""}`);
     const row = make("div", { className: "set" }, name, make("span", { className: "cell" }, value, mark), make("span", { className: "unit", textContent: unitOf(k) }), was);
-    row.dataset.key = k;
-    was.title = "Put it back to today's value";
+    row.dataset.key = row.dataset.card = k;
+    was.setAttribute("aria-label", `${nameOf(k)}: back to today's value`);
     was.addEventListener("click", () => this.on.back(k));
     name.addEventListener("click", () => value.focus());
     value.addEventListener("focus", () => { value.value = Setting.typed(Setting.get(k)); value.select(); this.on.tell(k); });

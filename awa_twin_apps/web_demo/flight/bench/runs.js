@@ -47,9 +47,9 @@ export class RunList {
   }
 
   // The run with these values, if there is one
-  find(values, push) { const key = nameKey(values, push); return this.runs.find((r) => nameKey(r.values, r.push) === key); }
-  add({ values, push = false, what, name = "", from = this.now }) {
-    const run = { id: Date.now() + Math.random(), n: Math.max(0, ...this.runs.map((r) => r.n)) + 1, values: { ...values }, push, what: what || said(from?.values || {}, values), before: from?.id ?? null, stats: null, level: 0, name };
+  find(values, push, gun) { const key = nameKey(values, push, gun); return this.runs.find((r) => nameKey(r.values, r.push, r.gun) === key); }
+  add({ values, push = false, gun = "today", what, name = "", from = this.now }) {
+    const run = { id: Date.now() + Math.random(), n: Math.max(0, ...this.runs.map((r) => r.n)) + 1, values: { ...values }, push, gun, what: what || (from && (from.gun || "today") !== gun ? [this.on.gun(gun).name, ...(Object.keys(values).length ? [said({}, values)] : [])].join(", ") : said(from?.values || {}, values)), before: from?.id ?? null, stats: null, level: 0, name };
     this.runs.push(run);
     return run;
   }
@@ -98,7 +98,7 @@ export class RunList {
     l.row.style.setProperty("--mine", i >= 0 ? COLORS[i] : "transparent");
     put(l.n, String(r.n));
     if (r.small && l.small.src !== r.small) l.small.src = r.small;
-    l.what.replaceChildren(...(r.name ? [make("b", { textContent: r.name }), ` ${r.what}`] : [r.what]), ...(r.push ? [make("small", { textContent: " push after YAG4" })] : []));
+    l.what.replaceChildren(...(r.name ? [make("b", { textContent: r.name }), ` ${r.what}`] : [r.what]), ...(r.gun && r.gun !== "today" && !r.what.startsWith(this.on.gun(r.gun).name) ? [make("small", { textContent: ` ${this.on.gun(r.gun).name.replace(/^The /, "")}` })] : []), ...(r.push ? [make("small", { textContent: " push after YAG4" })] : []));
     l.what.title = r.what;
     SHOWN.forEach((k, j) => put(l.cells[j], s ? (r.level ? "" : "~") + (k === "arriving" ? `${three(100 * s[k])} %` : three(s[k])) : "\u2026"));
     l.row.classList.toggle("now", r === this.now);
@@ -129,8 +129,8 @@ export class RunList {
   // All of it as a table for another program
   csv() {
     const keys = [...new Set(this.runs.flatMap((r) => Object.keys(r.values)))].sort(), quote = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ""));
-    const head = ["run", "name", "what was changed", "particles", "push after YAG4", ...keys, ...SCREENS.flatMap((s) => NUMBERS.map((n) => `${s} ${n[0]}`))];
-    return `${[head, ...this.runs.map((r) => { const b = r.stats; return [r.n, r.name, r.what, r.level ? r.count : "estimate", r.push ? 1 : 0, ...keys.map((k) => r.values[k] ?? Setting.start(k)), ...SCREENS.flatMap((s) => NUMBERS.map((n) => b?.[s]?.[n[0]]))]; })].map((l) => l.map(quote).join(",")).join("\n")}\n`;
+    const head = ["run", "name", "what was changed", "particles", "gun", "push after YAG4", ...keys, ...SCREENS.flatMap((s) => NUMBERS.map((n) => `${s} ${n[0]}`))];
+    return `${[head, ...this.runs.map((r) => { const b = r.stats; return [r.n, r.name, r.what, r.level ? r.count : "estimate", r.gun || "today", r.push ? 1 : 0, ...keys.map((k) => r.values[k] ?? this.on.gun(r.gun).start[k] ?? Runs.start()[k] ?? Runs.index.base[k] ?? 0), ...SCREENS.flatMap((s) => NUMBERS.map((n) => b?.[s]?.[n[0]]))]; })].map((l) => l.map(quote).join(",")).join("\n")}\n`;
   }
 }
-const nameKey = (values, push) => JSON.stringify([Object.entries(values).map(([k, v]) => [k, Number(v.toPrecision(9))]).sort(), Boolean(push)]);
+const nameKey = (values, push, gun = "today") => JSON.stringify([Object.entries(values).map(([k, v]) => [k, Number(v.toPrecision(9))]).sort(), Boolean(push), gun]);

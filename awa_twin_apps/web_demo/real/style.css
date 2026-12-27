@@ -24,4 +24,6 @@
 }
 /* whose bunch it is; and the switch between the views, laid over the picture where the head has no room for it */
 #whose { position: absolute; bottom: 12px; left: 14px; right: 14px; color: #fff; text-shadow: 0 0 6px #000, 0 0 2px #000; font-weight: 600; pointer-events: none; } .two #whose { display: none; }
-@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 52px; padding: 0 14px; border-radius: 20px; background: var(--panel); } #ways button { min-height: 38px; } #state { top: 56px; } }
+@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 52px; margin: 0; } #ways button { min-height: 38px; padding: 0 9px; } #state { top: 56px; } }
+#where.off { opacity: .45; } #recenter { background: #a2ec68; color: #0b100e; font-weight: 600; }
+#load { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(0, 0, 0, .35); } #load b { display: block; width: 4%; height: 100%; background: #fff; transition: width .3s; }

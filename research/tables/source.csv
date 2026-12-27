@@ -1,0 +1,202 @@
+id,part,macroparticles,emittance_4d_YAG4_mm_mrad,size_YAG5_mm,arriving,SolM_current,SolBF_current,Gun_phid,laser_sigma_mm,SolL1_current
+q_emit_2000_0,"winners, round 2",10000,2.555,2.528,0.9986,413.8,650,-21.08,1.875,99.05
+s_B_470_gain+1,"solenoid scan, source changed",2000,2.586,3.148,0.997,470,551.8,-21.2,1.875,3.614
+s_B_430_gain-1,"solenoid scan, source changed",2000,2.607,2.937,0.997,430,551.8,-21.2,1.875,3.614
+h_emit_2000_4,"proposals, round 2",2000,2.835,2.565,0.997,413.8,650,-21.08,1.875,99.05
+s_B_430_gunsol+1,"solenoid scan, source changed",2000,2.892,2.547,0.997,438.6,562.9,-21.2,1.875,3.614
+h_emit_2000_3,"proposals, round 2",2000,2.976,2.373,0.997,412.4,650,-20.29,1.875,99.63
+s_A_470_pulse+1,"solenoid scan, source changed",2000,2.999,1.307,0.998,470,551.8,1.5,1.875,3.614
+c_2000_475,"solenoid scan, best source",2000,3.028,1.452,0.998,475,551.8,1.5,1.875,3.614
+s_A_470_gunsol+1,"solenoid scan, source changed",2000,3.054,1.877,0.998,479.4,562.9,1.5,1.875,3.614
+s_B_470_gunsol-1,"solenoid scan, source changed",2000,3.096,3.664,0.997,460.6,540.8,-21.2,1.875,3.614
+h_emit_2000_0,"proposals, round 2",2000,3.117,1.254,0.9905,425.5,650,-19.69,1.387,98.93
+s_B_430_spot+1,"solenoid scan, source changed",2000,3.133,2.566,0.9975,430,551.8,-21.2,2.025,3.614
+p_emit_2000_0,"winners, round 1",10000,3.138,0.3687,0.9987,367.5,506.4,-19.8,1.875,180.6
+h_emit_2000_1,"proposals, round 2",2000,3.146,1.239,0.989,425.4,650,-20.03,1.361,94.38
+s_A_470_spot+1,"solenoid scan, source changed",2000,3.179,1.573,0.998,470,551.8,1.5,2.025,3.614
+s_B_430_pulse+1,"solenoid scan, source changed",2000,3.203,2.114,0.9975,430,551.8,-21.2,1.875,3.614
+h_size_2000_2,"proposals, round 2",2000,3.246,0.9318,0.9805,365.1,433.2,-30,1.318,193.8
+p_size_2000_0,"winners, round 1",10000,3.269,0.287,0.9986,366.5,404.1,-21.78,1.875,179.7
+q_size_2000_0,"winners, round 2",10000,3.34,0.2702,0.9987,365.5,410,-20.67,1.875,183.6
+s_B_470_spot-1,"solenoid scan, source changed",2000,3.364,3.76,0.997,470,551.8,-21.2,1.725,3.614
+h_size_2000_1,"proposals, round 2",2000,3.387,0.5726,0.988,368.1,433.7,-25.32,1.417,190.6
+s_A_470_0,"solenoid scan, source changed",2000,3.428,1.182,0.998,470,551.8,1.5,1.875,3.614
+s_B_430_0,"solenoid scan, source changed",2000,3.463,2.137,0.997,430,551.8,-21.2,1.875,3.614
+h_size_2000_0,"proposals, round 2",2000,3.555,0.3198,0.9935,368.4,435.1,-22.35,1.539,186.7
+s_B_430_spot-1,"solenoid scan, source changed",2000,3.576,1.836,0.997,430,551.8,-21.2,1.725,3.614
+s_B_399_spot-1,"solenoid scan, source changed",2000,3.653,2.19,0.997,399.2,551.8,-21.2,1.725,3.614
+f_size_2000_3,"proposals, round 1",2000,3.671,0.4136,0.997,367.5,506.4,-19.8,1.875,180.6
+s_A_470_spot-1,"solenoid scan, source changed",2000,3.682,0.9426,0.9975,470,551.8,1.5,1.725,3.614
+s_B_430_pulse-1,"solenoid scan, source changed",2000,3.702,2.2,0.9985,430,551.8,-21.2,1.875,3.614
+s_A_510_gain+1,"solenoid scan, source changed",2000,3.705,2.234,0.998,510,551.8,1.5,1.875,3.614
+f_emit_2000_3,"proposals, round 1",2000,3.729,1.188,0.997,391,400,-28.18,1.875,133.6
+s_B_360_pulse+1,"solenoid scan, source changed",2000,3.735,2.863,0.9975,360,551.8,-21.2,1.875,3.614
+s_B_399_gunsol-1,"solenoid scan, source changed",2000,3.741,2.27,0.997,391.2,540.8,-21.2,1.875,3.614
+s_B_399_gain-1,"solenoid scan, source changed",2000,3.743,1.905,0.997,399.2,551.8,-21.2,1.875,3.614
+s_B_430_gunsol-1,"solenoid scan, source changed",2000,3.751,1.936,0.997,421.4,540.8,-21.2,1.875,3.614
+s_B_399_gain+1,"solenoid scan, source changed",2000,3.754,2.513,0.997,399.2,551.8,-21.2,1.875,3.614
+s_B_399_pulse+1,"solenoid scan, source changed",2000,3.757,1.881,0.9975,399.2,551.8,-21.2,1.875,3.614
+s_B_399_0,"solenoid scan, source changed",2000,3.777,2.085,0.997,399.2,551.8,-21.2,1.875,3.614
+s_B_360_gain-1,"solenoid scan, source changed",2000,3.815,2.512,0.997,360,551.8,-21.2,1.875,3.614
+s_B_399_gunsol+1,"solenoid scan, source changed",2000,3.82,2.001,0.997,407.2,562.9,-21.2,1.875,3.614
+f_size_2000_4,"proposals, round 1",2000,3.824,0.3263,0.997,366.5,404.1,-21.78,1.875,179.7
+s_B_360_spot-1,"solenoid scan, source changed",2000,3.828,3.483,0.997,360,551.8,-21.2,1.725,3.614
+s_B_430_gain+1,"solenoid scan, source changed",2000,3.838,2.001,0.997,430,551.8,-21.2,1.875,3.614
+s_B_360_gunsol+1,"solenoid scan, source changed",2000,3.84,2.829,0.997,367.2,562.9,-21.2,1.875,3.614
+s_B_399_pulse-1,"solenoid scan, source changed",2000,3.859,2.324,0.9985,399.2,551.8,-21.2,1.875,3.614
+f_emit_2000_4,"proposals, round 1",2000,3.866,1.44,0.997,385.2,400,-30,1.875,122.6
+h_size_2000_3,"proposals, round 2",2000,3.892,0.3119,0.997,365.5,410,-20.67,1.875,183.6
+s_B_360_0,"solenoid scan, source changed",2000,3.915,3.139,0.997,360,551.8,-21.2,1.875,3.614
+s_A_470_gain+1,"solenoid scan, source changed",2000,3.918,1.04,0.998,470,551.8,1.5,1.875,3.614
+s_B_399_spot+1,"solenoid scan, source changed",2000,3.937,2.055,0.9975,399.2,551.8,-21.2,2.025,3.614
+c_2000_445,"solenoid scan, best source",2000,3.972,1.055,0.998,445,551.8,1.5,1.875,3.614
+s_B_360_spot+1,"solenoid scan, source changed",2000,3.976,2.839,0.9975,360,551.8,-21.2,2.025,3.614
+s_A_470_pulse-1,"solenoid scan, source changed",2000,4.008,1.148,0.9985,470,551.8,1.5,1.875,3.614
+s_B_360_gunsol-1,"solenoid scan, source changed",2000,4.022,3.481,0.997,352.8,540.8,-21.2,1.875,3.614
+s_A_430_gain-1,"solenoid scan, source changed",2000,4.025,0.8498,0.998,430,551.8,1.5,1.875,3.614
+s_B_360_gain+1,"solenoid scan, source changed",2000,4.027,3.778,0.997,360,551.8,-21.2,1.875,3.614
+c_2000_460,"solenoid scan, best source",2000,4.029,0.8705,0.998,460,551.8,1.5,1.875,3.614
+s_A_470_gunsol-1,"solenoid scan, source changed",2000,4.056,0.8397,0.998,460.6,540.8,1.5,1.875,3.614
+s_B_470_pulse-1,"solenoid scan, source changed",2000,4.057,4.449,0.9985,470,551.8,-21.2,1.875,3.614
+s_A_430_gunsol+1,"solenoid scan, source changed",2000,4.079,1.235,0.998,438.6,562.9,1.5,1.875,3.614
+s_B_320_pulse+1,"solenoid scan, source changed",2000,4.117,4.292,0.9975,320,551.8,-21.2,1.875,3.614
+s_B_320_spot-1,"solenoid scan, source changed",2000,4.136,5.05,0.997,320,551.8,-21.2,1.725,3.614
+s_B_360_pulse-1,"solenoid scan, source changed",2000,4.18,3.455,0.9985,360,551.8,-21.2,1.875,3.614
+s_B_320_gain-1,"solenoid scan, source changed",2000,4.2,3.881,0.997,320,551.8,-21.2,1.875,3.614
+s_B_320_gunsol+1,"solenoid scan, source changed",2000,4.213,4.233,0.997,326.4,562.9,-21.2,1.875,3.614
+s_B_320_0,"solenoid scan, source changed",2000,4.335,4.593,0.997,320,551.8,-21.2,1.875,3.614
+s_A_430_pulse+1,"solenoid scan, source changed",2000,4.376,1.434,0.998,430,551.8,1.5,1.875,3.614
+h_size_2000_4,"proposals, round 2",2000,4.395,0.3642,0.997,365.7,400,-16.02,1.875,188.1
+s_B_320_gain+1,"solenoid scan, source changed",2000,4.449,5.253,0.997,320,551.8,-21.2,1.875,3.614
+s_B_320_gunsol-1,"solenoid scan, source changed",2000,4.457,4.965,0.997,313.6,540.8,-21.2,1.875,3.614
+s_B_320_spot+1,"solenoid scan, source changed",2000,4.499,4.183,0.9975,320,551.8,-21.2,2.025,3.614
+s_A_430_spot-1,"solenoid scan, source changed",2000,4.611,2.103,0.9975,430,551.8,1.5,1.725,3.614
+c_2000_490,"solenoid scan, best source",2000,4.631,2.676,0.998,490,551.8,1.5,1.875,3.614
+s_B_320_pulse-1,"solenoid scan, source changed",2000,4.658,4.944,0.9985,320,551.8,-21.2,1.875,3.614
+s_A_430_0,"solenoid scan, source changed",2000,4.699,1.719,0.998,430,551.8,1.5,1.875,3.614
+c_2000_430,"solenoid scan, best source",2000,4.7,1.72,0.998,430,551.8,1.5,1.875,3.614
+s_A_430_spot+1,"solenoid scan, source changed",2000,4.748,1.362,0.998,430,551.8,1.5,2.025,3.614
+f_size_2000_1,"proposals, round 1",2000,4.979,1.177,0.9745,392.2,401.1,-1.706,0.9756,180.5
+s_A_399_gain-1,"solenoid scan, source changed",2000,5.034,2.004,0.998,399.2,551.8,1.5,1.875,3.614
+s_B_470_0,"solenoid scan, source changed",2000,5.089,4.75,0.997,470,551.8,-21.2,1.875,3.614
+s_A_430_pulse-1,"solenoid scan, source changed",2000,5.137,2.05,0.9985,430,551.8,1.5,1.875,3.614
+n_Gun_phid-1,one knob a step up and down,2000,5.261,3.177,0.998,399.2,551.8,-3.5,1.875,3.614
+s_A_430_gunsol-1,"solenoid scan, source changed",2000,5.305,2.303,0.998,421.4,540.8,1.5,1.875,3.614
+c_2000_415,"solenoid scan, best source",2000,5.46,2.562,0.998,415,551.8,1.5,1.875,3.614
+o_Gun_phid-1,one knob a step up and down,2000,5.523,3.151,0.9915,399.2,551.8,-3.5,1.875,3.614
+s_A_399_gunsol+1,"solenoid scan, source changed",2000,5.65,2.899,0.998,407.2,562.9,1.5,1.875,3.614
+s_A_399_pulse+1,"solenoid scan, source changed",2000,5.71,3.218,0.998,399.2,551.8,1.5,1.875,3.614
+p_today_2000_0,"winners, round 1",10000,5.737,3.527,0.9992,399.2,551.8,1.5,1.875,3.614
+s_A_399_spot-1,"solenoid scan, source changed",2000,5.751,3.923,0.9975,399.2,551.8,1.5,1.725,3.614
+f_size_2000_0,"proposals, round 1",2000,5.753,0.6296,0.998,428.5,547.9,3.481,2.374,91.3
+s_A_430_gain+1,"solenoid scan, source changed",2000,5.772,3.179,0.998,430,551.8,1.5,1.875,3.614
+n_SolM_current+1,one knob a step up and down,2000,5.776,3.032,0.998,407.2,551.8,1.5,1.875,3.614
+n_laser_length_ps+1,one knob a step up and down,2000,5.808,3.312,0.998,399.2,551.8,1.5,1.875,3.614
+n_Gun_P_actual-1,one knob a step up and down,2000,5.815,3.05,0.998,399.2,551.8,1.5,1.875,3.614
+n_laser_sigma_mm-1,one knob a step up and down,2000,5.855,3.787,0.9975,399.2,551.8,1.5,1.775,3.614
+s_A_470_gain-1,"solenoid scan, source changed",2000,5.916,3.284,0.998,470,551.8,1.5,1.875,3.614
+n_SolBF_current+1,one knob a step up and down,2000,5.944,3.384,0.998,399.2,562.8,1.5,1.875,3.614
+n_L1_P_actual+1,one knob a step up and down,2000,6.002,3.448,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL1_current+1,one knob a step up and down,2000,6.043,3.412,0.998,399.2,551.8,1.5,1.875,28.61
+n_work_function_eV+1,one knob a step up and down,2000,6.047,3.527,0.998,399.2,551.8,1.5,1.875,3.614
+n_L2_phid+1,one knob a step up and down,2000,6.054,3.535,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL1_current-1,one knob a step up and down,2000,6.055,3.464,0.998,399.2,551.8,1.5,1.875,-21.39
+n_L2_P_actual+1,one knob a step up and down,2000,6.056,3.456,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL2_current+1,one knob a step up and down,2000,6.06,3.46,0.998,399.2,551.8,1.5,1.875,3.614
+n_L5_P_actual-1,one knob a step up and down,2000,6.061,3.558,0.998,399.2,551.8,1.5,1.875,3.614
+n_0,one knob a step up and down,2000,6.062,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_DQ1_K1+1,one knob a step up and down,2000,6.062,3.522,0.998,399.2,551.8,1.5,1.875,3.614
+n_DQ1_K1-1,one knob a step up and down,2000,6.062,3.522,0.998,399.2,551.8,1.5,1.875,3.614
+n_DQ4_K1-1,one knob a step up and down,2000,6.062,3.521,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT3_strength_x+1,one knob a step up and down,2000,6.062,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT5_strength_x-1,one knob a step up and down,2000,6.062,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_L3_P_actual-1,one knob a step up and down,2000,6.062,3.577,0.998,399.2,551.8,1.5,1.875,3.614
+s_A_399_0,"solenoid scan, source changed",2000,6.062,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+b_2000,"proposals, round 1",2000,6.062,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_DQ4_K1+1,one knob a step up and down,2000,6.063,3.52,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT5_strength_x+1,one knob a step up and down,2000,6.063,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT7_strength_x+1,one knob a step up and down,2000,6.063,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT7_strength_x-1,one knob a step up and down,2000,6.063,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_L3_P_actual+1,one knob a step up and down,2000,6.063,3.479,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL4_current+1,one knob a step up and down,2000,6.063,3.492,0.998,399.2,551.8,1.5,1.875,3.614
+n_DT3_strength_x-1,one knob a step up and down,2000,6.064,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_L5_P_actual+1,one knob a step up and down,2000,6.064,3.498,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL2_current-1,one knob a step up and down,2000,6.064,3.474,0.998,399.2,551.8,1.5,1.875,3.614
+n_SolL4_current-1,one knob a step up and down,2000,6.065,3.497,0.998,399.2,551.8,1.5,1.875,3.614
+n_L2_P_actual-1,one knob a step up and down,2000,6.068,3.599,0.998,399.2,551.8,1.5,1.875,3.614
+n_L1_phid-1,one knob a step up and down,2000,6.069,3.536,0.998,399.2,551.8,1.5,1.875,3.614
+n_L2_phid-1,one knob a step up and down,2000,6.07,3.531,0.998,399.2,551.8,1.5,1.875,3.614
+n_L1_phid+1,one knob a step up and down,2000,6.072,3.524,0.998,399.2,551.8,1.5,1.875,3.614
+n_work_function_eV-1,one knob a step up and down,2000,6.075,3.528,0.998,399.2,551.8,1.5,1.875,3.614
+n_gun_yaw_mrad+1,one knob a step up and down,2000,6.079,3.532,1,399.2,551.8,1.5,1.875,3.614
+n_gun_yaw_mrad-1,one knob a step up and down,2000,6.08,3.532,1,399.2,551.8,1.5,1.875,3.614
+n_DT1_strength_x+1,one knob a step up and down,2000,6.089,3.536,0.998,399.2,551.8,1.5,1.875,3.614
+n_laser_x_mm-1,one knob a step up and down,2000,6.093,3.52,0.9965,399.2,551.8,1.5,1.875,3.614
+n_DT1_strength_x-1,one knob a step up and down,2000,6.112,3.536,0.998,399.2,551.8,1.5,1.875,3.614
+n_L1_P_actual-1,one knob a step up and down,2000,6.123,3.606,0.998,399.2,551.8,1.5,1.875,3.614
+o_SolM_current+1,one knob a step up and down,2000,6.124,3.006,0.9915,407.2,551.8,1.5,1.875,3.614
+n_laser_x_mm+1,one knob a step up and down,2000,6.135,3.515,0.9945,399.2,551.8,1.5,1.875,3.614
+o_Gun_P_actual-1,one knob a step up and down,2000,6.171,3.024,0.9915,399.2,551.8,1.5,1.875,3.614
+n_SolBF_current-1,one knob a step up and down,2000,6.173,3.671,0.998,399.2,540.8,1.5,1.875,3.614
+s_B_470_pulse+1,"solenoid scan, source changed",2000,6.21,5.051,0.9975,470,551.8,-21.2,1.875,3.614
+n_laser_sigma_mm+1,one knob a step up and down,2000,6.262,3.276,0.998,399.2,551.8,1.5,1.975,3.614
+n_Gun_P_actual+1,one knob a step up and down,2000,6.278,4.006,0.998,399.2,551.8,1.5,1.875,3.614
+o_SolBF_current+1,one knob a step up and down,2000,6.281,3.358,0.9915,399.2,562.8,1.5,1.875,3.614
+n_SolM_current-1,one knob a step up and down,2000,6.315,4.03,0.998,391.2,551.8,1.5,1.875,3.614
+o_L1_P_actual+1,one knob a step up and down,2000,6.341,3.421,0.9915,399.2,551.8,1.5,1.875,3.614
+s_A_399_spot+1,"solenoid scan, source changed",2000,6.351,3.15,0.998,399.2,551.8,1.5,2.025,3.614
+o_SolL1_current+1,one knob a step up and down,2000,6.383,3.385,0.9915,399.2,551.8,1.5,1.875,28.61
+n_laser_length_ps-1,one knob a step up and down,2000,6.394,3.765,0.9995,399.2,551.8,1.5,1.875,3.614
+o_SolL1_current-1,one knob a step up and down,2000,6.395,3.437,0.9915,399.2,551.8,1.5,1.875,-21.39
+o_0,one knob a step up and down,2000,6.4,3.5,0.9915,399.2,551.8,1.5,1.875,3.614
+s_A_399_gunsol-1,"solenoid scan, source changed",2000,6.42,4.182,0.998,391.2,540.8,1.5,1.875,3.614
+o_L1_P_actual-1,one knob a step up and down,2000,6.462,3.578,0.9915,399.2,551.8,1.5,1.875,3.614
+c_2000_385,"solenoid scan, best source",2000,6.499,4.424,0.998,385,551.8,1.5,1.875,3.614
+o_SolBF_current-1,one knob a step up and down,2000,6.507,3.643,0.9915,399.2,540.8,1.5,1.875,3.614
+s_A_360_gain-1,"solenoid scan, source changed",2000,6.592,4.348,0.998,360,551.8,1.5,1.875,3.614
+s_A_399_pulse-1,"solenoid scan, source changed",2000,6.607,3.882,0.9985,399.2,551.8,1.5,1.875,3.614
+o_Gun_P_actual+1,one knob a step up and down,2000,6.61,3.975,0.991,399.2,551.8,1.5,1.875,3.614
+s_A_399_gain+1,"solenoid scan, source changed",2000,6.644,5.148,0.998,399.2,551.8,1.5,1.875,3.614
+o_SolM_current-1,one knob a step up and down,2000,6.648,4.002,0.9915,391.2,551.8,1.5,1.875,3.614
+s_A_360_pulse+1,"solenoid scan, source changed",2000,6.707,5.687,0.998,360,551.8,1.5,1.875,3.614
+s_A_360_spot-1,"solenoid scan, source changed",2000,6.744,6.348,0.9975,360,551.8,1.5,1.725,3.614
+n_Gun_phid+1,one knob a step up and down,2000,6.849,3.664,0.998,399.2,551.8,6.5,1.875,3.614
+s_A_360_gunsol+1,"solenoid scan, source changed",2000,6.862,5.379,0.998,367.2,562.9,1.5,1.875,3.614
+c_2000_370,"solenoid scan, best source",2000,6.891,5.376,0.998,370,551.8,1.5,1.875,3.614
+s_A_510_gunsol-1,"solenoid scan, source changed",2000,7.009,3.73,0.998,499.8,540.8,1.5,1.875,3.614
+s_A_360_0,"solenoid scan, source changed",2000,7.137,6.008,0.998,360,551.8,1.5,1.875,3.614
+o_Gun_phid+1,one knob a step up and down,2000,7.311,3.633,0.991,399.2,551.8,6.5,1.875,3.614
+s_A_360_gunsol-1,"solenoid scan, source changed",2000,7.399,6.643,0.998,352.8,540.8,1.5,1.875,3.614
+s_B_470_spot+1,"solenoid scan, source changed",2000,7.425,5.742,0.9975,470,551.8,-21.2,2.025,3.614
+s_B_470_gunsol+1,"solenoid scan, source changed",2000,7.441,5.878,0.997,479.4,562.9,-21.2,1.875,3.614
+s_A_360_spot+1,"solenoid scan, source changed",2000,7.492,5.699,0.998,360,551.8,1.5,2.025,3.614
+s_A_360_gain+1,"solenoid scan, source changed",2000,7.517,7.643,0.998,360,551.8,1.5,1.875,3.614
+s_A_320_pulse+1,"solenoid scan, source changed",2000,7.589,8.13,0.998,320,551.8,1.5,1.875,3.614
+c_2000_340,"solenoid scan, best source",2000,7.595,7.253,0.998,340,551.8,1.5,1.875,3.614
+s_A_320_gain-1,"solenoid scan, source changed",2000,7.645,6.813,0.998,320,551.8,1.5,1.875,3.614
+s_A_320_spot-1,"solenoid scan, source changed",2000,7.739,8.734,0.9975,320,551.8,1.5,1.725,3.614
+s_A_360_pulse-1,"solenoid scan, source changed",2000,7.801,6.378,0.9985,360,551.8,1.5,1.875,3.614
+s_A_320_gunsol+1,"solenoid scan, source changed",2000,7.826,7.879,0.998,326.4,562.9,1.5,1.875,3.614
+s_A_510_spot-1,"solenoid scan, source changed",2000,7.929,4.475,0.9975,510,551.8,1.5,1.725,3.614
+s_A_320_0,"solenoid scan, source changed",2000,8.115,8.465,0.998,320,551.8,1.5,1.875,3.614
+s_A_320_gunsol-1,"solenoid scan, source changed",2000,8.431,9.052,0.998,313.6,540.8,1.5,1.875,3.614
+s_A_320_spot+1,"solenoid scan, source changed",2000,8.461,8.241,0.998,320,551.8,1.5,2.025,3.614
+s_A_320_gain+1,"solenoid scan, source changed",2000,8.575,10.06,0.998,320,551.8,1.5,1.875,3.614
+s_B_470_gain-1,"solenoid scan, source changed",2000,8.791,6.745,0.997,470,551.8,-21.2,1.875,3.614
+s_A_320_pulse-1,"solenoid scan, source changed",2000,8.945,8.854,0.9985,320,551.8,1.5,1.875,3.614
+s_B_510_spot-1,"solenoid scan, source changed",2000,9.02,7.657,0.997,510,551.8,-21.2,1.725,3.614
+c_2000_505,"solenoid scan, best source",2000,9.061,4.893,0.998,505,551.8,1.5,1.875,3.614
+s_B_510_gain+1,"solenoid scan, source changed",2000,9.178,6.742,0.997,510,551.8,-21.2,1.875,3.614
+s_B_510_pulse+1,"solenoid scan, source changed",2000,9.611,8.363,0.9975,510,551.8,-21.2,1.875,3.614
+s_B_510_gunsol-1,"solenoid scan, source changed",2000,9.812,7.427,0.997,499.8,540.8,-21.2,1.875,3.614
+s_B_510_0,"solenoid scan, source changed",2000,10.09,8.226,0.997,510,551.8,-21.2,1.875,3.614
+s_B_510_gunsol+1,"solenoid scan, source changed",2000,10.12,8.836,0.997,520.2,562.9,-21.2,1.875,3.614
+s_A_510_pulse-1,"solenoid scan, source changed",2000,10.21,5.21,0.9985,510,551.8,1.5,1.875,3.614
+s_B_510_gain-1,"solenoid scan, source changed",2000,10.39,9.346,0.997,510,551.8,-21.2,1.875,3.614
+s_A_510_0,"solenoid scan, source changed",2000,10.64,5.836,0.998,510,551.8,1.5,1.875,3.614
+s_B_510_pulse-1,"solenoid scan, source changed",2000,10.68,8.076,0.9985,510,551.8,-21.2,1.875,3.614
+s_A_510_pulse+1,"solenoid scan, source changed",2000,10.75,6.401,0.998,510,551.8,1.5,1.875,3.614
+s_B_510_spot+1,"solenoid scan, source changed",2000,11.18,8.771,0.9975,510,551.8,-21.2,2.025,3.614
+s_A_510_spot+1,"solenoid scan, source changed",2000,12.82,7.163,0.998,510,551.8,1.5,2.025,3.614
+s_A_510_gunsol+1,"solenoid scan, source changed",2000,13.06,7.758,0.998,520.2,562.9,1.5,1.875,3.614
+s_A_510_gain-1,"solenoid scan, source changed",2000,14.19,9.397,0.998,510,551.8,1.5,1.875,3.614

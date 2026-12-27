@@ -38,7 +38,7 @@ export function machineView(box, { first = "real", change, cut }) {
     }
     const was = now;
     busy = true; now = id; mark(); say(id === "real" ? "The real machine is loading." : "");
-    try { await change(id); say(""); document.dispatchEvent(new CustomEvent("machine-view", { detail: id })); } catch (x) { console.error(x); now = was; mark(); say("The other picture did not load, so this one stays."); }
+    try { await change(id).catch((x) => { console.warn("once more:", x.message); return new Promise((ok) => setTimeout(ok, 800)).then(() => change(id)); }); say(""); document.dispatchEvent(new CustomEvent("machine-view", { detail: id })); } catch (x) { console.error(x); now = was; mark(); say("The other picture did not load, so this one stays."); }
     busy = false;
   }
   row.append(...buttons);

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
 <title>What we found: how narrow the beam can get</title>
-<meta name="description" content="What one wants from an electron beamline, the best settings found in simulation for each charge and goal, today's settings beside them, and how far to trust the numbers.">
+<meta name="description" content="How narrow the beam of this electron beamline gets in simulation, for each charge and goal, the settings that do it, and how far to trust the numbers.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,36 +16,35 @@
 <body>
 {{header}}
 <main>
-<section class="answer" id="answer" data-number="{{count-tube-times}} times narrower">
+<section class="answer" id="answer" data-number="{{count-tube-reached}} mm radius">
   <h1>How narrow can the beam get?</h1>
-  <p class="answer-say">Four magnets that are off today make it far narrower.</p>
+  <p class="answer-say">In the simulation it fits through a tube of {{count-tube-reached}} mm radius.</p>
   <figure class="answer-picture">
-    <figcaption>The narrowest tube that lets 95 of 100 electrons through: its radius, with 2,000 pC</figcaption>
-    <svg id="tubes" viewBox="0 0 36 19.6" role="img" aria-label="Two circles to the same scale: a radius of {{count-tube-now}} mm today, {{count-tube-best}} mm with the four magnets"><circle cx="9" cy="8.4" r="{{count-tube-now}}"/><circle cx="27" cy="8.4" r="{{count-tube-best}}"/><text x="9" y="19">Today: {{count-tube-now}} mm</text><text x="27" y="19">Magnets on: {{count-tube-best}} mm</text></svg>
+    <figcaption>The beam at the middle of the tube, 2,000 pC. The circle is the narrowest 30 cm tube that lets 95 of 100 electrons through.</figcaption>
+    <svg id="tube" viewBox="-0.6 -0.32 1.2 0.8" role="img" aria-label="The electrons inside a circle of {{count-tube-reached}} mm radius, above a scale of 1 mm"><g id="tube-beam"></g><circle r="{{count-tube-reached}}"/><path d="M-.5 .3V.36H.5V.3M0 .36V.32"/><text y=".44">1 mm</text></svg>
   </figure>
-  <ul class="answer-lines"><li>More electrons would reach a narrow accelerating tube without touching its wall.</li><li>Laser, gun and solenoids stay as they are.</li></ul>
-  <p class="answer-sure {{count-tube-state}}"><b>{{count-tube-sure}}.</b> Simulated, not measured.</p>
+  <ul class="answer-lines"><li>A narrow beam brings many electrons through a narrow accelerating tube.</li><li>Laser, gun, solenoids and four-pole magnets are set together for it.</li></ul>
+  <p class="answer-sure is-again"><b>Two programs agree.</b> Simulated, not measured.</p>
 </section>
 <section id="cases-h">
-  <h2>The beam gets narrower at every charge</h2>
-  <p>Each line leads from today's setting to the best one that RF-Track confirmed. Press a line to see that beam below.</p>
+  <h2>The narrowest beam we found at each charge</h2>
+  <p id="gains-say"></p>
   <div id="gains-chart"></div>
   <details class="expert"><summary>Details for experts: every case in one table</summary>
-    <p>Only a setting that RF-Track, the project's own simulation, has confirmed with 10,000 particles counts as the best one here, and only if it loses at most 3 percent more electrons than today's setting. Press a heading to sort. Press a case to see it below.</p>
+    <p>Only a setting that RF-Track, the project's own simulation, has run with 10,000 particles counts here, and only if it loses at most 3 percent more electrons than the start setting of 19 November 2026. Press a heading to sort. Press a case to see it below.</p>
     <div id="cases"></div>
     <p class="files"><a href="cases.csv" download>Download the table as CSV</a> <a href="cases.yaml" download>Download all settings as YAML</a></p>
   </details>
 </section>
 <section id="choose">
-  <h2>Choose your wish and see the best setting</h2>
+  <h2>Choose your wish and see the beam we found for it</h2>
   <div class="row"><span id="l-goal">I want</span><div role="group" aria-labelledby="l-goal" id="goals"></div></div>
   <div class="row"><span id="l-charge">with a charge of</span><div role="group" aria-labelledby="l-charge" id="charges"></div></div>
   <div id="case" aria-live="polite">
     <div id="sight"><canvas id="picture" role="img"></canvas><p id="scale"></p></div>
     <div id="words"><h3 id="verdict"></h3><div id="gains"></div><p id="acts"></p></div>
   </div>
-  <div id="knobs"></div>
-  <details class="expert"><summary>Details for experts: how this setting was confirmed, and what it means</summary><p id="status"></p><div id="exact"></div><p id="lead"></p><p id="reason"></p></details>
+  <details class="expert"><summary>Details for experts: every knob of this setting, and how it was computed</summary><p id="status"></p><div id="exact"></div><div id="knobs"></div><p id="reason"></p></details>
 </section>
 <section id="attack">
   <h2>We tried to break the result: only drifting magnets and a less orderly beam hurt it</h2>
@@ -68,12 +67,12 @@
 </section>
 <section id="try">
   <h2>Sixteen settings are ready to try on the machine</h2>
-  <p>The green line is the beam's width on six screens, the grey one is today's. Open a line for the numbers, and for what would prove the simulation wrong.</p>
+  <p>Each line is the beam's width from the first screen to the last, all to one scale. Open one for the numbers, and for what would prove the simulation wrong.</p>
   <div id="tries"></div>
   <p class="files"><a href="configurations.csv" download>Download the list as CSV</a> <a href="configurations.yaml" download>Download the settings as YAML</a></p>
 </section>
 <section id="found-part">
-  <h2>A second program confirms the main findings</h2>
+  <h2>How sure we are of each finding</h2>
   <div id="results-table"></div>
 </section>
 <section id="limits">
