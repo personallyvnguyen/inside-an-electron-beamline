@@ -6,9 +6,10 @@
 //   n.show(true);  n.on                                            // all names, or none
 //   n.words(element)                                               // {title, text} for a part of the machine
 //   n.open(element), n.close()                                     // its card, without flying there
+//   n.few(true)                                                    // only the main parts, where something else is shown too
 //   n.end()                                                        // before the scene goes
 //
-// `fly(camera, element)` takes the camera to a thing, or to a part of the machine (default: scene.camera); `free()` may give what covers the box, as elements;
+// `fly(camera, element)` takes the camera to a thing, or to a part of the machine (default: scene.camera); `free()` may give what covers the box, as elements, and `taken()` as {x, y, w, h};
 // `onopen(element or null)` tells which part of the machine a card is for.
 //
 // What the things are called, and how sure we are, stands in names.json: `sure` is photo, paper, probably or ours. A name that is
@@ -24,7 +25,7 @@ WAYS.sort((a, b) => a[2] - b[2]);
 
 const RAD = Math.PI / 180;
 
-export async function names(scene, box, { root = "../", fly = (to) => scene.camera(to, 1.4), free = () => [], onopen = () => {} } = {}) {
+export async function names(scene, box, { root = "../", taken = () => [], fly = (to) => scene.camera(to, 1.4), free = () => [], onopen = () => {} } = {}) {
   if (!document.querySelector("link[data-names]")) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = new URL("./names.css", HERE).href; l.dataset.names = ""; document.head.append(l); await new Promise((ok) => { l.onload = l.onerror = ok; }); }
   const [kinds, terms] = await Promise.all([new URL("./names.json", HERE).href, `${root}terms.json`].map(async (u) => (await fetch(u)).json()));
   const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
@@ -35,7 +36,7 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
   for (const [id, k] of Object.entries(kinds)) for (const at of k.at) things.push({ id, k, at, text: k.name });
   for (const e of scene.index.elements) { const id = OWN[e.name] || e.kind, k = kinds[id]; if (k) things.push({ id, k, element: e, at: [e.z_m, k.top, 0], text: ["Gun", "SolBF"].includes(e.name) ? k.name : `${k.name} ${e.name}` }); }
   const eye = scene.eye.position;
-  let on = false, seen = "", chosen = null, pixels = 1;
+  let on = false, few = false, seen = "", chosen = null, pixels = 1;
 
   const size = () => { pixels = Math.min(2, devicePixelRatio || 1); lines.width = Math.round(scene.cssw * pixels); lines.height = Math.round(scene.cssh * pixels); };
   const wide = (t) => { if (!t.w) { t.b ||= button(t); t.b.style.visibility = "hidden"; layer.append(t.b); t.w = t.b.offsetWidth; t.h = t.b.offsetHeight; t.b.remove(); t.b.style.visibility = ""; } return t.w; };
@@ -70,10 +71,10 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
 
   function place() {
     const W = scene.cssw, H = scene.cssh, spots = scene.projects(things.map((t) => t.at)), f = H / 2 / Math.tan(scene.eye.fov * Math.PI / 360), me = box.getBoundingClientRect();
-    const covered = [card, ...free()].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - me.left, y: r.top - me.top, w: r.width, h: r.height }));
+    const covered = [card, ...free()].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - me.left, y: r.top - me.top, w: r.width, h: r.height })).concat(taken());
     const near = []; things.forEach((t, i) => {
       const p = spots[i], d = Math.hypot(t.at[0] - eye.x, t.at[1] - eye.y, t.at[2] - eye.z); t.p = p; t.is = false;
-      if (!p || t.hid || d > REACH || p[0] < 6 || p[0] > W - 6 || p[1] < 6 || p[1] > H - 6 || covered.some((r) => p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h)) return;
+      if (!p || t.hid || few && t.k.rank < 0.85 && t !== chosen || d > REACH || p[0] < 6 || p[0] > W - 6 || p[1] < 6 || p[1] > H - 6 || covered.some((r) => p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h)) return;
       const px = t.k.size * f / d; if (px < 22) return;
       // large and near things first; one that has its name keeps it when another is only a little nearer
       t.score = t.k.rank * Math.min(1, px / 170) ** 0.55 * (1 - 0.35 * Math.abs(p[0] / W - 0.5)) * (t.was ? 1.3 : 1) * (t === chosen ? 9 : 1); near.push(t);
@@ -130,6 +131,6 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !card.hidden) close(); });
   scene.on("frame", watch);
-  const api = { get on() { return on; }, show(yes) { on = Boolean(yes); layer.hidden = !on; seen = ""; if (!on) for (const t of things) { t.b?.remove(); t.was = false; t.off = null; } stale = true; scene.dirty = true; return api; }, words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, press: (id) => { const t = things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { on = false; layer.remove(); card.remove(); far.dispose(); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
+  const api = { get on() { return on; }, show(yes) { on = Boolean(yes); layer.hidden = !on; seen = ""; if (!on) for (const t of things) { t.b?.remove(); t.was = false; t.off = null; } stale = true; scene.dirty = true; return api; }, words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, redraw() { seen = ""; }, few(yes) { few = Boolean(yes); seen = ""; }, press: (id) => { const t = things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { on = false; layer.remove(); card.remove(); far.dispose(); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
   return api;
 }

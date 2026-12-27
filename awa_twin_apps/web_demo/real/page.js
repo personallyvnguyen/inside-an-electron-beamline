@@ -4,8 +4,9 @@ import { open, possible } from "../beam3d/beam3d.js";
 import { ride } from "../beam3d/ride.js";
 import { views } from "../views.js";
 import { names } from "../real/names.js";
+import { measures } from "../real/measures.js";
 const $ = (id) => document.getElementById(id), stage = $("stage"), ASPECT = 1549 / 1155, RAD = Math.PI / 180, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, q = new URLSearchParams(location.search);
-let s, trip, called, part = null, comparing = false, followed = false;
+let s, trip, called, lengths, part = null, comparing = false, followed = false;
 const say = (t) => { $("state").textContent = t; }, press = (b, v) => b.setAttribute("aria-pressed", String(v));
 
 // The photographer's place, found by laying the 2012 picture over the scene. In a narrow window the view is as wide as the picture
@@ -18,12 +19,17 @@ function stand(name, seconds = calm ? 0 : 1.8) {
   $("place").value = name; trip.look("still"); if (name === "ride") { trip.look("side"); trip.play(); fly(true, true); return; }
   if (name !== "photo") s.shift = 0; s.camera(name === "photo" ? photographer() : PLACES[name], seconds); s.start();
 }
+// The measures lie on the floor of the aisle; where little of them is in view, one goes to where the whole line is
+function measure(yes) {
+  lengths.show(yes); called.few(yes); press($("measures"), yes); if (!yes || lengths.inView > 4) return;
+  const tall = Math.min(1.9, Math.max(1, 1.25 * s.cssh / s.cssw)); if (flying) fly(false); $("place").value = "end"; trip.look("still"); s.shift = 0; s.camera({ x: 14.6, y: -0.62, z: -0.5, az: 70, el: 13, d: 3.9 / (1 + (tall - 1) * 0.62), fov: 52 }, calm ? 0 : 1.8); s.start();
+}
 let flying = false;
 function fly(yes, riding) { flying = yes; $("play").textContent = yes ? "Stop the bunch" : "Let the bunch fly"; if (riding) return; if (yes) s.play(1.1); else { s.pause(); trip.stop(); } }
 
 function line(v) { const w = Math.min(s?.cssw || stage.clientWidth, stage.clientHeight * ASPECT), x = (stage.clientWidth - w) / 2 + w * v / 1000; stage.style.setProperty("--at", `${v / 10}%`); stage.style.setProperty("--line", `${x - 1}px`); }
 function compare(yes) {
-  comparing = yes; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; called.show(!yes && $("names").getAttribute("aria-pressed") === "true"); if (yes) called.close(); if (!yes) { say(""); return; }
+  comparing = yes; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; called.show(!yes && $("names").getAttribute("aria-pressed") === "true"); lengths.show(!yes && $("measures").getAttribute("aria-pressed") === "true"); if (yes) called.close(); if (!yes) { say(""); return; }
   const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
   say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
@@ -43,16 +49,18 @@ async function begin() {
   $("whose").textContent = !changed ? "The bunch: the start setting, a stored run of RF-Track." : mine ? "The bunch: your setting, a stored run of RF-Track." : "The bunch: the stored start setting. Yours has not been computed for this room.";
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5 }), Runs.beam(mine || Runs.find({}))]);
   s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
-  called = await names(s, stage, { root: "../", free: () => [$("more"), $("ways"), $("whose")], fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
+  lengths = measures(s, stage, { again: () => called?.redraw() });
+  called = await names(s, stage, { root: "../", taken: () => lengths.taken, free: () => [$("more"), $("ways"), $("whose")], fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
   called.show(q.get("names") !== "0"); press($("names"), called.on);
   if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   if (z !== null) { PLACES.brought = { x: z, y: 0, z: 0, az: 44, el: 13, d: 1.7, fov: 44 }; $("place").add(new Option(`at the place you came from, ${z.toFixed(2)} m`, "brought"), 0); }
-  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); s.start(); window.room = { names: called, stand, compare, details, choose }; if (q.has("compare")) compare(true);
+  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); s.start(); window.room = { names: called, measure, stand, compare, details, choose }; if (q.has("compare")) compare(true);
   new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
   s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); called.again(); });
   $("names").addEventListener("click", () => { if (comparing) compare(false); const on = !called.on; called.show(on); press($("names"), on); if (!on) called.close(); });
+  $("measures").addEventListener("click", () => { if (comparing) compare(false); measure(!lengths.on); }); if (q.has("measures")) measure(true);
   $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
   $("details").addEventListener("click", () => { called.close(); details($("more").hidden); }); $("less").addEventListener("click", () => details(false));
   $("wiring").addEventListener("click", () => { const on = $("wiring").getAttribute("aria-pressed") !== "true"; press($("wiring"), on); s.wiring(on); });
