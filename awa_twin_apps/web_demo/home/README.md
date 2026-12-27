@@ -9,6 +9,6 @@ The front page: what the machine is for, and things to try. The one page whose a
 | `hero.js` | the first picture in 3D (`../shared/beam3d/`) |
 | `home.css` | the look; its longest lines are tiny pictures shown until the real ones are there |
 | `hall-*.webp, .webm, .mp4` | the first picture as a still and as a film, wide and phone, light and dark, until the 3D scene runs |
-| `doors.js`, `doors.css`, `door-*` | the picture buttons to the other pages: short films recorded from those pages, with their stills |
+| `doors.js`, `doors.css`, `door-*` | the picture buttons to the other pages: short films recorded from those pages, with their stills. The first, the simulator, is a small demo that works (`doors-demo.js`, `door-simulator.pack`: 57 stored runs of SolM) |
 | `gains.css`, `spot.webp` | the four results on the first screen; the spot is the 700 electrons of `../results/data.json` in a window of 1 mm |
 | `preview.jpg` | the picture that a shared link shows |
