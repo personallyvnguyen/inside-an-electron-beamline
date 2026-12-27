@@ -317,6 +317,8 @@ const open3d = () => made ||= (async () => {
   if (made3d) {
     stage = made3d;
     window.flight.stage = stage;
+    // ?ride=behind or inside: along with the bunch from the start
+    if (["behind", "inside"].includes(query.get("ride"))) stage.look(query.get("ride"));
     stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
@@ -394,8 +396,6 @@ async function begin() {
   if (open) door(open.textContent);
   ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show" || id === "analyse") { page.still = false; show(id); return true; } return false; } });
   show(first);
-  // ?ride=behind or inside: along with the bunch from the start
-  if (["behind", "inside"].includes(query.get("ride"))) stage?.look(query.get("ride"));
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");
