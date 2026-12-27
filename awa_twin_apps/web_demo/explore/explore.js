@@ -52,8 +52,8 @@ function card() {
   if (["DT8", "DQ4"].includes(p.name)) c.append(el("p", { className: "calm", textContent: "At 0 it does nothing. Turn it up, then follow the bunch further along the line." }));
   if (!mine.length && p.kind !== "screen") c.append(el("p", { className: "calm", textContent: off ? "It is off, or very weak, in all stored runs." : "Its strength is the same in all stored runs." }));
   const acts = el("div", { className: "acts" }), toggle = (label, on, f) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); f(v); }); acts.append(b); };
-  if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 2.9 : 2.1, fov: 34 } : p.name); });
-  else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.95, fov: 34 }); } });
+  if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 1.9 : 1.15, fov: 34 } : p.name); });
+  else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.42, fov: 34 }); } });
   if (p.kind !== "screen" && !off || mine.length) toggle(p.kind === "cavity" ? "The wave's push" : "Field lines", page.field, (v) => { page.field = v; lines(); });
   c.append(acts);
 }
@@ -81,12 +81,12 @@ async function begin() {
   s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   $("play").addEventListener("click", () => { if (!s.flying) more.back(); hold(s.flying); }); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.16 : 0.48, fov: 34 }); });
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.1 : 0.26, fov: 34 }); });
   const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
   $("real").addEventListener("change", () => { s.real($("real").checked); if ($("real").checked) $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
-  const first = Runs.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 15, d: 4.4, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  const first = Runs.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 9, d: 2.9, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
   if (q.has("z")) s.at(Number(q.get("z"))); s.start(); page.ready = true; window.page3d = page;
 }
 begin().catch((e) => { console.error(e); fail(`The stored results did not load. ${e.message}`); });

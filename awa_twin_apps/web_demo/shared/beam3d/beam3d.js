@@ -7,17 +7,17 @@
 // section, `WIDER` times, and the bunch's length, `LONGER` times, against the machine's length.
 import * as T from "./three.js";
 import { color } from "./properties.js";
-import { BORE, FLOOR, machine, materials } from "./parts.js";
+import { FLOOR, OUT, machine, materials } from "./parts.js";
 
-export const WIDER = 8, LONGER = 60;
+export const WIDER = 4, LONGER = 30;
 export const PLOT = 0.1;
 const LENGTH_MM = 0.59, RAD = Math.PI / 180, HERE = new URL(".", import.meta.url);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
 
 const QUAD_V = "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const LOOKS = {
-  dark: { room: 0x141210, floor: 0x2a2622, wall: 0x2b2723, key: 1.5, fill: 0.10, env: 0.42, exposure: 1.0, bloom: 0.9, cover: 0, mark: "#b8ae9f" },
-  light: { room: 0xe3e7ea, floor: 0xc9d0d5, wall: 0xdde2e6, key: 2.3, fill: 1.15, env: 0.95, exposure: 0.82, bloom: 0.35, cover: 0.75, mark: "#39424a" },
+  dark: { room: 0x141210, floor: 0x5b605c, wall: 0x8f8c84, key: 0.85, fill: 0.26, env: 0.55, exposure: 1.0, bloom: 0.9, cover: 0, mark: "#b8ae9f" },
+  light: { room: 0xe3e7ea, floor: 0xb9c0bb, wall: 0xeceae4, key: 2.3, fill: 1.15, env: 0.95, exposure: 0.82, bloom: 0.35, cover: 0.75, mark: "#39424a" },
 };
 
 export function possible() {
@@ -28,11 +28,11 @@ export function possible() {
 export async function open(canvas, options = {}) {
   if (!possible()) throw new Error("this browser has no WebGL 2");
   const index = options.index, fields = await (await fetch(new URL("fields.json", HERE))).json();
-  return new Beam3D(canvas, index, fields, options);
+  const M = materials(); return new Beam3D(canvas, index, fields, options, M, await machine(index, M));
 }
 
 class Beam3D {
-  constructor(canvas, index, fields, options) {
+  constructor(canvas, index, fields, options, M, m) {
     Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1 }, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
     const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
@@ -40,8 +40,8 @@ class Beam3D {
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
-    this.M = materials(); const m = machine(index, fields, this.M); this.machine = m; this.scene.add(m.all);
-    this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = 0.34; this.home[n] = 0.34; }
+    this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all);
+    this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = OUT; this.home[n] = OUT; }
     this._hall(); this._beam(); this._lines(); this._post();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
@@ -153,7 +153,7 @@ class Beam3D {
   // Which screen is in the beam: all hang above it but this one. The bunch ends on it, and it glows
   screen(name) {
     this.inserted = name || null; this._spots();
-    for (const [n, g] of this.machine.parts) if (g.userData.plate) g.userData.plate.userData.to = n === name ? 0 : 0.34;
+    for (const [n, g] of this.machine.parts) if (g.userData.plate) g.userData.plate.userData.to = n === name ? 0 : OUT;
     if (this.options.still) for (const g of this.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
     this.renderer.shadowMap.needsUpdate = true; return this.at(this.z);
   }
@@ -180,9 +180,9 @@ class Beam3D {
   // [degrees]: from where; d [m]; fov}. `seconds` 0 jumps
   camera(to, seconds = 1.2) {
     const e = this.index.elements.find((x) => x.name === to), q = this.numbers(), here = { x: this.z, y: q.y_mm * this.wide / 1000, z: -q.x_mm * this.wide / 1000 };
-    const v = typeof to === "object" ? to : e ? { x: e.z_m, y: 0, z: 0, az: 22, el: 16, d: clamp(e.width_m * 3.2, 1.1, 2.6), fov: 34 } : {
-      machine: { x: 8.9, y: -0.1, z: 0, az: 0, el: 10, d: 30, fov: 34 }, gun: { x: 0.12, y: 0, z: 0, az: 28, el: 20, d: 1.7, fov: 34 }, bunch: { ...here, az: 25, el: 14, d: 0.75, fov: 34 },
-      along: { ...here, az: -68, el: 9, d: 1.5, fov: 44 }, screen: { x: this.stops ? this.stops[this.stops.length - 1].z : 17.79, y: 0, z: 0, az: 90, el: 0, d: 0.5, fov: 34 },
+    const v = typeof to === "object" ? to : e ? { x: e.z_m, y: 0, z: 0, az: 22, el: 16, d: clamp(e.width_m * 2.3, 0.62, 1.75), fov: 34 } : {
+      machine: { x: 8.9, y: -0.1, z: 0, az: 0, el: 10, d: 30, fov: 34 }, gun: { x: 0.12, y: 0, z: 0, az: 28, el: 18, d: 0.95, fov: 34 }, bunch: { ...here, az: 25, el: 14, d: 0.36, fov: 34 },
+      along: { ...here, az: -68, el: 9, d: 0.8, fov: 44 }, screen: { x: this.stops ? this.stops[this.stops.length - 1].z : 17.79, y: 0, z: 0, az: 90, el: 0, d: 0.17, fov: 34 },
     }[to];
     if (!v) throw new Error(`no camera called ${to}`);
     const full = { ...this.view, ...v }; this.turned = { az: 0, el: 0, d: 1 }; this.dirty = true;
@@ -194,7 +194,7 @@ class Beam3D {
     const v = this.view, t = this.turned, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.16, 48);
     const e = this.eye; e.fov = v.fov; e.position.set(v.x + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, v.y + d * Math.sin(el)), v.z + d * Math.cos(az) * Math.cos(el)); e.lookAt(v.x, v.y, v.z);
     e.near = clamp(d * 0.04, 0.02, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
-    this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
+    this.machine.roof.visible = e.position.y < 1.05; this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }
   // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
   project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
@@ -239,7 +239,7 @@ class Beam3D {
     this.emit("frame", dt);
     if (this.gliding) this._glide(now);
     if (this.morph) { const m = this.morph, k = clamp((now - m.t0) / m.ms, 0, 1), b = this._blend(ease(k)); this.show(b); m.to.now = k < 1 ? b : null; if (k >= 1) this.morph = null; }
-    for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); g.traverse((o) => { if (o.morphTargetInfluences) o.morphTargetInfluences[0] = g.userData.is; }); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
+    for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.apart && c !== g.userData.plate) c.position.set(...c.userData.apart.map((v) => v * g.userData.is * 1.15)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     for (const g of this.machine.parts.values()) { const p = g.userData.plate; if (p && p.userData.to !== undefined && Math.abs(p.position.y - p.userData.to) > 1e-4) { p.position.y = mix(p.position.y, p.userData.to, 1 - Math.exp(-dt * 7)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     if (this.dirty) { this.render(now / 1000); this._pace(dt); }
   }
@@ -263,12 +263,12 @@ class Beam3D {
   _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
     this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
-    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -2.1);
+    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72);
     this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75); s.add(this.rule);
     const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2); key.target.position.set(9, -0.3, 0); key.castShadow = true;
     Object.assign(key.shadow.camera, { left: -11, right: 11, top: 2.6, bottom: -2.6, near: 1, far: 20 }); key.shadow.mapSize.set(4096, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; s.add(key, key.target);
     this.fill = new T.HemisphereLight(0xdfe9ff, 0x4a3c2e, 1); s.add(this.fill);
-    this.glow = new T.PointLight(0x9cff60, 0, 0.6, 1.4); s.add(this.glow); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.flash.position.set(0.09, 0.02, 0.03); s.add(this.flash);
+    this.glow = new T.PointLight(0x9cff60, 0, 0.4, 1.4); s.add(this.glow); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.flash.position.set(0.05, 0.015, 0.02); s.add(this.flash);
     this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3); s.add(this.sweep);
     // the lamps the metal mirrors: long tubes overhead, a bright side, dark between
     const e = new T.Scene(), lamp = (x, y, z, w, h, d, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(k, k * 0.95, k * 0.88) })); m.position.set(x, y, z); e.add(m); };
@@ -296,7 +296,7 @@ class Beam3D {
     const V = (x = 0, y = 0) => ({ value: new T.Vector2(x, y) }), DOT = "vec2 d = gl_PointCoord * 2.0 - 1.0; float q = dot(d, d); if (q > 1.0) discard; float f = exp(-3.6 * q) - 0.027;";
     const color = "vec3 tint(float s) { return mix(vec3(0.03, 0.62, 0.16), vec3(0.62, 0.95, 0.12), s); }";
     const g = new T.BufferGeometry();
-    this.points = new T.Points(g, this._glowing({ wx: V(), wy: V(), size: V(), mid: V(), z: { value: 0 }, len: { value: 0.035 }, wide: { value: WIDER / 1000 }, end: { value: 99 }, px: { value: 1 }, dot: { value: 0.0042 }, gain: { value: 1 }, slice: V(-9, 9), own: { value: 0 }, m: { value: 0 } },
+    this.points = new T.Points(g, this._glowing({ wx: V(), wy: V(), size: V(), mid: V(), z: { value: 0 }, len: { value: 0.035 }, wide: { value: WIDER / 1000 }, end: { value: 99 }, px: { value: 1 }, dot: { value: 0.0024 }, gain: { value: 1 }, slice: V(-9, 9), own: { value: 0 }, m: { value: 0 } },
       `attribute float ax, ay, bx, by, s, shade; attribute vec3 tone, spot; uniform float own, m; uniform vec2 wx, wy, size, mid, slice; uniform float z, len, wide, end, px, dot, gain; varying vec4 c; ${color}
       void main() {
         vec3 p = vec3(z + s * len, (mid.y + (wy.x * ay + wy.y * by) * size.y) * wide, -(mid.x + (wx.x * ax + wx.y * bx) * size.x) * wide);
@@ -309,12 +309,12 @@ class Beam3D {
     this.back = new T.Mesh(new T.PlaneGeometry(0.34, 0.3), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
     // the same light as one spark, for when the bunch is far away and its points are too small to see
     const h = new T.BufferGeometry(); h.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3));
-    this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 } }, "uniform float px; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.26 * px / -v.z, 7.0 + 16.0 * far); }",
+    this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 } }, "uniform float px; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.15 * px / -v.z, 7.0 + 16.0 * far); }",
       `uniform float k; varying float far; void main() { ${DOT} f *= k * (0.10 + 5.0 * far); gl_FragColor = vec4(vec3(0.30, 0.95, 0.16) * f, min(1.0, f * cover * 0.7)); }`));
     this.halo.frustumCulled = false; this.scene.add(this.halo);
     // what the screen in the beam has caught
     this.spots = new T.Points(new T.BufferGeometry(), this._glowing({ z: { value: 0 }, len: { value: 0.035 }, wide: { value: WIDER / 1000 }, end: { value: 0 }, px: { value: 1 }, k: { value: 1 } },
-      `attribute vec2 a; attribute float s; uniform float z, len, wide, end, px, k; varying float w1; void main() { float late = z + s * len - end; vec4 v = modelViewMatrix * vec4(end, a.y * wide, -a.x * wide, 1.0); gl_Position = projectionMatrix * v; v.z += 0.0; float w = 0.006 * px / -v.z, m = max(w, 1.6); gl_PointSize = m; w1 = step(0.0, late) * k * min(1.0, w * w / (m * m)) * (0.55 + 2.2 * exp(-late * 22.0)); if (late < 0.0) gl_Position = vec4(9.0); }`,
+      `attribute vec2 a; attribute float s; uniform float z, len, wide, end, px, k; varying float w1; void main() { float late = z + s * len - end; vec4 v = modelViewMatrix * vec4(end, a.y * wide, -a.x * wide, 1.0); gl_Position = projectionMatrix * v; v.z += 0.0; float w = 0.0032 * px / -v.z, m = max(w, 1.6); gl_PointSize = m; w1 = step(0.0, late) * k * min(1.0, w * w / (m * m)) * (0.55 + 2.2 * exp(-late * 22.0)); if (late < 0.0) gl_Position = vec4(9.0); }`,
       `varying float w1; void main() { ${DOT} f *= w1; gl_FragColor = vec4(vec3(0.16, 0.95, 0.14) * f * 1.25, min(1.0, f * cover)); }`, { depthTest: true }));
     this.spots.frustumCulled = false; this.spots.visible = false; this.scene.add(this.spots);
     // the bunch's outline along the way, twice its rms size, as a trace of light behind it
@@ -326,7 +326,7 @@ class Beam3D {
   _spots() {
     const s = this.stops?.find((x) => x.name === this.inserted); this.spots.visible = Boolean(s); if (!s) return;
     const n = this.count, a = new Float32Array(2 * n); for (let i = 0; i < n; i++) { a[2 * i] = s.raw.x[i]; a[2 * i + 1] = s.raw.y[i]; }
-    const g = this.spots.geometry; g.setAttribute("a", new T.BufferAttribute(a, 2)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute("s", new T.BufferAttribute(this.along, 1)); this.spots.material.uniforms.end.value = s.z + 0.0022; this.spots.renderOrder = 6;
+    const g = this.spots.geometry; g.setAttribute("a", new T.BufferAttribute(a, 2)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute("s", new T.BufferAttribute(this.along, 1)); this.spots.material.uniforms.end.value = s.z + 0.0016; this.spots.renderOrder = 6;
   }
   _tube() {
     const w = this.way, n = w.z.length, m = 36, p = new Float32Array(n * (m + 1) * 3), q = new Float32Array(p.length), i = []; let o = 0;
@@ -357,7 +357,7 @@ class Beam3D {
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; this.scene.add(o); return o;
   }
   _lines() {
-    this.lines = new Map(); const F = this.fields, R = 2.2;
+    this.lines = new Map(); const F = this.fields, R = 1;
     const round = (l, z, a) => { const o = []; for (let k = 0; k < l.length; k += 2) o.push(z + l[k], l[k + 1] * R * Math.cos(a), l[k + 1] * R * Math.sin(a)); return o; };
     for (const e of this.index.elements) {
       const z = e.z_m, out = [];
@@ -365,10 +365,10 @@ class Beam3D {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
         this.lines.set(e.name, this._ribbon(out, [0.22, 0.52, 1.5], 1.5));
-        const rings = [], r0 = e.name === "SolM" || e.name === "SolBF" ? 0.215 : 0.122, r1 = e.name === "SolM" ? 0.36 : e.name === "SolBF" ? 0.33 : 0.25, arc = (r, x) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (128 + 250 * j / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
-        const x0 = e.name === "SolBF" ? -0.02 : z - e.width_m / 2 + 0.014, x1 = e.name === "SolBF" ? 0.14 : z + e.width_m / 2 - 0.014;
+        const rings = [], r0 = e.name === "SolBF" ? 0.142 : 0.054, arc = (r, x) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (140 + 245 * j / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
+        const wide = 0.04 * (e.name === "SolM" ? 0.8 : 1), x0 = e.name === "SolBF" ? 0.034 : z - wide, x1 = e.name === "SolBF" ? 0.096 : z + wide;
         for (let k = 0; k < 9; k++) rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8))]);
-        this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 })); void r1;
+        this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 }));
       } else if (e.kind === "cavity") {
         const f = F[e.name === "Gun" ? "Gun" : "L"], base = e.name === "Gun" ? 0 : z;
         // each line runs the way the electrons are pushed when its cell's sign and the wave's agree
@@ -376,17 +376,17 @@ class Beam3D {
         this.lines.set(e.name, this._ribbon(out, [1.7, 0.62, 0.16], 1.6, { wave: true, dash: 0.045 }));
       } else if (e.kind === "quadrupole") {
         // the field between four poles: y times x is the same all along a line
-        const h = 0.0945; for (const x of [-0.5, 0, 0.5]) for (const c of [0.1, 0.3, 0.62]) for (let s = 0; s < 4; s++) { const l = []; for (let k = 0; k <= 26; k++) { const u = c + (1 / c - c) * 0, t = mix(-1, 1, k / 26) * Math.log(1 / Math.sqrt(c * 0.5)); void u; const a = Math.sqrt(c * 0.5) * Math.exp(t), b = c * 0.5 / a, g = [[a, b], [-b, a], [-a, -b], [b, -a]][s]; if (Math.hypot(a, b) < 1.02) l.push(z + x * e.width_m, g[0] * h, g[1] * h); } if (l.length > 8) out.push([l, s % 2 ? -1 : 1]); }
+        const h = 0.0242; for (const x of [-0.5, 0, 0.5]) for (const c of [0.1, 0.3, 0.62]) for (let s = 0; s < 4; s++) { const l = []; for (let k = 0; k <= 26; k++) { const u = c + (1 / c - c) * 0, t = mix(-1, 1, k / 26) * Math.log(1 / Math.sqrt(c * 0.5)); void u; const a = Math.sqrt(c * 0.5) * Math.exp(t), b = c * 0.5 / a, g = [[a, b], [-b, a], [-a, -b], [b, -a]][s]; if (Math.hypot(a, b) < 1.02) l.push(z + x * e.width_m, g[0] * h, g[1] * h); } if (l.length > 8) out.push([l, s % 2 ? -1 : 1]); }
         this.lines.set(e.name, this._ribbon(out, [1.5, 0.3, 0.18], 1.6));
       } else if (e.kind === "corrector") {
         // left and right: the field stands upright, the push is across it
-        for (const x of [-0.6, 0, 0.6]) for (let k = -3; k <= 3; k++) { const b = k / 3.6 * 0.092, h = Math.sqrt(0.094 ** 2 - b * b), l = []; for (let j = 0; j <= 16; j++) l.push(z + x * 0.05, mix(-h, h, j / 16), b); out.push([l]); }
+        for (const x of [-0.6, 0, 0.6]) for (let k = -3; k <= 3; k++) { const b = k / 3.6 * 0.024, h = Math.sqrt(0.0245 ** 2 - b * b), l = []; for (let j = 0; j <= 16; j++) l.push(z + x * 0.05, mix(-h, h, j / 16), b); out.push([l]); }
         this.lines.set(e.name, this._ribbon(out, [1.6, 1.0, 0.16], 1.6));
       }
     }
     // the laser's way to the cathode, from a mirror beside the beam (drawn; the real light cannot be seen)
-    const l = []; for (let k = 0; k <= 40; k++) l.push(mix(3, 0.004, k / 40), mix(1.3, 0, k / 40), mix(0.9, 0, k / 40));
-    const wide = []; for (let j = 0; j < 12; j++) { const a = j * 30 * RAD, r = 0.013; wide.push([l.map((v, i) => i % 3 === 1 ? v + r * Math.cos(a) : i % 3 === 2 ? v + r * Math.sin(a) : v)]); }
+    const l = []; for (let k = 0; k <= 40; k++) l.push(mix(2.6, 0.004, k / 40), mix(0.62, 0, k / 40), mix(0.62, 0, k / 40));
+    const wide = []; for (let j = 0; j < 12; j++) { const a = j * 30 * RAD, r = 0.007; wide.push([l.map((v, i) => i % 3 === 1 ? v + r * Math.cos(a) : i % 3 === 2 ? v + r * Math.sin(a) : v)]); }
     this.lines.set("laser", this._ribbon([[l], ...wide], [0.85, 0.42, 2.4], 3.2, { dash: 0.6 }));
   }
 
@@ -418,9 +418,9 @@ class Beam3D {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
     this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
-    const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; u.dot.value = 0.0042 * Math.max(0.11, small); u.gain.value = this.light * clamp(0.9 / Math.sqrt(d), 0.5, 1.5) * clamp(d / 0.55, 0.3, 1) * mix(0.35, 1, small); this.halo.material.uniforms.px.value = px;
+    const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; u.dot.value = 0.0024 * Math.max(0.11, small); u.gain.value = this.light * clamp(0.52 / Math.sqrt(d), 0.4, 1.3) * clamp(d / 0.32, 0.3, 1) * mix(0.35, 1, small); this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
-    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light * (small < 1 ? clamp((d - 1.2) / 3, 0, 1) : 1); this.glow.intensity = 0.16 * this.light * small * (1 - m) * (1 - 0.8 * u.own.value);
+    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light * (small < 1 ? clamp((d - 1.2) / 3, 0, 1) : 1); this.glow.intensity = 0.05 * this.light * small * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
     for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.wave ?? Math.cos(seconds * 4); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each

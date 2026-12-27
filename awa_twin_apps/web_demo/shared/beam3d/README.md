@@ -1,7 +1,7 @@
 # The beamline in 3D: how to call it
 
-`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB
-compressed, our own files 20 kB, field lines 10 kB). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
+`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB,
+our own files 35 kB, field lines 10 kB, the models of ../models/ 1.3 MB, compressed). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
 
 ## The film, in any element (the front page)
 
@@ -48,7 +48,7 @@ if (possible()) {
 | `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
 
-Say once on your page: "Positions and lengths are the machine's, the shapes are drawn. The beam is drawn 8 times wider and the
-bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
+Say once on your page: "Positions and lengths are the machine's, the shapes are drawn by us after photographs. The beam is drawn
+4 times wider and the bunch 30 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
 
 For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
