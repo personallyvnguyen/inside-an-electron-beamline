@@ -1,4 +1,4 @@
-# computes/: the page [/how-it-computes/](https://awa-twin-new.funplannrweb.workers.dev/how-it-computes/)
+# computes/: the page [/how-it-computes/](https://pocketbeam.pages.dev/how-it-computes/)
 
 The calculation, one step at a time.
 The folder has another name than the address: `PAGES` in [`../export.py`](../export.py) joins them.

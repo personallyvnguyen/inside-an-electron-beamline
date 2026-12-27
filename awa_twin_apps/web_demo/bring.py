@@ -30,7 +30,7 @@ import yaml
 from awa_twin_apps import pv_map
 
 # The website's address, the only one whose pages may read the values
-SITE = "https://awa-twin-new.funplannrweb.workers.dev"
+SITE = "https://pocketbeam.pages.dev"
 PORT = 8765
 # The entries of a magnet that `pv_map.settings()` uses
 _MAGNET = ("bact", "bctrl", "ctrl")

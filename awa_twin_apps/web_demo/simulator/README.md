@@ -1,4 +1,4 @@
-# simulator/: the page [/simulator/](https://awa-twin-new.funplannrweb.workers.dev/simulator/)
+# simulator/: the page [/simulator/](https://pocketbeam.pages.dev/simulator/)
 
 The simulator: turn a magnet, see the beam along the line and on every screen, and compare up to seven settings.
 

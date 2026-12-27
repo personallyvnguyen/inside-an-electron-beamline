@@ -1,4 +1,4 @@
-# made/: the page [/how-it-was-made/](https://awa-twin-new.funplannrweb.workers.dev/how-it-was-made/)
+# made/: the page [/how-it-was-made/](https://pocketbeam.pages.dev/how-it-was-made/)
 
 How the film and the website were made.
 The folder has another name than the address: `PAGES` in [`../export.py`](../export.py) joins them.

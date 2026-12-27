@@ -1,4 +1,4 @@
-# compare/: the page [/compare/](https://awa-twin-new.funplannrweb.workers.dev/compare/)
+# compare/: the page [/compare/](https://pocketbeam.pages.dev/compare/)
 
 A researcher's own measurement beside the simulation. What is loaded stays in the browser.
 

@@ -1,4 +1,4 @@
-# argonne/: the page [/argonne/](https://awa-twin-new.funplannrweb.workers.dev/argonne/)
+# argonne/: the page [/argonne/](https://pocketbeam.pages.dev/argonne/)
 
 Argonne and its wakefield accelerator, a short story with sources.
 

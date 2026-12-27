@@ -1,4 +1,4 @@
-# explore/: the page [/explore/](https://awa-twin-new.funplannrweb.workers.dev/explore/)
+# explore/: the page [/explore/](https://pocketbeam.pages.dev/explore/)
 
 The machine in 3D, to turn and open, and to ride along with the bunch.
 

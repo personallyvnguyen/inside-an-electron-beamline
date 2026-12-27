@@ -61,7 +61,7 @@ _NAMED = re.compile(
     + r"""))(?=["'`)])"""
 )
 # Where the new site is, for the old one's way to it
-SITE = "https://awa-twin-new.funplannrweb.workers.dev/"
+SITE = "https://pocketbeam.pages.dev/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not

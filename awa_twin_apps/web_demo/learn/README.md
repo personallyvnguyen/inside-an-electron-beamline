@@ -1,4 +1,4 @@
-# learn/: the page [/learn/](https://awa-twin-new.funplannrweb.workers.dev/learn/)
+# learn/: the page [/learn/](https://pocketbeam.pages.dev/learn/)
 
 Missions at the controls of the machine, and lessons on its parts.
 

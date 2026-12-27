@@ -1,4 +1,4 @@
-# changes/: the page [/changes/](https://awa-twin-new.funplannrweb.workers.dev/changes/)
+# changes/: the page [/changes/](https://pocketbeam.pages.dev/changes/)
 
 What was changed, technically, with links to the code.
 

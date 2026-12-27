@@ -1,4 +1,4 @@
-# lab/: the page [/lab/](https://awa-twin-new.funplannrweb.workers.dev/lab/)
+# lab/: the page [/lab/](https://pocketbeam.pages.dev/lab/)
 
 The laboratory: the machine in 3D as a stage, its controls in front of it, the beam at any place. Its state is its address.
 

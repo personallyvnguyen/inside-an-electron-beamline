@@ -1,4 +1,4 @@
-# parts/: the page [/parts/](https://awa-twin-new.funplannrweb.workers.dev/parts/)
+# parts/: the page [/parts/](https://pocketbeam.pages.dev/parts/)
 
 The machine piece by piece: how each part looks, how it is built, what its field does.
 

@@ -1,4 +1,4 @@
-# words/: the page [/words/](https://awa-twin-new.funplannrweb.workers.dev/words/)
+# words/: the page [/words/](https://pocketbeam.pages.dev/words/)
 
 Every word explained, with a search. The words are not here: they are in [`../shared/terms.json`](../shared/terms.json), and `_words()` in
 [`../export.py`](../export.py) writes them into the page.

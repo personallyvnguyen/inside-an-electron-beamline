@@ -1,4 +1,4 @@
-# table/: the page [/data/](https://awa-twin-new.funplannrweb.workers.dev/data/)
+# table/: the page [/data/](https://pocketbeam.pages.dev/data/)
 
 Every setting of the machine in one table, with the beam it gives; a setting can be saved and loaded.
 The folder has another name than the address: `PAGES` in [`../export.py`](../export.py) joins them.

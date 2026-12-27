@@ -1,4 +1,4 @@
-# home/: the page [/](https://awa-twin-new.funplannrweb.workers.dev/)
+# home/: the page [/](https://pocketbeam.pages.dev/)
 
 The front page: what the machine is for, and things to try. The one page whose address is the site's own.
 

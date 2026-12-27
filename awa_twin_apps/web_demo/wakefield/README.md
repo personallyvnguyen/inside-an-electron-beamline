@@ -1,4 +1,4 @@
-# wakefield/: the page [/wakefield/](https://awa-twin-new.funplannrweb.workers.dev/wakefield/)
+# wakefield/: the page [/wakefield/](https://pocketbeam.pages.dev/wakefield/)
 
 The beam that chases: what a wakefield is, computed in the page.
 

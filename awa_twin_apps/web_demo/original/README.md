@@ -1,4 +1,4 @@
-# original/: the page [/original/](https://awa-twin-new.funplannrweb.workers.dev/original/)
+# original/: the page [/original/](https://pocketbeam.pages.dev/original/)
 
 RadiaSoft's twin viewer inside the website, unchanged, on the stored runs, with every setting explained beside it.
 

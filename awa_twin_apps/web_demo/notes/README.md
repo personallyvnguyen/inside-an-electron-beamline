@@ -1,4 +1,4 @@
-# notes/: the page [/notes/](https://awa-twin-new.funplannrweb.workers.dev/notes/)
+# notes/: the page [/notes/](https://pocketbeam.pages.dev/notes/)
 
 Notes and questions for the original project's team.
 

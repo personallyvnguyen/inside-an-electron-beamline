@@ -1,4 +1,4 @@
-# research/: the page [/research/](https://awa-twin-new.funplannrweb.workers.dev/research/)
+# research/: the page [/research/](https://pocketbeam.pages.dev/research/)
 
 This work beside published research, with sources.
 
