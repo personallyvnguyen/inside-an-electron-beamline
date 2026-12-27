@@ -18,11 +18,12 @@
   <h1 class="unseen">The real room, rebuilt in 3D after photographs</h1>
   <div id="stage">
     <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in its bunker, in 3D. Arrow keys turn it, with Shift they move it, plus and minus go nearer and away"></canvas>
-    <img id="still" src="data/still.jpg" alt="The beamline in its bunker: steel pipe with round windows, a bright blue magnet, a tank under an aluminium sheet and turquoise magnets at the far end, on an aluminium table">
+    <img id="still" src="data/still.webp" alt="The beamline in its bunker: steel pipe with round windows, a bright blue magnet, a tank under an aluminium sheet and turquoise magnets at the far end, on an aluminium table">
     <div id="photo" hidden><img alt="The same place on a photograph of 2012"></div>
     <input id="split" type="range" min="0" max="1000" value="500" aria-label="How much of the photograph is shown" hidden>
     <span id="left" class="tag" hidden>Photograph, 2012</span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
-    <p id="state" role="status"></p>
+    <p id="state" role="status">Loading the machine</p>
+    <i id="load"><b></b></i>
     <p id="whose"></p>
     <section id="more" hidden aria-label="Details">
       <button type="button" id="less" aria-label="Close the details">Close</button>
