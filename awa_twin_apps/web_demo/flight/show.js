@@ -34,7 +34,7 @@ export class Show {
   _rest(yes) { document.documentElement.classList.toggle("rests", yes); }
 
   say(p) {
-    const large = p.kind === "free" ? this.on.drift(p) : SAYS[p.kind], small = [p.title, this.on.expert(p)].filter(Boolean).join(", ");
+    const large = p.kind === "free" ? `Nothing acts on the beam here. ${this.on.drift(p)}` : SAYS[p.kind], small = [p.title, this.on.expert(p)].filter(Boolean).join(", ");
     if (this.large.textContent !== large) this.large.textContent = large;
     if (this.small.textContent !== small) this.small.textContent = small;
   }

@@ -3,6 +3,7 @@
 import { open, possible } from "../beam3d/beam3d.js";
 import { VIEWS, controls, graph, ride, teller } from "../beam3d/ride.js";
 import { values } from "./values.js";
+import { views } from "../views.js";
 import { inside } from "./inside.js";
 import { story } from "./story.js";
 
@@ -27,7 +28,8 @@ let s, more, trip, deep, tale;
 const mm = (v) => v.toFixed(2);
 Runs.root = "../";
 function address() {
-  const q = new URLSearchParams(), first = Runs.start(); for (const [k, v] of Object.entries(page.values)) if (v !== first[k]) q.set(k, v);
+  // the whole setting stays in the address, also what this page has no control for
+  const q = Setting.write(new URLSearchParams()); $("whose").hidden = Boolean(Setting.stored());
   const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); if (s.opened < 1) q.set("open", s.opened.toFixed(2)); const now = new URLSearchParams(location.search); for (const k of ["mode", "detail"]) if (now.get(k)) q.set(k, now.get(k));
   history.replaceState(null, "", `?${q}`);
 }
@@ -42,7 +44,7 @@ function long(pc) { let i = 1; while (i < LONG.length - 1 && LONG[i][0] < pc) i+
 let asked = 0, told = 0, numbers = "";
 const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 async function change(name, value) {
-  page.values[name] = value; page.live = null; tale.set(); const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
+  page.values[name] = Setting.values[name] = value; page.live = null; tale.set(); const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
   try { const b = { ...await Runs.beam(Runs.find(page.values)), length_mm: long(page.values.charge_pC) }; if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
 }
 
@@ -116,6 +118,7 @@ function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { tex
 async function begin() {
   if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
   const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
+  Setting.open({}); Setting.read(q); views($("ways"), { here: "ride", place: () => (s ? Math.min(17.79, Math.max(0, s.z)) : null) });
   for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true, real: { full: "full", light: "light" }[q.get("detail")] || true, first: Number(q.get("z")) || 1.5 }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);

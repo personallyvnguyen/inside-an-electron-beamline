@@ -1,5 +1,5 @@
 // The simulator: the beam flies through the machine; for the part it is in the page says what that part does, how strong it
-// is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `at` [m], `door`, `expand`.
+// is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `gun`, `at` [m], `door`, `expand`.
 import { recenter } from "../recenter.js";
 import { sizes } from "../size.js";
 import { address, chosen, views } from "../views.js";
@@ -58,7 +58,6 @@ function show(way) {
   const from = $("flight").dataset.way;
   $("flight").dataset.way = way;
   if (way === "show") { if (from === "bench" && page.z > machine.end - 0.02) go(0); showing.begin(); showing.say(page.phase); if (!calm && !page.playing && !page.still) fly(true); } else showing.end();
-  $("to-room").href = address("room", null);
   $("bench").hidden = way !== "bench";
   ways?.mark(way);
   if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
@@ -265,7 +264,6 @@ function remember() {
     if (!page.playing && page.touched) q.set("at", page.z.toFixed(2));
     if (page.door) q.set("door", page.door.toLowerCase());
     if (READY && page.way !== "bench") q.set("way", page.way);
-    $("to-room").href = address("room", page.z);
     history.replaceState(null, "", `${location.pathname}${`${q}` ? `?${q}` : ""}`);
   }, 400);
 }
@@ -320,7 +318,7 @@ const open3d = () => made ||= (async () => {
 async function begin() {
   Runs.root = "../";
   // whoever took the workbench last time gets it again, unless the link is one into the machine
-  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand"].some((k) => query.has(k))) {
+  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand", "gun"].some((k) => query.has(k))) {
     await Runs.open();
     Setting.read(query);
     location.replace(address("bench"));
@@ -343,6 +341,11 @@ async function begin() {
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),
     Compare: new CompareDoor($("compare"), machine),
   };
+  // which gun computes, always under the part's name: a press leads to the choice
+  const gun = () => put($("which-gun"), `With ${machine.gun.name[0].toLowerCase()}${machine.gun.name.slice(1)}`);
+  gun();
+  machine.on("gun", gun);
+  $("which-gun").addEventListener("click", () => { touched(); if (page.playing) fly(false); if (page.door !== "Settings") door("Settings"); $("gun-choice").scrollIntoView({ block: "start" }); });
   machine.on("setting", () => { story(); remember(); });
   machine.on("beam", () => {
     row = phases(machine);
