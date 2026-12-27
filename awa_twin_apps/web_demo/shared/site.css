@@ -44,9 +44,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 [data-term] { text-decoration: underline dotted 1.5px var(--edge); text-underline-offset: 4px; cursor: help; }
 [data-term]:hover, [data-term]:focus-visible { text-decoration-color: currentColor; }
 /* its card on a reading page */
-.card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
-.card p { margin: 4px 0 0; } .card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .card .drawing + b { display: block; }
-.card .drawing ~ p { overflow: hidden; }
+.term-card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
+.term-card p { margin: 4px 0 0; } .term-card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .term-card .drawing + b { display: block; }
+.term-card .drawing ~ p { overflow: hidden; }
 svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline: none; } svg [data-term]:focus-visible { text-decoration-style: solid; }
 /* a report's summary for somebody who knows nothing of it: question, answer, how sure */
 .short { margin: 18px 0 20px; max-width: 900px; } .short ul { list-style: none; padding: 0; margin: 14px 0; }

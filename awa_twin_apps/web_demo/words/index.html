@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>Words and units</title>
+<meta name="description" content="Every unit, short name and expert word of this website in plain words.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="words.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>Words and units</h1>
+<p>Everything on this website that a newcomer may not know, in plain words. On the other pages, point at a word with a dotted line, or tap it, to read the same.</p>
+<form role="search"><label for="word">Find a word</label><input type="search" id="word" autocomplete="off" placeholder="nC, emittance, SolM"></form>
+<p id="count" role="status"></p>
+{{words}}
+</main>
+{{footer}}
+<script src="words.js"></script>
+</body>
+</html>

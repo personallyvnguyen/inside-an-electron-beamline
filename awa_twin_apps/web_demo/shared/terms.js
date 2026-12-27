@@ -6,7 +6,7 @@
 // write in for a term (what stood there comes back when the pointer leaves, unless the term was pressed).
 //
 // The reading pages have no such place: export.py gives them this script with `data-cards`, which finds the words itself
-// (an entry's `words`; with `number`, only after a number), marks the first of each in every section, and explains it
+// (an entry's `words`; with `number`, only after a number; with `single`, not its plural), marks the first of each in every section, and explains it
 // in a small card above or below its line. A page marks one of its own with `data-term`, in a drawing too.
 
 const Terms = {
@@ -41,13 +41,15 @@ const Terms = {
   back() { if (this.before) { const [p, was] = this.before; this.before = null; p.replaceChildren(...was); } },
 
   // Not in what is pressed itself, nor in what is not text of the page
-  NOT: "a, button, summary, label, select, textarea, script, style, code, pre, svg, h1, nav, header, footer, dialog, [data-term], [data-plain]",
+  NOT: "a, button, summary, label, select, textarea, script, style, code, pre, svg, h1, nav, header, footer, dialog, [aria-hidden=true], [data-term], [data-plain]",
 
   async cards(root) {
     this.root = root;
     try { this.list = await (await fetch(`${root}terms.json`)).json(); } catch { return; }
     this.lessons = !!document.querySelector("nav a[href*='learn/']");
-    this.find(document.querySelector("main") || document.body);
+    this.find(document.querySelector(".page") || document.querySelector("main") || document.body);
+    // a part of the page that a script writes again (`data-words`): its words anew each time
+    for (const e of document.querySelectorAll("[data-words]")) new MutationObserver((l, o) => { this.find(e); o.takeRecords(); }).observe(e, { childList: true });
     const at = (ev) => ev.target.closest && ev.target.closest("[data-term]"), inside = (ev) => this.card && this.card.contains(ev.target);
     const later = (f, ms) => { clearTimeout(this.wait); this.wait = setTimeout(f, ms); };
     document.addEventListener("pointerover", (ev) => {
@@ -80,7 +82,7 @@ const Terms = {
       const plain = /^[a-z]/.test(w) && w === w.toLowerCase() && w.length > 3;
       if (plain) by.set(w[0].toUpperCase() + w.slice(1), id);
       const x = w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&").replace(/'/g, "['\u2019]").replace(/ /g, "\\s+");
-      some.push([w.length, `${t.number ? (w === "°" ? "(?<=\\d ?)" : "(?<=\\d\\s)") : ""}(?:${plain ? `[${w[0]}${w[0].toUpperCase()}]${x.slice(1)}s?` : x})`]);
+      some.push([w.length, `${t.number ? (w === "°" ? "(?<=\\d ?)" : "(?<=\\d\\s)") : ""}(?:${plain ? `[${w[0]}${w[0].toUpperCase()}]${x.slice(1)}${t.single ? "" : "s?"}` : x})`]);
     }
     const all = new RegExp(`(?<![\\p{L}_-])(?<!\\d(?=[^°\\s]))(?:${some.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join("|")})(?![\\p{L}\\d_])`, "gu");
     const walk = document.createTreeWalker(box, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 ? (n.matches(this.NOT) ? NodeFilter.FILTER_REJECT : n.matches("h2") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT));
@@ -106,7 +108,7 @@ const Terms = {
     if (!t) return;
     this.close();
     const c = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
-    c.className = "card"; c.id = "term-card"; c.setAttribute("role", "tooltip");
+    c.className = "term-card"; c.id = "term-card"; c.setAttribute("role", "tooltip");
     if (t.drawing) { const d = document.createElement("span"); d.className = "drawing"; d.innerHTML = t.drawing; c.append(d); }
     b.textContent = `${t.term}: ${t.plain}`; p.textContent = t.text; c.append(b, p);
     if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#deeper-${t.lesson}`; a.textContent = "Open the lesson about it"; c.append(a); }
