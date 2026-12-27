@@ -49,6 +49,7 @@ fn main() {
                 file = Some(std::fs::read_to_string(v).unwrap().split_whitespace().map(|x| x.parse().unwrap()).collect())
             }
             "dump" => dump = true,
+            "machine" => line::use_machine(&std::fs::read_to_string(v).unwrap()).unwrap(),
             "maps" => line::use_maps(std::fs::read(v).unwrap()),
             // another draw of the start bunch; RF-Track's directions of the electrons
             "seed" => seed = f() as u32,
@@ -103,7 +104,7 @@ fn main() {
                 let num = |v: f64| if v.is_finite() { format!("{v:.6}") } else { "null".into() };
                 let row = |v: &[f64]| format!("[{}]", v.iter().map(|x| num(*x)).collect::<Vec<_>>().join(","));
                 let at: Vec<String> =
-                    line::SCREENS.iter().enumerate().map(|(j, x)| format!("\"{}\":{}", x.0, row(&[&r.stats(j)[..], &r.twiss(j)[..]].concat()))).collect();
+                    line::machine().screens.iter().enumerate().map(|(j, x)| format!("\"{}\":{}", x.0, row(&[&r.stats(j)[..], &r.twiss(j)[..]].concat()))).collect();
                 let at = [at, vec![format!("\"EYG1\":{}", row(&r.stats_of(&r.side)))]].concat();
                 let env: Vec<String> = r.envelope.iter().map(|v| row(v)).collect();
                 let mut more = String::new();

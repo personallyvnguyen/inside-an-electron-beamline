@@ -42,6 +42,7 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 | `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids, linacs and quads |
 | `worker` | a number, 0 by default: runs in different workers go on side by side, such as a quick one and a full one. One bunch stays in one worker, because its own field needs all of it |
 | `planes` | true: every macroparticle at 96 places before YAG4 as well, as the result's `planes` (`z` [m], `all`: `PARTICLE`'s six for each of `n` at each place, NaN where it did not come) |
+| `machine` | `"gun-2016"`: the older gun and its matching solenoid. Its file is fetched when it is first asked for (14 kB packed). What `state` leaves out is then at that machine's own `start`; the notes for people are in `machines/machines.json`, which `machines()` gives. A machine file: `rust/src/line.rs`, `Machine::read()` |
 | `points` | the envelope's points, `{z1: 160, z2: 90}` |
 | `signal` | an `AbortSignal` |
 
