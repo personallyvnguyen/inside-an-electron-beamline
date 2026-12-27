@@ -1,0 +1,14 @@
+/* The questions, with the machine as their list of contents */
+main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 28px var(--side) 72px; font-size: 18px; line-height: 1.5; }
+main h1 { font-size: 42px; line-height: 1.1; margin-bottom: 12px; } p { max-width: 70ch; }
+.along { margin: 26px 0 18px; } .along svg { display: block; width: 100%; height: auto; } .along text { fill: var(--ink-2); font-size: 17px; }
+.pipe { stroke: var(--glow); stroke-width: 4; } .screen { stroke: var(--ink); stroke-width: 3; } .lead { stroke: var(--edge); fill: none; } .along circle { fill: var(--raised); stroke: var(--edge); stroke-width: 1.5; } .along .n { fill: var(--ink); font-weight: 600; }
+.along a:hover circle, .along a:focus-visible circle { fill: var(--ink); } .along a:hover .n, .along a:focus-visible .n { fill: var(--room); } .along a { outline: none; } .along .away { opacity: .3; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; } .pick button { min-height: 40px; padding: 0 13px; border: 1px solid var(--edge); } .pick button:hover { background: var(--hover); } .pick [aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 600; } .pick [aria-pressed="true"]:hover { background: var(--ink-2); }
+.asks { list-style: none; padding: 0; } .asks > li { padding: 34px 0 6px; scroll-margin-top: 40px; }
+main h2 { position: relative; padding-left: 52px; font-size: 27px; line-height: 1.22; max-width: 46ch; } main h2 > span:first-child { position: absolute; left: 0; color: var(--ink-2); font-weight: 400; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 56px; padding: 10px 0 0 52px; } main h3 { font-size: 18px; font-weight: 600; margin-top: 13px; } .do h3:first-child { margin-top: 0; }
+.why { font-size: 20px; line-height: 1.4; } .who { margin-top: 14px; color: var(--ink-2); } .who b { color: var(--ink); }
+.open { display: inline-block; margin-top: 12px; padding: 8px 14px; border: 1px solid var(--edge); text-decoration: none; } .open:hover { background: var(--hover); }
+.waist { margin: 6px 0 0; } .waist svg { display: block; width: 100%; height: auto; } .waist figcaption { color: var(--ink-2); } .waist text { fill: var(--ink-2); font-size: 16px; } .waist circle { fill: var(--ink); } .waist .grid { stroke: var(--raised); fill: none; } .sim { fill: none; stroke: var(--glow); stroke-width: 2.5; } .q0 { opacity: .5; } .q1 { opacity: .65; } .q2 { opacity: .82; }
+@media (max-width: 860px) { main { font-size: 17px; padding-top: 18px; } main h1 { font-size: 31px; } main h2 { font-size: 23px; padding-left: 34px; } .body { grid-template-columns: minmax(0, 1fr); padding-left: 0; } .along { display: none; } .pick button { min-height: 44px; } .waist text { font-size: 21px; } }

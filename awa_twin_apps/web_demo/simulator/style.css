@@ -8,7 +8,41 @@ body { max-width: none; }
 :root { --head: 45px; --bar: 100px; } .focused { --head: 0px; } .focused .head, .focused .foot, .focused #way, .focused #why, .focused #to-why { display: none !important; } body { padding-bottom: var(--bar); }
 /* the player */
 #bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; background: var(--room); border-top: 2px solid var(--ink); padding: .3rem var(--side) .35rem; } #bar button { white-space: nowrap; min-height: 2rem; }
-#coming { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; line-height: 1.4rem; position: relative; padding-bottom: 5px; } #coming p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #then { color: var(--ink-2); } #until { position: absolute; right: 0; bottom: 0; width: calc((100% - 13.5rem - 2rem) / 2); height: 3px; background: var(--groove); opacity: .8; } #until i { display: block; height: 3px; background: var(--ink); }
+/* now and next: two pictures, between them the way and the whole line */
+#stations { display: grid; grid-template: 27px 29px / auto minmax(0, 1fr) auto; gap: 0 1.6rem; }
+.station { grid-row: 1 / 3; display: flex; align-items: center; gap: .7rem; width: 12.2rem; cursor: help; text-decoration: none; }
+#at-now { grid-column: 1; }
+#at-next { grid-column: 3; }
+#stations .station.off { visibility: hidden; }
+.station p { line-height: 1.35rem; white-space: nowrap; }
+.station p span { display: block; min-height: 1.35rem; }
+#stations .photo {
+  position: relative; flex: none; width: 84px; height: 56px; overflow: hidden;
+  --w: calc(84px * 18.7 / var(--span)); background-size: var(--w) auto; background-position: calc(42px - var(--at) * var(--w)) 57%;
+}
+.station.works .photo { box-shadow: 0 0 0 3px var(--c), 0 0 16px 2px var(--c); }
+.station.dark .photo { filter: grayscale(1) brightness(.62); }
+.station.dark p { color: var(--ink-2); }
+.sign svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
+.sign g { animation: 1s ease-in-out infinite alternate; }
+.sign .right { animation-name: to-right; } .sign .left { animation-name: to-left; }
+.sign .up { animation-name: to-up; } .sign .down { animation-name: to-down; }
+#bar[data-much="stopped"] .sign g { animation-play-state: paused; }
+@keyframes to-right { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes to-left { from { transform: translateX(4px); } to { transform: translateX(-4px); } }
+@keyframes to-up { from { transform: translateY(3px); } to { transform: translateY(-3px); } }
+@keyframes to-down { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .sign g { animation: none; } }
+#coming { grid-column: 2; display: flex; align-items: center; gap: 1rem; white-space: nowrap; line-height: 1.4rem; }
+#much { min-width: 10rem; }
+#rail { position: relative; flex: 1; height: 3px; background: var(--edge); }
+#train { position: absolute; top: -5px; width: 26px; height: 13px; margin-left: -13px; background: #3fae3c; border-radius: 7px; }
+#way-there { min-width: 8.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+#way-there.off { visibility: hidden; }
+#stations #track { grid-column: 2; }
+/* the part the bunch is in lights up on the machine */
+#lit[hidden] { display: none; }
+#lit { position: absolute; top: 0; bottom: 0; width: 0; background: #ffcf70; mix-blend-mode: overlay; box-shadow: 0 0 14px 6px #ffcf70; pointer-events: none; }
 #much::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; background: var(--steel); vertical-align: -1px; } [data-much="fast"] #much::before { background: var(--quadrupole); } [data-much="slowly"] #much::before { background: var(--corrector); } [data-much="stopped"] #much::before { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
 #track { position: relative; height: 26px; cursor: pointer; touch-action: none; margin: 1px 0; } #track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 6px; background: var(--groove); } #blocks i { position: absolute; top: 5px; height: 16px; background: var(--c); min-width: 2px; } #blocks b { position: absolute; top: 3px; width: 2px; height: 20px; margin-left: -1px; background: var(--steel); } #run { position: absolute; top: 11px; height: 4px; background: var(--ink); } #head { position: absolute; top: 0; width: 6px; height: 26px; margin-left: -3px; background: var(--ink); box-shadow: 0 0 0 2px var(--room); pointer-events: none; }
 #track.cut #blocks { clip-path: inset(0 calc(100% - var(--to)) 0 var(--from)); } #bar .end { position: absolute; top: -1px; width: 12px; height: 28px; min-height: 0; background: var(--solenoid); cursor: ew-resize; opacity: .55; } #bar .end:hover, .cut .end { opacity: 1; } .end.from { left: calc(var(--from, 0%) - 12px); } .end.to { left: var(--to, 100%); }
@@ -16,13 +50,13 @@ body { max-width: none; }
 .extra { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; } .extra button, #focus { border-bottom: 3px solid transparent; border-top: 3px solid transparent; font-size: .97rem; } .extra button:hover, #focus:hover { border-bottom-color: var(--edge); } .extra [aria-pressed="true"], #focus[aria-pressed="true"] { font-weight: 600; border-bottom-color: currentColor; } #speeds, .trim { display: flex; gap: .8rem; } .extra label { display: flex; align-items: center; gap: .5rem; white-space: nowrap; color: var(--ink-2); font-size: .95rem; } .extra input { width: 5.5rem; accent-color: var(--ink); } #rate { min-width: 4rem; } #trim-off.off { display: none; } .trim { margin-left: auto; } #focus { font-weight: 600; } #more-bar { display: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1500px) { #speeds { display: none; } #bar #speeds { display: none; } #bar.open #speeds { display: flex; } }
 @media (max-width: 1240px) { .extra { display: none; } #more-bar { display: block; margin-left: auto; } #bar.open .extra { display: flex; order: 5; flex-basis: 100%; } #keys { flex-wrap: wrap; } }
-@media (max-width: 700px) { #coming { grid-template-columns: 1.1rem minmax(0, 1fr); gap: 0 .3rem; } #coming #much { font-size: 0; height: 1.25rem; overflow: hidden; } #much::before { font-size: 1rem; } #then { grid-column: 2; } #coming p { font-size: .95rem; line-height: 1.25rem; } #until { width: 100%; } #bar .moves button { min-height: 44px; } #first, #less, #further { display: none !important; } #keys { gap: 0 .7rem; justify-content: space-between; } #at { font-size: .95rem; min-width: 0; order: -1; flex-basis: 100%; display: none; } #bar .extra button { min-height: 44px; } }
+@media (max-width: 700px) { #stations { grid-template: 52px 29px / minmax(0, 1fr) minmax(0, 1fr); gap: 0 .6rem; } .station { grid-row: 1; width: auto; gap: .5rem; } #at-next { grid-column: 2; } #stations .photo { zoom: .82; } #coming { display: none; } #stations #track { grid-column: 1 / 3; } #bar .moves button { min-height: 44px; } #first, #less, #further { display: none !important; } #keys { gap: 0 .7rem; justify-content: space-between; } #at { font-size: .95rem; min-width: 0; order: -1; flex-basis: 100%; display: none; } #bar .extra button { min-height: 44px; } }
 
 #sim { --side: clamp(16px, 1.95vw, 48px); flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--desk); }
 #sim button { touch-action: manipulation; } .off { visibility: hidden; }
 
 /* the machine, and the beam under it on the same scale along the line */
-#line { background: var(--room); --c: var(--copper); }
+#line { position: relative; background: var(--room); --c: var(--copper); }
 #marks { position: relative; height: 34px; } #marks button { position: absolute; top: 3px; width: 28px; height: 28px; background: var(--ink); color: var(--room); font-weight: 600; font-size: 16px; line-height: 28px; text-align: center; } #marks button::after { content: ""; position: absolute; left: calc(var(--to) - 1px); top: 28px; width: 2px; height: 4px; background: var(--ink); } #marks button:hover { background: var(--ink-2); } #marks button.on { background: var(--solenoid); color: #fff; } [data-mode="dark"] #marks button.on { color: #0b100e; }
 #named { position: absolute; left: 8px; padding: 0 .4rem; background: var(--room); white-space: nowrap; line-height: 1.55rem; }
 #machine { position: relative; aspect-ratio: 18.7 / 1.36; min-height: 78px; background: url(machine-dark.webp) center 60% / cover no-repeat; cursor: pointer; } [data-mode="light"] #machine { background-image: url(machine-light.webp); }
@@ -35,7 +69,7 @@ body { max-width: none; }
 #ride button { min-height: 2rem; white-space: nowrap; font-weight: 600; } #views { margin-left: auto; }
 /* what happens to the beam at the place shown */
 #happens { display: grid; grid-template-columns: minmax(15rem, 19fr) minmax(0, 60fr) minmax(14rem, 21fr); gap: .4rem 1.8rem; padding: .5rem var(--side) .6rem; background: var(--room); border-bottom: 1px solid var(--edge); }
-#place { line-height: 1.3rem; color: var(--ink-2); } #place b { display: inline-block; min-width: 5.2rem; font-size: 1.35rem; line-height: 1.7rem; color: var(--ink); } #place span { display: block; min-height: 2.6rem; }
+#place { line-height: 1.3rem; color: var(--ink-2); } #place b { display: inline-block; min-width: 5.2rem; font-size: 1.35rem; line-height: 1.7rem; color: var(--ink); } #place > span { display: block; min-height: 2.6rem; } #place i { font-style: normal; }
 #whole { display: flex; gap: 1.1rem; align-items: center; min-height: 2.2rem; } #whole button { font-weight: 600; white-space: nowrap; min-height: 2.2rem; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; } #whole button:hover { text-decoration-color: currentColor; } #whole button:disabled { visibility: hidden; } #happens:not(.touring) #whole > :not(#tour), .touring #tour { display: none; } #count { white-space: nowrap; min-width: 3.6rem; text-align: center; } #happens #next { background: var(--ink); color: var(--room); padding: 0 1rem; text-decoration: none; }
 #told h2 { font-size: 1.2rem; line-height: 1.6rem; } #told p { line-height: 1.35rem; max-width: 60rem; } .twin { position: absolute; visibility: hidden; clip: auto; height: auto; }
 #happens table { border-collapse: collapse; width: 100%; align-self: start; line-height: 1.4rem; white-space: nowrap; } #happens th { font-weight: 400; text-align: left; color: var(--ink-2); } #happens thead th { text-align: right; } #happens tbody th { color: var(--ink); } #happens td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; width: 27%; } #happens td:last-child { text-align: left; font-weight: 400; padding-left: .5rem; color: var(--ink-2); width: 3rem; }
@@ -71,10 +105,10 @@ body { max-width: none; }
 
 #beam { background: #0b100e; color: #f0f4f0; --ink: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; padding: .8rem var(--side) .8rem 1rem; display: grid; grid-template: auto auto auto / 1fr 1fr; gap: .7rem 1rem; align-content: start; min-width: 0; position: sticky; top: var(--head); align-self: start; } #one { background: #0b100e; } #desk, #mixer { background: var(--desk); }
 #beam figure { position: relative; margin: 0; min-width: 0; display: flex; flex-direction: column; } figcaption { height: 2rem; white-space: nowrap; overflow: hidden; } figcaption > span { color: var(--ink-2); } #kinds { display: flex; gap: .95rem; } #kinds button { line-height: 1.7rem; color: #b9c4bd; border-bottom: 3px solid transparent; } #kinds button[aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; } #kinds button:hover { color: #fff; }
-#flat canvas, #deep .hole { width: 100%; aspect-ratio: 1; max-height: max(280px, calc(100vh - 30.6rem - 7.3vw - clamp(118px, 14vh, 230px) + 5.6rem)); display: block; } #zoom { position: absolute; right: 1.1rem; top: 2.9rem; padding: 0 .4rem; line-height: 1.7rem; background: #0b100e; text-decoration: underline; text-underline-offset: 4px; }
-.light { position: absolute; left: 0; pointer-events: none; } #deep .light { top: 2rem; width: 100%; height: calc(100% - 2rem); } .hole { cursor: grab; touch-action: none; } .hole:active { cursor: grabbing; } .no3d .hole::before { content: "This browser cannot draw in 3D."; }
+#flat canvas, #deep .hole { width: 100%; aspect-ratio: 1; max-height: max(280px, calc(100vh - 32.4rem - 7.3vw - clamp(118px, 14vh, 230px) + 5.6rem)); display: block; } 
+.light { position: absolute; left: 0; pointer-events: none; } #deep .light { top: var(--above); width: 100%; height: calc(100% - var(--above)); } .hole { cursor: grab; touch-action: none; } .hole:active { cursor: grabbing; } .no3d .hole::before { content: "This browser cannot draw in 3D."; }
 #numbers { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; } #numbers dt { line-height: 1.25rem; font-weight: 600; white-space: nowrap; } #numbers dt small { display: block; font-size: .95rem; font-weight: 400; color: var(--ink-2); } #numbers dd { white-space: nowrap; } #numbers dd b { font-size: clamp(1.5rem, 1.85vw, 2.1rem); line-height: 1.25; } #numbers em { display: block; font-style: normal; font-size: .95rem; line-height: 1.2rem; white-space: nowrap; color: var(--ink-2); }
-#foot { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; align-items: start; } #say { flex: 1 0 100%; min-height: 5.28rem; color: var(--ink); } #source { flex: 1; } #say, #source { line-height: 1.32rem; color: var(--ink-2); } #foot a { color: inherit; } #keep { width: 14rem; text-align: right; font-weight: 600; line-height: 1.32rem; } #foot .drawing { filter: none; }
+#foot { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; align-items: start; } #say { flex: 1 0 100%; min-height: 3.96rem; color: var(--ink); } #source { flex: 1; } #say, #source { line-height: 1.32rem; color: var(--ink-2); } #foot a { color: inherit; } #keep { width: 14rem; text-align: right; font-weight: 600; line-height: 1.32rem; } #foot .drawing { filter: none; }
 
 /* why it grows and shrinks */
 #why { background: var(--room); padding: 1.4rem var(--side) 1.8rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.6rem; scroll-margin-top: 60px; } #why h2 { grid-column: 1 / -1; font-size: 1.5rem; line-height: 1.8rem; } #why canvas { width: 100%; height: clamp(150px, 11vw, 260px); display: block; } #why h3 { margin: .6rem 0 .2rem; font-size: 1.08rem; } #why p { line-height: 1.4rem; }
@@ -83,9 +117,51 @@ body { max-width: none; }
 /* several settings */
 #many { position: relative; flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: .7rem var(--side) 1rem; background: #0b100e; color: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; }
 #sets { display: flex; flex-wrap: wrap; gap: .2rem 1.8rem; } #sets button { line-height: 1.9rem; color: var(--ink-2); border-bottom: 3px solid transparent; } #sets button:hover { color: #fff; } #sets button[aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
-#tiles { flex: 1; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: .9rem; } .tile { display: flex; flex-direction: column; min-width: 0; } .tile h2 { font-size: 1.35rem; line-height: 1.6rem; } .tile h2 small { display: block; font-size: .95rem; line-height: 1.2rem; min-height: 1.2rem; font-weight: 400; color: var(--ink-2); }
-.tile .hole { flex: 1; min-height: min(220px, 42vw); margin: .4rem 0; } .tile dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; line-height: 1.5rem; white-space: nowrap; } .tile dt small { color: var(--ink-2); font-size: .95rem; } .tile dd b { font-size: 1.15rem; } .acts { display: flex; gap: 1.2rem; } .tile .acts { line-height: 1.8rem; } .tile { position: relative; z-index: 1; } .tile.wait .hole::before { content: "This one is being computed."; color: var(--ink-2); } #many .light { top: 0; width: 100%; height: 100%; z-index: 0; }
-#scale { line-height: 1.32rem; color: var(--ink-2); position: relative; z-index: 1; } #sets { position: relative; z-index: 1; }
+#tiles { flex: none; display: grid; gap: 8px; min-height: 0; } .large #tiles { flex: 1; }
+.tile { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tile h2 { font-size: 1.1rem; line-height: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile h2 small { margin-left: .6rem; font-size: .92rem; font-weight: 400; color: var(--ink-2); }
+.tile .hole { flex: 1; min-height: 0; cursor: grab; }
+.tile .hole::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.tile dl { display: flex; flex-wrap: wrap; gap: 0 1.1rem; height: 1.5rem; overflow: hidden; line-height: 1.5rem; white-space: nowrap; padding-right: 6.4rem; }
+.tile dl div { display: flex; gap: .35rem; }
+.tile:not(.corner) h2 small { font-size: .88rem; }
+.tile dt, .tile dt small { font-size: .92rem; color: var(--ink-2); }
+.tile dt small { display: none; }
+.acts { display: flex; gap: 1.2rem; }
+.tile .acts { position: absolute; right: 0; bottom: 0; line-height: 1.5rem; font-size: .92rem; }
+.tile .ring { position: absolute; right: .4rem; top: 1.9rem; font-size: .92rem; color: var(--ink-2); }
+/* a wide picture has its words in the corners, beside the bunch */
+.tile.corner h2, .tile.corner dl { position: absolute; z-index: 1; left: .8rem; pointer-events: none; }
+.tile.corner h2 { top: .5rem; max-width: calc(50% - 8rem); white-space: normal; }
+.tile.corner h2 small { display: block; margin: 0; }
+.tile.corner dl { bottom: .5rem; flex-direction: column; height: auto; padding: 0; }
+.tile.corner dl > div > * { pointer-events: auto; }
+.tile.corner .acts { right: .8rem; bottom: .5rem; }
+.tile.wait .hole::before { content: "This one is being computed."; color: var(--ink-2); }
+#many .light { top: 0; width: 100%; height: 100%; z-index: 0; }
+#views3d { position: absolute; z-index: 2; right: var(--side); top: .7rem; display: flex; gap: 1.3rem; }
+#views3d button, #deep [data-large] { line-height: 1.9rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+#views3d button:hover { border-color: var(--edge); }
+#views3d [aria-pressed="true"] { font-weight: 600; border-color: #fff; }
+#views3d [data-large], #deep [data-large] { font-weight: 600; }
+#deep [data-large] { position: absolute; right: 0; top: 0; }
+#deep .says { display: none; }
+[data-view="many"] #happens { order: 2; }
+/* only the 3D pictures and the player */
+.large #line, .large #ride, .large #happens, .large #fold, .large #sets, .large #desk, .large #mixer { display: none !important; }
+.large[data-view="one"] #deep, .large #many { position: fixed; inset: 0 0 var(--bar); z-index: 5; margin: 0 !important; width: auto !important; background: #0b100e; }
+#sim.large[data-view="one"] #deep { align-self: stretch; justify-self: stretch; height: auto; display: flex !important; }
+.large #many { padding: 2.9rem 8px 0; gap: 0; }
+.large #many #scale { padding: .2rem .6rem; }
+#sim.large #deep figcaption { height: 2.6rem; padding: .3rem var(--side); }
+#sim.large #deep figcaption span { display: inline; }
+#sim.large #deep { --above: 2.6rem; }
+#sim.large #deep .hole { flex: 1; aspect-ratio: auto; max-height: none; }
+.large #deep [data-large] { right: var(--side); top: .3rem; }
+.large #deep .says { display: block; position: absolute; left: var(--side); bottom: .6rem; }
+.large #marks { visibility: hidden; }
+#scale { line-height: 1.32rem; color: var(--ink-2); position: relative; z-index: 1; } #sets { position: relative; z-index: 1; margin-right: 27rem; }
 
 /* while it plays: everything that changes is in view, the settings are one row */
 #fold { display: none; } .fly #desk, .fly #mixer { display: none; }
@@ -95,27 +171,69 @@ body { max-width: none; }
 .fly #one, .fly #beam { display: contents; } .fly #beam > * { --ink: #f0f4f0; --ink-2: #b9c4bd; color: #f0f4f0; }
 .fly #kinds { gap: .65rem; } .fly #kinds button { font-size: .93rem; }
 .fly #flat, .fly #deep { align-self: start; display: flex !important; grid-row: 4 / 7; width: var(--pic); margin: .5rem 0 0 !important; } .fly #flat { grid-column: 1; margin-left: var(--side) !important; } .fly #deep { grid-column: 2; } .fly #flat canvas, .fly #deep .hole { max-height: none; aspect-ratio: 1; }
-.fly #happens { display: grid; grid-column: 3; grid-row: 4; grid-template-columns: minmax(0, 1fr) 15rem; gap: .1rem 1.2rem; padding: .4rem var(--side) .4rem 1rem; border-bottom: 0; } .fly #happens > div:first-child { display: contents; } .fly #place { grid-column: 1; grid-row: 1; white-space: nowrap; } .fly #place span { display: none; } .fly #whole { grid-column: 2; grid-row: 1; justify-self: end; min-height: 0; } .fly #told { grid-column: 1 / 3; grid-row: 2; min-height: 8.4rem !important; } .fly #told p { line-height: 1.28rem; } .fly #happens table { display: none; }
-.fly #numbers { grid-column: 3; grid-row: 5; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: .4rem; padding: .5rem var(--side) 0 0; } .fly #numbers em { display: none; } .fly #numbers dd { font-size: .85rem; letter-spacing: -.01em; } .fly #numbers dd b { font-size: 1.35rem; } .fly #numbers dt { font-size: .95rem; } .fly #foot { grid-column: 3; grid-row: 6; padding: .3rem var(--side) .5rem 0; } .fly #say { min-height: 0; line-height: 1.25rem; } .fly #source, .fly #keep { display: none; }
+.fly #happens { display: grid; grid-column: 3; grid-row: 4; grid-template-columns: minmax(0, 1fr) 15rem; gap: .1rem 1.2rem; padding: .4rem var(--side) .4rem 1rem; border-bottom: 0; } .fly #happens > div:first-child { display: contents; } .fly #place { grid-column: 1; grid-row: 1; white-space: nowrap; } .fly #place > span { display: none; } .fly #whole { grid-column: 2; grid-row: 1; justify-self: end; min-height: 0; } .fly #told { grid-column: 1 / 3; grid-row: 2; min-height: 8.4rem !important; } .fly #told p { line-height: 1.28rem; } .fly #happens table { display: none; }
+.fly #numbers { grid-column: 3; grid-row: 5; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: .4rem; padding: .5rem var(--side) 0 0; } .fly #numbers em { display: none; } .fly #numbers dd { font-size: .85rem; letter-spacing: -.01em; } .fly #numbers dd b { font-size: 1.35rem; } .fly #numbers dt { font-size: .95rem; } .fly #foot { grid-column: 3; grid-row: 6; padding: .3rem var(--side) .5rem 0; } .fly #say { min-height: 0; line-height: 1.25rem; } .fly #source, .fly #keep, .fly #read { display: none; }
 
 @media (max-width: 1240px) { #one, .all #one { grid-template-columns: 1fr; } #beam { position: static !important; } #beam { order: -1; padding-left: var(--side); } #desk { padding-right: var(--side); } #flat canvas, #deep .hole { max-height: 56vh; } }
-@media (max-width: 1000px) { #tiles { grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); } }
+@media (max-width: 1100px) { #sets { margin: 0; } #views3d { position: relative; right: 0; top: 0; } .large #many { padding-top: .3rem; } }
 @media (max-width: 700px) {
-  #tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem .8rem; } .tile .hole { min-height: 168px; } #machine { aspect-ratio: auto; background-position-y: 58%; }
+  #tiles { grid-template-columns: 1fr; gap: 1.1rem; } .tile .hole { min-height: 62vw; } .large .tile .hole { min-height: 0; } #views3d { flex-wrap: wrap; gap: 0 1.1rem; } #views3d button { min-height: 44px; } #machine { aspect-ratio: auto; background-position-y: 58%; }
   #ride { flex-wrap: wrap; padding: .5rem var(--side); } #views { order: 4; width: 100%; } #views button { flex: 1; padding: 0 .4rem; } #ride button { min-height: 44px; }
   /* the line stays in view while one turns a control further down */
   #line { position: sticky; top: 53px; z-index: 5; } #machine { height: 78px; } #along { height: 112px; }
   #line { display: grid; grid-template-columns: 1fr 104px; } #marks { position: absolute; z-index: 1; left: 0; right: 0; top: 78px; height: 0; } #marks button { width: 25px; height: 25px; line-height: 25px; background: #f0f4f0; color: #0b100e; } #marks button::after { background: #f0f4f0; } #marks button::after { top: 25px; } #line { position: sticky; } #machine { grid-column: 1; } #mini { display: block; grid-area: 1 / 2 / 2 / 3; width: 104px; height: 100%; } #along { grid-column: 1 / 3; } #to-why { flex: 1 0 100%; order: 5; line-height: 40px; } #why { grid-template-columns: 1fr; }
   #one { display: flex; flex-direction: column; background: #0b100e; } #sim[data-view="one"] #beam { display: contents; } #beam > * { margin: 0 var(--side) .8rem !important; } #flat { margin-top: .8rem !important; } #desk { order: 1; background: var(--desk); margin-bottom: .8rem; } #deep { order: 2; } #foot { order: 3; }
-  #happens { grid-template-columns: 1fr; scroll-margin-top: 2var(--head); } #whole button { min-height: 44px; } #place span { min-height: 0; } #along { height: 128px; }
+  #happens { grid-template-columns: 1fr; scroll-margin-top: 2var(--head); } #whole button { min-height: 44px; } #place > span { min-height: 0; } #along { height: 128px; }
   #parts button { width: 44px; } #parts .photo { width: 44px; } .tabs button { line-height: 36px; } .acts button { min-height: 40px; }
   .all #one { display: flex; } .all #mixer { order: 1; background: var(--desk); padding: .6rem var(--side); scroll-margin-top: 240px; } .group { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-right: 0; } .group h3 { white-space: normal; } .group p { padding-left: .6rem; } #mixhead button, .group p button { min-height: 40px; } .faders { display: grid; gap: 4px; } .fader { width: auto; flex-direction: row; height: 44px; padding: 0 .4rem; } .fader .name { width: 5.4rem; flex: none; text-align: left; line-height: 44px; padding-left: .3rem; } .fader .exact { width: 4rem; flex: none; }
   .track { height: 44px; flex: 1; width: auto; cursor: ew-resize; touch-action: pan-y; } .track::before { left: 4px; right: 4px; top: 20px; bottom: auto; width: auto; height: 4px; } .grip { bottom: auto; top: 9px; height: 26px; width: 18px; right: auto; left: calc(var(--p) * (100% - 18px)); } .track .zero { bottom: auto; right: auto; top: 6px; height: 32px; width: 2px; left: calc(var(--p) * (100% - 18px) + 8px); }
   #knobs { grid-template-columns: 1fr; } #foot { flex-direction: column; gap: .4rem; } #keep { width: auto; text-align: left; min-height: 44px; } #flat canvas, #deep .hole { max-height: none; aspect-ratio: 1.15; } #kinds { gap: .9rem; } #kinds button { font-size: .95rem; }
   #numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } #numbers em { font-size: .9rem; } .value .step { width: 44px; height: 44px; } #more a, #more button { line-height: 40px; }
 }
-/* how the beam is drawn: over the picture's lower corner, Zoom is at the upper one */
-#looks { position: absolute; left: 4.4rem; bottom: 50px; display: flex; background: rgba(9, 13, 12, .8); } #looks button { padding: 0 .4rem; min-height: 26px; color: #c9d2cc; } #looks [aria-pressed="true"] { color: #fff; } #looks [aria-pressed="true"] { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* how the beam is drawn: a row over the graph */
+#drawn { display: flex; align-items: center; gap: .9rem; height: 1.8rem; font-size: .95rem; }
+#drawn button { line-height: 1.5rem; color: #b9c4bd; border-bottom: 2px solid transparent; white-space: nowrap; }
+#drawn button:hover { color: #fff; }
+#drawn [aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
+#looks { display: flex; gap: .7rem; }
+#drawn #zoom { margin-left: auto; }
+#flat, #deep { --above: 3.8rem; }
+#deep figcaption { height: 3.8rem; }
+#deep figcaption span { display: block; }
+.fly #flat, .fly #deep { --above: 2rem; }
+.fly #drawn { display: none; }
+.fly #deep figcaption { height: 2rem; }
+.fly #deep figcaption span { display: inline; }
+
+/* names and units that explain themselves (words.js, ../terms.js) */
+[data-act] { text-decoration: none; cursor: pointer; }
+#probe { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; }
+/* over the names that the line's canvas has drawn: only their dotted underline is seen */
+#names { position: absolute; left: 0; right: 0; bottom: 0; height: 2.9em; pointer-events: none; }
+#names span {
+  position: absolute; top: .1em; line-height: 1.3em; text-align: center;
+  pointer-events: auto; color: transparent;
+}
+#names .time { top: auto; bottom: 0; line-height: 1.2em; text-align: right; }
+.axis { position: absolute; }
+.axis.across {
+  left: calc(66px + (100% - 78px) / 2); bottom: 1px; width: 3.4rem; height: 22px;
+  transform: translateX(-50%); border-bottom: 1.5px dotted var(--edge);
+}
+.axis.up {
+  left: 0; top: calc(var(--above) + 10px + (100% - var(--above) - 54px) / 2); width: 21px; height: 3.4rem;
+  transform: translateY(-50%); border-right: 1.5px dotted var(--edge);
+}
+/* the reading of a graph, unfolded */
+#read { flex: 1 0 100%; }
+#read summary { cursor: pointer; width: max-content; font-weight: 600; line-height: 1.6rem; }
+#read h3 { font-size: 1rem; line-height: 1.4rem; margin-top: .5rem; }
+#read p { line-height: 1.35rem; color: var(--ink-2); max-width: 60rem; }
+#read table { margin-top: .6rem; border-collapse: collapse; line-height: 1.5rem; }
+#read td { padding-right: 1.2rem; }
+#read td:nth-child(2) { text-align: right; font-weight: 600; }
+.fly #kinds { gap: .5rem; justify-content: space-between; }
+@media (max-width: 1500px) { .fly #kinds button span { display: none; } }
 /* the frame of the chosen value lies inside its own card, or the next card covers it */
 .fader .exact:focus,
 .fader .exact:focus-visible {

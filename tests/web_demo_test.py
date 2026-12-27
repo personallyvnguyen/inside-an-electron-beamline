@@ -215,3 +215,42 @@ def test_middles():
         pkunit.pkeq({x["name"]: x["z_m"] for x in e}[n], r["positions"][n])
     # not twice
     pkunit.pkeq(r, export.middles(r))
+
+
+def test_tried():
+    """A bunch written by the page What others use is read back the same, and by h5py as openPMD"""
+    import pathlib
+    import shutil
+    import subprocess
+
+    import h5py
+    from pykern import pkunit
+
+    if not shutil.which("node"):
+        return
+    d = pathlib.Path(__file__).parent.parent / "awa_twin_apps/web_demo/tried/openpmd.js"
+    with pkunit.save_chdir_work() as w:
+        subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                f"""
+import {{ bunchFile, readBunch }} from "file://{d}";
+import {{ writeFileSync }} from "node:fs";
+const a = (s) => Float64Array.from({{ length: 50 }}, (_, i) => s * Math.sin(1 + 7 * i * s));
+const b = {{ x: a(1), y: a(2), xp: a(0.1), yp: a(0.2), t_ps: a(3), k_kev: a(9).map((v) => 44000 + v) }};
+const u = bunchFile(b, {{ charge_pC: 1000, z_m: 11.37285, name: "YAG4" }}), r = readBunch(u.buffer);
+if (r.x.some((v, i) => Math.abs(1000 * v - b.x[i]) > 1e-12) || Math.abs(r.charge - 1e-9) > 1e-20) throw new Error("not the same");
+writeFileSync("b.h5", u);
+""",
+            ],
+            check=True,
+            cwd=str(w),
+        )
+        with h5py.File(str(w.join("b.h5"))) as f:
+            pkunit.pkeq(b"2.0.0", f.attrs["openPMD"])
+            g = f["data/1/electron"]
+            pkunit.pkeq(50, int(g.attrs["numParticles"]))
+            pkunit.pkeq((50,), g["momentum/z"].shape)
+            pkunit.pkeq(11.37285, float(g["position/z"].attrs["value"]))

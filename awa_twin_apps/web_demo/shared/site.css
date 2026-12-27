@@ -101,3 +101,27 @@ html { scroll-padding-top: 58px; }
 /* who took a photograph */
 .by { display: block; font-size: 15px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
 .dated { color: var(--ink-2); margin: -4px 0 16px; }
+/* a view that was moved (recenter.js), and a graph one can take hold of (pan.js) */
+.recenter { position: absolute; z-index: 2; right: 20px; top: calc(var(--above, 0px) + 16px); padding: 5px 10px; background: #f0f4f0; color: #0b100e; font-weight: 600; white-space: nowrap; }
+.pan { cursor: grab; touch-action: pan-y; }
+.pan:active { cursor: grabbing; }
+.pan:focus { touch-action: none; }
+.electron { position: absolute; width: 0; height: 0; pointer-events: none; white-space: nowrap; }
+.electron b { position: absolute; left: 12px; bottom: 6px; padding: 1px 7px; background: #f0f4f0; color: #0b100e; font-weight: 400; }
+.electron.before b { left: auto; right: 12px; }
+.electron::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; }
+/* the bar begins and ends at the same place on every page, whatever the margins of the page are */
+@media (min-width: 861px) {
+  body > .head { padding-left: 28px; padding-right: 28px; }
+}
+
+/* every page and its bar use the whole window, however wide; only lines of text stop where they can still be read */
+html body { max-width: none; }
+html body > main,
+html body main > section,
+html body > section,
+html body main .lesson,
+html body main #read-a-beam,
+html body main #learn-more { max-width: none; }
+html body > main p,
+html body > main li { max-width: 80ch; }

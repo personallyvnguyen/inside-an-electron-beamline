@@ -1,0 +1,13 @@
+# home/: the page [/](https://awa-twin-new.funplannrweb.workers.dev/)
+
+The front page: what the machine is for, and things to try. The one page whose address is the site's own.
+
+| File | What it does |
+|---|---|
+| `index.html` | the text, and a few lines that choose the film for this window |
+| `home.js` | the drawings and the things to try, on stored runs (`../shared/stage.js`) |
+| `hero.js` | the first picture in 3D (`../shared/beam3d/`) |
+| `home.css` | the look; its longest lines are tiny pictures shown until the real ones are there |
+| `hall-*.webp, .webm, .mp4` | the first picture as a still and as a film, wide and phone, light and dark, until the 3D scene runs |
+| `part-*.webp` | the parts of the machine |
+| `preview.jpg` | the picture that a shared link shows |
