@@ -18,7 +18,7 @@ const MAY = [
   ["Cavity power", ["Gun_P_actual", "L1_P_actual", "L2_P_actual", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
   ["Cavity phase", ["Gun_phid", "L1_phid", "L2_phid"]],
 ];
-const HELD = "SolBF_current", HELD_A = 550; // it stays there, as at the machine, until one frees it
+const HELD = "SolBF_current", HELD_A = 550; // we assume that it is kept there: it moves only when one frees it
 const SHORT = { laser_sigma_mm: "Spot size", laser_length_ps: "Pulse length", Gun_phid: "Gun", Gun_P_actual: "Gun" };
 const STRONG = 10; // the four-pole magnets' reach here [1/m\u00b2]: the settings found on /results/ need up to 9.3
 const STEPS = 14, STARTS = 8, SOME = 700; // computed steps, starts of a search with magnets only, particles for a trial

@@ -7,6 +7,7 @@ const MC2 = 0.51099895, C = 0.299792458, FROM = 11372.85, DESIGN = 60 / MC2, KIC
 const TWO = [[598.424, 85.852, "DT8"], [831.85, 101.6, "DQ1"], [1076.452, 101.6, "DQ2"], [1460.5, 101.6, "DQ3"], [1696.974, 85.852, "DT9"], [1925.574, 85.852, "DT10"], [2135.251, 168.402, "DQ4"], [2398.649, 168.402, "DQ5"], [2652.649, 168.402, "DQ6"], [2925.699, 168.402, "DQ7"], [4732.274, 85.852, "DT12"], [5295.9, 76.2, "DQ8"], [5645.15, 76.2, "DQ9"], [5792.724, 85.852, "ET2"], [5953.252, 76.2, "DQ10"]];
 const APERTURE = 60;
 export const START_M = FROM / 1000;
+export { DESIGN, TWO as MAGNETS };
 // Whether a knob acts only behind YAG4
 export const behind = (k) => TWO.some(([, , n]) => k.startsWith(`${n}_`));
 

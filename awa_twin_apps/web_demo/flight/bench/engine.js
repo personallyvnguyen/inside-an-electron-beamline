@@ -160,7 +160,9 @@ export class Engine {
   whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = front.level; return finish(b, chargeOf(values)); }
 
   // A front by itself in a worker of its own, for a search or a scan
-  async front({ values, push, gun = "today" }, level, worker, signal) {
+  // `raw`: its numbers as they came, not put right by the setting before
+  async front({ values, push, gun = "today" }, level, worker, signal, raw = false) {
+    if (raw) return fromRun(await this.live.run(values, { ...RUNS[level], worker, signal, machine: gun, spaceChargeAfterYAG4: push }), { values, push, gun, level, count: RUNS[level].particles });
     const known = this.known.get(keyOf({ values, push, gun }));
     return known?.level >= level ? known : this._right(fromRun(await this.live.run(values, { ...RUNS[level], worker, signal, machine: gun, spaceChargeAfterYAG4: push }), { values, push, gun, level, count: RUNS[level].particles }));
   }

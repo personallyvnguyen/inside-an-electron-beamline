@@ -6,8 +6,8 @@ const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const STEERERS = ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"];
 const QUADS = Array.from({ length: 10 }, (_, i) => `DQ${i + 1}`);
 
-// What matters most: the knobs that are turned at the machine, in the order in which one works: the focusing coil behind the gun
-// first, then the steering magnets, then the four-pole magnets. (SolBF is not among them: it stays at 550 A.) After them the
+// What matters most: we assume that an operator turns the focusing coil behind the gun first, then the steering magnets, then the
+// four-pole magnets, and that SolBF stays at 550 A, so that it is not among them. After them the
 // charge and the laser spot, which decide how hard the electrons push each other
 export const FIRST = ["SolM_current", "SolL1_current", "DT1_strength_x", "DT1_strength_y", "DT8_strength_x", "DT8_strength_y", "DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1", "charge_pC", "laser_sigma_mm"];
 
@@ -41,7 +41,7 @@ export const placeIn = (k, v) => { const [lo, hi] = rangeOf(k); return Math.min(
 export const valueAt = (k, part) => { const [lo, hi] = rangeOf(k), q = Setting.step(k) / 5; return byFactors(k) ? Number((lo * (hi / lo) ** part).toPrecision(2)) : Setting.clean(Math.round((lo + part * (hi - lo)) / q) * q); };
 export const stepOf = (k) => { const v = Setting.get(k); return byFactors(k) && v > 3000 ? 10 ** Math.floor(Math.log10(v / 30)) : Setting.step(k); };
 
-// The two charges the machine mostly runs with. So many electrons as 50 nC cannot leave the metal within today's spot of 1.875 mm
+// Two charges to begin with, a small and a large one: we assume that the machine runs with both. So many electrons as 50 nC cannot leave the metal within today's spot of 1.875 mm
 // rms: it comes with one of 9 mm in radius, which Neveu and others (Phys. Rev. Accel. Beams 22, 054602, 2019) used for 40 nC
 export const CHARGES = [["1 nC", { charge_pC: 1000 }], ["50 nC", { charge_pC: 50000, laser_sigma_mm: 4.5 }]];
 export const LARGE_SPOT = 4.5;

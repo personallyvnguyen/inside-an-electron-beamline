@@ -6,6 +6,7 @@ export const READY = true; // the switch "Workbench" opens this page; false: the
 import { SCREENS } from "./beam.js";
 import { Card } from "./card.js";
 import { Find } from "./find.js";
+import { QuadScan } from "./quad.js";
 import { Scan } from "./scan.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
@@ -37,10 +38,10 @@ const FRAME = `
     <div class="six"></div>
     <div class="lower"><div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
-      <div class="tray scan" hidden></div><div class="tray search" hidden></div></div>
+      <div class="tray scan" hidden></div><div class="tray search" hidden></div><div class="tray quad" hidden></div></div>
     <div class="large" hidden></div>
   </section>
-  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="open-scan" aria-pressed="false">Scan</button><button type="button" class="open-search" aria-pressed="false">Find it for me</button><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
+  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="open-scan" aria-pressed="false">Scan</button><button type="button" class="open-quad" aria-pressed="false">Four-pole scan</button><button type="button" class="open-search" aria-pressed="false">Find it for me</button><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
   <div class="tabs sides" role="group" aria-label="Settings or results"><button type="button" data-side="settings" aria-pressed="true">Settings</button><button type="button" data-side="results" aria-pressed="false">Results</button></div>`;
 
 export function mount(box, shared) {
@@ -111,9 +112,11 @@ export function mount(box, shared) {
     place: (v, name) => { page.own = true; many(only(v), name, false, false, gun(), true); page.own = false; },
     // the best one with all particles, and beside it with the electrons' push behind YAG4, which the search leaves out
     end: (v, name, push) => { page.own = true; many(only(v), `${name}, found`, false); page.own = false; if (push && !list.find(only(v), true, gun())) { owe(list.add({ values: only(v), push: true, gun: gun(), name: `${name}, with push after YAG4`, what: "The same setting" })); list.show(); } } });
-  function tray(name) { for (const [n, one] of [["scan", scan], ["search", find]]) { const box = $(`.tray.${n}`), open = n === name && box.hidden; box.hidden = !open; $(`.open-${n}`).setAttribute("aria-pressed", String(open)); if (open) { one.show(); one.draw(); side("results"); } } }
+  const quad = new QuadScan($(".tray.quad"), { engine, now, wrong, beam: () => page.beam, told: part(".open-quad", "Four-pole scan") });
+  function tray(name) { for (const [n, one] of [["scan", scan], ["search", find], ["quad", quad]]) { const box = $(`.tray.${n}`), open = n === name && box.hidden; box.hidden = !open; $(`.open-${n}`).setAttribute("aria-pressed", String(open)); if (open) { one.show(); one.draw(); side("results"); } } }
   $(".open-scan").addEventListener("click", () => tray("scan"));
   $(".open-search").addEventListener("click", () => tray("search"));
+  $(".open-quad").addEventListener("click", () => tray("quad"));
 
   // Several at once, in place of the present setting or, with `more`, added to it
   function many(set, what, push = page.push, more = false, by = gun(), hold = false) {
@@ -297,8 +300,8 @@ export function mount(box, shared) {
     if (large.open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); large.next(e.key === "ArrowLeft" ? -1 : 1); }
   };
   document.addEventListener("keydown", keys, true);
-  document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); });
-  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); scan.draw(); find.draw(); }).observe(wb);
+  document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); quad.draw(); });
+  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); scan.draw(); find.draw(); quad.draw(); }).observe(wb);
 
   // --- the beginning: today's beam is there at once, stored
   const begin = (async () => {

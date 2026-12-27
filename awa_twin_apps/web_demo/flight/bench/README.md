@@ -12,4 +12,5 @@ Settings at the left, everything that comes out at the right, every run a line b
 | `card.js`, `told.js`, `signs.js` | explanations beside the pointer: at most nine words, the rest behind "More" |
 | `scan.js` | one setting in 11 steps, or two as a map |
 | `find.js`, `goals.js`, `cma.js` | "Find it for me": goals, in sections from screen to screen; SolBF is held at 550 A until it is freed |
+| `quad.js`, `measure.js` | "Four-pole scan": size squared against strength, the fit, and the truth beside it |
 | `menus.js` | settings to begin with, the gun, files and links |

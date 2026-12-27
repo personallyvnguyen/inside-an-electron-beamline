@@ -20,7 +20,7 @@ export function keyOf({ values, push, gun = "today" }) {
 
 const about = (v) => { let s = 0; for (const a of v) s += a; const m = s / (v.length || 1); return v.map((a) => a - m); };
 
-// What ../../live/live.js gives
+// What ../../live/live.js gives; `tracked`: its own numbers to the end of the line, whatever is worked out behind YAG4 later
 export function fromRun(r, { values, push, gun = "today", level, count }) {
   const screens = {}, stats = {};
   for (const s of SCREENS) {
@@ -32,7 +32,7 @@ export function fromRun(r, { values, push, gun = "today", level, count }) {
   for (const k of LINE) line[k] = r.z1[k];
   whole.z = Float32Array.from([...r.z1.z, ...r.z2.z]);
   for (const k of LINE) whole[k] = Float32Array.from([...r.z1[k], ...r.z2[k]]);
-  const front = { values, push, gun, level, count, seconds: r.seconds, screens: Object.fromEntries(FRONT.map((s) => [s, screens[s]])), stats: Object.fromEntries(FRONT.map((s) => [s, stats[s]])), line };
+  const front = { values, push, gun, level, count, seconds: r.seconds, screens: Object.fromEntries(FRONT.map((s) => [s, screens[s]])), stats: Object.fromEntries(FRONT.map((s) => [s, stats[s]])), line, tracked: { stats, line: whole } };
   if (push) front.whole = { level, count, seconds: r.seconds, screens, stats, line: whole };
   return front;
 }
