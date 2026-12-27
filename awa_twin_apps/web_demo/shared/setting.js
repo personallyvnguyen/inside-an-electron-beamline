@@ -197,7 +197,10 @@ function share(button) {
       await navigator.clipboard.writeText(u.href);
     } catch (e) {
       if (e.name === "AbortError") return;
-      told = "Copy it from the address bar";
+      // the older way, where a browser refuses the new one
+      const t = make("textarea", { value: u.href, readOnly: true }); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select();
+      let done = false; try { done = document.execCommand("copy"); } catch { /* neither way */ }
+      t.remove(); button.focus(); if (!done) told = "Copy it from the address bar";
     }
     button.textContent = told; clearTimeout(share.late); share.late = setTimeout(() => { button.textContent = name; }, 2200);
   });
