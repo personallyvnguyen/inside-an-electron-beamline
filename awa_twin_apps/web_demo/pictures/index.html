@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>From pictures to a digital twin</title>
+<meta name="description" content="How photographs of an electron beam became a simulation of the machine that made it: photograph, clean, build, adjust, and what stays open. With things to try.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="pictures.css">
+</head>
+<body>
+{{header}}
+<main id="pictures">
+<section class="answer" id="answer" data-number="0.74 mm">
+<h1>How did pictures become a digital twin?</h1>
+<p class="say">Photograph the beam, then adjust the simulation until both agree.</p>
+<figure class="look">
+<ol id="five">
+<li><a href="#take"><canvas aria-hidden="true"></canvas><span>1 Photograph the beam</span></a></li>
+<li><a href="#clean"><canvas aria-hidden="true"></canvas><span>2 Clean the pictures</span></a></li>
+<li><a href="#build"><canvas aria-hidden="true"></canvas><span>3 Build the machine from its drawings</span></a></li>
+<li><a href="#adjust"><canvas aria-hidden="true"></canvas><span>4 Adjust what nobody knows</span></a></li>
+<li><a href="#open"><canvas aria-hidden="true"></canvas><span>5 See what still differs</span></a></li>
+</ol>
+</figure>
+<p class="sure open"><b>It works for the place, not yet for the width.</b> The beam's place agrees to 0.74 mm. Its narrowest spots are still three times too narrow. <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/calibration/report.html#L44">The project's report</a></p>
+<p><button type="button" id="still">Stop the moving pictures</button></p>
+</section>
+<p class="whose">RadiaSoft built this twin for the Argonne Wakefield Accelerator. The laboratory's measurements are not public, so the beams below are simulated by us and the camera's faults are made up. One picture is real, and it says so.</p>
+
+<section id="take">
+<h2>1. One magnet is turned, and every step is photographed</h2>
+<p>Nobody can see electrons. A thin crystal is lowered into the pipe, the beam hits it, and the crystal glows. A camera photographs the glow through two mirrors. Turn the magnet and take a few pictures yourself.</p>
+<div class="bench wide-bench">
+<canvas id="hall" role="img" aria-label="The beam runs through the main magnet onto a tilted crystal. Its glow goes over two mirrors to a camera."></canvas>
+<figure><canvas id="glow" role="img" aria-label="The glowing spot on the crystal"></canvas><figcaption id="glow-say"></figcaption></figure>
+</div>
+<div class="keys"><label class="turn"><span>Main magnet <output id="amps-say"></output></span><input type="range" id="amps" min="300" max="500" step="5" value="380"></label><button type="button" id="shoot" class="main">Take a picture</button><button type="button" id="series">Take the whole series</button></div>
+<ol id="log" aria-label="The logbook: each picture with its setting"></ol>
+<p id="log-say" class="small" role="status">The logbook is empty.</p>
+<details><summary>How the project does it</summary>
+<p>The screens are YAG crystals 50 mm across; one is mounted behind its holder and shows 44.5 mm (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L206-L210">beam_image.py, line 206</a>). A run file holds the pictures of each step and beside them every value that was read: magnet currents, steering magnets, klystrons and charge (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/scans.py#L233">scans.py, line 233</a>). What a file does not say, such as a turned camera or a swapped cable, is written down with its evidence in one file (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L1">hints.yaml, line 1</a>).</p></details>
+</section>
+
+<section id="clean">
+<h2>2. The pictures are cleaned before anybody measures</h2>
+<p>A raw picture shows more than the beam: the crystal's own light, streaks of stray electrons, broken pixels, and every second line dark. <b>Where is the middle of the beam? Click on it.</b></p>
+<div class="bench">
+<canvas id="frame" tabindex="0" role="img" aria-label="A noisy camera picture. Click where the beam is, or move the cross with the arrow keys and press Enter."></canvas>
+<div><ol id="phases">
+<li><button type="button"><b>As the camera gave it</b> The beam's light falls into every other line only.</button></li>
+<li><button type="button"><b>Fill the dark lines</b> Each becomes the mean of its two neighbours.</button></li>
+<li><button type="button"><b>Take away the empty picture</b> A second picture, taken without the beam, holds everything that is not beam.</button></li>
+<li><button type="button"><b>Smooth it, cut off the rim</b> Only the crystal counts.</button></li>
+<li><button type="button"><b>Find the middle and the width</b> The brighter part decides.</button></li>
+</ol>
+<p id="found" role="status">Your turn: click on the picture.</p>
+<div class="keys"><button type="button" id="show-me">I cannot see it, show me</button><button type="button" id="another">Another picture</button></div></div>
+</div>
+<div class="real"><img src="real.webp" width="371" height="382" loading="lazy" alt="A round blue field with vertical dark lines and a bright yellow spot left of the middle"><p><b>This one is real.</b> The beam on the first screen, 19 November 2026, as the project's own program shows it. One pixel is 0.116 mm. Every second line is dark, and the middle of the spot is brighter than the camera can count, so its true height is lost: the program calls it "saturated" and does not trust its width much.<span class="by">RadiaSoft, awa-twin-apps, <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/apps/image_raw_interlaced.png">picture in its report</a>, Apache License 2.0; cut out by us</span></p></div>
+
+<h3 id="late">Some pictures came too late</h3>
+<p>On the first day the camera was often read before the magnet had moved. Such a picture shows the beam of the setting before. Normally a steering magnet moves the spot along a straight line. <b>Press the three dots that do not fit.</b></p>
+<svg id="late-chart" viewBox="0 0 760 300" role="group" aria-label="Place of the spot against the steering magnet's current, ten pictures"></svg>
+<p id="late-say" role="status">0 of 3 found.</p>
+<details><summary>How the project does it</summary>
+<p>Dark lines: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L428-L443">beam_image.py, line 428</a>. The empty picture, used only if it does not itself hold the beam: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L829-L856">beam_image.py, line 829</a>. If it does, the program takes each pixel's middle value over the pictures in which the beam was elsewhere: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L774">beam_image.py, line 774</a>. The spot: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L1290">beam_image.py, line 1290</a>; the part above 60 percent of the peak gives the width of the core, the part above 20 percent the middle (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L38-L40">beam_image.py, line 38</a>). A bell curve is then fitted for the size (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L961">beam_image.py, line 961</a>). Our copy above follows these steps in your browser and takes the rms of what is brighter than a tenth of the peak.</p>
+<p>Late pictures are found from their places (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/utils/check_data.py#L84">check_data.py, line 84</a>) and put back to the setting they were taken at (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/utils/fix_data.py#L42">fix_data.py, line 42</a>): 62 were moved, and 18 were left out because nobody could tell (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/calibration/report.html#L92">report, line 92</a>).</p>
+<p>Millimetres per pixel come from the crystal's known width. One camera carried another one's number, which put its spots 19 percent too far out (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L397-L409">hints.yaml, line 397</a>).</p></details>
+</section>
+
+<section id="build">
+<h2>3. The simulation starts from the machine's drawings</h2>
+<p>No picture is used yet. The computer gets the place of every part and a table of every field, sends a bunch through and follows it step by step. Take one thing out and see why it is there.</p>
+<div class="keys" id="without" role="group" aria-label="What is in the simulation"><button type="button" data-part="all" aria-pressed="true">Everything in place</button><button type="button" data-part="magnet" aria-pressed="false">Without the main magnet</button><button type="button" data-part="linacs" aria-pressed="false">Without the six accelerating cavities</button><button type="button" data-part="push" aria-pressed="false">Without the electrons' own push</button></div>
+<canvas id="line" role="img" aria-label="The fields along the machine, and below them the width of the beam from the gun to the last screen"></canvas>
+<p id="line-say" class="readout"></p>
+<details><summary>How the project does it</summary>
+<p>Places: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/zone1_positions.json#L1">zone1_positions.json, line 1</a>, from the laboratory's own list, corrected on 16 December 2026: one magnet moved by 24 cm. Fields: tables along the axis for the gun and the solenoids, a table in a plane for the cavities (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/README.md#L1">README.md, line 1</a>). RF-Track, CERN's program, moves the electrons (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py#L282">twin.py, line 282</a>). Logged amperes become the simulation's settings in <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L235">pv_map.py, line 235</a>. The curves here were computed by Pocketbeam, our own small tracker, at 2,000 pC.</p></details>
+</section>
+
+<section id="adjust">
+<h2>4. What nobody knows is turned until both agree</h2>
+<p>The charge meter may be wrong. A magnet may be stronger for each ampere than its table says. <b>Turn both until the green line goes through the white points.</b></p>
+<div class="bench fit-bench">
+<canvas id="fit" role="img" aria-label="Width of the spot against the magnet's current, measured and simulated, and the spots themselves below"></canvas>
+<div>
+<label class="turn"><span>Real charge <output id="charge-say"></output></span><input type="range" id="charge" min="0.6" max="2.4" step="0.01" value="1"></label>
+<label class="turn"><span>Strength of the magnet <output id="strong-say"></output></span><input type="range" id="strong" min="0.94" max="1.06" step="0.001" value="1"></label>
+<p id="fit-say" role="status"></p>
+<div class="keys"><button type="button" id="solve" class="main">Let the computer turn them</button><button type="button" id="over">Start again</button></div>
+<figure><canvas id="map" role="img" aria-label="How far off each pair of values is: brighter is better. Press a place to try it."></canvas><figcaption>Every pair of values at once. Brighter means a better fit. Press a place to try it.</figcaption></figure>
+</div>
+</div>
+<div class="keys" role="group" aria-label="Which pictures are used"><button type="button" id="all-shots" aria-pressed="true">Use all eight pictures</button><button type="button" id="one-shot" aria-pressed="false">Use only one picture</button><span id="shots-say"></span></div>
+<details><summary>How the project does it</summary>
+<p>Two fits. The first uses the <b>places</b> of 432 trusted pictures: how strongly each steering magnet kicks, how each screen is shifted, where the laser hit the cathode (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fitting/calibrate.py#L90">calibrate.py, line 90</a>). It takes a few minutes, because the middle of a bunch can be followed without the electrons' push.</p>
+<p>The second uses the <b>widths</b>: charge, laser spot, pulse, gun and magnet strength (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fitting/sizes.py#L173">sizes.py, line 173</a>). It changes the values by the Nelder-Mead method, as the button does, and keeps each near its expected value (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fitting/sizes.py#L127">sizes.py, line 127</a>). Each try costs about 10 seconds a screen with a shortcut and 20 to 70 without (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fitting/README.md#L40-L41">README.md, line 40</a>).</p>
+<p>Its results so far: 1.8 times the charge that the meter showed on 3 December (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L242-L255">hints.yaml, line 242</a>), 1.018 times the gun magnets' field per ampere (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L316">hints.yaml, line 316</a>), 2.7 times that of the later solenoids (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L326">hints.yaml, line 326</a>).</p>
+<p>The game: the white points are made up, by our own tracker with two hidden values and 4 percent of error added. The simulated line is read between 152 stored runs.</p></details>
+</section>
+
+<section id="open">
+<h2>5. What the twin still gets wrong</h2>
+<p>The project says so itself. The beam arrives where it should, but it is too thin where it should be thinnest.</p>
+<div class="gaps">
+<figure><h3>The narrowest spot on the third screen, drawn to scale</h3><canvas id="waist" role="img" aria-label="Two glowing spots: 1.2 millimetres in the camera, 0.4 in the twin"></canvas><figcaption>rms width 1.1 to 1.3 mm in the camera, 0.4 mm in the twin (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/calibration/report.html#L189">report</a>)</figcaption></figure>
+<figure><h3>How far the twin misses the beam's middle, on each screen</h3><ul class="miss" id="miss"></ul><figcaption>rms over 432 pictures of 3 December 2026 (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/calibration/report.html#L44">report</a>). A screen is 50 mm across.</figcaption></figure>
+</div>
+<h3>Questions that only the laboratory can answer</h3>
+<table><thead><tr><th scope="col">Not known</th><th scope="col">What the twin does today</th><th scope="col">What it could spoil</th></tr></thead><tbody>
+<tr><th scope="row">The true charge</th><td data-of="Today">Takes 1.8 times the meter's value for one day, and the meter's value for the other (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L242">hints.yaml, line 242</a>)</td><td data-of="Could spoil">Every width. A smaller laser spot or a shorter pulse fits as well without the factor</td></tr>
+<tr><th scope="row">The later solenoids' field per ampere</th><td data-of="Today">Takes 2.7 times the table's (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L326">hints.yaml, line 326</a>)</td><td data-of="Could spoil">Where the beam is narrowest</td></tr>
+<tr><th scope="row">Field and phase of gun and cavities</th><td data-of="Today">Ideal values; the readings only say on or off (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L35-L75">pv_map.py, line 35</a>)</td><td data-of="Could spoil">Energy and width</td></tr>
+<tr><th scope="row">Which way magnets are wired</th><td data-of="Today">Signs and planes found from the pictures, not confirmed (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L128">hints.yaml, line 128</a> <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L157">and line 157</a>)</td><td data-of="Could spoil">Steering a real beam with the twin</td></tr>
+<tr><th scope="row">The quadrupoles' gradient</th><td data-of="Today">A provisional number (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L191-L196">pv_map.py, line 191</a>)</td><td data-of="Could spoil">Focusing after the fourth screen</td></tr>
+</tbody></table>
+</section>
+</main>
+{{footer}}
+<noscript><p>The moving pictures need JavaScript, which is switched off in this browser.</p></noscript>
+<script type="module" src="pictures.js"></script>
+</body>
+</html>
