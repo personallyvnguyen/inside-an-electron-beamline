@@ -8,6 +8,7 @@ pub mod envelope;
 pub mod find;
 pub mod knobs;
 pub mod line;
+pub mod many;
 pub mod sheet;
 pub mod space;
 pub mod track;

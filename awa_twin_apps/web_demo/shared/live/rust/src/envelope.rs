@@ -269,6 +269,7 @@ fn read<T: Num, const N: usize>(v: &[[f64; N]], per: f64, z: T) -> [T; N] {
 }
 
 /// The bunch: one number a slice, the rays `LANES` a slice
+#[derive(Clone)]
 struct Slices<T, const S: usize> {
     /// charge [pC]
     q: [T; S],
@@ -330,6 +331,7 @@ fn face<T: Num>(h: T, s: T) -> (T, T) {
 
 /// How near each slice has come to the pipe: the least of its way to it over its rms size, and how far out its middle was
 /// then, over that and the size
+#[derive(Clone)]
 struct Near<T, const S: usize>([[T; 2]; S]);
 
 impl<T: Num, const S: usize> Near<T, S> {
@@ -478,8 +480,35 @@ fn leaves<T: Num>(length: T, rise: T, y: f64) -> T {
     (length * 0.5 - l / a) * (sign * C_MM_PS)
 }
 
+/// The bunch at the fourth screen: each slice's own second moments {x x, x x', x' x'} and middles {x, x'}, x and y, its charge
+/// and what turns a K1 into its focusing, and the way before
+#[derive(Clone)]
+pub struct Front<T: Num, const S: usize> {
+    b: Slices<T, S>,
+    pub moments: [[[T; 3]; 2]; S],
+    pub mids: [[[T; 2]; 2]; S],
+    /// one over each slice's momentum
+    pub slope: [T; S],
+    near: Near<T, S>,
+    lost: [T; S],
+    pub at: [Beam<T>; 6],
+    pub widest: [T; 2],
+    pub way: Vec<[f64; 6]>,
+}
+
+impl<T: Num, const S: usize> Front<T, S> {
+    pub fn charge(&self) -> &[T; S] {
+        &self.b.q
+    }
+}
+
 /// One run at the settings `k` (`knobs`)
 pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
+    behind(k, o, front::<T, S>(k, o))
+}
+
+/// From the cathode to the fourth screen: nine tenths of a run's time. Behind it only the magnets there matter
+pub fn front<T: Num, const S: usize>(k: &[T], o: Options) -> Front<T, S> {
     let (m, plan, crest) = (machine(), plan(), crests());
     let (zero, one) = (T::of(0.0), T::of(1.0));
     let mut way = vec![];
@@ -826,7 +855,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
         }
     }
     // 3. behind it: thick four-pole magnets, each slice's moments with its own energy
-    let mut slope: [T; S] = std::array::from_fn(|j| b.u[j].inv());
+    let slope: [T; S] = std::array::from_fn(|j| b.u[j].inv());
     for j in 0..S {
         for a in 0..2 {
             let v = &mut moments[j][a];
@@ -835,6 +864,15 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             mids[j][a][1] = mids[j][a][1] * slope[j];
         }
     }
+    Front { b, moments, mids, slope, near, lost, at, widest, way }
+}
+
+/// From the fourth screen to the last, with the magnets of `k` there
+pub fn behind<T: Num, const S: usize>(k: &[T], o: Options, f: Front<T, S>) -> Answer<T> {
+    let m = machine();
+    let (zero, one) = (T::of(0.0), T::of(1.0));
+    let steer = |i: usize, l: f64| line_kick(k, i, l);
+    let Front { mut b, mut moments, mut mids, slope, mut near, mut lost, mut at, mut widest, mut way } = f;
     let end = m.screens[5].1 - m.zone2();
     let five = m.screens[4].1 - m.zone2();
     let pushed = o.push && o.after_yag4;
@@ -955,7 +993,6 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             }
         }
     }
-    let _ = &mut slope;
     Answer { at, widest, way }
 }
 
