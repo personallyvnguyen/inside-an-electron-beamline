@@ -26,7 +26,7 @@ async function enter() {
   } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
 function leave() { Hero.it?.go(false); Hero.it?.scene.stop(); Hero.it = null; $("film").classList.remove("live"); label(); }
-function label() { $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? "Pause" : "Play"; }
+function label() { $("film").classList.toggle("stands", !moving); $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? "Pause" : "Play"; }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
 // turns the swarm at sqrt(k), as a solenoid does

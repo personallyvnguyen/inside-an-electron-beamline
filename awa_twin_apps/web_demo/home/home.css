@@ -31,6 +31,7 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
 .pipe i { position: absolute; inset: 9px 6px; overflow: hidden; background: linear-gradient(#000, #0b0f0d 30%, #141a17 72%, #2a312e); box-shadow: inset 0 5px 9px #000; }
 .pipe i::before { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 66px; margin-top: -33px; background: radial-gradient(closest-side, #f4ffe6, #a2ec68 14%, rgba(110, 215, 60, .55) 34%, rgba(80, 190, 40, .16) 66%, transparent) 50% 50% / 96px 40px no-repeat, linear-gradient(90deg, transparent, rgba(120, 220, 80, .3) 48%, transparent 50%) 50% 50% / 100% 3px no-repeat; animation: bunch 2.6s linear infinite; }
 .pipe i::after { content: ""; position: absolute; inset: 0; background: radial-gradient(farthest-side, rgba(162, 236, 104, .85), rgba(110, 215, 60, .4) 60%, rgba(60, 150, 30, .25)); opacity: 0; transition: opacity .15s; }
+.stands .pipe i::before { animation-play-state: paused; }
 @keyframes bunch { from { transform: translateX(-78%); } to { transform: translateX(78%); } }
 #film .say .pipe:hover { filter: brightness(1.1); } .pipe:hover i::after { opacity: .35; }
 #film .say .pipe:active { transform: translateY(3px); box-shadow: 0 2px 4px -2px rgba(0, 0, 0, .7); } .pipe:active i::after { opacity: .9; transition: none; }
