@@ -53,7 +53,7 @@ async function begin() {
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5, progress: far }), Runs.beam(mine || Runs.find({}))]);
   s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
   lengths = measures(s, stage, { again: () => called?.redraw() });
-  called = await names(s, stage, { root: "../", taken: () => lengths.taken, free: () => [$("more"), $("ways"), $("whose")], fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); $("recenter").hidden = false; s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
+  called = await names(s, stage, { root: "../", taken: () => lengths.taken, free: () => [$("more"), $("ways"), $("whose"), $("recenter")], fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); $("recenter").hidden = false; s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
   called.show(q.get("names") !== "0"); press($("names"), called.on);
   if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   if (z !== null) { PLACES.brought = { x: z, y: 0, z: 0, az: 44, el: 13, d: 1.7, fov: 44 }; $("place").add(new Option(`at the place you came from, ${z.toFixed(2)} m`, "brought"), 0); }
