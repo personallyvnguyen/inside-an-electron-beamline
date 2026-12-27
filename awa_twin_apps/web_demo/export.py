@@ -118,7 +118,6 @@ MOVED = {
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
-    "parts",
     "how-it-computes",
     "from-pictures-to-twin",
     "argonne",

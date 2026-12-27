@@ -28,8 +28,8 @@ const MISSIONS = [
     goals: [{ say: "Make the spot narrower than half a millimetre.", want: [["wide", 0, 0.5]] },
       { say: "Now lay the line down: flat instead of narrow.", want: [["high", 0, 0.5]] }] },
   { id: "trade", part: "Gun", lesson: "charge", set: { SolM_current: 490, charge_pC: 100 }, turn: ["charge_pC"], then: ["charge_pC", "SolM_current"], screen: "YAG7", mm: 18,
-    goals: [{ say: "The lens is stuck far too strong. Get the spot under 2 mm with the number of electrons alone.", want: [["size", 0, 2]] },
-      { say: "The lens is free again. At least 12 billion electrons, and under 1 mm.", want: [["size", 0, 1], ["pC", 12, 99]] }] },
+    goals: [{ say: "The focusing coil is stuck far too strong. Get the spot under 2 mm with the number of electrons alone.", want: [["size", 0, 2]] },
+      { say: "The coil is free again. At least 12 billion electrons, and under 1 mm.", want: [["size", 0, 1], ["pC", 12, 99]] }] },
   { id: "shift", part: "DT8", lesson: "numbers", set: { SolM_current: 320, DT8_strength_x: 0.15, DQ4_K1: -0.5 }, turn: ["SolM_current", "DT8_strength_x", "DQ4_K1"], screen: "YAG7", mm: 17,
     goals: [{ say: "The beam is off, too large and lopsided. Repair all three.", want: [["x", -0.1, 0.1], ["wide", 0, 1], ["high", 0, 1]] }] },
 ];
