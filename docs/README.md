@@ -1,9 +1,10 @@
 # Index: every document, data set and program
 
-As of 27 December 2026. Everything here is **simulated, not measured**, and unofficial. "Not published yet" means that the work
-exists and is still being checked; its results are left out here on purpose.
+As of 27 December 2026. Everything here is **simulated, not measured**, and unofficial. "Being checked" means that the work
+exists and its result is not settled.
 
 New here? Read [the overview](../.github/README.md) first. Want to go on with the work? Read [CONTINUE.md](CONTINUE.md).
+**All data, 3D models, programs and research notes: [research/](../research/README.md).**
 
 ## Documents
 
@@ -15,11 +16,14 @@ New here? Read [the overview](../.github/README.md) first. Want to go on with th
 | [The tracker: USE.md](../awa_twin_apps/web_demo/shared/live/USE.md) | How to run our small tracker from a web page, and what it leaves out | published |
 | [The tracker: REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md) | Faults that reviews found in the tracker, repaired and still open | published |
 | [The website: README](../awa_twin_apps/web_demo/README.md) | How the pages are made and which runs they show | published |
-| Which settings matter most, all 62 at once | How much each knob moves the beam at each screen | not published yet, being computed |
-| The quick copy of the simulation (a small trained model) | Its architecture, training, errors and limits | not published yet, not begun |
-| Best settings for each charge and goal | What to set for a small or a clean beam | not published yet, being confirmed with RF-Track |
-| Gun phase, sensitivities, pairs of settings that look alike | What a measurement could decide | not published yet |
-| Verification of the tracker, converged | Whether emittance and Twiss parameters are within 1 percent | not published yet, the reference runs are being made |
+| [Findings](../research/notes/findings.md) | What we found, how sure it is, and the command that makes each figure again | published |
+| [Tried and dropped](../research/notes/tried-and-dropped.md), [open questions](../research/notes/open-questions.md), [how it was made](../research/notes/how-it-was-made.md) | What not to repeat, what to do next | published |
+| [Best settings](results.md) | What to set for a small beam, for five charges | confirmed in RF-Track, simulated only |
+| [The report](report/README.md) | Method, checks and results as a paper | draft |
+| [What would make the machine better](better-machine.md) | Materials and engineering, with sources | some runs are being repeated |
+| [The recipe for a reference run](../research/notes/reference-recipe.md) | Which numerics an RF-Track run needs | published, one point being checked |
+| [The beamline in 3D](../research/3d/README.md) | The models, how to open and build them, what is guessed | published |
+| Verification of the tracker, converged | Whether emittance and Twiss parameters are within 1 percent | being checked |
 
 Written by RadiaSoft, and the base of all this:
 [README](../README.md), [the lattice and its sources](../lattices/README.md), [the fits](../awa_twin_apps/fits/README.md),
@@ -36,18 +40,22 @@ Written by RadiaSoft, and the base of all this:
 | [`web_demo/shared/live/python/fast_twin.py`](../awa_twin_apps/web_demo/shared/live/python/fast_twin.py) | The same tracker from Python, one setting or thousands | numpy, the Rust build |
 | `awa-web-demo-runs` ([runs.py](../awa_twin_apps/web_demo/runs.py)) | The stored RF-Track runs of the website | RF-Track |
 | `awa-web-demo-export` ([export.py](../awa_twin_apps/web_demo/export.py)) | Writes the website as plain files | the stored runs |
+| [Search, sampling, emulator, RF-Track runs](../research/programs/README.md) | What made the data | numpy; Rust or RF-Track |
+| [`make.py`](../research/scripts/make.py) | One command for each figure and table of the findings | numpy, matplotlib |
 | [Tests](../tests) | `web_demo_test.py`, `web_demo_live_test.py` for our part, the rest for the twin | pykern |
 
 ## Data
 
 | Data | What it holds | Where |
 |---|---|---|
-| Stored runs of the website | 875 settings of 4 knobs, RF-Track, 2,000 macroparticles, seed 5489 | not in git; `awa-web-demo-runs` makes them again, about 15 minutes on 20 threads |
+| Stored runs of the website | 875 settings of 4 knobs, RF-Track, 2,000 macroparticles, seed 5489; the same grid with 10,000 | [numbers](../research/data/README.md), [particles](../research/data/RELEASE-FILES.md); `awa-web-demo-runs` makes them again, about 15 minutes on 20 threads |
 | Knobs with units, meaning and the page's ranges | 63 entries | [knobs.json](../awa_twin_apps/web_demo/shared/live/python/knobs.json) |
 | Published values with their sources | tables | [research.md](research.md) |
 | The machine state everything starts from | solenoid currents of 19 November 2026 | [state_2026-11-19.yaml](../lattices/state_2026-11-19.yaml) |
-| Runs over all knobs, for the ranking and the quick copy | settings and beam numbers of each run | not published yet |
-| AWA's measurements | camera pictures and logged settings | **we do not have them**; ask the laboratory |
+| About 48,000 runs of the search, the ranking and the emulator | settings and beam numbers of each run | [research/data](../research/data/README.md) |
+| 860 RF-Track runs: laser, gun and solenoids; numerics; knob by knob | the same | [research/data](../research/data/README.md) |
+| The trained emulator | a first version with its test | [research/data](../research/data/README.md#the-emulator) |
+| AWA's measurements | camera pictures and logged settings | **we do not have them**; ask the laboratory. Two older sets are public: [`fetch_measurements.py`](../research/scripts/fetch_measurements.py) |
 
 ## Words used the same way everywhere
 

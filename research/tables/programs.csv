@@ -1,0 +1,13 @@
+quantity,screen,settings,median_difference_percent,95_of_100_below,worst
+size,YAG1,125,2.156,2.281,2.853
+size,YAG2,125,2.287,2.528,3.172
+size,YAG3,125,2.3,2.629,3.293
+size,YAG4,125,2.284,2.568,3.319
+size,YAG5,125,2.219,2.721,3.349
+size,YAG7,125,2.202,2.438,3.354
+emittance,YAG1,125,2.335,2.672,6.27
+emittance,YAG2,125,0.7212,1.621,4.877
+emittance,YAG3,125,0.3782,2.733,5.095
+emittance,YAG4,125,0.8986,3.092,5.659
+emittance,YAG5,125,0.9002,3.098,5.66
+emittance,YAG7,125,0.9015,3.1,5.661

@@ -84,6 +84,16 @@ def bake(objs,kind,view):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active=objs[0]; b.view_from=view; k=sc.cycles.samples
     if kind=='NORMAL': sc.cycles.samples=1; b.normal_space='OBJECT'
     bpy.ops.object.bake(type=kind); sc.cycles.samples=k; x=np.empty(SZ*SZ*4,'f4'); img.pixels.foreach_get(x); return x.reshape(SZ,SZ,4)[...,:3].copy()
+G=f'out/{tag}-guides'
+if a.get('guides','1')=='1':   # colour and direction of every place, for the denoiser
+    for p in todo:
+        f=f'out/{tag}{p}-guide.npy'
+        if os.path.exists(f): continue
+        k0=sc.cycles.samples; sc.cycles.samples=8; b.use_pass_direct=b.use_pass_indirect=False; b.use_pass_color=True; tot=np.zeros((SZ,SZ,6),'f4')
+        for l in (0,1):
+            lids(bool(l)); o=[ob[p,l,0],ob[p,l,1]]; tot[...,:3]+=np.nan_to_num(bake(o,'DIFFUSE','ABOVE_SURFACE')+bake(o,'GLOSSY','ABOVE_SURFACE')); tot[...,3:]+=bake(o,'NORMAL','ABOVE_SURFACE')
+        sc.cycles.samples=k0; b.use_pass_direct=b.use_pass_indirect=True; np.save(f,tot.astype('f2'))
+    say('guides')
 last=0
 for k in range(int(a.get('passes',2))):
     for p in todo:

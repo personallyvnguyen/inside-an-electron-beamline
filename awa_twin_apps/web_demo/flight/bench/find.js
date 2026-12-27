@@ -84,7 +84,7 @@ export class Find {
     this.runs = null;
     put(this.go, "Start");
     this.box.classList.remove("runs-now");
-    if (steps) this.on.end(best.values, name, goal.what !== "emittance"); else if (!halt.signal.aborted) this.best.append(". Nothing better found.");
+    if (steps) this.on.end(best.values, name, goal.what !== "emittance" && goal.screen !== "YAG4"); else if (!halt.signal.aborted) this.best.append(". Nothing better found.");
   }
 
   // Smallest value of f(values) with `keys` within `room` {key: [from, to]}, from `values`; asks for a pause to keep the page alive
