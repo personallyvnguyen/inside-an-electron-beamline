@@ -150,7 +150,9 @@ CHECK = f"""<section id="checks"><h2>How far to trust this</h2>
 <p>The metal structure: 3.92 kΩ/m and a group velocity of 22 percent of light. {c('pets')}</p></details></section>"""
 src = '<section id="sources"><h2>Sources</h2><ol class="sources">' + "".join(f'<li id="s-{k}"><a href="{u}">{a}</a>. {w}. <span>{x}</span></li>' for k, a, w, u, x in SRC) + "</ol></section>"
 desc = "Eight changes to an electron beamline, from new settings to other materials, compared by what they would bring."
-short = f"""<div class="short"><p>We tried eight changes in the computer. The cheapest one helps most.</p>
+import os
+NOTE = "" if (D / "FINAL").exists() else '<p class="again"><b>Being repeated.</b> The numbers for new settings, laser flash, gun and cathode are being computed again with finer steps at the cathode. Please do not quote them yet.</p>'
+short = f"""<div class="short">{NOTE}<p>We tried eight changes in the computer. The cheapest one helps most.</p>
 <ul><li><b>What helps most?</b><span>Other settings: a beam {rng('new','today')} percent tidier, with no new part.</span><span>Quite sure</span></li>
 <li><b>And with new parts?</b><span>A narrow tube: the wave behind the bunch gets roughly {round(w275/.36/5)*5:.0f} times stronger.</span><span>Quite sure of the field, not of the beam in it</span></li>
 <li><b>Would a better material help?</b><span>Only a little: about {cathtxt.split(' percent')[0]} percent for the cathode, a quarter between good tube materials.</span><span>Fairly sure</span></li>

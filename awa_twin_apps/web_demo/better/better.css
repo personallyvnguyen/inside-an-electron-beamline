@@ -33,3 +33,4 @@ figure text { font-size: 14px; fill: var(--ink-2); } figure .strong { font-weigh
   .wide tr { padding: 11px 0; border-bottom: 1px solid var(--edge); } .wide td { border: 0; padding: 0; }
   .wide td[data-head]::before { content: attr(data-head) ": "; color: var(--ink-2); }
 }
+.again { padding: 12px 16px; margin-bottom: 16px; background: var(--raised); border-left: 5px solid var(--corrector); }
