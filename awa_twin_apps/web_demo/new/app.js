@@ -17,7 +17,7 @@ function css(name) {
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const { REPOSITORY, source } = Setting;
-const DEMO = "https://github.com/personallyvnguyen/awa-twin-apps/blob/web-demo/awa_twin_apps/web_demo";
+const DEMO = "https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/web-demo/awa_twin_apps/web_demo";
 
 // A knob of the grid: its term, its meaning, its colour and where its cable leaves the line [m]; more is in
 // `WORDS`. A knob without one has the twin's own name and its element's colour and place.
@@ -29,7 +29,7 @@ const PLAIN = {
 };
 // The kind of an element: [its term, its meaning, what is told when it is touched]
 const KINDS = {
-  cavity: ["RF cavity", "Accelerating cavity", "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer does on a wave."],
+  cavity: ["RF cavity", "Accelerating cavity", "Radio waves fill its copper cells, and at the right moment they push the electrons on in every cell, like a swing."],
   solenoid: ["solenoid", "Lens for electrons", "A ring-shaped coil that squeezes the beam together from all sides."],
   quadrupole: ["quadrupole", "Four-pole magnet", "It presses the beam narrower one way and lets it grow the other way."],
   corrector: ["corrector", "Steering magnet", "A pair of small coils beside the pipe that nudges the beam sideways, or up and down."],
@@ -527,7 +527,7 @@ function drawMarks() {
   c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath();
   for (const [a, b_] of [[-12, -4], [4, 12]]) { c.moveTo(mouse[0] + a, mouse[1]); c.lineTo(mouse[0] + b_, mouse[1]); c.moveTo(mouse[0], mouse[1] + a); c.lineTo(mouse[0], mouse[1] + b_); }
   c.moveTo(mouse[0], h); c.lineTo(mouse[0], h - 14); c.moveTo(w, mouse[1]); c.lineTo(w - 14, mouse[1]); c.stroke();
-  t.textContent = on ? `rms ellipse, the core: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)} mm, y ${digits(y, 1)} mm`;
+  t.textContent = on ? `rms ellipse: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)} mm, y ${digits(y, 1)} mm`;
 }
 
 // Where the shown beam comes from, always in the picture
@@ -605,7 +605,7 @@ function verdict(s) {
   const all = d.screens.z1.includes(page.screen) ? d.stats1.map((x) => x[d.screens.z1.indexOf(page.screen)]) : d.stats2.flat().map((x) => x[d.screens.z2.indexOf(page.screen)]);
   if (page.at.stats) return `A ${shape} spot, as large as ${as[1]}.`;
   const better = all.filter((x) => x[0] && size_(x) < size_(s) - 1e-9).length;
-  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings do better.` : `The best of all ${all.length} settings.`}`;
+  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings give a smaller spot.` : `The smallest of all ${all.length} settings.`}`;
 }
 
 const drawing = (k) => { const e = el("span", { className: "draw" }); e.innerHTML = WORDS[k] ? WORDS[k][3] : ""; return e; };
@@ -664,7 +664,7 @@ const SHEET = {
     return [h("What you see"), p(`This is the Argonne Wakefield Accelerator near Chicago, ${end().toFixed(1)} metres of it. RadiaSoft built a digital twin of it: a simulation that takes the machine's settings and gives the beam. This page shows stored results of that twin.`),
       h("What was run"), p(`RF-Track ${d.rf_track}, ${d.particles} macroparticles, seed ${d.seed}, space charge by particle in cell on a grid of ${d.space_charge.grid.join(" by ")}, at all ${runs} combinations of the four controls. The start is the machine's magnet settings of 19 November 2026. The controls stop at these settings. Any other value is computed live in your browser by a small tracker of our own, not by RF-Track; the picture says which of the two it shows.`),
       h("How it is drawn"), p(`The real flight takes ${Math.round(ns)} billionths of a second; the film is ${Math.round(FLIGHT.s / (ns * 1e-9) / 1e6)} million times slower. The pipe is drawn ${2 * PIPE_MM} mm high, far larger than the length beside it, and the bunch is drawn longer than it is. A wide beam leaves the drawing, not the real pipe. Each thread of light is one macroparticle; between two screens it follows the computed size of the beam, and so do the dots of the picture: they are moved from one screen's picture to the next. When a setting changes, the picture moves from one computed beam to the next. A dashed line is always the start. Dark cavities, L4 and L6, are switched off. Each screen is as bright as its own brightest spot.`),
-      h("Links"), el("ul", {}, li("https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo", "Code of this page on GitHub", ""), li(`${DEMO}/runs.py`, "The script that ran the simulations", ""), li(`${DEMO}/README.md`, "How to run it yourself", ""),
+      h("Links"), el("ul", {}, li("https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/web-demo", "Code of this page on GitHub", ""), li(`${DEMO}/runs.py`, "The script that ran the simulations", ""), li(`${DEMO}/README.md`, "How to run it yourself", ""),
         li(REPOSITORY, "Original project by RadiaSoft", ", awa-twin-apps"), li("https://awa-twin-old.funplannrweb.workers.dev", "The original viewer", " with the same stored results"), li("https://www.radiasoft.net", "RadiaSoft", ", who made the twin"),
         li("https://pypi.org/project/RF-Track/", "RF-Track", ", the simulation program, from CERN"), li("https://www.anl.gov/awa", "Argonne Wakefield Accelerator", " at Argonne National Laboratory"), li("../LICENSE.txt", "Apache License 2.0", " of the code"), li("../barlow-OFL.txt", "Open Font License", " of the typeface, Barlow")),
       p("The beams are simulated. The laboratory's own measurements are not public, so none are shown. This is an unofficial demo, not run by RadiaSoft or Argonne.")];

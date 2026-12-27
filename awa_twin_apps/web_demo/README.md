@@ -1,6 +1,8 @@
 # The web demo
 
-Two web pages of the twin that need no server, no RF-Track and none of AWA's data: anyone with the link can use them.
+The list of all pages and their folders is in [the overview](../../.github/README.md#the-pages-and-their-code).
+
+The original viewer and a website about the twin, which need no server, no RF-Track and none of AWA's data: anyone with the link can use them.
 The twin is run ahead of time at a grid of settings, and the pages show those runs.
 
 - `old`: the [twin viewer](../twin_viewer/README.md), its style and script unchanged. Its `/api/` requests are

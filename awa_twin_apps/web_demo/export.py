@@ -81,7 +81,7 @@ OUTSIDE = {
     ),
     "how-it-was-made": (
         (
-            "https://github.com/personallyvnguyen/awa-twin-apps/tree/website",
+            "https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website",
             "Code on GitHub",
         ),
     ),

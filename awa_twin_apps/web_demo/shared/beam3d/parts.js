@@ -161,10 +161,10 @@ function coil(s, x0, x1, r0, r1) {
 
 function solenoid(e, M) {
   const s = kit("dark", "frame", "blue", "wire", "hole", "steel"), x0 = e.z_m - e.width_m / 2, x1 = e.z_m + e.width_m / 2;
-  if (e.name === "SolBF") { coil(s, x0, x0 + 0.17, 0.09, 0.3); coil(s, -0.024, 0.148, 0.215, 0.33); }
+  if (e.name === "SolBF") { coil(s, -0.124, -0.006, 0.215, 0.33); coil(s, 0.006, 0.124, 0.215, 0.33); }
   else if (e.name === "SolM") coil(s, x0 + 0.004, x1, 0.215, 0.36);
   else coil(s, x0, x1, 0.122, 0.25);
-  const top = e.name === "SolM" ? 0.39 : e.name === "SolBF" ? 0.33 : 0.28, z = e.name === "SolBF" ? x0 + 0.085 : e.z_m;
+  const top = e.name === "SolM" ? 0.39 : e.name === "SolBF" ? 0.33 : 0.28, z = e.name === "SolBF" ? -0.065 : e.z_m;
   for (const k of [-0.03, 0.03]) s.steel.rod([z + k, top - 0.03, -0.12], [z + k, top + 0.3, -0.16], 0.008);
   return group(e.name, s, M);
 }

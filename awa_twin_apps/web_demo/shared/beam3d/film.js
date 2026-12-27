@@ -30,7 +30,7 @@ const CAMERA = [
   [80.5, 0, 13.2, -0.3, 56, 12, 7.2, 42], [85, 0, 9.3, -0.45, 24, 9, 12.6, 40], [88.4, 0, 11.4, -0.3, 42, 10, 9.6, 40], [92.4, 0, 17.6, 0, 80, 5, 1.0, 35], [94.5, 0, 17.7927, 0, 90, 0, 0.5, 34], [96, 0, 17.7927, 0, 90, 0, 0.5, 34],
 ];
 // [from, to, the name, what kind of part it is, its place]
-const LABELS = [[14, 18.2, "Gun", "", 0.17, 0.165], [28, 34, "SolM", "focusing solenoid", 0.3017, 0.4], [38.2, 40.6, "L1", "cavity", 1.1875, 0.21], [51.8, 57, "DT8", "corrector", 11.9713, 0.16], [61, 66, "DQ4", "quadrupole", 13.5081, 0.33], [70, 73.6, "YAG7", "screen", 17.7927, 0.2]];
+const LABELS = [[14, 18.2, "Gun", "", 0.17, 0.165], [28, 34, "SolM", "focusing solenoid", 0.3017, 0.4], [38.2, 40.6, "L1", "cavity", 1.1875, 0.21], [51.8, 57, "DT8", "corrector", 12.0142, 0.16], [61, 66, "DQ4", "quadrupole", 13.5923, 0.33], [70, 73.6, "YAG7", "screen", 17.7927, 0.2]];
 
 // Smooth through every key, never past it where the keys rise or stand
 function curve(keys, c) {
@@ -55,8 +55,7 @@ export function pose(s, t) {
   s.field("laser", 2.6 * step(12.35, 12.8, t) * Math.exp(-Math.max(0, t - 12.95) * 1.9));
   s.field("Gun", 0.85 * during(13.2, 22, t, 1.5)); s.field("SolM", during(27.6, 36, t, 1.4)); s.field("SolM current", 0.95 * during(27.2, 35, t, 1.2));
   s.field("DT8", during(51.6, 57.6, t, 1)); s.field("DQ4", 1.1 * during(60.4, 66.6, t, 1));
-  s.wave = z < 0.4 ? Math.cos(Math.PI * Math.max(0, z) / 0.121) : 0;
-  if (t < 83.6) for (const e of s.index.elements) if (e.kind === "cavity" && e.name !== "Gun" && e.name !== "L4" && e.name !== "L6") { const a = Math.abs(z - e.z_m); if (a < 1.3) { s.field(e.name, 0.95 * (1 - step(0.42, 1.0, a))); if (a < 0.7) s.wave = Math.cos(Math.PI * (z - e.z_m) / 0.1153); } }
+  if (t < 83.6) for (const e of s.index.elements) if (e.kind === "cavity" && e.name !== "Gun" && e.name !== "L4" && e.name !== "L6") { const a = Math.abs(z - e.z_m); if (a < 1.3) { s.field(e.name, 0.95 * (1 - step(0.42, 1.0, a))); } }
   const u = s.tube.material.uniforms; u.k.value = 0.5 * step(30, 36, t) * (1 - step(73.5, 76, t)) + 1.5 * during(80, 93.5, t, 3); u.all.value = during(80, 93.5, t, 3);
 }
 

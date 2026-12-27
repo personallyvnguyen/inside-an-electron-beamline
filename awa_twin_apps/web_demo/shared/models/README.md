@@ -15,5 +15,7 @@ look like outside is not public in numbers; these are drawn in the proportions o
 | `cavity` | L1 to L6: seven cells of 115.305 mm, iris radius 46 mm and thickness 32.755 mm, cell radius 97 to 98 mm: [the design of this machine's tanks](https://accelconf.web.cern.ch/IPAC10/papers/thpd016.pdf), table 1; 0.923 m long (the lattice) | outside: the photographs of [2012](https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf) and [2013](https://accelconf.web.cern.ch/IPAC2013/talks/tuocb101_talk.pdf), page 7; its size guessed |
 | `gun` | one cell and a half, the wall between them at 68.8 mm (its field map), 209 mm long, cathode 31 mm across; the cathode at x = -104.6 mm | outside: [the photograph of 2009](https://www.flickr.com/photos/argonne/4013994639/); sizes and the hole guessed |
 | `screen` | crystal, mirror, camera (`hints.yaml`, "cameras") | outside: the photograph of 2012; sizes, plate holder and camera guessed |
+| `pump` | nothing: whether the beamline has this kind is not published | principle: [V. Baglin](https://arxiv.org/abs/2601.11361), sputter ion pump; shape and size guessed |
+| `klystron` | nothing but its power and what it feeds (`hints.yaml`, "klystrons") | order of the parts: [R. G. Carter](https://arxiv.org/abs/1112.3209), Fig. 17; sizes guessed |
 
 SolM is on no picture we could make out: its field is 103 mm long at half height, about 63 turns.
