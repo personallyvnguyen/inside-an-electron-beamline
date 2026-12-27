@@ -106,7 +106,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
     }
   }
   const watch = () => {
-    if (!on) return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${document.documentElement.dataset.mode}`;
+    if (!on) return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${document.documentElement.dataset.mode}`;
     if (now !== seen) { if (seen) stale = true; seen = now; place(); }
     const there = scene.machine.pieces?.filter((p) => p.size).length || 0; if (there !== loaded) { loaded = there; stale = true; }
     if (stale && !looking && performance.now() - looked > 220) look().catch((e) => { console.error(e); looking = false; stale = false; looked = Infinity; });
@@ -118,7 +118,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
     chosen?.b?.setAttribute("aria-pressed", "false"); chosen = t; layer.dispatchEvent(new CustomEvent("names", { bubbles: true, detail: t.text })); t.b ||= button(t); t.b.setAttribute("aria-pressed", "true"); const k = t.k, h = make("h2", { textContent: title(k, t.element) }), text = make("div", {}, h, make("p", { textContent: k.say })), row = make("div", { className: "more" });
     if (k.more) { const a = make("a", { href: `${root}parts/#${k.more}`, textContent: "More about it" }); row.append(a); }
     row.append(make("button", { type: "button", textContent: "Close", onclick: () => { close(); scene.canvas.focus({ preventScroll: true }); } })); text.append(row);
-    const photo = k.pic.endsWith(".jpg"), pic = k.pic ? [make("img", { src: `${root}parts/pictures/${k.pic}${photo ? "" : ".webp"}`, alt: photo ? "A photograph that shows it" : "Our model of it", className: photo ? "photo" : "" })] : [];
+    const photo = k.pic.endsWith(".jpg"), pic = k.pic ? [make("img", { src: `${root}parts/pictures/${k.pic}${photo ? "" : ".webp"}`, alt: photo ? "A photograph that shows it, mirrored" : "Our model of it", className: photo ? "photo" : "" })] : [];
     card.replaceChildren(...pic, text); card.hidden = false; seen = ""; onopen(t.element || null); scene.dirty = true;
   }
   function close() { chosen?.b?.setAttribute("aria-pressed", "false"); chosen = null; card.hidden = true; seen = ""; scene.dirty = true; onopen(null); }
