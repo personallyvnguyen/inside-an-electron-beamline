@@ -1,0 +1,43 @@
+/* The original viewer in the rest of the window: it scrolls inside its frame, the page does not. On a phone the frame is
+   as tall as the viewer (original.js), so that there too only one thing scrolls. */
+#original { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 22px; padding: 5px var(--side) 9px; }
+#about h1 { font-size: 18px; }
+#carried { padding: 0 var(--side) 9px; }
+#both { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+#viewer { flex: 1; display: block; min-width: 0; border: 0; }
+
+/* what the pressed setting is */
+#panel { width: 380px; padding: 14px var(--side) 0 22px; border-left: 1px solid var(--edge); display: flex; flex-direction: column; gap: 10px; }
+#panel h2 { font-size: 20px; line-height: 24px; } #grow { display: none; }
+#seek { width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 0; background: none; appearance: none; -webkit-appearance: none; }
+#seek::placeholder { color: var(--ink-2); opacity: 1; }
+#how { color: var(--ink-2); }
+#told, #hits { flex: 1; min-height: 0; overflow-y: auto; margin-right: calc(-1 * var(--side)); padding: 0 var(--side) 18px 0; }
+#told > * + * { margin-top: 13px; }
+#told h3 { font-size: 24px; line-height: 28px; font-weight: 600; } #told h3 span { display: block; font-size: 16px; line-height: 21px; font-weight: 400; color: var(--ink-2); }
+#told .now b { font-size: 20px; margin-right: 4px; }
+#told dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; } #told dt { font-weight: 600; } #told dd { margin: 0; }
+#told table { width: 100%; border-collapse: collapse; } #told caption { text-align: left; padding-bottom: 5px; color: var(--ink-2); }
+#told th { font-weight: 400; text-align: left; } #told :is(th, td) { padding: 4px 12px 4px 0; border-top: 1px solid var(--raised); vertical-align: bottom; } #told :is(th, td):last-child { padding-right: 0; }
+#told thead th { color: var(--ink-2); font-size: 15px; line-height: 18px; } #told tbody :is(th, td) { white-space: nowrap; } #told small { font-size: 15px; color: var(--ink-2); }
+#told .here > * { font-weight: 600; background: var(--raised); } #told .here th { box-shadow: -8px 0 var(--raised); } #told .here td:last-child { box-shadow: 8px 0 var(--raised); }
+#told figure { margin-left: 0; margin-right: 0; } #told svg { display: block; width: 100%; } #told path { fill: none; stroke: var(--edge); } #told .at { fill: var(--ink); stroke: none; }
+#told rect { fill: var(--edge); opacity: .55; } #told rect.it { opacity: 1; fill: var(--ink); } #told rect.it.solenoid { fill: var(--solenoid); } #told rect.it.quadrupole { fill: var(--quadrupole); } #told rect.it.corrector { fill: var(--corrector); } #told rect.it.cavity { fill: var(--copper); }
+#told .on { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+#told .on button { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } #told .on button:hover { text-decoration-color: currentColor; }
+#hits { list-style: none; } #hits li { border-top: 1px solid var(--raised); } #hits button { width: 100%; padding: 8px 0; text-align: left; line-height: 21px; } #hits button:hover b { text-decoration: underline; }
+
+@media (min-width: 861px) { body { height: 100vh; height: 100dvh; min-height: 460px; } }
+@media (min-width: 861px) and (max-width: 1100px) { #panel { width: 316px; padding-left: 16px; } }
+/* a phone: the panel stays at the foot of the window, its first lines in view */
+@media (max-width: 860px) {
+  #both { display: block; border-bottom: 0; } #viewer { width: 100%; min-height: 60vh; }
+  #panel { position: sticky; bottom: 0; z-index: 5; width: auto; padding: 9px var(--side) 0; border: 0; border-top: 2px solid var(--edge); background: var(--room); gap: 6px; max-height: 78vh; max-height: 78dvh; }
+  #panel h2, #panel:not(.open) :is(form, #how, #hits) { display: none; }
+  #grow { display: block; order: 9; min-height: 44px; margin: 0 calc(-1 * var(--side)); padding: 0 var(--side); border-top: 1px solid var(--raised); text-align: left; font-weight: 600; }
+  #told { padding-bottom: 8px; } #told > * + * { margin-top: 9px; }
+  #panel:not(.open) #told { overflow: hidden; } #panel:not(.open) #told > :nth-child(n+3) { display: none; }
+  #panel:not(.open) #told h3 { font-size: 18px; line-height: 22px; } #panel:not(.open) #told h3 span { display: inline; margin-left: 8px; } #panel:not(.open) #told > * + * { margin-top: 2px; }
+  #panel:not(.open) #told .now b { font-size: 16px; }
+}

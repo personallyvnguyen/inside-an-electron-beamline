@@ -4,7 +4,7 @@
   the browser from the stored runs (`old/adapter.js`) and a note, a line where the measured image would be and the
   credit added to its page (`_old_page()`);
 - `OUT/new`: the web demo's own pages (`PAGES`), each in its directory, with one head and foot (`shared/`), and the runs
-  once for all of them.
+  once for all of them. Its page `original/` shows the same viewer in a frame (`original/viewer/`), on those runs.
 
 Each is complete on its own: the runs (`data/`), the license and headers that keep it out of search engines.
 
@@ -17,18 +17,49 @@ Usage: awa-web-demo-export RUNS OUT
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import html
 import json
+import os
 import pathlib
 import re
 import shutil
 
 from awa_twin_apps import twin_viewer
 
-# Cloudflare's and Netlify's file of response headers: no search engine, the runs kept by the browser for an hour
-HEADERS = (
-    "/*\n  X-Robots-Tag: noindex\n/data/*\n  Cache-Control: public, max-age=3600\n"
+# Cloudflare's and Netlify's file of response headers: no search engine; the old site's runs are kept by the browser for
+# an hour, and what has its content's hash in its name (`_fixed()`, `_packed()`) for good
+HEADERS = {
+    "old": "/*\n  X-Robots-Tag: noindex\n/data/*\n  Cache-Control: public, max-age=3600\n",
+    "new": "/*\n  X-Robots-Tag: noindex\n"
+    + "".join(
+        f"{p}\n  Cache-Control: public, max-age=31536000, immutable\n"
+        for p in ("/*.v-:hash", "/packed/*")
+    ),
+}
+# The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
+_FIXED = (
+    ".js",
+    ".css",
+    ".json",
+    ".woff2",
+    ".jpg",
+    ".webp",
+    ".png",
+    ".svg",
+    ".wasm",
+    ".glb",
 )
+_AT_ONCE = ("data/index.json", "terms.json", "beam3d/fields.json")
+# A file's name in quotes or in `url()`, after a place that a script puts in or a relative one: `${root}terms.json`
+_NAMED = re.compile(
+    r"""(?:(?<=["'`])|(?<=url\())((?:\$\{[\w.]+\})?)((?:\.{0,2}/)*(?:[\w-]+/)*)([\w.-]+\.(?:"""
+    + "|".join(x[1:] for x in _FIXED)
+    + r"""))(?=["'`)])"""
+)
+# Where the new site is, for the old one's way to it
+SITE = "https://awa-twin-new.funplannrweb.workers.dev/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
@@ -37,8 +68,10 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("new", "Simulator", "Play"),
+    "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
+    "original": ("original", "Original viewer", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
     "parts": ("parts", "Piece by piece", "Understand"),
     "how-it-computes": ("computes", "How it computes", "Understand"),
@@ -68,12 +101,9 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "explore")
+WHOLE = ("story", "simulator", "data", "explore", "original")
 # What the sidebar links after a page
 OUTSIDE = {
-    "simulator": (
-        ("https://awa-twin-old.funplannrweb.workers.dev/", "Original viewer"),
-    ),
     "how-it-was-made": (
         (
             "https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website",
@@ -95,7 +125,15 @@ _ADDED = (
         '<link rel="stylesheet" href="style.css">',
         '<meta name="robots" content="noindex">\n',
     ),
-    ("</head>", '<link rel="stylesheet" href="adapter.css">\n'),
+    (
+        "</head>",
+        '<link rel="stylesheet" href="adapter.css">\n<script src="framed.js"></script>\n',
+    ),
+    (
+        "<header>",
+        f'<nav class="demo-site" aria-label="The website this belongs to"><span>Part of <a href="{SITE}">Inside an '
+        f'Electron Beamline</a></span><a href="{SITE}original/">Open this viewer inside the website</a></nav>\n',
+    ),
     (
         "<main>",
         '<div class="demo-note"><p>This is RadiaSoft\'s viewer for its digital twin of a real electron beamline, the '
@@ -133,24 +171,49 @@ def export(runs, out) -> list:
     runs = pathlib.Path(runs)
     if not (runs / "index.json").is_file():
         raise ValueError(f"no index.json in {runs}: run awa-web-demo-runs first")
+    # runs stored before `middles()` was there are put right here
+    index = middles(json.loads((runs / "index.json").read_text()))
     res = []
     for n in SITES:
         d = pathlib.Path(out) / n
         (d / "data").mkdir(parents=True, exist_ok=True)
         if n == "old":
-            for f in (*VIEWER.iterdir(), *(STATIC / n).iterdir()):
-                shutil.copyfile(f, d / f.name)
+            _viewer(d)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
-            _pages(d, json.loads((runs / "index.json").read_text()))
+            _pages(d, index)
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
-        for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
+        (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
+        for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
-        (d / "_headers").write_text(HEADERS)
+        (d / "_headers").write_text(HEADERS[n])
         res.append(d)
-    p = res[0] / "index.html"
-    p.write_text(_old_page(p.read_text()))
+    _packed(res[1])
+    _fixed(res[1])
     return res
+
+
+def middles(index: dict) -> dict:
+    """`index.json` with every element's `z_m`, and `positions`, at its middle. `layout.elements()` gives a cavity's, a
+    solenoid's and a screen's middle, but a corrector's and a quadrupole's entrance (the lattice's `elemedge`). An index
+    that has it done already, `z_is`, comes back as it is.
+    """
+    if index.get("z_is") == "middle":
+        return index
+    e = [
+        (
+            {**x, "z_m": round(x["z_m"] + x["width_m"] / 2, 6)}
+            if x["kind"] in ("corrector", "quadrupole")
+            else x
+        )
+        for x in index["elements"]
+    ]
+    return {
+        **index,
+        "z_is": "middle",
+        "elements": e,
+        "positions": {**index["positions"], **{x["name"]: x["z_m"] for x in e}},
+    }
 
 
 def main():
@@ -162,8 +225,9 @@ def main():
         print(f"wrote {d}")
 
 
-def _old_page(page: str) -> str:
-    """The twin viewer's `page` with the demo's additions (`_ADDED`), nothing taken out.
+def _old_page(page: str, root: str = "") -> str:
+    """The twin viewer's `page` with the demo's additions (`_ADDED`), nothing taken out; the stored runs, their script
+    and the license are at `root` from it.
 
     Raises:
         ValueError: a place the demo adds to is not there once
@@ -171,6 +235,8 @@ def _old_page(page: str) -> str:
     for at, added in _ADDED:
         if page.count(at) != 1:
             raise ValueError(f"the twin viewer's page has not one {at!r}")
+        for f in ("runs.js", "LICENSE.txt"):
+            added = added.replace(f'"{f}"', f'"{root}{f}"')
         page = page.replace(at, added + at)
     return page
 
@@ -180,7 +246,15 @@ def _pages(out, index):
     s = STATIC / "shared"
     for f in s.iterdir():
         if f.is_dir():
-            shutil.copytree(f, out / f.name, dirs_exist_ok=True)
+            # of the tracker only what a browser runs
+            shutil.copytree(
+                f,
+                out / f.name,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns(
+                    "rust", "python", "beamline", "build.sh", "*.md"
+                ),
+            )
         elif f.suffix != ".html":
             shutil.copyfile(f, out / f.name)
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
@@ -210,9 +284,189 @@ def _pages(out, index):
             flags=re.DOTALL,
         )
         (out / k / "index.html").write_text(p)
+    if "original" in here:
+        _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _fixed(out):
+    """Every file of the new site in `out` that others name gets a second name with its content's hash, `x.v-<hash>.js`,
+    and is named by that, so that a browser can keep it for good: a changed file has a new name. The hash is of the file
+    and of all it names. The plain name stays, for what a script puts together itself. Each page gets its small style
+    sheets and its first script in itself, and asks at once for all it needs (`_ahead()`).
+    """
+    # those of an earlier export
+    for f in list(out.rglob("*.v-*")):
+        f.unlink()
+    raw = {f: f.read_bytes() for f in sorted(out.rglob("*")) if f.suffix in _FIXED}
+
+    def target(at, m):
+        # beside the file that names it, or, for a place that a script puts in, in the site's first directory
+        for d in (out,) if m[1] else (at.parent, out):
+            f = pathlib.Path(os.path.normpath(d / (m[2] + m[3])))
+            if f in raw:
+                return f
+        return None
+
+    def named(at, text):
+        return {f for f in (target(at, m) for m in _NAMED.finditer(text)) if f}
+
+    text = {f: b.decode() for f, b in raw.items() if f.suffix in (".js", ".css")}
+    needs = {f: named(f, t) for f, t in text.items()}
+
+    # without what a script fetches only when it is wanted
+    first = {f: named(f, re.sub(r"\bimport\([^)]*\)", "", t)) for f, t in text.items()}
+
+    def closure(files, needs=needs):
+        res, todo = set(), list(files)
+        while todo:
+            f = todo.pop()
+            if f not in res:
+                res.add(f)
+                todo += needs.get(f, ())
+        return res
+
+    new = {}
+    for f in raw:
+        h = hashlib.sha256()
+        for x in sorted(closure([f])):
+            h.update(x.relative_to(out).as_posix().encode() + b"\0" + raw[x])
+        new[f] = f"{f.stem}.v-{h.hexdigest()[:12]}{f.suffix}"
+
+    def renamed(at, t):
+        def one(m):
+            f = target(at, m)
+            return m[1] + m[2] + new[f] if f else m[0]
+
+        return _NAMED.sub(one, t)
+
+    for f, b in raw.items():
+        f.with_name(new[f]).write_bytes(
+            renamed(f, text[f]).encode() if f in text else b
+        )
+    for p in sorted(out.rglob("index.html")):
+        t = p.read_text()
+        t = t.replace(
+            "</head>", _ahead(out, p, closure(named(p, t), first), t) + "</head>", 1
+        )
+        t = re.sub(r"\{\{run[^}]*\}\}\n?", "", t)
+        p.write_text(renamed(p, _within(out, p, t)))
+
+
+def _ahead(out, page, needs: set, text: str) -> str:
+    """The links in the head of the page `text` for what it needs before it can be used, so that all of it is asked for
+    at once and not one after another: the modules, what the scripts read first (`needs` is all the page can name) and
+    the runs it starts with: `{{run}}`, or `{{run:KNOB=VALUE,...}}` for others than the grid's own start.
+    """
+
+    def at(f):
+        return os.path.relpath(f, page.parent)
+
+    a = [
+        f'<link rel="modulepreload" href="{at(f)}">'
+        for f in sorted(needs)
+        if f.suffix == ".js" and re.search(r"(^|;)export\b", f.read_text(), re.M)
+    ]
+    a += [
+        f'<link rel="preload" href="{at(out / f)}" as="fetch" crossorigin>'
+        for f in _AT_ONCE
+        if out / f in needs
+    ]
+    i = json.loads((out / "data" / "index.json").read_text())
+    m = re.search(r"\{\{run:?([^}]*)\}\}", text)
+    if m and "packed" in i:
+        v = {k: float(x) for k, x in (y.split("=") for y in m[1].split(",") if y)}
+        n = [_place(i, z, v) for z in ("zone1", "zone2")]
+        a += [
+            f'<link rel="preload" href="{at(out)}/{i["packed"]}{x}.pack" as="fetch" crossorigin>'
+            for x in (f"z1_{n[0]}", f"z2_{n[0]}_{n[1]}")
+        ]
+    # the font of the text beside the one of the headings, which the page asks for itself
+    if (
+        'barlow-600.woff2" as="font"' in text
+        and 'barlow-400.woff2" as="font"' not in text
+    ):
+        a.insert(
+            0,
+            f'<link rel="preload" href="{at(out / "barlow-400.woff2")}" as="font" type="font/woff2" crossorigin>',
+        )
+    return "".join(x + "\n" for x in a)
+
+
+def _place(index: dict, zone: str, values: dict) -> int:
+    """The place in the grid of `zone` of `values` {knob: value}, any left out at the state's own, as runs.js has it."""
+    n = 0
+    for k, xs in index[zone].items():
+        v = values.get(k, index["base"][k])
+        n = n * len(xs) + min(range(len(xs)), key=lambda i: abs(xs[i] - v))
+    return n
+
+
+def _within(out, page, text: str) -> str:
+    """The page `text` with its style sheets and the script of the light or dark mode in itself: the first picture then
+    needs nothing but the page."""
+
+    def style(m):
+        f = pathlib.Path(os.path.normpath(page.parent / m[1]))
+        if not f.is_file():
+            return m[0]
+        d = os.path.relpath(f.parent, page.parent)
+        t = re.sub(
+            r"url\((?!data:|https?:|[\"'#/])",
+            f"url({d}/" if d != "." else "url(",
+            f.read_text(),
+        )
+        return f"<style>\n{t.strip()}\n</style>"
+
+    text = re.sub(r'<link rel="stylesheet" href="([^":]+)">', style, text)
+    return re.sub(
+        r'<script src="(?:\.\.?/)*theme\.js"></script>',
+        lambda _: f"<script>\n{(out / 'theme.js').read_text().strip()}\n</script>",
+        text,
+    )
+
+
+def _packed(out):
+    """The runs of the new site in `out` once more, smaller, in `packed/<hash of all of them>/`, and their place in the
+    index: a file's bytes sorted by their place in a number, which are alike, then compressed (`Runs._unpack()`). The 3D
+    models are compressed as they are, and models.js is told where. The plain ones stay for a browser that cannot unpack
+    them."""
+    # those of an earlier export
+    shutil.rmtree(out / "packed", ignore_errors=True)
+    f = out / "models" / "models.js"
+    if f.is_file():
+        raw = {x.name: x.read_bytes() for x in sorted(f.parent.glob("*.glb"))}
+        h = hashlib.sha256(b"".join(k.encode() + b for k, b in raw.items())).hexdigest()
+        d = out / "packed" / f"models-{h[:12]}"
+        d.mkdir(parents=True)
+        for k, b in raw.items():
+            (d / f"{k}.pack").write_bytes(gzip.compress(b, 9, mtime=0))
+        f.write_text(
+            f.read_text().replace('PACKED = "";', f'PACKED = "../packed/{d.name}/";', 1)
+        )
+    p = out / "data" / "index.json"
+    d = json.loads(p.read_text())
+    if "points" not in d:
+        return
+    raw = {f.stem: f.read_bytes() for f in sorted((out / "data").glob("*.bin"))}
+    h = hashlib.sha256(b"1")
+    for k, b in raw.items():
+        h.update(k.encode() + b)
+    d["packed"] = f"packed/{h.hexdigest()[:12]}/"
+    (out / d["packed"]).mkdir(parents=True)
+    for k, b in raw.items():
+        n = (
+            4
+            * len(d["envelope"])
+            * d["points"]["z2" if re.search("^z2|_z2$", k) else "z1"]
+        )
+        s = [b[i:n:4] for i in range(4)] + [b[n + i :: 2] for i in range(2)]
+        (out / d["packed"] / f"{k}.pack").write_bytes(
+            gzip.compress(b"".join(s), 9, mtime=0)
+        )
+    p.write_text(json.dumps(d, separators=(",", ":")))
 
 
 def _counts(here: dict, index: dict) -> dict:
@@ -306,6 +560,15 @@ def _way(page: str, here: dict) -> str:
         for u, t in OUTSIDE.get(k, ()):
             res.append(f'<li><a href="{u}">{t}</a></li>')
     return "\n".join(res) + "</ul>"
+
+
+def _viewer(out, root: str = ""):
+    """The twin viewer in `out`: its style and script as they are, its page with the demo's additions (`_old_page()`)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for f in (*VIEWER.iterdir(), *(STATIC / "old").iterdir()):
+        shutil.copyfile(f, out / f.name)
+    p = out / "index.html"
+    p.write_text(_old_page(p.read_text(), root))
 
 
 if __name__ == "__main__":

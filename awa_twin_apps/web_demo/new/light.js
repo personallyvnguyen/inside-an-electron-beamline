@@ -13,6 +13,21 @@ vec3 glow(float v) {
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
 
 class Light {
+  // How many of the display's points across are drawn for one of the page's: all of them up to 2, and fewer where the
+  // graphics are too weak for that
+  static most = 2;
+  static sharp() { return Math.min(Light.most, devicePixelRatio || 1); }
+
+  // Told how long each frame took [s]; true when the drawings are to be made again, with fewer points: after 45 frames
+  // at under 25 a second. A display held at 30 a second to save its battery is not too weak
+  static pace(dt) {
+    if (dt > 0.5) return false;
+    this.took = (this.took ?? 0.016) * 0.94 + dt * 0.06; this.frames = (this.frames || 0) + 1;
+    if (this.frames < 45 || this.took < 0.04 || this.sharp() <= 1) return false;
+    this.most = Math.max(1, this.sharp() * 0.75); this.frames = 0; this.took = 0.016;
+    return true;
+  }
+
   // `solid`: the canvas is a camera's picture, with its grain, and not a glow over what is behind it
   constructor(canvas, solid) {
     this.canvas = canvas; this.solid = solid;
@@ -31,7 +46,9 @@ class Light {
       g.attachShader(p, h);
     }
     g.bindAttribLocation(p, 0, "a"); g.linkProgram(p);
-    return { p, u: (n) => g.getUniformLocation(p, n) };
+    // a uniform's place is asked for once: the answer comes from the graphics process
+    const at = {};
+    return { p, u: (n) => (at[n] ??= g.getUniformLocation(p, n)) };
   }
 
   _build() {
@@ -62,7 +79,7 @@ class Light {
 
   // `points` [x, y, size, brightness]..., `threads` [x, y, place, brightness]... of `each` points a thread
   draw({ points, threads, each = 0, z0 = -9, gain = 1 }) {
-    const b = this.canvas.getBoundingClientRect(), r = Math.min(2, devicePixelRatio || 1), W = Math.max(1, Math.round(b.width * r)), H = Math.max(1, Math.round(b.height * r));
+    const b = this.canvas.getBoundingClientRect(), r = Light.sharp(), W = Math.max(1, Math.round(b.width * r)), H = Math.max(1, Math.round(b.height * r));
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; this.fresh = false; }
     if (this.c) { this._flat(points, threads, each, z0, r, b); return; }
     const g = this.g;
@@ -98,7 +115,7 @@ class Light {
 
   // The light already summed, shown `gain` times as bright
   shine(gain) {
-    const g = this.g, W = this.canvas.width, H = this.canvas.height, r = Math.min(2, devicePixelRatio || 1);
+    const g = this.g, W = this.canvas.width, H = this.canvas.height, r = Light.sharp();
     if (!g || !this.fresh) return;
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W, H); g.disable(g.BLEND);
     g.useProgram(this.tone.p); g.uniform1f(this.tone.u("gain"), gain); g.uniform1f(this.tone.u("solid"), this.solid ? 1 : 0); g.uniform2f(this.tone.u("px"), W / r, H / r);

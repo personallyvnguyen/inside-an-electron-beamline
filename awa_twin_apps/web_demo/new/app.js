@@ -3,8 +3,8 @@
 // The new page. On one axis from the gun to the last screen: the windows of the screens, the graph of the beam's size
 // and energy, and the machine with a bunch flying through it. Below: a fader for each knob the stored runs vary, on the
 // side its magnet is and joined to it by a cable, under the curve of what it does; between them the picture on the
-// chosen screen and its numbers. The rest is in one sheet. A fader stops only at settings that were run: every number
-// is a stored run's (`runs.js`). Only the pictures move between two.
+// chosen screen and its numbers. The rest is in one sheet. A fader stops at the
+// settings that were stored (`runs.js`); any other value of any knob is computed live (`shared/setting.js`), and the picture says so.
 
 const $ = (id) => document.getElementById(id);
 // A colour of the style's, kept for the mode it was read in
@@ -16,11 +16,8 @@ function css(name) {
 }
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const REPOSITORY = "https://github.com/radiasoft/awa-twin-apps", COMMIT = "093de36";
+const { REPOSITORY, source } = Setting;
 const DEMO = "https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/web-demo/awa_twin_apps/web_demo";
-// Each part's line in the lattice, lattices/rftrack/twin/sources/zone<zone>_source.py at `COMMIT`: [zone, line]
-const LINES = { Gun: [1, 17], SolBF: [1, 37], SolM: [1, 55], DT1: [1, 73], L1: [1, 90], DT2: [1, 110], SolL1: [1, 127], YAG1: [1, 145], L2: [1, 161], DT3: [1, 181], SolL2: [1, 198], L3: [1, 216], YAG2: [1, 236], SolL4: [1, 252], DT4: [1, 270], DT5: [1, 287], L4: [1, 304], L5: [1, 324], YAG3: [1, 344], DT6: [1, 360], L6: [1, 377], DT7: [1, 397], YAG4: [1, 414], D_YAG4_DT8: [2, 18], DT8: [2, 39], D_DT8_DQ1: [2, 62], DQ1: [2, 83], D_DQ1_DQ2: [2, 105], DQ2: [2, 126], D_DQ2_DQ3: [2, 148], DQ3: [2, 169], D_DQ3_DT9: [2, 191], DT9: [2, 212], D_DT9_DT10: [2, 235], DT10: [2, 256], D_DT10_DQ4: [2, 279], DQ4: [2, 300], D_DQ4_DQ5: [2, 322], DQ5: [2, 343], D_DQ5_DQ6: [2, 365], DQ6: [2, 386], D_DQ6_DQ7: [2, 408], DQ7: [2, 429], D_DQ7_DT12: [2, 451], DT12: [2, 472], D_DT12_YAG5: [2, 495], YAG5: [2, 516], D_YAG5_DQ8: [2, 538], DQ8: [2, 559], D_DQ8_DQ9: [2, 581], DQ9: [2, 602], D_DQ9_ET2: [2, 624], ET2: [2, 645], D_ET2_DQ10: [2, 668], DQ10: [2, 689], D_DQ10_YAG7: [2, 711], YAG7: [2, 732] };
-const source = (n) => `${REPOSITORY}/blob/${COMMIT}/lattices/rftrack/twin/sources/zone${LINES[n][0]}_source.py#L${LINES[n][1]}`;
 
 // A knob of the grid: its term, its meaning, its colour and where its cable leaves the line [m]; more is in
 // `WORDS`. A knob without one has the twin's own name and its element's colour and place.
@@ -60,14 +57,14 @@ const THREADS = 420, EACH = 130;
 const PIPE_MM = 15, DISC_MM = 14, BIG_MM = 9.5;
 const START_SCREEN = "YAG7";
 
-const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, mouse: null, request: 0, zoom: false, z: null, peek: null, follow: false, tab: "screens", task: null, hit: 9, preview: null };
+const page = { screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, mouse: null, request: 0, zoom: false, z: null, peek: null, follow: false, tab: "screens", task: null, hit: 9, preview: null };
 let d, threads, big;
 
 const knobElement = (k) => k.split("_")[0];
 const digits = (v, n = 2) => (v === null || v === undefined ? "none" : Math.abs(v) < 10 ** -n / 2 ? (0).toFixed(n) : v.toFixed(n).replace("-", "\u2212"));
 const value = (v) => String(Number(Number(v).toPrecision(5))).replace("-", "\u2212");
 const unit = (u) => u.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0");
-const changed = () => page.at.some((v, i) => v !== page.startAt[i]);
+const changed = () => Setting.changes().length > 0;
 const names = () => [...d.screens.z1, ...d.screens.z2];
 const element = (n) => d.elements.find((e) => e.name === n);
 // What a part's own name says: SolM is the matching solenoid (its field map is sol_matching), and the numbers count along
@@ -144,7 +141,7 @@ const narrow = () => view.w <= 860;
 const pipe = () => { const t = narrow() ? 3 : 5, m = Math.round(view.h * 0.21), h = view.h - 2 * m - 2 * t; return { t, m, h, top: m + t, y: view.h / 2, mm: h / 2 / PIPE_MM }; };
 
 function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), b = canvas.getBoundingClientRect();
+  const r = Light.sharp(), b = canvas.getBoundingClientRect();
   const w = Math.round(b.width * r), h = Math.round(b.height * r);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const c = canvas.getContext("2d");
@@ -279,8 +276,8 @@ const place = () => (page.t < FLIGHT.s ? page.t / FLIGHT.s * end() : null);
 
 function drawFlight() {
   const z0 = place();
-  threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 });
-  drawOver(z0);
+  // not while it is scrolled out of the window
+  if (flight.seen !== false) { threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 }); drawOver(z0); }
   $("bunch-e").textContent = `${along(page.now, "energy_mev", z0 ?? end()).toFixed(1)} MeV`; $("bunch-z").textContent = `bunch at ${(z0 ?? end()).toFixed(1)} m`;
   // a screen lights up as the bunch goes through it, and fades
   for (const n of names()) {
@@ -367,54 +364,19 @@ function lay() {
 
 // --- the screens
 
-// `b` {x, y} [mm] as a camera sees it on a canvas, `mm` from its middle to its top: smoothed over the macroparticles'
-// spacing
-function drawGlow(canvas, b, mm, rms) {
-  const w = canvas.width, n = canvas.height, h = new Float32Array(w * n), k = n / 2 / mm;
-  for (let i = 0; i < b.x.length; i++) {
-    const x = Math.floor(b.x[i] * k + w / 2), y = Math.floor(n / 2 - b.y[i] * k);
-    if (x >= 0 && x < w && y >= 0 && y < n) h[y * w + x] += 1;
-  }
-  const s = [0, 1].map((a) => Math.max(0.9, Math.min(n / 12, rms[a] * k * 0.18)));
-  const g = blur(blur(h, w, n, s[0], true), w, n, s[1], false);
-  let top = 0;
-  for (const v of g) top = Math.max(top, v);
-  const c = canvas.getContext("2d"), im = c.createImageData(w, n);
-  for (let i = 0; i < g.length; i++) {
-    const v = top ? (g[i] / top) ** 0.8 : 0, q = Math.max(0, v - 0.7) / 0.3;
-    im.data[4 * i] = 4 + 122 * v * v + 110 * q;
-    im.data[4 * i + 1] = 6 + 225 * v + 24 * q;
-    im.data[4 * i + 2] = 5 + 80 * v + 130 * q;
-    im.data[4 * i + 3] = 255;
-  }
-  c.putImageData(im, 0, 0);
-}
-
-// `h`, `w` by `n` cells, smoothed along its rows or its columns
-function blur(h, w, n, sigma, rows) {
-  const r = Math.ceil(3 * sigma), f = Array.from({ length: r + 1 }, (_, i) => Math.exp(-(i * i) / (2 * sigma * sigma))), o = new Float32Array(h.length);
-  const [lines, length, step, next] = rows ? [n, w, 1, w] : [w, n, w, 1];
-  for (let a = 0; a < lines; a++) {
-    for (let i = 0; i < length; i++) {
-      const v = h[a * next + i * step];
-      if (!v) continue;
-      for (let j = Math.max(0, i - r); j <= Math.min(length - 1, i + r); j++) o[a * next + j * step] += v * f[Math.abs(i - j)];
-    }
-  }
-  return o;
-}
-
-// The macroparticles of `beam` at `z` [m]: a screen's own, or between two moved from the one's places to the other's, in
-// the size and at the place the run has there
-function dotsAt(beam, z) {
+// The macroparticles of `beam` at `z` [m], or the first `most` of them: a screen's own, or between two moved from the
+// one's places to the other's, in the size and at the place the run has there
+function dotsAt(beam, z, most = Infinity) {
   const s = names(), at = s.map((n) => d.positions[n]), near = at.findIndex((x) => Math.abs(x - z) < 0.004);
-  if (near >= 0) return beam.screens[s[near]];
+  if (near >= 0) { const b = beam.screens[s[near]]; return b.x.length <= most ? b : { x: b.x.subarray(0, most), y: b.y.subarray(0, most) }; }
   let i = 0;
   while (i < at.length - 1 && z > at[i + 1]) i++;
   const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)), j = Math.min(i + 1, at.length - 1);
   return Object.fromEntries(["x", "y"].map((a) => {
     const u = beam.places[a][i], v = beam.places[a][j], m = along(beam, `${a}_mm`, z), q = along(beam, `rms_${a}_mm`, z) / mixed(beam, a, i, g);
-    return [a, Float32Array.from({ length: Math.min(u.length, v.length) }, (_, k) => m + q * (u[k] * (1 - g) + v[k] * g))];
+    const o = new Float32Array(Math.min(u.length, v.length, most));
+    for (let k = 0; k < o.length; k++) o[k] = m + q * (u[k] * (1 - g) + v[k] * g);
+    return [a, o];
   }));
 }
 
@@ -442,10 +404,10 @@ const reach = (b) => [b.x, b.y].map((v) => { let m = 0; for (const x of v) m = M
 const looks = () => page.peek ?? page.z ?? d.positions[page.screen];
 
 // The macroparticles at `z` while a change glides: the same ones, on their way from one run to the next
-function dotsNow(z) {
-  const b = dotsAt(page.now, z), a = page.from && page.glide < 1 ? dotsAt(page.from, z) : null;
+function dotsNow(z, most) {
+  const b = dotsAt(page.now, z, most), a = page.from && page.glide < 1 ? dotsAt(page.from, z, most) : null;
   if (!a) return b;
-  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => Float32Array.from({ length: n }, (_, i) => u[i] * (1 - g) + v[i] * g);
+  const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = u[i] * (1 - g) + v[i] * g; return o; };
   return { x: mix(a.x, b.x), y: mix(a.y, b.y) };
 }
 const onScreen = (n) => dotsNow(d.positions[n]);
@@ -466,16 +428,20 @@ function layStrip() {
 
 function drawStrip() {
   const { c, w, h } = size($("strip")), q = strip.size, g = strip.glow ||= el("canvas", { width: 56, height: 56 }), z0 = looks();
-  c.clearRect(0, 0, w, h);
+  // on the way from one beam to the next every picture is new only each second time: half the work, and no eye sees it
+  const all = !page.from || page.glide === 1, turn = strip.turn = 1 - (strip.turn || 0);
+  if (all) c.clearRect(0, 0, w, h);
   let near = null;
-  // one scale for all of them, in which the widest beam has room
-  const few = strip.cells.map((z) => { const b = dotsNow(z); return { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }; });
+  // one scale for all of them, in which the widest beam has room; the first macroparticles stand for all in so small a
+  // picture
+  const few = strip.cells.map((z) => dotsNow(z, 700));
   strip.mm = Math.max(DISC_MM, ...few.flatMap(reach).map((v) => v * 1.04));
   for (const [i, z] of strip.cells.entries()) {
     const x = px(z) - q / 2;
+    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
+    if (!all) { if (i % 2 !== turn) continue; c.clearRect(x - 0.5, 0, q + 1, h); }
     drawGlow(g, few[i], strip.mm, size2(statsAt(page.now, z)));
     c.drawImage(g, x, (h - q) / 2, q, q);
-    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
   }
   strip.near = near;
   markStrip();
@@ -561,8 +527,7 @@ function drawMarks() {
   const t = $("spot");
   // where a control would bring the beam, before it is moved
   if (page.preview && page.z === null && page.peek === null) { const q = Runs.stats(page.preview.at, page.screen); if (q[0]) { c.strokeStyle = "#fff"; c.lineWidth = 4.5; ring(q, []); c.strokeStyle = css(page.preview.color); c.lineWidth = 2.5; ring(q, []); } }
-  t.textContent = "";
-  if (!mouse) return;
+  if (!mouse) { sourceLine(); return; }
   const x = (mouse[0] - w / 2) / k, y = (h / 2 - mouse[1]) / k, on = Math.abs(Math.hypot((x - s[2]) / s[4], (y - s[3]) / s[5]) - 1) < Math.max(0.12, 5 / Math.min(s[4] * k, s[5] * k));
   // a small cross at the spot, and marks at both edges
   c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath();
@@ -571,18 +536,29 @@ function drawMarks() {
   t.textContent = on ? `rms ellipse: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)} mm, y ${digits(y, 1)} mm`;
 }
 
+// Where the shown beam comes from, always in the picture
+function sourceLine() {
+  if (page.mouse) return;
+  const [id, a, b] = Setting.live.where(page.now);
+  if (Setting.live.running) $("spot").replaceChildren(`Computing in your browser, ${Math.round(100 * Setting.live.part)} %`);
+  else $("spot").replaceChildren(Terms.mark(id, a), el("span", { className: "long", textContent: b && `: ${b}` }));
+}
+
 // --- the curve over each fader: the beam at the chosen screen at every setting of it that was run
 
 function drawCurves() {
-  const at = page.screen, all = axisKnobs().map((k) => [k, Runs.axes()[k].map((v) => Runs.stats(Runs.find({ ...page.values, [k]: v }), at))]);
+  // off the stored grid the curves are the nearest stored setting's, drawn fainter, and the mark is the live beam
+  const at = page.screen, near = Setting.nearest(), was = Setting.stored(), here = Runs.stats(page.at, at), all = axisKnobs().map((k) => [k, Runs.axes()[k].map((v) => Runs.stats(Runs.find({ ...near, [k]: v }), at))]);
   const moves = (k) => k.endsWith("strength_x") || k.endsWith("strength_y");
   for (const [k, s] of all) {
-    const g = $(`curve-${k}`), w = g.clientWidth, h = g.clientHeight, cap = narrow() ? 12 : 10, now = Runs.axes()[k].indexOf(page.values[k]), a = knob(k), most = Math.max(...s.flatMap((x) => [x[4], x[5]]));
-    const X = (i) => cap + i / (s.length - 1) * (w - 2 * cap), side = Math.max(1, ...s.map((x) => Math.abs(x[2])));
+    const g = $(`curve-${k}`), w = g.clientWidth, h = g.clientHeight, cap = narrow() ? 12 : 10, now = was ? Runs.axes()[k].indexOf(Setting.values[k]) : -1, a = knob(k), most = Math.max(here[4], here[5], ...s.flatMap((x) => [x[4], x[5]])), mine = Setting.stored({ ...Setting.values, [k]: near[k] });
+    const X = (i) => cap + i / (s.length - 1) * (w - 2 * cap), side = Math.max(1, Math.abs(here[2]), ...s.map((x) => Math.abs(x[2])));
     const Y = moves(k) ? (v) => h / 2 - v / side * (h / 2 - 8) : (v) => h - 5 - v / most * (h - 14);
     const aim = page.preview && page.preview.k === k ? page.preview.i : -1;
     const line = (j, color, dash) => `<polyline points="${s.map((x, i) => `${X(i).toFixed(1)},${Y(x[j]).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>` + s.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x[j]).toFixed(1)}" r="${i === now ? 6 : 3}" fill="${i === now ? `var(${a.color})` : color}" ${i === now ? "stroke=\"var(--ink)\" stroke-width=\"2\"" : ""}/>`).join("");
-    g.innerHTML = s.map((_, i) => `<path d="M${X(i)} 2V${h + 32}" stroke="${i === now ? "var(--ink)" : "var(--edge)"}" stroke-opacity="${i === now ? 0.7 : 0.5}"/>`).join("") + (moves(k) ? `<path d="M0 ${h / 2}H${w}" stroke="var(--edge)" stroke-dasharray="3 4"/>${line(2, "var(--glow)", "")}` : line(5, "var(--pale)", "5 4") + line(4, "var(--glow)", "")) + (aim >= 0 && aim !== now ? (moves(k) ? [2] : [5, 4]).map((j) => `<circle cx="${X(aim)}" cy="${Y(s[aim][j])}" r="7" fill="none" stroke="var(${a.color})" stroke-width="3"/>`).join("") : "");
+    g.style.opacity = "";
+    const free = now < 0 ? `<path d="M${X(stopOf(k))} 2V${h + 32}" stroke="var(--ink)" stroke-opacity=".7"/>` + (moves(k) ? [2] : [5, 4]).map((j) => `<circle cx="${X(stopOf(k)).toFixed(1)}" cy="${Y(here[j]).toFixed(1)}" r="6" fill="var(${a.color})" stroke="var(--ink)" stroke-width="2"/>`).join("") : "";
+    g.innerHTML = `<g opacity="${mine ? 1 : 0.4}">` + s.map((_, i) => `<path d="M${X(i)} 2V${h + 32}" stroke="${i === now ? "var(--ink)" : "var(--edge)"}" stroke-opacity="${i === now ? 0.7 : 0.5}"/>`).join("") + (moves(k) ? `<path d="M0 ${h / 2}H${w}" stroke="var(--edge)" stroke-dasharray="3 4"/>${line(2, "var(--glow)", "")}` : line(5, "var(--pale)", "5 4") + line(4, "var(--glow)", "")) + (aim >= 0 && aim !== now ? (moves(k) ? [2] : [5, 4]).map((j) => `<circle cx="${X(aim)}" cy="${Y(s[aim][j])}" r="7" fill="none" stroke="var(${a.color})" stroke-width="3"/>`).join("") : "") + `</g>${free}`;
   }
 }
 
@@ -591,7 +567,9 @@ function drawCurves() {
 function aim(k, ev) {
   const xs = Runs.axes()[k], g = $(`curve-${k}`).getBoundingClientRect(), i = ev && Math.max(0, Math.min(xs.length - 1, Math.round((ev.clientX - g.left - 10) / (g.width - 20) * (xs.length - 1))));
   if (ev ? page.preview && page.preview.k === k && page.preview.i === i : !page.preview) return;
-  page.preview = ev ? { k, i, at: Runs.find({ ...page.values, [k]: xs[i] }), color: knob(k).color } : null;
+  const to = ev && Setting.stored({ ...Setting.values, [k]: xs[i] });
+  if (!to && !page.preview) return;
+  page.preview = to ? { k, i, at: to, color: knob(k).color } : null;
   sync(); drawCurves(); drawMarks();
 }
 
@@ -599,7 +577,7 @@ function aim(k, ev) {
 
 // How a number stands against the starting setting's
 function change(a, b, more, less) {
-  if (!changed()) return "";
+  if (!changed() || !b) return "";
   const c = Math.round(100 * (a / b - 1));
   return c === 0 ? "" : c >= 200 ? `${digits(a / b, 1)} times ${more}` : `${Math.abs(c)}% ${c > 0 ? more : less}`;
 }
@@ -616,6 +594,8 @@ function writeNumbers(quiet) {
   $("numbers").replaceChildren(...rows.map(([k, x, v, u, w]) => el("div", { className: "num" }, drawing(k), Terms.mark(NUMBER_TERM[k], x ? `${k}, ${x}` : k), el("b", {}, `${v} `, el("small", {}, Terms.mark(u, u))), el("em", { textContent: w }), el("q", { textContent: WORDS[k][0] }))));
   const free = !screenAt(z), before = names().filter((m) => d.positions[m] < z).pop(), after = names().find((m) => d.positions[m] > z);
   $("sees-title").replaceChildren(...(free ? [`Beam at ${z.toFixed(1)} m`, el("span", { textContent: `, ${before ? `between ${before} and ${after}` : `before ${after}`}` })] : [`Screen ${n}`, el("span", { textContent: `, ${z.toFixed(1)} m from the gun` })]));
+  // the same setting with every knob, on the page of the data
+  $("all").href = `../data/${location.search}`;
   $("reset").style.visibility = changed() ? "visible" : "hidden";
   for (const m of names()) $(`window-${m}`).setAttribute("aria-pressed", String(m === n && !free));
   if (quiet) return;
@@ -629,6 +609,7 @@ function verdict(s) {
   const wide = 4 * Math.max(s[4], s[5]), as = [[1.2, "a pinhead"], [3, "a sesame seed"], [6, "a lentil"], [10, "a pea"], [15, "a blueberry"], [23, "a cherry"], [34, "a walnut"], [50, "a golf ball"]].find(([v]) => wide <= v) || [0, "an apple"];
   const q = s[4] / s[5], shape = q > 1.25 ? "flat" : q < 0.8 ? "tall" : "round", size_ = (x) => Math.hypot(x[4], x[5]);
   const all = d.screens.z1.includes(page.screen) ? d.stats1.map((x) => x[d.screens.z1.indexOf(page.screen)]) : d.stats2.flat().map((x) => x[d.screens.z2.indexOf(page.screen)]);
+  if (page.at.stats) return `A ${shape} spot, as large as ${as[1]}.`;
   const better = all.filter((x) => x[0] && size_(x) < size_(s) - 1e-9).length;
   return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings give a smaller spot.` : `The smallest of all ${all.length} settings.`}`;
 }
@@ -678,16 +659,6 @@ const SHEET = {
         cell(digits(s[1], 1), "n"), cell(digits(along(page.now, "energy_mev", z)), "n"), cell(String(s[0]), "n"))))),
       el("p", { textContent: "rms is the root mean square distance from the beam's own middle, over every macroparticle that arrives. The place is measured from the cathode." })];
   },
-  settings() {
-    const word = $("sheet-find").value.trim().toLowerCase(), axes = Runs.axes(), all = Object.entries(d.knobs).filter(([k]) => k !== "EEX_D1_P_MeV");
-    const rows = all.map(([k, [name, u, note]]) => {
-      const e = element(knobElement(k)), v = page.values[k] ?? d.base[k];
-      return { k, v, u: unit(u) || "\u2013", name, what: e ? `${kind(e)[0]}, ${kind(e)[1]}` : k.startsWith("laser") ? "laser on the cathode" : k.startsWith("gun") ? "electron source" : k === "charge_pC" ? "electrons in a bunch" : "cathode", turns: k in axes, note: k in axes ? `can be set to ${axes[k].map(value).join(", ")}` : note === "zone 2" ? "" : note };
-    }).filter((r) => (!$("used").checked || r.v !== 0 || r.turns) && `${r.what} ${r.name} ${r.k} ${r.note}`.toLowerCase().includes(word)).sort((a, b) => b.turns - a.turns);
-    $("count").textContent = `${rows.length} of ${all.length}`;
-    return [el("table", {}, head(["Setting", ""], ["What it is", ""], ["Value", "", "n"], ["Unit", ""], ["Name in the twin", ""], ["Note", ""]),
-      el("tbody", {}, ...rows.map((r) => el("tr", {}, el("th", { scope: "row", textContent: r.name }), cell(r.what), cell(value(r.v), "n"), cell(r.u), cell(r.k), cell(r.note)))))];
-  },
   parts() {
     const word = $("sheet-find").value.trim().toLowerCase(), rows = d.elements.filter((e) => `${e.name} ${kind(e).slice(0, 2).join(" ")}`.toLowerCase().includes(word));
     $("count").textContent = `${rows.length} of ${d.elements.length}`;
@@ -697,10 +668,10 @@ const SHEET = {
   about() {
     const runs = Object.values(Runs.axes()).reduce((n, x) => n * x.length, 1), ns = end() / 0.299792458, p = (...t) => el("p", {}, ...t), h = (t) => el("h3", { textContent: t }), li = (href, a, b) => el("li", {}, link(href, a), b);
     return [h("What you see"), p(`This is the Argonne Wakefield Accelerator near Chicago, ${end().toFixed(1)} metres of it. RadiaSoft built a digital twin of it: a simulation that takes the machine's settings and gives the beam. This page shows stored results of that twin.`),
-      h("What was run"), p(`RF-Track ${d.rf_track}, ${d.particles} macroparticles, seed ${d.seed}, space charge by particle in cell on a grid of ${d.space_charge.grid.join(" by ")}, at all ${runs} combinations of the four controls. The start is the machine's magnet settings of 19 November 2026. A control stops only at settings that were run, and no number is estimated between two of them.`),
+      h("What was run"), p(`RF-Track ${d.rf_track}, ${d.particles} macroparticles, seed ${d.seed}, space charge by particle in cell on a grid of ${d.space_charge.grid.join(" by ")}, at all ${runs} combinations of the four controls. The start is the machine's magnet settings of 19 November 2026. The controls stop at these settings. Any other value is computed live in your browser by a small tracker of our own, not by RF-Track; the picture says which of the two it shows.`),
       h("How it is drawn"), p(`The real flight takes ${Math.round(ns)} billionths of a second; the film is ${Math.round(FLIGHT.s / (ns * 1e-9) / 1e6)} million times slower. The pipe is drawn ${2 * PIPE_MM} mm high, far larger than the length beside it, and the bunch is drawn longer than it is. A wide beam leaves the drawing, not the real pipe. Each thread of light is one macroparticle; between two screens it follows the computed size of the beam, and so do the dots of the picture: they are moved from one screen's picture to the next. When a setting changes, the picture moves from one computed beam to the next. A dashed line is always the start. Dark cavities, L4 and L6, are switched off. Each screen is as bright as its own brightest spot.`),
       h("Links"), el("ul", {}, li("https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/web-demo", "Code of this page on GitHub", ""), li(`${DEMO}/runs.py`, "The script that ran the simulations", ""), li(`${DEMO}/README.md`, "How to run it yourself", ""),
-        li(REPOSITORY, "Original project by RadiaSoft", ", awa-twin-apps"), li("https://awa-twin-old.funplannrweb.workers.dev", "The original viewer", " with the same stored results"), li("https://www.radiasoft.net", "RadiaSoft", ", who made the twin"),
+        li(REPOSITORY, "Original project by RadiaSoft", ", awa-twin-apps"), li("../original/", "The original viewer", " with the same stored results"), li("https://www.radiasoft.net", "RadiaSoft", ", who made the twin"),
         li("https://pypi.org/project/RF-Track/", "RF-Track", ", the simulation program, from CERN"), li("https://www.anl.gov/awa", "Argonne Wakefield Accelerator", " at Argonne National Laboratory"), li("../LICENSE.txt", "Apache License 2.0", " of the code"), li("../barlow-OFL.txt", "Open Font License", " of the typeface, Barlow")),
       p("The beams are simulated. The laboratory's own measurements are not public, so none are shown. This is an unofficial demo, not run by RadiaSoft or Argonne.")];
   },
@@ -708,8 +679,7 @@ const SHEET = {
 
 function sheet() {
   for (const b of $("tabs").children) { const on = b.id === `tab-${page.tab}`; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
-  $("filter").hidden = !["settings", "parts"].includes(page.tab);
-  $("used-label").hidden = page.tab !== "settings";
+  $("filter").hidden = page.tab !== "parts";
   $("sheet-body").className = page.tab === "about" ? "" : "wide";
   $("sheet-body").setAttribute("aria-labelledby", `tab-${page.tab}`);
   $("sheet-hint").textContent = "";
@@ -742,8 +712,8 @@ function partAt(z) {
 // --- a change
 
 function writeUrl() {
-  const q = new URLSearchParams(), s = Runs.start();
-  for (const [k, v] of Object.entries(page.values)) if (v !== s[k]) q.set(k, v);
+  const q = new URLSearchParams();
+  Setting.write(q);
   if (page.screen !== START_SCREEN) q.set("screen", page.screen);
   const z = way.to ?? page.z;
   if (z !== null && !screenAt(z) && !page.follow) q.set("z", z.toFixed(2));
@@ -755,8 +725,7 @@ function writeUrl() {
 
 function readUrl() {
   const q = new URLSearchParams(location.search);
-  page.values = Runs.start();
-  for (const [k, xs] of Object.entries(Runs.axes())) if (xs.includes(Number(q.get(k))) && q.has(k)) page.values[k] = Number(q.get(k));
+  Setting.read(q);
   if (names().includes(q.get("screen"))) page.screen = q.get("screen");
   if (q.get("plane") === "y") page.plane = "y";
   if (Number(q.get("z")) > 0 && Number(q.get("z")) < end()) { const z = Number(q.get("z")), n = names().find((m) => Math.abs(d.positions[m] - z) < 0.006); if (n) page.screen = n; else page.z = z; }
@@ -768,30 +737,34 @@ function readUrl() {
 
 function sync() {
   for (const [k, xs] of Object.entries(Runs.axes())) {
-    const i = $(`dial-${k}`), o = $(`out-${k}`), p = page.preview && page.preview.k === k ? page.preview : null, v = p ? xs[p.i] : page.values[k], [a, b] = shown(k, v), s = p && Runs.stats(p.at, page.screen);
-    i.value = xs.indexOf(page.values[k]);
-    i.setAttribute("aria-valuetext", shown(k, page.values[k]).join(", "));
+    const i = $(`dial-${k}`), o = $(`out-${k}`), p = page.preview && page.preview.k === k ? page.preview : null, v = p ? xs[p.i] : Setting.values[k], [a, b] = shown(k, v), s = p && Runs.stats(p.at, page.screen);
+    i.value = stopOf(k);
+    i.setAttribute("aria-valuetext", shown(k, Setting.values[k]).join(", "));
     o.className = p ? "aim" : "";
-    const [number, ...u] = a.split(" ");
-    o.replaceChildren(el("b", {}, `${number} `, ...(u.length && TERM[k] ? [Terms.mark(TERM[k][1], u.join(" "))] : u)), el("span", { textContent: !p ? b : k.endsWith("strength_x") ? `lands at ${digits(s[2], 1)} mm` : `${digits(s[4])} \u00d7 ${digits(s[5])} mm` }));
+    o.replaceChildren(el("span", { textContent: !p ? b : k.endsWith("strength_x") ? `lands at ${digits(s[2], 1)} mm` : `${digits(s[4])} \u00d7 ${digits(s[5])} mm` }));
+    if (p) $(`exact-${k}`).value = Setting.typed(v);
   }
+  for (const f of document.querySelectorAll(".exact")) f.value = Setting.typed(Setting.get(f.dataset.key));
+  for (const [k] of Object.entries(Runs.axes())) if (page.preview && page.preview.k === k) $(`exact-${k}`).value = Setting.typed(Runs.axes()[k][page.preview.i]);
 }
 
-async function go() {
-  const id = ++page.request, at = Runs.find(page.values);
-  writeUrl();
-  let b;
-  try { b = prepare(await Runs.beam(at)); } catch (e) { if (id === page.request) fail(`The result for this setting did not load. ${e.message}`); return; }
-  if (id !== page.request) return;
-  b.at = at;
-  page.from = page.now; page.now = b; page.at = at;
-  page.glide = page.from && page.from !== b && !calm ? 0 : 1; page.glideFrom = performance.now();
+// Where a control stands among its stops, between two of them for a value that was not stored
+function stopOf(k) {
+  const xs = Runs.axes()[k], v = Setting.values[k], i = Math.max(0, xs.findLastIndex((x) => x <= v)), n = xs.length - 1;
+  return i >= n ? n : v < xs[0] ? 0 : i + (v - xs[i]) / (xs[i + 1] - xs[i]);
+}
+
+// The beam `b`, prepared or not, as the page's; `quick`: the next one comes at once, so without a glide
+function show(b, quick) {
+  prepare(b); if (!quick) writeUrl();
+  page.from = page.now; page.now = b; page.at = b.at;
+  page.glide = page.from && page.from !== b && !calm && !quick ? 0 : 1; page.glideFrom = performance.now();
   writeAll();
 }
 
 function fail(text) { $("result").className = "bad"; $("result").textContent = text; }
 
-function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
+function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); if (page.glide === 1) redraw(); }
 
 // Everything that follows the beam's shape
 function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); drawMarks(); if (!page.playing) drawFlight(); }
@@ -802,7 +775,9 @@ function look(z, light) {
   const at = screenAt(z), n = light ? page.screen : at || names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
   page.z = at && at === n ? null : Math.max(0.02, z);
   if (n !== page.screen) { page.screen = n; drawCurves(); drawGraph(); }
-  drawBig(); drawMarks(); drawAround(); markStrip();
+  drawBig(); drawMarks(); markStrip();
+  // nothing comes and goes while the bunch is carried along: before and after a part are shown when it rests
+  $("around").hidden = true; clearTimeout(look.rest); look.rest = setTimeout(drawAround, 350);
   if (!light || performance.now() - (look.last || 0) > 100) { look.last = performance.now(); writeNumbers(light); writeReadout(); }
 }
 
@@ -818,12 +793,14 @@ function slide(z, ms) {
 function settle() {
   const z = looks(), n = names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
   if (Math.abs(px(d.positions[n]) - px(z)) < SNAP.px) slide(d.positions[n], SNAP.ms);
+  else look(z);
 }
 
 function choose(screen) { page.screen = screen; drawCurves(); drawGraph(); slide(d.positions[screen], SNAP.far_ms); }
 
 let last = null;
 function frame(now) {
+  if (last !== null && (page.playing || page.glide < 1) && Light.pace((now - last) / 1000)) resize();
   if (page.glide < 1) {
     const g = Math.min(1, (now - page.glideFrom) / GLIDE_MS);
     page.glide = g < 1 ? g * g * (3 - 2 * g) : 1;
@@ -851,11 +828,23 @@ function build() {
   for (const [i, k] of axisKnobs().entries()) {
     const a = knob(k), xs = Runs.axes()[k], input = el("input", { type: "range", id: `dial-${k}`, min: 0, max: xs.length - 1, step: 1 }), g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     g.id = `curve-${k}`; g.setAttribute("aria-hidden", "true");
-    input.addEventListener("input", () => { if (page.follow === "opening") choose(page.screen); page.values[k] = xs[Number(input.value)]; sync(); go(); });
+    input.step = "any";
+    // the keys go from stop to stop, with Shift in fine steps; dragging: movable()
+    input.addEventListener("keydown", (ev) => {
+      const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], to = { Home: xs[0], End: xs.at(-1) }[ev.key];
+      if (!s && to === undefined) return;
+      ev.preventDefault();
+      if (s && ev.shiftKey) Setting.set(k, Setting.clean(Setting.values[k] + s * Setting.step(k)), "steps");
+      else Setting.set(k, to ?? (s > 0 ? xs.find((x) => x > Setting.values[k] + 1e-9) : xs.findLast((x) => x < Setting.values[k] - 1e-9)) ?? Setting.values[k]);
+    });
+    input.addEventListener("input", () => { Setting.set(k, xs[Math.round(Number(input.value))]); });
+    Setting.movable(input, k, () => xs, () => (narrow() ? 12 : 10));
     for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
-    input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" || ev.buttons) aim(k, ev); });
+    input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" && !ev.buttons) aim(k, ev); });
+    // a hand on its way to it: the next stored results are fetched before they are asked for
+    for (const t of ["focus", "pointerenter"]) input.addEventListener(t, () => Runs.near(k, Setting.nearest()));
     for (const t of ["pointerleave", "pointerup", "pointercancel"]) input.addEventListener(t, (ev) => { if (t !== "pointerup" || ev.pointerType !== "mouse") aim(k, null); });
-    const box = el("div", { className: "dial" }, drawing(k), el("label", { htmlFor: input.id }, (WORDS[k] || [a.meaning])[0], TERM[k] ? Terms.mark(TERM[k][0], a.term) : el("span", { textContent: a.term })), el("output", { id: `out-${k}`, htmlFor: input.id }), el("p", { textContent: (WORDS[k] || ["", d.knobs[k][2]])[1] }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input));
+    const box = el("div", { className: "dial" }, drawing(k), el("label", { htmlFor: input.id }, (WORDS[k] || [a.meaning])[0], TERM[k] ? Terms.mark(TERM[k][0], a.term) : el("span", { textContent: a.term })), el("span", { className: "value" }, Setting.field(k, { id: `exact-${k}`, ariaLabel: `${(WORDS[k] || [a.meaning])[0]}, exact value` }), " ", TERM[k] ? Terms.mark(TERM[k][1], unit(d.knobs[k][1])) : unit(d.knobs[k][1])), el("output", { id: `out-${k}`, htmlFor: input.id }), el("p", { textContent: (WORDS[k] || ["", d.knobs[k][2]])[1] }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input), Setting.stepper(k, -1), Setting.stepper(k, 1));
     box.style.setProperty("--c", `var(${a.color})`);
     $(i < 2 ? "left" : "right").append(box);
   }
@@ -866,7 +855,7 @@ function build() {
   $("strip").addEventListener("click", (ev) => { const z = film(ev), e = partAt(z); slide(z, SNAP.far_ms); if (e) tellPart(e); else begin(); });
   for (const b of document.querySelectorAll("[data-plane]")) b.addEventListener("click", () => { page.plane = b.dataset.plane; views(); writeUrl(); weave(); if (!page.playing) drawFlight(); });
   $("play").addEventListener("click", () => play(!page.playing));
-  $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); begin(); $("open").focus({ preventScroll: true }); });
+  $("reset").addEventListener("click", () => { Setting.reset(); sync(); Setting.go(); begin(); $("open").focus({ preventScroll: true }); });
   $("follow").addEventListener("click", () => { if (page.follow) { choose(page.screen); return; } page.follow = true; way.to = page.peek = null; play(true); writeUrl(); });
   $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
   $("open").addEventListener("click", () => open("screens"));
@@ -878,16 +867,18 @@ function build() {
     b.addEventListener("click", () => { page.tab = b.id.slice(4); $("sheet-find").value = ""; sheet(); $("sheet-body").scrollTo(0, 0); });
     b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { const t = tabs[(i + s + tabs.length) % tabs.length]; t.click(); t.focus(); } });
   });
-  $("sheet-find").addEventListener("input", sheet); $("used").addEventListener("change", sheet);
+  $("sheet-find").addEventListener("input", sheet);
   handleLine();
   const over = (ev) => { const r = $("picture").getBoundingClientRect(); page.mouse = [ev.clientX - r.left, ev.clientY - r.top]; drawMarks(); };
   $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => { page.mouse = null; drawMarks(); });
-  let w = "";
-  const seen = new ResizeObserver(() => { const n = `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`; if (n !== w) { w = n; resize(); } });
+  const seen = new ResizeObserver(() => { if (room() !== resize.room) resize(); });
   for (const x of [$("line"), $("picture")]) seen.observe(x);
+  new IntersectionObserver((es) => { flight.seen = es[es.length - 1].isIntersecting; if (flight.seen && !page.playing) drawFlight(); }).observe($("machine"));
 }
 
-function resize() { lay(); drawMachine(); drawCurves(); redraw(); }
+// The sizes all drawings follow
+const room = () => `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`;
+function resize() { resize.room = room(); lay(); drawMachine(); drawCurves(); redraw(); }
 
 // Pointing shows the beam there in the large picture; when the pointer leaves, it is again where it was
 function peek(z) {
@@ -904,7 +895,7 @@ function handleLine() {
   const c = $("line"), z = (ev) => zAt(ev.clientX - c.getBoundingClientRect().left);
   // `rest`: where it was let go. The picture stays at that place until the pointer goes on from there
   let held = null, rest = null;
-  const carry = (at) => { way.to = page.peek = null; if (page.follow) { page.follow = false; views(); } page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at))); };
+  const carry = (at) => { way.to = page.peek = null; if (page.follow) { page.follow = false; views(); } page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at)), true); };
   c.addEventListener("pointerdown", (ev) => { if (ev.button) return; held = ev.clientX; c.setPointerCapture(ev.pointerId); cursor(z(ev)); });
   c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse" && held === null && !(rest !== null && Math.abs(ev.clientX - rest) < 2 * SNAP.px)) { rest = null; cursor(z(ev)); peek(z(ev)); } });
   c.addEventListener("pointerup", (ev) => {
@@ -930,7 +921,7 @@ function handleLine() {
     ev.preventDefault();
     // the arrows go along the line, with Shift from part to part
     const at = page.cursor ?? looks(), e = ev.shiftKey && (s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02)), z = Math.max(0, Math.min(end(), ev.shiftKey ? (e ? e.z_m : at) : names().map((n) => d.positions[n]).find((x) => (x - at) * s > 0.004 && (x - at) * s < 0.1) ?? at + 0.1 * s));
-    cursor(z); carry(z); writeUrl();
+    cursor(z); carry(z); look(looks()); writeUrl();
     if (e) { page.element = e; writeReadout(); tellPart(e); }
   });
   c.setAttribute("aria-valuemax", end().toFixed(1));
@@ -951,15 +942,18 @@ async function init() {
     page.spread = Array.from({ length: d.particles }, (_, i) => Math.sqrt(-2 * Math.log((i + 0.5) / d.particles)) * Math.cos(i * 2.399963));
     threads = new Light($("threads"), false); big = new Light($("big"), true);
     await Terms.open("../", (e) => $(e.closest("dialog") ? "sheet-hint" : "hint"));
+    Setting.open({ beam: show, working: sourceLine, about: tellKnob, changed() { if (page.follow === "opening") choose(page.screen); sync(); }, say: (title, text) => tell(el("b", { textContent: `${title} ` }), text) });
     readUrl();
     page.startAt = Runs.find({});
     page.start = page.now = prepare(await Runs.beam(page.startAt));
     page.at = page.now.at = page.startAt;
     if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
-    build(); sync(); views(); begin();
+    Setting.share($("share")); build(); sync(); views(); begin();
     if (calm) page.t = FLIGHT.s;
-    resize(); writeNumbers();
-    await go();
+    // at the start's own settings go() draws the beam, and once is enough
+    if (!Setting.changes().length) { resize.room = room(); lay(); drawMachine(); } else resize();
+    writeNumbers();
+    await Setting.go();
     requestAnimationFrame(frame);
     // the film sends people here with a control in hand, `?hold=`
     const held = page.hold;

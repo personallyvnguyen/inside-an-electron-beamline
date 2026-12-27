@@ -10,7 +10,10 @@ def test_export():
     r = d.join("runs").ensure(dir=True)
     with pkunit.pkexcept("no index.json"):
         export.export(r, d.join("sites"))
-    r.join("index.json").write("{}")
+    # two settings of zone 1, each with three of zone 2
+    r.join("index.json").write(
+        '{"elements": [], "positions": {}, "stats2": [[0, 0, 0], [0, 0, 0]]}'
+    )
     r.join("z1_0.bin").write("x")
     o, n = export.export(r, d.join("sites"))
     # the twin viewer's script and style as they are, its page with nothing taken out
@@ -24,6 +27,16 @@ def test_export():
         pkunit.pkok((s / "data" / "z1_0.bin").is_file(), "no runs in {}", s)
         pkunit.pkok((s / "LICENSE.txt").is_file(), "no license in {}", s)
         pkunit.pkre("noindex", (s / "index.html").read_text())
+    # the old address leads into the website, whose page has the same viewer on the site's one set of runs
+    pkunit.pkre(export.SITE + "original/", p := (o / "index.html").read_text())
+    pkunit.pkre('src="runs.js"', p)
+    v = n / "original" / "viewer"
+    pkunit.pkeq((export.VIEWER / "app.js").read_text(), (v / "app.js").read_text())
+    pkunit.pkre(r'src="\.\./\.\./runs\.v-\w+\.js"', (v / "index.html").read_text())
+    pkunit.pkok(not (v / "data").exists(), "the runs are there twice")
+    pkunit.pkre('href="../original/"', (n / "notes" / "index.html").read_text())
+    # the page on how it was made counts the settings
+    pkunit.pkre("6 settings", (n / "how-it-was-made" / "index.html").read_text())
     with pkunit.pkexcept("has not one"):
         export._old_page("<main>")
 
@@ -54,6 +67,78 @@ def test_way():
             '<section id="x"><h2 id="x-h">A &amp; <b>B</b></h2><article id="y"><details><h3>C</h3>',
         ),
     )
+
+
+def test_fixed():
+    import pathlib
+
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    def _names(d):
+        return {
+            f.basename.split(".v-")[0]: f.basename
+            for f in d.visit("*.v-*")
+            if f.check(file=1)
+        }
+
+    d = pkunit.empty_work_dir()
+    d.join("data").ensure(dir=True).join("index.json").write("{}")
+    d.join("theme.js").write("dark")
+    d.join("site.css").write("a { src: url(x.woff2) } /* (b.js) */")
+    d.join("x.woff2").write("font")
+    d.join("b.js").write("export const b = 1;")
+    s = d.join("sub").ensure(dir=True)
+    s.join("a.js").write('import { b } from "../b.js"; fetch(`${root}data/index.json`)')
+    h = (
+        '<head><script src="../theme.js"></script><link rel="stylesheet" href="../site.css">'
+        '</head><script type="module" src="a.js"></script>"none.js"'
+    )
+    s.join("index.html").write(h)
+    export._fixed(pathlib.Path(d))
+    n = _names(d)
+    p = s.join("index.html").read()
+    # named by content, the plain ones still there, and what is not a file left alone
+    pkunit.pkok(f'src="{n["a"]}"' in p, "{}", p)
+    pkunit.pkok(s.join("a.js").check(), "no plain file")
+    pkunit.pkok('"none.js"' in p, "{}", p)
+    pkunit.pkre("b\\.v-", s.join(n["a"]).read())
+    pkunit.pkok("(b.js)" in p, "a comment is changed: {}", p)
+    # the style and the first script are in the page, the font's place as seen from it
+    pkunit.pkok(f"url(../{n['x']})" in p and "<script>\ndark" in p, "{}", p)
+    pkunit.pkok(f'modulepreload" href="../{n["b"]}' in p, "{}", p)
+    pkunit.pkok(f'href="../data/{n["index"]}" as="fetch"' in p, "{}", p)
+    # a change of a module renames what names it, and the names before are gone
+    d.join("b.js").write("export const b = 2;")
+    s.join("index.html").write(h)
+    export._fixed(pathlib.Path(d))
+    m = _names(d)
+    pkunit.pkok(m["a"] != n["a"] and m["b"] != n["b"], "the same names: {}", m)
+    pkunit.pkeq(n["x"], m["x"])
+    pkunit.pkeq(len(m), len([f for f in d.visit("*.v-*")]))
+
+
+def test_packed():
+    import gzip
+    import json
+    import pathlib
+
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    d = pkunit.empty_work_dir()
+    f = d.join("data").ensure(dir=True)
+    f.join("index.json").write(
+        json.dumps({"points": {"z1": 2, "z2": 1}, "envelope": ["a"]})
+    )
+    f.join("z1_0.bin").write(b"abcdABCD" b"1234", mode="wb")
+    f.join("z2_0_0.bin").write(b"abcd" b"1234", mode="wb")
+    export._packed(pathlib.Path(d))
+    p = d.join(json.loads(f.join("index.json").read())["packed"])
+    pkunit.pkeq(b"aAbBcCdD1324", gzip.decompress(p.join("z1_0.pack").read(mode="rb")))
+    pkunit.pkeq(b"abcd1324", gzip.decompress(p.join("z2_0_0.pack").read(mode="rb")))
 
 
 def test_pack():
@@ -114,3 +199,19 @@ def test_state_knobs():
     pkunit.pkeq(f["scales"][t] * -0.8000000000000002 + f["steering"][t], k[t])
     # every klystron is on
     pkunit.pkok(not [x for x in k if x.endswith("_P_actual")], "{}", k)
+
+
+def test_middles():
+    from awa_twin_apps import layout, twin
+    from awa_twin_apps.web_demo import export
+    from pykern import pkunit
+
+    e = layout.elements(twin.TWIN_DIR)
+    r = export.middles({"elements": e, "positions": {x["name"]: x["z_m"] for x in e}})
+    # the lattice's entrance and half the length; a screen, a cavity and a solenoid stay
+    pkunit.pkeq(13.592302, r["positions"]["DQ4"])
+    pkunit.pkeq(12.0142, r["positions"]["DT8"])
+    for n in ("YAG7", "L1", "SolM"):
+        pkunit.pkeq({x["name"]: x["z_m"] for x in e}[n], r["positions"][n])
+    # not twice
+    pkunit.pkeq(r, export.middles(r))

@@ -34,8 +34,9 @@ function middles(index) {
 // The runs' index and the shapes' field lines are loaded once for a page
 export async function open(canvas, options = {}) {
   if (!possible()) throw new Error("this browser has no WebGL 2");
-  const index = middles(options.index), fields = await (await fetch(new URL("fields.json", HERE))).json();
-  const M = materials(); return new Beam3D(canvas, index, fields, options, M, await machine(index, M));
+  // the shapes are asked for beside the field lines, not after them
+  const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M)]);
+  return new Beam3D(canvas, index, fields, options, M, m);
 }
 
 class Beam3D {
