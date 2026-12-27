@@ -44,7 +44,7 @@ HEADERS = {
 }
 # How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
 # Measured on an Apple M5 Pro on the live page, 27 Dec 2026; to be measured again when shared/live gets faster
-SECONDS = "0.2"
+SECONDS = "0.14"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -83,7 +83,7 @@ PAGES = {
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "better-machine": ("better", "A better machine", "Results"),
+    "better-machine": ("better", "Possible changes", "Results"),
     "real-beam": ("measured", "The real beam beside ours", "Analysis"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),
@@ -155,12 +155,12 @@ _FILLED = {
         "reason": "reason",
         "honest": "honest",
         "results-table": "found",
-        "steps": "steps",
+        "steps-words": "steps",
         "tries": "tries",
         "wants": "wants",
         "fights": "fights",
         "trust": "trust",
-        "attack": "attack",
+        "attack-table": "attack",
         "curves": "fronts",
     },
 }
@@ -425,7 +425,7 @@ def _pages(out, index):
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
     found, counts = [], _counts(here, index)
-    counts.update(_best(STATIC / "results" / "data.json"))
+    counts.update(_best(STATIC / "results" / "data.json"), seconds=SECONDS)
     answers = _answers(here, counts)
     for k, (n, name, _) in {**here, **HIDDEN}.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)

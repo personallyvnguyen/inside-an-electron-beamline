@@ -33,7 +33,7 @@ top says which it needs.
 
 ## The beginning of a reporting page
 
-Such a page begins with `<section class="answer" id="answer" data-number="13 times narrower">`: `h1` the question, `p.answer-say` the answer in under twelve
+Such a page begins with `<section class="answer" id="answer" data-number="0.24 mm radius">`: `h1` the question, `p.answer-say` the answer in under twelve
 words, `figure.answer-picture` a picture (bars: `ul.answer-bars`), `ul.answer-lines` one or two facts, and `p.answer-sure` with `is-sure`, `is-again` (being checked
 again) or `is-open` and its words in `<b>`. `../export.py` reads it from every page in `ANSWERS` and makes the table of all: `{{answers}}`, or
 `{{answers:results,report}}` for some. So an answer is written once, on its own page.

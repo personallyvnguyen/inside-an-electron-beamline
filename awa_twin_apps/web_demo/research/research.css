@@ -44,3 +44,9 @@ th { color: var(--ink-2); font-weight: 600; }
   .wide tr { padding: 9px 0; border-bottom: 1px solid var(--edge); } .wide td { border: 0; padding: 0; }
   .wide td:first-child { font-weight: 600; } .wide td[data-head]::before { content: attr(data-head) ": "; color: var(--ink-2); }
 }
+/* energies on one scale from 30 to 70 MeV: a full dot was measured, a ring computed */
+.energies { list-style: none; padding: 0; } html[data-kind] .energies li { max-width: none; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4px 28px; align-items: center; padding: 7px 0; line-height: 1.3; } .energies small { display: block; font-size: var(--t2); color: var(--ink-2); } .energies i { position: relative; height: 26px; margin-right: 70px; font-style: normal; background: linear-gradient(var(--edge) 0 0) 0 50% / 100% 1px no-repeat; }
+.energies i::before { content: ""; position: absolute; left: calc(var(--at) - 8px); top: 5px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--copper); background: var(--room); } .energies .measured::before { background: var(--copper); } .energies b { position: absolute; left: calc(var(--at) + 16px); top: 1px; padding: 0 6px; background: var(--room); font-size: var(--t2); line-height: 24px; white-space: nowrap; }
+.key i { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--copper); } .key .full { background: var(--copper); }
+.claims article { align-items: baseline; } .claims .why { grid-column: 2; } .why summary, .reading summary { font-weight: 400; color: var(--ink-2); padding: 3px 0; font-size: var(--t2); }
+@media (max-width: 860px) { html[data-kind] .energies li { grid-template-columns: minmax(0, 1fr); } .claims .why { grid-column: 1; } }

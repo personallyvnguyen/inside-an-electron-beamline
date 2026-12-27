@@ -33,7 +33,7 @@ function compare(yes) {
   const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
   say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
-function details(yes) { $("more").hidden = !yes; $("details").setAttribute("aria-expanded", String(yes)); called?.again(); if (s) s.dirty = true; }
+function details(yes) { $("more").hidden = !yes; $("details").setAttribute("aria-expanded", String(yes)); if (s) { const w = yes ? $("more").offsetWidth : 0; s.side = w < s.cssw / 2 ? w / 2 / s.cssw : 0; s.dirty = true; } called?.again(); } // the picture's middle is that of what the details leave free
 function choose(p, open = true) {
   part = p; if (followed) { followed = false; s.wires(null); } press($("follow"), false); $("follow").hidden = !s.machine.wires?.has(p.name);
   const { title, text } = called.words(p), h = document.createElement("h2"), t = document.createElement("p");

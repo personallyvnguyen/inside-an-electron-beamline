@@ -35,7 +35,7 @@ flowchart LR
 | Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
 | Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
-| Other settings give a much smaller beam in the simulation | [finding 2](../research/notes/findings.md#2-other-settings-give-a-much-smaller-beam-in-the-simulation), RF-Track with 300 emission steps | confirmed in simulation, unknown on the machine |
+| With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; not tried on the machine |
 | The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
 
 ## What was tried and did not work
@@ -51,8 +51,8 @@ More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 
 ## Open questions, the most useful first
 
-1. **Does the real beam agree?** The project's notes say that measured spots are larger than the twin's. We have no measurements.
-2. Why is our emittance higher than the published one at 1 nC? The same case in RF-Track with 50,000 or more macroparticles would tell whose fault it is.
+1. **Does the real beam agree?** The project's notes say that measured spots are larger than the twin's. Beside [open measurements of 2021](https://pocketbeam.pages.dev/real-beam/), made with the older gun, our beam heights are 17 to 34 percent off.
+2. Why is our emittance about 10 percent lower than the published one at 1 nC? The same case in RF-Track with 50,000 or more macroparticles would tell whose fault it is.
 3. Is RF-Track's own emittance converged at its usual steps? Its answer sets how good any copy of it can be.
 4. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
    ([hints.yaml](../awa_twin_apps/hints.yaml), and [our notes](web_demo_notes.md)).

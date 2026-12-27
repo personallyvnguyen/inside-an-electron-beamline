@@ -1,21 +1,21 @@
-# What would make this machine better?
+# What could be changed on this machine?
 
 The text of the web demo's page `better-machine/`, made by `studies/better_machine/gen.py`. Simulated or calculated, nothing measured.
 
 | Change | Brings | How we know | How sure | Takes |
 |---|---|---|---|---|
-| Other settings of laser, gun and main solenoid | Emittance 64 to 66 percent lower. The bunch gets 73 to 76 percent longer. | Simulated with RF-Track | Quite sure | No new part; beam time |
-| A quartz tube with a 2 mm hole instead of the metal structure with 17.6 mm | Wake of a 2 nC bunch from 0.4 to 12 MV/m | Formula, checked against published cases | Quite sure for the field, unknown whether the beam stays steady | A new small tube |
+| Other settings of laser, gun and main solenoid | Emittance 2.1 mm mrad at 2 nC and 1.35 at 1 nC, with a bunch of 3.4 and 3.1 ps | Simulated with two programs | The programs differ by 14 to 17 percent | No new part; beam time |
+| A quartz tube with a 2 mm hole | Wake of 12 MV/m behind a 2 nC bunch | Formula, checked against published cases | 10 percent below a measured case; unknown whether the beam stays steady | A new small tube |
 | A bunch four times shorter | Wake from 12 to 38 MV/m | Formula | Unsure: the compressor is only simulated, at 100 pC | A bunch compressor |
-| All six linacs on, and permanent magnets before the tube | Beam 21 to 23 percent narrower; each alone 3 to 10 | Simulated with our small programs | Fairly sure; not checked with RF-Track | Radio power; three small magnets |
-| Another cathode: copper, or an antimonide | Emittance 10 to 11 percent lower for one like copper | Simulated with RF-Track | Fairly sure; a fresh cathode of today's kind may do as much | Copper: far more laser light. Antimonide: a better vacuum |
-| A gun with 120 MV/m instead of 80 | Bunch 22 to 23 percent shorter than with new settings alone; emittance the same | Simulated with RF-Track | Fairly sure; unknown whether a gun can hold it | 2.25 times the radio power, or a new gun |
+| All six linacs on, and permanent magnets before the tube | Beam 21 to 23 percent narrower; each alone 3 to 10 | Simulated with our small programs | Not checked with RF-Track | Radio power; three small magnets |
+| Another cathode: copper, or an antimonide | Emittance 10 to 11 percent lower for one like copper | Simulated with RF-Track | A fresh cathode of the present kind may do as much | Copper: far more laser light. Antimonide: a better vacuum |
+| A gun with 120 MV/m instead of 80 | Bunch 22 to 23 percent shorter than with new settings alone; emittance the same | Simulated with RF-Track | Simulated only; unknown whether a gun can hold it | 2.25 times the radio power, or a new gun |
 | A laser flash of up to 20 ps | Emittance 4 to 7 percent lower than with new settings alone | Simulated with RF-Track | Unsure: as small as the scatter of our searches | Laser optics |
-| Solenoids without lens errors | Emittance at most 2 to 3 percent lower | Simulated with our small tracker | Fairly sure | New magnets |
+| Solenoids without lens errors | Emittance at most 2 to 3 percent lower | Simulated with our small tracker | Not checked with RF-Track | New magnets |
 
 | Case | nC | RF-Track, mm mrad | Our tracker | Bunch, ps | Kept |
 |---|---|---|---|---|---|
-| Today | 1 nC | 3.99 | 3.89 | 1.78 | 1.00 |
+| Start setting | 1 nC | 3.99 | 3.89 | 1.78 | 1.00 |
 | New settings, search 1 | 1 nC | 1.35 | 1.12 | 3.12 | 0.97 |
 | New settings, search 2 | 1 nC | not run | 1.19 | not run | not run |
 | Flash up to 20 ps, search 1 | 1 nC | not run | 0.97 | not run | not run |
@@ -23,7 +23,7 @@ The text of the web demo's page `better-machine/`, made by `studies/better_machi
 | Gun 120 MV/m, search 1 | 1 nC | 1.35 | 1.11 | 2.45 | 0.98 |
 | Gun 120 MV/m, search 2 | 1 nC | not run | 1.16 | not run | not run |
 | New settings, cathode 0.55 | 1 nC | 1.20 | not run | 3.12 | 0.96 |
-| Today | 2 nC | 5.91 | 5.86 | 1.98 | 1.00 |
+| Start setting | 2 nC | 5.91 | 5.86 | 1.98 | 1.00 |
 | New settings, search 1 | 2 nC | 2.10 | 1.80 | 3.43 | 0.96 |
 | New settings, search 2 | 2 nC | 2.24 | 1.94 | 3.40 | 0.96 |
 | Flash up to 20 ps, search 1 | 2 nC | not run | 1.51 | not run | not run |

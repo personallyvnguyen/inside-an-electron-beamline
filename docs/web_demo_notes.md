@@ -2,7 +2,7 @@
 
 For the people who made [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps), from someone outside who built a website on it. This is unofficial and may be wrong in places; you know the machine and the code, we have only read and run them.
 
-Everything here was read or tried at your commit [093de36](https://github.com/radiasoft/awa-twin-apps/tree/093de36eb3c9bacb2ad2639d16c392b6b25a55be). None of it uses AWA's measurements, which we do not have. Simulated is not measured.
+Everything here was read or tried at your commit [093de36](https://github.com/radiasoft/awa-twin-apps/tree/093de36eb3c9bacb2ad2639d16c392b6b25a55be). None of it uses the measurements of your project, which we do not have. Simulated is not measured.
 
 The same text is on the website, under Notes for the team.
 

@@ -56,3 +56,9 @@ tbody tr { border-top: 1px solid var(--raised); }
 @media print {
   .head, .foot, .parts, .link { display: none; } .page { display: block; padding: 0; }
 }
+#questions { counter-reset: q; } #questions summary h3::before { counter-increment: q; content: counter(q) ". "; }
+.where { margin: 6px 0 22px; } .where figcaption { font-size: var(--t2); color: var(--ink-2); margin-bottom: 12px; } .where svg { display: block; width: 100%; height: auto; } .where text { fill: var(--ink-2); font-size: 17px; } .where .pipe { stroke: var(--glow); stroke-width: 4; } .where .screen { stroke: var(--ink); stroke-width: 3; } .where .lead { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.where circle { fill: var(--raised); stroke: var(--edge); stroke-width: 1.5; } .where .n { fill: var(--ink); font-weight: 600; } .where a { outline: none; } .where a:is(:hover, :focus-visible) circle { fill: var(--ink); } .where a:is(:hover, :focus-visible) .n { fill: var(--room); }
+.where .t { paint-order: stroke; stroke: var(--room); stroke-width: 6px; }
+.compare i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border: 2px solid var(--ink-2); border-radius: 50%; } .compare .yes { background: var(--ink); border-color: var(--ink); }
+@media (max-width: 860px) { .where { display: none; } }

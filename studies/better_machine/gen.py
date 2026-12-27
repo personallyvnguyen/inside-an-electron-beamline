@@ -53,10 +53,10 @@ def bars(rows, top, unit):
     return '<div class="bars">' + "".join(f'<div class="bar {k}"><span>{n}</span><i><b style="width:{100*v/top:.1f}%"></b></i><strong>{f2(v)}{unit}</strong></div>' for n, v, k in rows) + "</div>"
 def tidy():
     b = ""
-    for i, (n, s) in enumerate((("today_2000", "Today"), ("new_2000_1", "New settings"))):
-        x0 = 4 + i * 180; b += f'<rect class="room" x="{x0}" y="26" width="172" height="150"/>' + t(x0 + 86, 17, s, k="strong")
+    for i, (n, s) in enumerate((("new_2000_1", "2 nC at YAG4"),)):
+        x0 = 94; b += f'<rect class="room" x="{x0}" y="26" width="172" height="150"/>' + t(x0 + 86, 17, s, k="strong")
         b += "".join(f'<circle class="beam" cx="{x0+86+x*7.2:.1f}" cy="{101-a*1250:.1f}" r="1.1"/>' for x, a in zip(P[n]["x"], P[n]["a"]) if abs(x) < 11.5 and abs(a) < .058)
-    return svg(360, 214, "Nine hundred electrons of the bunch today and with new settings: the cloud is far smaller", b + t(180, 194, "across: place in the beam, 24 mm") + t(180, 211, "up: stray direction, 0.12 mrad"))
+    return svg(360, 214, "Nine hundred electrons of the bunch with the new settings", b + t(180, 194, "across: place, 24 mm") + t(180, 211, "up: stray direction, 0.12 mrad"))
 def tube():
     k = 9; b = f'<circle class="metal" cx="92" cy="98" r="{8.8*k+5}"/><circle class="hole" cx="92" cy="98" r="{8.8*k}"/><circle class="beam" cx="92" cy="98" r="{.276*k}"/>'
     b += f'<circle class="metal" cx="272" cy="98" r="{1.9*k+4}"/><circle class="glass" cx="272" cy="98" r="{1.81*k}"/><circle class="hole" cx="272" cy="98" r="{k}"/><circle class="beam" cx="272" cy="98" r="{.276*k}"/>'
@@ -75,7 +75,7 @@ def pulse():
     return svg(360, 224, "A laser flash of 9 and of 20 picoseconds with the same energy: the longer one is half as strong", b)
 def rings():
     b = ""
-    for i, (n, k) in enumerate((("as now", (0, 0)), ("magnets", (0, 1)), ("six linacs", (1, 0)), ("both", (1, 1)))):
+    for i, (n, k) in enumerate((("four linacs", (0, 0)), ("magnets", (0, 1)), ("six linacs", (1, 0)), ("both", (1, 1)))):
         r = Q[("2000", *k)]; x = 47 + i * 89; b += f'<circle class="ghost" cx="{x}" cy="56" r="{Q[("2000",0,0)]*150:.1f}"/><circle class="beam" cx="{x}" cy="56" r="{r*150:.1f}"/>' + t(x, 122, n) + t(x, 141, f"{r:.2f} mm", k="strong")
     return svg(360, 148, "Radius that holds 95 of 100 electrons all through a 30 cm tube, four cases", b)
 fo = J("fullfirst"); sol = [pc(fo[f"best_{q}_0"][0], fo[f"best_{q}_1"][0]) for q in ("1000", "2000")]
@@ -86,31 +86,32 @@ sm = lambda k: sorted((pc(b2[(0, 0)], b2[k]), pc(b1[(0, 0)], b1[k])))
 L = lambda n, q: (lambda i: RF.get(i, T.get(i))["YAG4.L"])(PK.get((n, q), f"{n}_{q}"))
 LEN = "{} to {}".format(*sorted(pc(L("new", q), L("gun120", q)) for q in E)); LONG = "{} to {}".format(*sorted(-pc(L("today", q), L("new", q)) for q in E))
 RFs = "Simulated with RF-Track"
+APART = "{} to {}".format(*sorted(pc(R[PK["new", q]], S[PK["new", q]]) for q in E))
 sw = {q: [em(x["o"]) for x in J(f"fullswap_{q}")] for q in ("1000", "2000")}
 span = lambda i: "{} to {}".format(*sorted(pc(v[0], v[i]) for v in sw.values()))
 cathtxt = f"{rng('cath')} percent lower" if E["1000"]["cath"] and E["2000"]["cath"] else f"{span(2)} percent lower"
 ROWS = [  # id, change, gain, basis, sure, takes
- ("settings", "Other settings of laser, gun and main solenoid", f"Emittance {rng('new','today')} percent lower. The bunch gets {LONG} percent longer.", RFs, "Quite sure", "No new part; beam time"),
- ("tube", "A quartz tube with a 2 mm hole instead of the metal structure with 17.6 mm", f"Wake of a 2 nC bunch from 0.4 to {w275:.0f} MV/m", "Formula, checked against published cases", "Quite sure for the field, unknown whether the beam stays steady", "A new small tube"),
+ ("settings", "Other settings of laser, gun and main solenoid", f"Emittance {f1(E['2000']['new'])} mm mrad at 2 nC and {f2(E['1000']['new'])} at 1 nC, with a bunch of {L('new','2000'):.1f} and {L('new','1000'):.1f} ps", "Simulated with two programs", f"The programs differ by {APART} percent", "No new part; beam time"),
+ ("tube", "A quartz tube with a 2 mm hole", f"Wake of {w275:.0f} MV/m behind a 2 nC bunch", "Formula, checked against published cases", "10 percent below a measured case; unknown whether the beam stays steady", "A new small tube"),
  ("bunch", "A bunch four times shorter", f"Wake from {w275:.0f} to {w07:.0f} MV/m", "Formula", "Unsure: the compressor is only simulated, at 100 pC", "A bunch compressor"),
  ("pulse", "A laser flash of up to 20 ps", f"Emittance {rng('pulse')} percent lower than with new settings alone", RFs, "Unsure: as small as the scatter of our searches", "Laser optics"),
- ("gun", "A gun with 120 MV/m instead of 80", f"Bunch {LEN} percent shorter than with new settings alone; emittance the same", RFs, "Fairly sure; unknown whether a gun can hold it", "2.25 times the radio power, or a new gun"),
- ("focus", "All six linacs on, and permanent magnets before the tube", f"Beam {sm((1,1))[0]} to {sm((1,1))[1]} percent narrower; each alone {min(sm((0,1))+sm((1,0)))} to {max(sm((0,1))+sm((1,0)))}", "Simulated with our small programs", "Fairly sure; not checked with RF-Track", "Radio power; three small magnets"),
- ("solenoid", "Solenoids without lens errors", f"Emittance at most {min(sol)} to {max(sol)} percent lower", "Simulated with our small tracker", "Fairly sure", "New magnets"),
- ("cathode", "Another cathode: copper, or an antimonide", f"Emittance {cathtxt} for one like copper", RFs if "percent" in cathtxt and E["1000"]["cath"] else "Simulated with our small tracker", "Fairly sure; a fresh cathode of today's kind may do as much", "Copper: far more laser light. Antimonide: a better vacuum"),
+ ("gun", "A gun with 120 MV/m instead of 80", f"Bunch {LEN} percent shorter than with new settings alone; emittance the same", RFs, "Simulated only; unknown whether a gun can hold it", "2.25 times the radio power, or a new gun"),
+ ("focus", "All six linacs on, and permanent magnets before the tube", f"Beam {sm((1,1))[0]} to {sm((1,1))[1]} percent narrower; each alone {min(sm((0,1))+sm((1,0)))} to {max(sm((0,1))+sm((1,0)))}", "Simulated with our small programs", "Not checked with RF-Track", "Radio power; three small magnets"),
+ ("solenoid", "Solenoids without lens errors", f"Emittance at most {min(sol)} to {max(sol)} percent lower", "Simulated with our small tracker", "Not checked with RF-Track", "New magnets"),
+ ("cathode", "Another cathode: copper, or an antimonide", f"Emittance {cathtxt} for one like copper", RFs if "percent" in cathtxt and E["1000"]["cath"] else "Simulated with our small tracker", "A fresh cathode of the present kind may do as much", "Copper: far more laser light. Antimonide: a better vacuum"),
 ]
 ORD = ("settings", "tube", "bunch", "focus", "cathode", "gun", "pulse", "solenoid")
 ROWS.sort(key=lambda r: ORD.index(r[0]))
-table = '<div class="wide"><table class="rank"><caption class="unseen">Changes, ranked by gain for effort</caption><thead><tr><th scope=col>Change</th><th scope=col>What it brings</th><th scope=col>How we know</th><th scope=col>How sure</th><th scope=col>What it takes</th></tr></thead><tbody>' + "".join(f'<tr><td><a href="#{i}">{n}. {a}</a></td><td data-head="Brings">{g}</td><td data-head="How we know">{b}</td><td data-head="How sure">{s}</td><td data-head="Takes">{k}</td></tr>' for n, (i, a, g, b, s, k) in enumerate(ROWS, 1)) + "</tbody></table></div>"
+table = '<div class="wide"><table class="rank"><caption class="unseen">Changes, ranked by effect for effort</caption><thead><tr><th scope=col>Change</th><th scope=col>What it brings</th><th scope=col>How we know</th><th scope=col>How sure</th><th scope=col>What it takes</th></tr></thead><tbody>' + "".join(f'<tr><td><a href="#{i}">{n}. {a}</a></td><td data-head="Brings">{g}</td><td data-head="How we know">{b}</td><td data-head="How sure">{s}</td><td data-head="Takes">{k}</td></tr>' for n, (i, a, g, b, s, k) in enumerate(ROWS, 1)) + "</tbody></table></div>"
 def sec(i, head, pic, text): return f'<section id="{i}" class="change"><h2>{head}</h2><div class="pair"><figure>{pic}</figure><div>{"".join(f"<p>{x}</p>" for x in text)}</div></div></section>'
 new2 = SET("new", "2000")
 SECS = "".join(sorted((
- sec("settings", "1. Other settings make the beam far tidier", tidy(), [
-  f"Each dot is an electron of a 2 nC bunch. The smaller the cloud, the better a lens can gather it. Emittance falls from {f1(E['2000']['today'])} to {f1(E['2000']['new'])} mm mrad at 2 nC, and from {f1(E['1000']['today'])} to {f1(E['1000']['new'])} at 1 nC.",
-  f"The laser spot shrinks from 1.9 to {new2['laser_sigma_mm']:.1f} mm, the flash grows from 6 to {new2['laser_length_ps']:.0f} ps and the gun runs {abs(new2['Gun_phid']):.0f}° before its crest. The main solenoid stays under the 440 A of the laboratory's own search. {c('neveu17')}",
-  f"The price: the bunch grows from {L('today','2000'):.1f} to {L('new','2000'):.1f} ps, which weakens a wakefield. Tidy and short pull in opposite directions."]),
- sec("tube", "2. A narrow tube gives a far stronger wake", tube(), [
-  f"Both holes are drawn to the same scale, the beam as a green dot. The walls feel the bunch more strongly the closer they are: a 2 nC bunch, 2.75 ps long, leaves {w275:.0f} MV/m behind it in quartz and 0.4 in today's metal structure. {c('pets')}",
+ sec("settings", "1. Settings: an emittance of 2.1 mm mrad at 2 nC", tidy(), [
+  f"Each dot is an electron of a 2 nC bunch. The smaller the cloud, the better a lens can gather it. RF-Track gives an emittance of {f2(E['2000']['new'])} mm mrad at 2 nC and {f2(E['1000']['new'])} at 1 nC, our small tracker {f2(S[PK['new','2000']])} and {f2(S[PK['new','1000']])}.",
+  f"The laser spot is {new2['laser_sigma_mm']:.1f} mm, the flash {new2['laser_length_ps']:.0f} ps long, and the gun runs {abs(new2['Gun_phid']):.0f}° before its crest. The main solenoid stays under the 440 A of the laboratory's own search. {c('neveu17')}",
+  f"The price is a long bunch, {L('new','2000'):.1f} ps instead of {L('today','2000'):.1f} at the start setting, which weakens a wakefield. Tidy and short pull in opposite directions."]),
+ sec("tube", "2. A narrow tube gives a stronger wake", tube(), [
+  f"Both holes are drawn to the same scale, the beam as a green dot. The walls feel the bunch more strongly the closer they are: a 2 nC bunch, 2.75 ps long, leaves {w275:.0f} MV/m behind it in quartz. The metal structure of 2013 was built for another task, to draw radio power from the beam; one such bunch leaves 0.4 in it. {c('pets')}",
   f"The material matters less than the hole: {P['material'][1][2]:.0f} MV/m with cordierite, {P['material'][2][2]:.0f} with diamond, {P['material'][3][2]:.0f} with alumina, each with its best wall.",
   "Not computed: the sideways kick of a beam that is off centre, which grows fast in a narrow tube, and heat."]),
  sec("bunch", "3. A shorter bunch makes a stronger wake", length(), [
@@ -118,19 +119,19 @@ SECS = "".join(sorted((
   f"The laboratory has simulated such a compressor at 100 pC, a twentieth of this charge: 3.5 times shorter. {c('eex')} Turning the first linac's phase, which needs nothing new, shortened the bunch by 17 percent at most."]),
  sec("pulse", "7. A longer laser flash gains little", pulse(), [
   f"The same number of electrons, spread over more time, push each other less. Emittance: {f2(E['1000']['new'])} to {f2(E['1000']['pulse'])} mm mrad at 1 nC, {f2(E['2000']['new'])} to {f2(E['2000']['pulse'])} at 2 nC.", f"That is no more than two of our searches differ by. The bunch gets longer too: {L('pulse20','2000'):.1f} ps."]),
- sec("gun", "6. A stronger gun keeps the bunch shorter", "".join(f"<h4>{n}</h4>" + bars([("80 MV/m", L("new", q), "now"), ("120 MV/m", L("gun120", q), "then")], 3.6, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
+ sec("gun", "6. A stronger field in the gun keeps the bunch shorter", "".join(f"<h4>{n}</h4>" + bars([("80 MV/m", L("new", q), "now"), ("120 MV/m", L("gun120", q), "then")], 3.6, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
    f"Bars: bunch length in ps. The beam is as tidy as at 80 MV/m ({f1(E['1000']['gun'])} and {f1(E['2000']['gun'])} mm mrad), but {LEN} percent shorter, because fast electrons push each other less. A shorter bunch makes a stronger wake.",
   f"Whether this gun could hold 120 MV/m without sparks is not something our programs can tell. Copper cooled to 77 K needs about 2.5 times less radio power and sparks less. {c('c3')} Niobium cavities reach 31.5 MV/m, more than the 22 of these linacs but far below what a gun needs. {c('ilc')}"]),
  sec("focus", "4. More energy and stronger magnets together squeeze the beam", rings(), [
-  f"Green: the circle that holds 95 of 100 electrons all through a 30 cm tube, for 2 nC. Dotted: as now. Two of the six linacs are off today; all six give 62 MeV, and the laboratory has published 65. {c('neveu18')}",
+  f"Green: the circle that holds 95 of 100 electrons all through a 30 cm tube, for 2 nC. Dotted: four linacs and today's magnets. Two of the six linacs are off in the start setting; all six give 62 MeV, and the laboratory has published 65. {c('neveu18')}",
   f"The magnets would need about 50 T/m; permanent magnets reach 500. {c('pmq')} Today's quadrupoles made stronger brought nothing. Where the tube stands is our assumption."]),
- sec("solenoid", "8. Better solenoids help very little", "".join(f"<h4>{n}</h4>" + bars([("as built", fo[f"best_{q}_0"][0], "now"), ("perfect", fo[f"best_{q}_1"][0], "then")], 1.8, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
-  "Bars: emittance in mm mrad. Every round magnetic lens bends the outer electrons too much. We switched that error off in the computer: an unbeatable solenoid.", "At today's settings the difference is nothing at all."]),
- sec("cathode", "5. Another cathode helps a little", "".join(f"<h4>{n}</h4>" + bars([(a, x["o"] and em(x["o"]), k) for (a, k), x in zip((("telluride, now", "now"), ("antimonide", "then"), ("copper", "then"), ("perfect", "ideal")), J(f"fullswap_{q}"))], 1.8, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
-  f"Bars: emittance in mm mrad, everything else the same, from our small tracker, which reads lower than RF-Track. Today's settings hide the cathode almost wholly; at the new ones an antimonide brings {span(1)} percent, one like copper {span(2)} ({rng('cath')} in RF-Track), and even a perfect one no more than {span(3)}.",
+ sec("solenoid", "8. Perfect solenoids would change very little", "".join(f"<h4>{n}</h4>" + bars([("as built", fo[f"best_{q}_0"][0], "now"), ("perfect", fo[f"best_{q}_1"][0], "then")], 1.8, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
+  "Bars: emittance in mm mrad. Every round magnetic lens bends the outer electrons too much. We switched that error off in the computer: a perfect solenoid.", "At the start setting it makes no difference."]),
+ sec("cathode", "5. Another cathode changes a little", "".join(f"<h4>{n}</h4>" + bars([(a, x["o"] and em(x["o"]), k) for (a, k), x in zip((("telluride, now", "now"), ("antimonide", "then"), ("copper", "then"), ("perfect", "ideal")), J(f"fullswap_{q}"))], 1.8, "") for q, n in (("1000", "1 nC"), ("2000", "2 nC"))), [
+  f"Bars: emittance in mm mrad, everything else the same, from our small tracker, which reads lower than RF-Track. At the start setting the cathode hardly matters; at the new ones an antimonide brings {span(1)} percent, one like copper {span(2)} ({rng('cath')} in RF-Track), and even a perfect one no more than {span(3)}.",
   f"The cathode here was measured at 1.05 mm mrad for each millimetre of laser spot. {c('zheng')} An antimonide in a strong field: 0.83, with green light. {c('antimonide')} Copper: 0.43 to 0.55, but about 100 times fewer electrons for the same light. {c('copper')} A telluride elsewhere reached 0.55 too, so a fresh one of the same kind may do as much."]),
 ), key=lambda x: ORD.index(re.search(r'id="(.*?)"', x)[1])))
-names = {"today": "Today", "new": "New settings", "pulse20": "Flash up to 20 ps", "gun120": "Gun 120 MV/m", "copper": "New settings, cathode 0.55", "perfect": "New settings, perfect cathode"}
+names = {"today": "Start setting", "new": "New settings", "pulse20": "Flash up to 20 ps", "gun120": "Gun 120 MV/m", "copper": "New settings, cathode 0.55", "perfect": "New settings, perfect cathode"}
 rows = []
 for q in ("1000", "2000"):
     for a, n in names.items():
@@ -143,26 +144,26 @@ CHECK = f"""<section id="checks"><h2>How far to trust this</h2>
 <p>Nothing here was measured. These are ideas to talk about, not advice to the laboratory. No published costs were found, so “what it takes” is our own plain estimate.</p>
 <details class="expert"><summary>For experts: the numbers and the checks</summary>
 <p>Normalized rms emittance of all electrons at YAG4, geometric mean of both planes, cathode at 1.05 mm mrad per mm rms, no space charge after YAG4. RF-Track: 10,000 macroparticles, quasi-random. Our tracker: 20,000, grid 32 × 32 × 64. Five knobs were searched: spot, flash length, gun phase, SolM, SolL1.</p>{exp}
-<p>Two searches for the same thing differ by up to about 15 percent, so smaller gains are not certain. Our tracker gives 1.37 mm mrad for the laboratory's published 1.08, {c('neveu17')} so differences count more than the numbers themselves.</p>
-<p>Our first search chose a laser spot of 0.37 mm for 1 nC. RF-Track then lost {100*(1-small['YAG4.f']):.0f} percent of the electrons at the cathode, because so dense a bunch cancels the gun's field there; our tracker lost none, which is a fault of ours. The searches here keep the spot at 0.65 mm or more for 1 nC, growing with the root of charge over field. The last column is the share that reaches YAG4.</p>
-<p>A separate search on this website, confirmed in RF-Track with the cathode at 0.90 mm mrad per mm, found the same direction at 2 nC: 5.83 to 2.38 mm mrad, there tuned for a narrow tube.</p>
+<p>Two searches for the same thing differ by up to about 15 percent, so smaller gains are not certain. These searches used our tracker of 26 December, which gave 1.37 mm mrad for the laboratory's published 1.08, {c('neveu17')} so differences count more than the numbers themselves.</p>
+<p>Our first search chose a laser spot of 0.37 mm for 1 nC. RF-Track then lost {100*(1-small['YAG4.f']):.0f} percent of the electrons at the cathode, because so dense a bunch cancels the gun's field there; our tracker lost none, a fault of ours that is repaired since 27 December. The searches here keep the spot at 0.65 mm or more for 1 nC, growing with the root of charge over field. The last column is the share that reaches YAG4.</p>
+<p>A separate search on this website, tuned for a narrow tube, gives 2.46 mm mrad at 2 nC in RF-Track, with the cathode at 0.90 mm mrad per mm.</p>
 <p>Wake: TM0n modes of a lined round pipe, steady state, Gaussian bunch, beam on axis, best wall thickness for each case. The sum of all modes reaches 93 to 99 percent of its exact limit. Published against ours: 14 GHz, 14.1 {c('conde')}; wavelength 560 µm, 561; field behind the bunch 2.8 GV/m, 2.87; slowing 1,347 MV/m measured, 1,210 {c('oshea')}. Not explained: a diamond tube published at 34 GHz gives 30.8 with us.</p>
 <p>The metal structure: 3.92 kΩ/m and a group velocity of 22 percent of light. {c('pets')}</p></details></section>"""
 src = '<section id="sources"><h2>Sources</h2><ol class="sources">' + "".join(f'<li id="s-{k}"><a href="{u}">{a}</a>. {w}. <span>{x}</span></li>' for k, a, w, u, x in SRC) + "</ol></section>"
-desc = "Eight changes to an electron beamline, from new settings to other materials, compared by what they would bring."
+desc = "Eight changes to an electron beamline, from new settings to other materials, and what our simulations and formulas give for them."
 import os
 FINAL = (D / "FINAL").exists()
-SURE = '<p class="answer-sure is-sure"><b>Simulated twice.</b> Nothing is measured.</p>' if FINAL else '<p class="answer-sure is-again"><b>Being checked again.</b> Please do not quote these numbers yet.</p>'
+SURE = '<p class="answer-sure is-sure"><b>Simulated, not measured.</b> Nothing is measured.</p>' if FINAL else '<p class="answer-sure is-again"><b>Being checked again.</b> Please do not quote these numbers yet.</p>'
 E2 = E["2000"]
-BARS = [("Today", E2["today"], ""), ("New settings, no new part", E2["new"], "ours"), ("New settings and a stronger gun", E2["gun"], "ours"), ("New settings and another cathode", E2["cath"], "ours")]
-bar = "".join(f'<li{f" class={k}" if k else ""}><span>{n}</span><b>{f1(v)}</b><i style="--long: {100 * v / E2["today"]:.0f}%"></i></li>' for n, v, k in BARS if v)
+BARS = [("New settings, no new part", E2["new"], "ours"), ("New settings and a stronger gun", E2["gun"], "ours"), ("New settings and another cathode", E2["cath"], "ours")]
+bar = "".join(f'<li{f" class={k}" if k else ""}><span>{n}</span><b>{f1(v)}</b><i style="--long: {100 * v / E2["new"]:.0f}%"></i></li>' for n, v, k in BARS if v)
 # the conclusion on the first screen; the website's table of all answers is made from it (export.py)
-short = f"""<section class="answer" id="answer" data-number="{rng('new','today')} % tidier">
-<h1>What would make this machine better?</h1>
-<p class="answer-say">Other settings help most, without a single new part.</p>
+short = f"""<section class="answer" id="answer" data-number="{f1(E2['new'])} mm mrad at 2 nC">
+<h1>What could be changed on this machine?</h1>
+<p class="answer-say">Laser, gun and solenoid first: that needs no new part.</p>
 <figure class="answer-picture"><figcaption>How untidy the beam is (emittance, mm mrad) with 2,000 pC: shorter is better</figcaption><ul class="answer-bars">{bar}</ul></figure>
-<ul class="answer-lines"><li>The price: the bunch gets {LONG} percent longer.</li>
-<li>A narrower tube would make the bunch's wave about {round(w275/.36/5)*5:.0f} times stronger.</li></ul>
+<ul class="answer-lines"><li>The price is a long bunch: {L('new','2000'):.1f} ps, rms.</li>
+<li>By a formula, the bunch leaves a wave of {w275:.0f} MV/m in a quartz tube with a 2 mm hole.</li></ul>
 {SURE}
 </section>"""
 page = f"""<!doctype html>
@@ -172,7 +173,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
-<title>What would make this machine better?</title>
+<title>What could be changed on this machine?</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{{{root}}}}theme.js"></script>
@@ -184,7 +185,7 @@ page = f"""<!doctype html>
 {{{{header}}}}
 <main>
 {short}
-<section id="ranked"><h2>Eight changes, the most gain for the least effort first</h2>
+<section id="ranked"><h2>Eight changes, the largest effect for the least effort first</h2>
 <p>Emittance says how well a beam can be focused; lower is better. The wake is the wave a bunch leaves behind it, which a second bunch can ride.</p>
 {table}</section>
 {SECS}
@@ -197,7 +198,7 @@ page = f"""<!doctype html>
 """
 (W / "better").mkdir(exist_ok=True); (W / "better/index.html").write_text(page)
 strip = lambda s: html.unescape(re.sub(r"<[^>]+>", "", re.sub(r'<a class="src".*?</a>', "", s)))
-md = "# What would make this machine better?\n\nThe text of the web demo's page `better-machine/`, made by `studies/better_machine/gen.py`. Simulated or calculated, nothing measured.\n\n| Change | Brings | How we know | How sure | Takes |\n|---|---|---|---|---|\n" + "".join("| " + " | ".join(r[1:]) + " |\n" for r in ROWS) + "\n| Case | nC | RF-Track, mm mrad | Our tracker | Bunch, ps | Kept |\n|---|---|---|---|---|---|\n" + "".join(f"| {a} | {q} | {num(r)} | {num(s)} | {num(l)} | {num(k)} |\n" for a, q, r, s, l, k in rows) + "\n## Sources\n\n" + "".join(f"{i}. [{a}]({u}). {w}. {x}\n" for i, (k, a, w, u, x) in enumerate(SRC, 1))
+md = "# What could be changed on this machine?\n\nThe text of the web demo's page `better-machine/`, made by `studies/better_machine/gen.py`. Simulated or calculated, nothing measured.\n\n| Change | Brings | How we know | How sure | Takes |\n|---|---|---|---|---|\n" + "".join("| " + " | ".join(r[1:]) + " |\n" for r in ROWS) + "\n| Case | nC | RF-Track, mm mrad | Our tracker | Bunch, ps | Kept |\n|---|---|---|---|---|---|\n" + "".join(f"| {a} | {q} | {num(r)} | {num(s)} | {num(l)} | {num(k)} |\n" for a, q, r, s, l, k in rows) + "\n## Sources\n\n" + "".join(f"{i}. [{a}]({u}). {w}. {x}\n" for i, (k, a, w, u, x) in enumerate(SRC, 1))
 (F / "docs/better-machine.md").write_text(md)
 for r in rows: print(r)
 print({q: E[q] for q in E}); [print(r[1], "|", r[2]) for r in ROWS]

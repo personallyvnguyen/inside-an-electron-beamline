@@ -1,6 +1,7 @@
-# What would make this machine better: the calculations
+# What could be changed on this machine: the calculations
 
-Behind the page `better-machine/` and `docs/better-machine.md`. `python gen.py` writes both from `data/`.
+Behind the page `better-machine/` and `docs/better-machine.md`. `python gen.py` writes both from `data/`; the page's layout was
+redrawn by hand on 27 December, so running it again would bring the older layout back.
 
 | File | What it does |
 |---|---|
