@@ -21,6 +21,7 @@
     const many = document.createElement("div");
     let col = null;
     for (const e of parts.get(a.textContent.trim())) {
+      if (e.tagName === "UL" && !e.children.length) continue;
       if (e.tagName === "H3" || !col) { col = document.createElement("section"); many.append(col); }
       const c = e.cloneNode(true); c.querySelectorAll(".own").forEach((x) => x.remove()); if (c.tagName !== "UL" || c.children.length) col.append(c);
     }
@@ -43,4 +44,18 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && now) { const a = now; close(); a.focus(); } });
   addEventListener("pointerdown", (e) => { if (now && !box.contains(e.target) && !nav.contains(e.target)) close(); }, true);
   box.addEventListener("click", (e) => { if (e.target.closest("a")) setTimeout(close, 60); });
+})();
+
+// "Share": the address of this page as it stands now (the simulator keeps its setting in it). A phone opens its own sheet,
+// a computer copies the link and says so.
+(() => {
+  const b = document.getElementById("share"), said = document.getElementById("share-said");
+  if (!b) return;
+  let quiet = 0;
+  const say = (t) => { said.textContent = t; said.hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { said.hidden = true; }, 3200); };
+  b.addEventListener("click", async () => {
+    const url = location.href, title = document.title;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title, url }); } catch { /* closed again */ } return; }
+    try { await navigator.clipboard.writeText(url); say("Link copied. It opens exactly this."); } catch { say(url); }
+  });
 })();
