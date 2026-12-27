@@ -46,7 +46,7 @@ export class SettingsDoor {
     Setting.share(share);
     const open = make("button", { type: "button", className: "btn main", textContent: "All settings, on the workbench" });
     open.addEventListener("click", () => on.bench());
-    box.append(...(on.bench ? [open] : [this.find]), this.gun, this.changed, this.presets, ...(on.bench ? [this.groups[0]] : [...this.groups, this.empty]), make("nav", { className: "door-more" }, share));
+    box.append(...(on.bench ? [open] : []), this.find, this.gun, this.changed, this.presets, ...this.groups, this.empty, make("nav", { className: "door-more" }, share));
     machine.on("setting", () => this.show()).on("beam", () => this.show());
   }
 

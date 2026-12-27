@@ -9,6 +9,7 @@ const VIEWS = [
   { id: "room", name: "The room in 3D", page: "room/", place: "z" },
   { id: "show", name: "Show", page: "simulator/", place: "at", more: { way: "show" } },
   { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
+  { id: "analyse", name: "Analyse", page: "simulator/", place: "at", more: { way: "analyse" } },
   { id: "bench", name: "Workbench", page: "simulator/", place: "", more: { way: "bench" } },
   { id: "side", name: "Side by side", page: "side-by-side/", place: "z", more: { compare: "solenoid" } },
 ];
