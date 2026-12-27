@@ -103,7 +103,7 @@
 <div class="scroll"><table class="ways"><thead><tr><td></td><th scope="col">RF-Track</th><th scope="col">Our tracker</th><th scope="col">A neural network</th></tr></thead><tbody>
 <tr><th scope="row">What it is</th><td data-of="RF-Track">CERN's program, used by the project</td><td data-of="Our tracker">A small program for this beamline, in Rust</td><td data-of="A neural network">A formula fitted to many finished runs</td></tr>
 <tr><th scope="row">Knows physics</th><td data-of="RF-Track">yes</td><td data-of="Our tracker">yes, less of it</td><td data-of="A neural network">no, it imitates examples</td></tr>
-<tr><th scope="row">One run</th><td data-of="RF-Track">about a minute, 4 threads</td><td data-of="Our tracker">about 0.2 s in a browser, 1 thread</td><td data-of="A neural network">far below a second</td></tr>
+<tr><th scope="row">One run</th><td data-of="RF-Track">about a minute, 4 threads</td><td data-of="Our tracker">about 0.14 s in a browser, 1 thread</td><td data-of="A neural network">far below a second</td></tr>
 <tr><th scope="row">On this site</th><td data-of="RF-Track">every stored beam</td><td data-of="Our tracker">colours and phase space in the 3D page</td><td data-of="A neural network">not used</td></tr>
 </tbody></table></div>
 <p>Why no network: it can be wrong without a sign, above all outside its examples. The step-by-step way is already fast enough.</p>
@@ -123,6 +123,9 @@
 </tbody></table>
 <h3>Against RF-Track, 130 settings</h3>
 <p>Changing one setting at a time (130 runs), our quick calculation with 2,000 macroparticles, as the pages compute, gives beam sizes at the last screen about 4 percent smaller than RF-Track's (within 4.3 percent in 95 of 100 runs, 4.9 at worst) and emittances up to 8 percent apart. RF-Track used 2,000 as well, which is too few. In the 62 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3 percent smaller (3.9 at worst) and emittances are within 2.7 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is. The mean energy agrees within 0.03 percent.</p>
+<p>A quick run is also less exact than a slow one of the same program. The table compares it with 50,000 macroparticles on a grid of 64 x 64 x 128, worst case of nine settings:</p>
+<div class="wide"><table><thead><tr><th scope="col">Macroparticles and grid</th><th scope="col">Seconds, on a Mac mini (Apple M5 Pro)</th><th scope="col">Beam size, worst</th><th scope="col">Emittance, worst</th></tr></thead><tbody><tr><td data-head="Macroparticles and grid">2,000 on 16 x 16 x 32, as the pages answer first</td><td data-head="Seconds">0.09</td><td data-head="Beam size, worst">8.4 percent</td><td data-head="Emittance, worst">24 percent</td></tr><tr><td data-head="Macroparticles and grid">4,000 on 32 x 32 x 32</td><td data-head="Seconds">0.31</td><td data-head="Beam size, worst">5.6 percent</td><td data-head="Emittance, worst">16 percent</td></tr><tr><td data-head="Macroparticles and grid">20,000 on 32 x 32 x 32</td><td data-head="Seconds">0.90</td><td data-head="Beam size, worst">1.4 percent</td><td data-head="Emittance, worst">4.9 percent</td></tr></tbody></table></div>
+<p>The seconds are measured outside the browser, which is a little slower.</p>
 <h3>With finer steps</h3>
 <p>A grid of 32 &times; 32 &times; 64 changes the size by 1 to 2 percent. The emittance moves by up to 6 percent at the usual steps; the cause is being looked for.</p>
 <p class="wait"><b>Being measured:</b> sizes and emittance against a finer reference.</p>
