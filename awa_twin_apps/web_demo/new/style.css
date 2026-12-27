@@ -151,7 +151,10 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #numbers { padding-top: 5px; } #hint, #acts { padding-top: 5px; } #hint { line-height: 19px; }
   .foot { padding: 5px var(--side) 6px; }
 }
-@media (max-width: 1360px) and (min-width: 861px) { #numbers q { max-width: 108px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
+/* the head's links and the play control on one line */
+@media (max-width: 1360px) and (min-width: 1121px) { .head .code { font-size: 0; gap: 0; } #tools { right: 112px; margin-top: -4px; } }
+@media (max-width: 1210px) and (min-width: 1121px) { #bunch, #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } }
+@media (max-width: 1420px) and (min-width: 861px) { #numbers q { max-width: 108px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
 @media (max-width: 1120px) and (min-width: 861px) { #tools { position: static; padding: 0 var(--side) 2px; } #readout { grid-template-columns: 60px 300px 138px 138px 170px; } #readout em, #scale { display: none; } #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
 @media (max-width: 860px) {
   :root { --disc: 28px; --graph: 78px; --machine: 122px; --cable: 8px; --curve: 36px; }
