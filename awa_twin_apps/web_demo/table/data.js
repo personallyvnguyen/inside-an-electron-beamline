@@ -32,6 +32,18 @@ const ERROR = {
 
 // `beam` is what the pictures show; `full` the live beam of the same setting, which has directions and energies too: the
 // same one, or computed beside a stored one, or null while it is on its way
+// The same of the fuller run, 10,000 macroparticles on a grid twice as fine, against the same runs of RF-Track with 2,000 on
+// the usual grid. It is farther from them: both programs' coarse runs err alike, so this is no measure of the truth
+const ERROR_MANY = {
+  YAG1: { size: [4.6, 6.9], emit: [9.2, 16.4], length: [6.3, 7.2], spread: [10.9, 11.2], beta: [5.1, 9], alpha: [5.1, 9.4], gamma: [4.9, 10.7] },
+  YAG2: { size: [8, 12.4], emit: [14.3, 18.9], length: [6.2, 7.1], spread: [8.9, 9.2], beta: [5.1, 12.4], alpha: [9.3, 24.3], gamma: [12.6, 35.5] },
+  YAG3: { size: [5.8, 8.4], emit: [15.2, 18], length: [6.1, 7], spread: [8.7, 9.4], beta: [8.4, 23.5], alpha: [18.9, 35.5], gamma: [15.3, 19.4] },
+  YAG4: { size: [9.2, 10.8], emit: [17, 18.9], length: [6.1, 7], spread: [9.2, 9.2], beta: [10.6, 29.8], alpha: [20.2, 38.6], gamma: [18.7, 23.3] },
+  YAG5: { size: [12.6, 17.4], emit: [17.2, 19], length: [6.1, 6.9], spread: [9.2, 9.2], beta: [13.8, 33.4], alpha: [20.3, 38.7], gamma: [18.7, 23.3] },
+  YAG7: { size: [15.2, 20.4], emit: [17.3, 19.1], length: [6, 6.9], spread: [9.2, 9.2], beta: [12.4, 34], alpha: [20.3, 38.8], gamma: [18.7, 23.3] },
+};
+const errorOf = (k) => (page.full && page.full.at.many ? ERROR_MANY : ERROR)[page.screen][k];
+
 const page = { beam: null, full: null, start: null, screen: "YAG7", how: "dots", whole: false };
 let d;
 
@@ -107,7 +119,7 @@ function tell(k) {
 
 function where() {
   const [id, a, b] = Setting.live.where(page.beam);
-  $("where").replaceChildren(...(Setting.live.running ? [`Computing in your browser, ${Math.round(100 * Setting.live.part)} %`] : [Terms.mark(id, a), b && `: ${b}`, page.beam.at.seconds && !page.beam.at.rough ? `, ${page.beam.at.seconds.toFixed(1)} s` : ""]));
+  $("where").replaceChildren(...(Setting.live.running ? [`Computing in your browser, ${Math.round(100 * Setting.live.part)} %`] : [Terms.mark(id, a), b && `: ${b}`, page.beam.at.seconds && !page.beam.at.rough ? `, ${page.beam.at.seconds.toFixed(1)} s` : "", Setting.live.more !== null && page.full ? `. A fuller run with 10,000 macroparticles: ${Math.round(100 * Setting.live.more)} %` : ""]));
 }
 
 function draw() {
@@ -120,7 +132,7 @@ function draw() {
   const on = (s) => (s === page.screen ? "on" : ""), full = page.full, m = Object.fromEntries(screens().map((s) => [s, moments(s)]));
   const line = (t, name, u, value, error = "") => el("tr", {}, el("th", { scope: "row" }, Terms.mark(t, name), u && ` ${u}`), ...all.map(([s, v]) => el("td", { className: on(s), textContent: value(s, v) })), el("td", { className: "error", textContent: error }));
   const seen = (f, n) => (s, v) => (v[0] ? digits(f(v, s), n) : "none"), told = (f, n) => (s, v) => (!v[0] ? "none" : !full ? "\u2026" : m[s] ? digits(f(m[s]), n) : "none");
-  const within = (k) => (full && !full.at.rough ? `\u00b1${ERROR[page.screen][k][0]} %` : "");
+  const within = (k) => (full && !full.at.rough ? `\u00b1${errorOf(k)[0]} %` : "");
   const head = (text) => { const r = el("tr", { className: "from" }, el("th", { colSpan: all.length + 2, scope: "rowgroup" })); r.firstChild.append(...text); return r; };
   const [id, a] = Setting.live.where(b), count = full && Runs.stats(full.at, page.screen)[0];
   $("stats").replaceChildren(el("thead", {}, el("tr", {}, el("th", { textContent: "At screen" }), ...all.map(([s]) => el("th", { scope: "col", className: on(s), textContent: s })), el("th", { className: "error", scope: "col", textContent: `Error at ${page.screen}` }))),
@@ -164,7 +176,7 @@ function near() {
 // The table of numbers at every screen, as rows of a CSV; null while the live part is on its way
 function numbersTable() {
   if (!page.full) return null;
-  const from = (b) => Setting.live.where(b).filter(Boolean).join(", ").replace(/,.*sizes within.*/, ""), a = from(page.beam), l = from(page.full), rows = [["quantity", "unit", ...screens(), "from"]], all = screens().map((s) => [Runs.stats(page.beam.at, s), moments(s)]);
+  const from = (b) => Setting.live.where(b).filter(Boolean).join(", ").replace(/, sizes within.*/, ""), a = from(page.beam), l = from(page.full), rows = [["quantity", "unit", ...screens(), "from"]], all = screens().map((s) => [Runs.stats(page.beam.at, s), moments(s)]);
   [["macroparticles", ""], ["charge", "pC"], ["centroid_x", "mm"], ["centroid_y", "mm"], ["rms_x", "mm"], ["rms_y", "mm"]].forEach(([n, u], i) => rows.push([n, u, ...all.map(([v]) => (v[0] || i < 2 ? v[i] : "")), a]));
   for (const [n, u, f] of [["mean_energy", "MeV", null], ["macroparticles_live", "", (m) => m.n], ...["x", "y"].flatMap((x) => [[`normalized_emittance_${x}`, "mm mrad", (m) => m[x].emit], [`beta_${x}`, "m", (m) => m[x].beta], [`alpha_${x}`, "", (m) => m[x].alpha], [`gamma_${x}`, "1/m", (m) => m[x].gamma]]), ["bunch_length_rms", "ps", (m) => m.length], ["energy_spread_rms", "keV", (m) => m.spread]]) rows.push([n, u, ...all.map(([, m], i) => (m ? Number((f ? f(m) : page.full.at.stats[screens()[i]][9]).toPrecision(7)) : "")), l]);
   return rows;
@@ -220,15 +232,16 @@ function files() {
 
 // What each number is, and how near it was to RF-Track at the chosen screen
 function define() {
-  if (define.at === page.screen) return;
-  define.at = page.screen;
-  const says = (k) => { const [a, b] = ERROR[page.screen][k]; return `within ${a} % in 95 of 100 comparisons, ${b} % at worst`; };
+  const many = Boolean(page.full && page.full.at.many), key = `${page.screen}${many}`;
+  if (define.at === key) return;
+  define.at = key;
+  const says = (k) => { const [a, b] = errorOf(k); return `within ${a} % in 95 of 100 comparisons, ${b} % at worst`; };
   const by = (a, b = a) => `\u27e8${a}${b === a ? "\u00b2" : ` ${b}`}\u27e9`, px = "p<sub>x</sub>", root = (a, b) => `\u221a(${by(a)}${by(b)} \u2212 ${by(a, b)}\u00b2)`;
   $("defined").innerHTML = [
-    ["Normalized emittance", `\u03b5<sub>n</sub> = ${root("x", px)} / mc`, `The averages \u27e8 \u27e9 run over every macroparticle that arrives, about their mean: the whole bunch, not a slice or a core of it. This is the definition of openPMD-beamphysics. Compared with RF-Track at ${page.screen}: ${says("emit")}. Where the beam is focused to a small spot, 2,000 macroparticles give 30 to 40 % too much.`],
+    ["Normalized emittance", `\u03b5<sub>n</sub> = ${root("x", px)} / mc`, `The averages \u27e8 \u27e9 run over every macroparticle that arrives, about their mean: the whole bunch, not a slice or a core of it. This is the definition of openPMD-beamphysics. Compared with RF-Track at ${page.screen}: ${says("emit")}. ${many ? "With SolM at 460 A this tracker gave 4.16 mm\u00b7mrad at YAG7 with 2,000 macroparticles, 3.57 with 10,000 and 3.45 with 20,000." : "Where the beam is focused to a small spot, 2,000 macroparticles give 30 to 40 % too much."}`],
     ["Twiss parameters", `\u03b2 = ${by("x")} / \u03b5, \u03b1 = \u2212${by("x", "x'")} / \u03b5, \u03b3 = ${by("x'")} / \u03b5`, `Here x' is p<sub>x</sub> / p<sub>z</sub>, and \u03b5 = ${root("x", "x'")} is the emittance that is not normalized. \u03b2 was ${says("beta")}; \u03b1, as a part of \u221a(1 + \u03b1\u00b2), ${says("alpha")}; \u03b3 ${says("gamma")}.`],
     ["Bunch length and energy spread", `\u221a${by("t")}, \u221a${by("E")}`, `Rms values about the mean, over the whole bunch. The length was ${says("length")}, the energy spread ${says("spread")}.`],
-    ["Error", "\u00b1", `The column has the distance from RF-Track that 95 of 100 comparisons at ${page.screen} stayed within, both with 2,000 macroparticles. Sizes, emittance, length and energy spread were compared at 24 settings with up to 46 knobs changed at once, the Twiss parameters at 125 settings with one knob changed. RF-Track with so few macroparticles is not exact itself.`],
+    ["Error", "\u00b1", `The column has the distance from RF-Track that 95 of 100 comparisons at ${page.screen} stayed within, ${many ? "this tracker with 10,000 macroparticles on a fine grid, RF-Track with 2,000 on the usual one" : "both with 2,000 macroparticles on the same grid"}. Sizes, emittance, length and energy spread were compared at 24 settings with up to 46 knobs changed at once, the Twiss parameters at 125 settings with one knob changed. ${many ? "The fuller run is farther from those runs than the quick one with 2,000. That does not say which is nearer to the truth: RF-Track with so few macroparticles is not exact itself, and a finer comparison is still to come." : "RF-Track with so few macroparticles is not exact itself."}`],
   ].map(([n, f, t]) => `<dt>${n} <span class="formula">${f}</span></dt><dd>${t}</dd>`).join("");
 }
 
@@ -261,14 +274,14 @@ function carry() {
 async function show(b) {
   page.beam = b; page.full = b.at.stats ? b : null; draw();
   if (page.full) return;
-  try { const f = await Setting.live.beside(); if (f && page.beam === b) { page.full = f; draw(); } } catch (e) { if (page.beam === b) $("spots-say").textContent = `Emittance and phase space could not be computed in this browser. ${e.message}`; }
+  try { await Setting.live.beside((f) => { if (page.beam === b) { page.full = f; draw(); } }); } catch (e) { if (page.beam === b) $("spots-say").textContent = `Emittance and phase space could not be computed in this browser. ${e.message}`; }
 }
 
 async function init() {
   try {
     Runs.root = "../"; d = await Runs.open();
     await Terms.open("../", () => $("hint"));
-    Setting.open({ changed: numbers, about: tell, working: () => page.beam && where(), beam(b, quick) { show(b); if (!quick) carry(); }, say: (a, b) => $("hint").replaceChildren(el("b", { textContent: `${a} ` }), b) });
+    Setting.open({ many: 10000, changed: numbers, about: tell, working: () => page.beam && where(), beam(b, quick) { show(b); if (!quick) carry(); }, say: (a, b) => $("hint").replaceChildren(el("b", { textContent: `${a} ` }), b) });
     page.start = Runs.find({});
     Setting.read(new URLSearchParams(location.search));
     if (screens().includes(new URLSearchParams(location.search).get("screen"))) page.screen = new URLSearchParams(location.search).get("screen");
