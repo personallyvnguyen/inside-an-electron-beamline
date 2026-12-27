@@ -13,6 +13,7 @@ fn main() {
     let mut base = knobs::START;
     let mut file: Option<Vec<f64>> = None;
     let mut dump = false;
+    let mut again = false;
     let (mut seed, mut reference) = (0, false);
     let mut snap: Vec<f64> = vec![];
     let set = |k: &mut [f64], a: &str| {
@@ -52,6 +53,8 @@ fn main() {
                 file = Some(std::fs::read_to_string(v).unwrap().split_whitespace().map(|x| x.parse().unwrap()).collect())
             }
             "dump" => dump = true,
+            // runs begin where the ones before them are the same (`track::again`), as in the browser
+            "again" => again = true,
             "machine" => line::use_machine(&std::fs::read_to_string(v).unwrap()).unwrap(),
             "maps" => line::use_maps(std::fs::read(v).unwrap()),
             // another draw of the start bunch; RF-Track's directions of the electrons
@@ -84,6 +87,7 @@ fn main() {
                 }
                 let t = std::time::Instant::now();
                 let mut r = match &file {
+                    None if again => track::Run::new(&k, n, steps),
                     Some(v) => track::Run::with(&k, Bunch::from_rows(v), steps),
                     None => track::Run::with(&k, Bunch::drawn(&k, n, seed, reference), steps),
                 };

@@ -2,6 +2,7 @@
 
 use crate::knobs::*;
 use crate::{C_MM_NS, FIELD};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::OnceLock;
 
 /// RF frequency [GHz], and its wave number [1/mm]
@@ -241,6 +242,7 @@ impl Machine {
 }
 
 static MACHINE: OnceLock<Machine> = OnceLock::new();
+static OTHER_MACHINE: AtomicBool = AtomicBool::new(false);
 
 /// The beamline that is tracked: today's, or `use_machine()`'s
 pub fn machine() -> &'static Machine {
@@ -249,7 +251,14 @@ pub fn machine() -> &'static Machine {
 
 /// Another beamline from now on; once, before the first run
 pub fn use_machine(text: &str) -> Result<(), String> {
-    MACHINE.set(Machine::read(text)?).map_err(|_| "a machine is in use already".into())
+    MACHINE.set(Machine::read(text)?).map_err(|_| "a machine is in use already".to_string())?;
+    OTHER_MACHINE.store(true, Relaxed);
+    Ok(())
+}
+
+/// Neither another beamline nor other maps are in use
+pub fn is_usual() -> bool {
+    OTHER_MAPS.get().is_none() && !OTHER_MACHINE.load(Relaxed)
 }
 
 /// The slope of `x`, whose values are `step` apart

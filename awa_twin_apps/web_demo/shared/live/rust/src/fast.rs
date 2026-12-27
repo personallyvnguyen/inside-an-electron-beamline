@@ -1,4 +1,4 @@
-//! The long steps, once every electron flies at nearly the speed of light. The elements' fields, averaged over the way of a
+//! The elements' fields for steps of many millimetres, once every electron flies at nearly the speed of light. The elements' fields, averaged over the way of a
 //! step, are put into one table along the bunch at each step, and each electron takes its kick from that table: the maps are
 //! read a few hundred times a step and not many times an electron, and no sharp place of a map is stepped over, however
 //! long the step.
@@ -113,11 +113,6 @@ fn average(f: &Field, m: &Map, first_order: bool, z: f64, half: f64, phase: f64,
 }
 
 impl Run {
-    /// Whether the long steps may be taken: all have left the cathode and are fast
-    pub(super) fn all_fast(&self) -> bool {
-        self.time > self.emitted && self.grid.sheet.is_none() && (0..self.is.len()).all(|i| self.is[i] == 2 || self.p.uz[i] > self.steps.swift)
-    }
-
     /// The longest step from here on that the elements allow
     pub(super) fn limit(&mut self) -> f64 {
         if self.stiff.is_empty() {
