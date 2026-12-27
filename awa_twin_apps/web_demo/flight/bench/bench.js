@@ -8,7 +8,7 @@ import { Card } from "./card.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
 import { KINDS, Line } from "./line.js";
-import { begins, menu, saves } from "./menus.js";
+import { begins, guns, menu, saves } from "./menus.js";
 import { Numbers } from "./numbers.js";
 import { Pictures, shapesOf } from "./pictures.js";
 import { RunList } from "./runs.js";
@@ -24,12 +24,12 @@ const FRAME = `
     <div class="tools"><input type="search" class="find" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" spellcheck="false">
       <button type="button" class="undo" title="Undo"><svg viewBox="0 0 20 20"><path d="M8 4 3.5 8.5 8 13M4 8.5h8a4.5 4.5 0 0 1 0 9h-2"/></svg></button><button type="button" class="redo" title="Do it again"><svg viewBox="0 0 20 20"><path d="m12 4 4.5 4.5L12 13M16 8.5H8a4.5 4.5 0 0 0 0 9h2"/></svg></button></div>
     <div class="tools two"><span class="holds"><button type="button" class="begin">Begin with</button></span><button type="button" class="only" aria-pressed="false">Only changed</button><button type="button" class="home">Back to today</button></div>
-    <div class="columns" aria-hidden="true"><span>Setting</span><span>Value</span><span></span><span>Today</span></div>
+    <div class="columns" aria-hidden="true"><span>Setting</span><span>Value</span><span></span><span class="starts">Today</span></div>
     <div class="table"></div>
     <div class="hand"><p><b></b><output></output></p><input type="range" class="slider"></div>
   </aside>
   <section class="results" aria-label="Results">
-    <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
+    <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><span class="holds"><button type="button" class="gun">The gun of today</button></span><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
     <div class="six"></div>
     <div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
@@ -52,14 +52,16 @@ export function mount(box, shared) {
   slider.addEventListener("input", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), true));
   slider.addEventListener("change", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), false));
 
+  const gunOf = (id) => machine.guns.find((g) => g.id === (id || "today")) || machine.guns[0], gun = () => machine.gun.id;
+
   // --- the views
-  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { const r = Files.read(text); many(r.values, `Loaded from ${r.from}`); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
+  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { load(text); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
   const pictures = new Pictures($(".six"), { pick, large: (s) => { pick(s); large.show("beam"); } });
   const line = new Line($(".along"), { on: { part: (n) => { side("settings"); table.go({ Gun: "Gun_P_actual" }[n] || Object.keys(Runs.index.knobs).find((k) => k.startsWith(`${n}_`))); } }, ties: () => { const left = $(".along").getBoundingClientRect().left; return innerWidth < 861 ? [] : pictures.all.map((p) => { const r = p.figure.getBoundingClientRect(); return r.width ? r.left + r.width / 2 - left : undefined; }); } });
   const spaces = new Spaces($(".spaces"), { large: (i) => large.show(i) });
   const numbers = new Numbers($(".numbers"));
   const large = new Large($(".large"), { pick, changed: () => wb.classList.toggle("looks", large.open) });
-  const list = new RunList($(".list"), { go: back, over: paint, link });
+  const list = new RunList($(".list"), { go: back, over: paint, link, gun: gunOf });
   list.open();
   const kinds = $(".kinds");
   KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
@@ -70,11 +72,13 @@ export function mount(box, shared) {
     const better = page.beam && how.ms > 60 && !how.moving;
     page.beam = beam;
     page.how = how;
+    page.waiting = false;
     if (!how.moving) { note(beam); if (page.wished) page.times.push({ level: beam.level, ms: Math.round(performance.now() - page.wished) }); }
     paint({ soft: better });
     sure();
   };
   engine.work = (part) => { page.part = part; sure(); };
+  engine.wait = () => { page.waiting = true; sure(); };
   engine.fail = (e) => card.wrong("This setting could not be computed", e.message);
 
   // Every change goes through here. `moving`: while a number is scrubbed; "steps": the arrow keys, one line for all of them
@@ -90,18 +94,26 @@ export function mount(box, shared) {
   }
   function later() { if (page.waits) return; page.waits = requestAnimationFrame(() => { page.waits = 0; ask(true); }); }
   // Several at once, in place of the present setting or, with `more`, added to it
-  function many(set, what, push = page.push, more = false) {
+  function many(set, what, push = page.push, more = false, by = gun()) {
     page.wished = performance.now();
     page.push = push;
+    if (by !== gun()) machine.setGun(by, {});
     if (!more) Setting.reset();
     for (const [k, v] of Object.entries(set)) Setting.set(k, v, true);
     settle(what);
   }
-  function ask(moving) { table.show(); slide(); engine.ask(Setting.state(), { moving, push: page.push }); }
+  // A setting from a file, a link or a table, with the gun it names
+  function load(text) {
+    const r = Files.read(text), named = /"gun":\s*"([\w-]+)"|[?&]gun=([\w-]+)|^# gun: ([\w-]+)/m.exec(text), id = named?.slice(1).find(Boolean) || "today";
+    if (!machine.guns.some((g) => g.id === id)) throw new Error(`There is no gun ${id} here.`);
+    many(r.values, `Loaded from ${r.from}`, page.push, false, id);
+    return r;
+  }
+  function ask(moving) { table.show(); slide(); engine.ask(Setting.state(), { moving, push: page.push, gun: gun() }); }
   function settle(what) {
     cancelAnimationFrame(page.waits); page.waits = 0;
     clearTimeout(page.late);
-    const now = values(), known = list.find(now, page.push), run = known || list.add({ values: now, push: page.push, name: typeof what === "string" && Object.keys(now).length ? what : "" });
+    const now = values(), known = list.find(now, page.push, gun()), run = known || list.add({ values: now, push: page.push, gun: gun(), name: typeof what === "string" && Object.keys(now).length ? what : "" });
     if (list.now && list.now !== run && list.now.level < 3) owe(list.now);
     if (list.now !== run) { page.last = list.now; page.trail = [...page.trail.slice(0, page.at + 1), run.id]; page.at = page.trail.length - 1; }
     list.now = run;
@@ -113,8 +125,8 @@ export function mount(box, shared) {
   }
   // A line left behind before 2,000 particles were through gets them when there is time
   function owe(run) {
-    const v = stateOf(run.values);
-    if (!engine.fill.some((w) => w.run === run)) engine.fill.push({ run, values: v, push: run.push, done: (beam) => { list.better(run, beam, shapesOf(beam), small(beam)); list.show(); } });
+    const v = stateOf(run.values, gunOf(run.gun));
+    if (!engine.fill.some((w) => w.run === run)) engine.fill.push({ run, values: v, push: run.push, gun: run.gun || "today", done: (beam) => { list.better(run, beam, shapesOf(beam), small(beam)); list.show(); } });
   }
   function note(beam) {
     const run = list.now;
@@ -126,6 +138,7 @@ export function mount(box, shared) {
   function back(run, trail = true) {
     if (!run || run === list.now) return;
     page.wished = performance.now();
+    if ((run.gun || "today") !== gun()) machine.setGun(run.gun || "today", {});
     Setting.reset();
     Object.assign(Setting.values, run.values);
     machine.tell("setting");
@@ -150,7 +163,7 @@ export function mount(box, shared) {
     if (!beam) return;
     const over = list.over(), ink = [{ shape: start.shape, line: start.line, color: "#93a19a", dash: [3, 3] }, ...over], at = { picked: page.picked, moving: Boolean(page.how?.moving), soft };
     // today's outline only when something differs from it
-    const outlines = Setting.changes().length || page.push ? ink : over;
+    const outlines = Setting.changes().length || page.push || gun() !== "today" ? ink : over;
     pictures.show(beam, { ...at, over: outlines });
     line.show(beam, { ...at, over: outlines });
     spaces.show(beam, { ...at, over: outlines });
@@ -165,8 +178,9 @@ export function mount(box, shared) {
   function sure() {
     const { beam } = page, e = $(".sure");
     if (!beam) return;
-    [...e.querySelectorAll("i")].forEach((x, i) => { x.classList.toggle("on", i < beam.level); x.style.setProperty("--part", !page.how?.moving && page.part && i === beam.level ? page.part : 0); });
-    put(e.querySelector("span"), LEVELS[beam.level].name);
+    [...e.querySelectorAll("i")].forEach((x, i) => { x.classList.toggle("on", !page.waiting && i < beam.level); x.style.setProperty("--part", !page.how?.moving && page.part && i === beam.level ? page.part : 0); });
+    put(e.querySelector("span"), page.waiting ? "Computing" : LEVELS[beam.level].name);
+    wb.classList.toggle("waiting", Boolean(page.waiting));
   }
   const thumb = make("canvas", { width: 48, height: 48 });
   // The beam on the last screen, all runs at one scale, 20 mm across
@@ -182,10 +196,10 @@ export function mount(box, shared) {
   // --- words and buttons
   // The slider at the foot of the list is for the setting in hand; its place and size never change
   function tell(k) {
-    const n = k.replace(".steering", ""), a = Setting.about(n), e = $(".hand");
+    const n = k.replace(".steering", ""), [lo, hi] = Setting.range(n), e = $(".hand");
     if (e.dataset.of === n) return;
     e.dataset.of = e.dataset.card = n;
-    Object.assign(slider, { min: a.lo, max: a.hi, step: Setting.step(n) / 5 });
+    Object.assign(slider, { min: lo, max: hi, step: Setting.step(n) / 5 });
     slider.setAttribute("aria-label", nameOf(n));
     put(e.querySelector("b"), nameOf(n));
     slide();
@@ -206,29 +220,34 @@ export function mount(box, shared) {
     const n = Setting.changes().length;
     $(".undo").disabled = page.at < 1;
     $(".redo").disabled = page.at >= page.trail.length - 1;
-    $(".home").disabled = !n && !page.push;
+    $(".home").disabled = !n && !page.push && gun() === "today";
+    put($(".gun"), machine.gun.name);
+    $(".gun").classList.toggle("other", gun() !== "today");
+    put($(".starts"), gun() === "today" ? "Today" : "Start");
   }
   function side(name) { wb.dataset.side = name; for (const b of $(".sides").children) b.setAttribute("aria-pressed", String(b.dataset.side === name)); if (name === "results") { pictures.again(); line.paint(); spaces.again(); } }
   async function link(run, button) {
     const q = new URLSearchParams();
-    if (run) { for (const [k, v] of Object.entries(run.values)) q.set(k, Setting.clean(v)); if (run.push) q.set("push", "all"); } else Setting.write(q);
+    if (run) { for (const [k, v] of Object.entries(run.values)) q.set(k, Setting.clean(v)); if (run.push) q.set("push", "all"); if (run.gun && run.gun !== "today") q.set("gun", run.gun); } else Setting.write(q);
     const text = `${location.origin}${location.pathname}?${q}`, target = button.querySelector("b") || button, name = target.textContent;
     let told = "Copied";
     try { await navigator.clipboard.writeText(text); } catch { const t = make("textarea", { value: text }); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); if (!document.execCommand("copy")) told = "Copy the address"; t.remove(); }
     target.textContent = told;
     setTimeout(() => { target.textContent = name; }, 1500);
   }
-  menu($(".begin"), begins({ many }));
+  menu($(".begin"), begins({ many: (set, what, push) => many(set, what, push, false, "today") }));
+  menu($(".gun"), guns({ guns: () => machine.guns, gun, query: () => Setting.write(new URLSearchParams()), choose: (id) => { if (id === gun()) return; page.wished = performance.now(); machine.setGun(id); settle(); } }));
+  machine.on("gun", () => { const n = $(".hand").dataset.of; delete $(".hand").dataset.of; if (n) tell(n); });
   menu($(".save"), saves({
-    many, link, screen: () => page.picked, csv: () => list.csv(),
-    json: () => Files.json({ at: { stats: 1, many: true, state: Setting.state() } }, { particles: page.beam.count, numbers: Object.fromEntries(SCREENS.map((s) => [s, Object.fromEntries(NUMBERS.map(([k]) => [k, page.beam.stats[s][k]]))])) }),
+    load, link, says: () => (gun() === "today" ? "" : `# gun: ${gun()}\n# ${machine.gun.name}: ${machine.gun.short}\n`), screen: () => page.picked, csv: () => list.csv(),
+    json: () => Files.json({ at: { stats: 1, many: true, state: Setting.state() } }, { gun: machine.gun.id, particles: page.beam.count, numbers: Object.fromEntries(SCREENS.map((s) => [s, Object.fromEntries(NUMBERS.map(([k]) => [k, page.beam.stats[s][k]]))])) }),
     control: async () => { await Control.open(); return Control.csv(Setting.values, location.href); },
     particles: () => { const q = page.beam.screens[page.picked]; return Files.particles({ screens: { at: { x: q.x, y: q.y, xp_mrad: q.xp, yp_mrad: q.yp, t_ps: q.dt, k_kev: q.dk } } }, "at"); },
   }));
   $(".find").addEventListener("input", (e) => table.lay({ find: e.target.value.trim() }));
   $(".find").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); table.rows.find((r) => r.row.offsetParent)?.value.focus(); } });
   $(".only").addEventListener("click", (e) => { const on = !table.only; e.currentTarget.setAttribute("aria-pressed", String(on)); table.lay({ only: on }); });
-  $(".home").addEventListener("click", () => many({}, "Today's setting", false));
+  $(".home").addEventListener("click", () => many({}, "Today's setting", false, false, "today"));
   $(".undo").addEventListener("click", () => step(-1));
   $(".redo").addEventListener("click", () => step(1));
   $(".fit").addEventListener("click", (e) => { pictures.fitted = !pictures.fitted; for (const p of pictures.all) p.half = 0; e.currentTarget.setAttribute("aria-pressed", String(pictures.fitted)); paint({ soft: true }); });
@@ -255,7 +274,7 @@ export function mount(box, shared) {
     await engine.open(live, t.front, t.ref);
     table.begin(); table.show();
     tell("SolM_current");
-    const first = list.find({}, false) || list.add({ values: {}, what: "As it ran on 19 November 2026", from: null });
+    const first = list.find({}, false, "today") || list.add({ values: {}, what: "As it ran on 19 November 2026", from: null });
     list.now = null;
     const beam = engine.whole(t.front, { values: stateOf({}), push: false });
     start = { stats: beam.stats, shape: shapesOf(beam), line: beam.line };
@@ -264,15 +283,15 @@ export function mount(box, shared) {
     page.beam = beam; page.how = { moving: false };
     paint(); sure(); buttons(); list.show();
     page.ready = true;
-    if (Setting.changes().length || page.push) { page.wished = performance.now(); settle(); }
+    if (Setting.changes().length || page.push || gun() !== "today") { page.wished = performance.now(); settle(); }
   })().catch((e) => { console.error(e); card.wrong("The workbench did not start", e.message); });
 
   return {
     begin,
-    show() { machine.rests = true; begin.then(() => { slide(); page.push = Boolean(Setting.live.push); if (page.ready && !list.find(values(), page.push)) settle(); else table.show(); }); },
+    show() { machine.rests = true; begin.then(() => { slide(); page.push = Boolean(Setting.live.push); if (page.ready && list.find(values(), page.push, gun()) !== list.now) settle(); else table.show(); }); },
     hide() { machine.rests = false; machine.ask(false); },
   };
 }
 const partOf = (k) => (/^(charge|laser|work|gun_|Gun)/.test(k) ? "Gun" : k.split("_")[0]);
 // {knob: value} of a run, as the tracker takes it: the grid's settings always, a kick's two parts added
-const stateOf = (values) => Setting.state({ ...Runs.start(), ...values });
+const stateOf = (values, gun) => Setting.state({ ...Runs.start(), ...gun?.start, ...values });

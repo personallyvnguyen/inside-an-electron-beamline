@@ -59,6 +59,10 @@
 .wb .hand p { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; } .wb .hand b { overflow: hidden; text-overflow: ellipsis; } .wb .hand output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .wb .hand .slider { display: block; height: 40px; touch-action: none; }
 
+/* the present gun, when it is not today's, and pictures of the setting before while the first run is on its way */
+.wb .gun { min-width: 128px; } .wb .tools .gun.other { color: var(--ink); font-weight: 600; } .wb.waiting :is(.six, .along, .more) { opacity: .45; } .wb :is(.six, .along, .more) { transition: opacity .15s; }
+.wb .menu .entry[aria-pressed="true"] { box-shadow: inset 3px 0 var(--ink); }
+
 /* --- the card with an explanation (card.js) */
 .wb .card { position: fixed; z-index: 45; display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; width: 292px; padding: 14px 16px 12px 14px; border-radius: 10px; background: var(--raised); box-shadow: 0 8px 30px rgba(0, 0, 0, .4); }
 .wb .card.open { width: 340px; } .wb .card.wrong { grid-template-columns: 1fr; }
@@ -132,7 +136,7 @@
 
 /* a taller window: room for larger pictures */
 @media (min-width: 1700px) { .wb { --row: 30px; grid-template-columns: 460px minmax(0, 1fr); gap: 0 32px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 96px 48px 80px; } .wb .run { grid-template-columns: 28px 36px 36px minmax(0, 1fr) repeat(6, 100px); } .wb .does { right: 606px; } .wb .numbers :is(th, td) { height: 24px; } .wb .along { height: 230px; } }
-@media (max-width: 1240px) and (min-width: 861px) { .wb { grid-template-columns: 364px minmax(0, 1fr); gap: 0 16px; } .wb .name small { margin-left: 5px; } .wb .set .name { letter-spacing: -.01em; } .wb .results .tools { font-size: var(--t1); gap: 0; } .wb .results .tools button { padding: 0 6px; } .wb .push { padding: 0 6px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 68px 36px 50px; } .wb .run { grid-template-columns: 26px 26px 30px minmax(0, 1fr) repeat(3, 66px); } .wb .run :is(.c3, .c4, .c5) { display: none; } .wb .more { grid-template-columns: 372px minmax(0, 1fr); gap: 0 16px; } .wb .spaces figcaption { white-space: normal; line-height: 1.15; } .wb .numbers thead th { font-size: 13px; padding-left: 6px; } .wb .numbers thead th:first-child { padding-left: 0; } .wb .settings .tools.two button { padding: 0 7px; } .wb .settings .tools.two { margin-left: -7px; } .wb .numbers table { font-size: var(--t1); } .wb .screen { height: 38px; flex-wrap: wrap; padding: 0 2px; line-height: 1.1; } .wb .screen b { width: 100%; text-align: left; } .wb .does { right: 200px; } .wb .hint { display: none; } }
+@media (max-width: 1240px) and (min-width: 861px) { .wb { grid-template-columns: 364px minmax(0, 1fr); gap: 0 16px; } .wb .name small { margin-left: 5px; } .wb .set .name { letter-spacing: -.01em; } .wb .results .tools { font-size: var(--t1); gap: 0; } .wb .results .tools button { padding: 0 6px; } .wb .gun { min-width: 0; } .wb .push { padding: 0 6px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 68px 36px 50px; } .wb .run { grid-template-columns: 26px 26px 30px minmax(0, 1fr) repeat(3, 66px); } .wb .run :is(.c3, .c4, .c5) { display: none; } .wb .more { grid-template-columns: 372px minmax(0, 1fr); gap: 0 16px; } .wb .spaces figcaption { white-space: normal; line-height: 1.15; } .wb .numbers thead th { font-size: 13px; padding-left: 6px; } .wb .numbers thead th:first-child { padding-left: 0; } .wb .settings .tools.two button { padding: 0 7px; } .wb .settings .tools.two { margin-left: -7px; } .wb .numbers table { font-size: var(--t1); } .wb .screen { height: 38px; flex-wrap: wrap; padding: 0 2px; line-height: 1.1; } .wb .screen b { width: 100%; text-align: left; } .wb .does { right: 200px; } .wb .hint { display: none; } }
 
 /* --- a phone or a narrow window: the table, and one press away the results with the runs */
 @media (max-width: 860px) {
