@@ -32,7 +32,7 @@ const PLAIN = {
 };
 // The kind of an element: [its term, its meaning, what is told when it is touched]
 const KINDS = {
-  cavity: ["RF cavity", "Accelerating cavity", "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer does on a wave."],
+  cavity: ["RF cavity", "Accelerating cavity", "Radio waves fill its copper cells, and at the right moment they push the electrons on in every cell, like a swing."],
   solenoid: ["solenoid", "Lens for electrons", "A ring-shaped coil that squeezes the beam together from all sides."],
   quadrupole: ["quadrupole", "Four-pole magnet", "It presses the beam narrower one way and lets it grow the other way."],
   corrector: ["corrector", "Steering magnet", "A pair of small coils beside the pipe that nudges the beam sideways, or up and down."],
@@ -568,7 +568,7 @@ function drawMarks() {
   c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath();
   for (const [a, b_] of [[-12, -4], [4, 12]]) { c.moveTo(mouse[0] + a, mouse[1]); c.lineTo(mouse[0] + b_, mouse[1]); c.moveTo(mouse[0], mouse[1] + a); c.lineTo(mouse[0], mouse[1] + b_); }
   c.moveTo(mouse[0], h); c.lineTo(mouse[0], h - 14); c.moveTo(w, mouse[1]); c.lineTo(w - 14, mouse[1]); c.stroke();
-  t.textContent = on ? `rms ellipse, the core: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)} mm, y ${digits(y, 1)} mm`;
+  t.textContent = on ? `rms ellipse: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)} mm, y ${digits(y, 1)} mm`;
 }
 
 // --- the curve over each fader: the beam at the chosen screen at every setting of it that was run
@@ -630,7 +630,7 @@ function verdict(s) {
   const q = s[4] / s[5], shape = q > 1.25 ? "flat" : q < 0.8 ? "tall" : "round", size_ = (x) => Math.hypot(x[4], x[5]);
   const all = d.screens.z1.includes(page.screen) ? d.stats1.map((x) => x[d.screens.z1.indexOf(page.screen)]) : d.stats2.flat().map((x) => x[d.screens.z2.indexOf(page.screen)]);
   const better = all.filter((x) => x[0] && size_(x) < size_(s) - 1e-9).length;
-  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings do better.` : `The best of all ${all.length} settings.`}`;
+  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings give a smaller spot.` : `The smallest of all ${all.length} settings.`}`;
 }
 
 const drawing = (k) => { const e = el("span", { className: "draw" }); e.innerHTML = WORDS[k] ? WORDS[k][3] : ""; return e; };

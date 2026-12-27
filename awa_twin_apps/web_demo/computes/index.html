@@ -17,7 +17,7 @@
 {{header}}
 <main>
 <h1>How it computes</h1>
-<p class="first">A simulation asks one question again and again: where is each electron a moment later? A few thousand such moments carry the bunch 18 metres.</p>
+<p class="first">A simulation asks one question again and again: where is each electron a moment later? Many thousand such moments carry the bunch 18 metres.</p>
 
 <section id="loop">
 <h2>One small step, over and over</h2>
@@ -99,14 +99,14 @@
 <tr><th scope="row">What it is</th><td data-of="RF-Track">CERN's program, used by the project</td><td data-of="Our tracker">A small program for this beamline, in Rust</td><td data-of="A neural network">A formula fitted to many finished runs</td></tr>
 <tr><th scope="row">Knows physics</th><td data-of="RF-Track">yes</td><td data-of="Our tracker">yes, less of it</td><td data-of="A neural network">no, it imitates examples</td></tr>
 <tr><th scope="row">One run</th><td data-of="RF-Track">about a minute, 4 threads</td><td data-of="Our tracker">0.7 s, 1 thread</td><td data-of="A neural network">far below a second</td></tr>
-<tr><th scope="row">On this site</th><td data-of="RF-Track">every beam you see today</td><td data-of="Our tracker">coming</td><td data-of="A neural network">not used</td></tr>
+<tr><th scope="row">On this site</th><td data-of="RF-Track">every stored beam</td><td data-of="Our tracker">colours and phase space in the 3D page</td><td data-of="A neural network">not used</td></tr>
 </tbody></table></div>
 <p>Why no network: it can be wrong without a sign, above all outside its examples. The step-by-step way is already fast enough.</p>
 </section>
 
 <section id="good">
 <h2>How good is it?</h2>
-<p>Every beam shown on the site comes from RF-Track. These are the checks of our own tracker, which is not on the site yet.</p>
+<p>The stored beams come from RF-Track. Our own tracker computes the colours and the phase space in the 3D page, and says so there. These are its checks.</p>
 <h3>Against formulas from the textbook</h3>
 <table class="nums"><tbody>
 <tr><th scope="row">Flight without forces, thick quadrupole</th><td>exact</td></tr>
@@ -142,7 +142,7 @@
 <li><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone2_source.py">Zone 2: the magnets after YAG4</a></li>
 <li><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py">The twin that runs both</a></li>
 <li><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/website/awa_twin_apps/web_demo/runs.py">How the site's runs are made</a></li>
-<li>Our tracker: its code is not public yet.</li>
+<li><a href="https://github.com/personallyvnguyen/awa-twin-apps/tree/website/awa_twin_apps/web_demo/shared/live/rust/src">Our tracker</a></li>
 </ul>
 </section>
 </main>

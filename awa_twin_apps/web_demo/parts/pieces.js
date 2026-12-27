@@ -80,11 +80,12 @@ async function off() {
 }
 
 // --- three magnets, one handle. mm; the electrons fly out of the picture towards the viewer: x right, y up.
-// Steering: DT8, 0.3 T mm at full, seen at YAG7. Quadrupole: DQ4, K1 = 1 at full, at YAG7. Solenoid: SolM at 490 A, 8 MeV.
+// Steering: DT8, 0.3 T mm at full, seen at YAG7. Quadrupole: DQ4, K1 = 1 at full, at YAG7. Solenoid: SolM at 490 A, 8.7 MeV.
+// K1 is counted for 60 MeV/c, as zone2_source.py does: 1 per m2 is 0.20014 T/m, and the beam of 45.1 MeV/c feels 1.33.
 const BR = 0.15046, KINDS = {
   steering: { path: (x, y, s, t) => [x - 0.3 * s / BR * 5.8 * t, y], field: (x, y, s) => [0, -3.49 * s], says: (s) => (s ? "The whole beam moves over. Its shape stays." : "No current: the beam goes straight on.") },
-  quadrupole: { path: (x, y, s, t) => [x * (1 - 0.721 * s * t), y * (1 + 0.721 * s * t)], field: (x, y, s) => [-0.15046 * s * y, -0.15046 * s * x], says: (s) => (s ? `The middle stays. The beam gets ${s > 0 ? "narrow and tall" : "wide and flat"}.` : "No current: the beam goes straight on.") },
-  solenoid: { path: (x, y, s, t) => { const r = 1 - 0.85 * s * s * t, a = 0.7 * s * t; return [r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a))]; }, field: (x, y, s) => [0, 0, 324 * s], says: (s) => (s ? "It turns, and closes in from all sides." : "No current: the beam goes straight on.") },
+  quadrupole: { path: (x, y, s, t) => [x * (1 - 0.94 * s * t), y * (1 + 0.94 * s * t)], field: (x, y, s) => [-0.20014 * s * y, -0.20014 * s * x], says: (s) => (s ? `The middle stays. The beam gets ${s > 0 ? "narrow and tall" : "wide and flat"}.` : "No current: the beam goes straight on.") },
+  solenoid: { path: (x, y, s, t) => { const r = 1 - 0.72 * s * s * t, a = 0.64 * s * t; return [r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a))]; }, field: (x, y, s) => [0, 0, 319 * s], says: (s) => (s ? "It turns, and closes in from all sides." : "No current: the beam goes straight on.") },
 };
 const HALF = 40, dots = []; { let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; while (dots.length < 130) { const a = Math.sqrt(-2 * Math.log(r())) * 3.6, b = r() * 6.2832; if (a < 11) dots.push([a * Math.cos(b), a * Math.sin(b)]); } }
 
