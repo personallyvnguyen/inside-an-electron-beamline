@@ -49,7 +49,9 @@ export class Machine {
     return this.ask(false);
   }
 
+  // `rests`: the workbench computes by itself, with the same settings
   async ask(moving) {
+    if (this.rests) return;
     const values = Setting.state(), id = ++this.asked;
     const near = await this.beams.at(values, moving);
     if (id !== this.asked) return;

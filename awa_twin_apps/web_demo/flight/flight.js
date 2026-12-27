@@ -55,7 +55,7 @@ function show(way) {
   $("flight").dataset.way = way;
   $("bench").hidden = way !== "bench";
   ways?.mark(way);
-  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; }
+  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
   remember();
 }
@@ -284,6 +284,19 @@ function next(way) {
   if (p.name) look(p.name); else { fly(false); glide(p.z, p); }
 }
 
+// The 3D machine: made when Watch is first shown, so that the workbench does not wait for it
+let made = null;
+const open3d = () => made ||= (async () => {
+  if (Stage.possible()) {
+    stage = await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark");
+    window.flight.stage = stage;
+    stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
+    document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
+    const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
+    stage.moved = () => middle.show();
+  } else { $("flight").classList.add("flat"); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+})();
+
 async function begin() {
   Runs.root = "../";
   // whoever took the workbench last time gets it again, unless the link is one into the machine
@@ -324,14 +337,9 @@ async function begin() {
   hands();
   machine.tell("setting");
 
-  if (Stage.possible()) {
-    stage = await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark");
-    window.flight.stage = stage;
-    stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
-    document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
-    const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
-    stage.moved = () => middle.show();
-  } else { $("flight").classList.add("flat"); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+  // links to a task, a door, a comparison or a control are links into the machine
+  const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), first = READY && !watch && (query.get("way") === "bench" || chosen() !== "watch") ? "bench" : "watch";
+  if (first === "watch") await open3d();
   sizes($("flight"), { name: "simulator", put: $("corner") });
   new ResizeObserver(() => { stage?.layout(); page.stale = page.ended = true; }).observe($("flight"));
 
@@ -348,10 +356,8 @@ async function begin() {
   if (compare) doors.Compare.first(compare);
   const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
-  // links to a task, a door, a comparison or a control are links into the machine
-  const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k));
   ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch") { show(id); return true; } return false; } });
-  show(READY && !watch && chosen() !== "watch" ? "bench" : "watch");
+  show(first);
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");

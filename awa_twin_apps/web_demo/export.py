@@ -41,6 +41,9 @@ HEADERS = {
         for p in ("/*.v-:hash", "/packed/*")
     ),
 }
+# How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
+# Measured on an Apple M5 Pro (2.6 to 3.0 s, 27 Dec 2026); to be measured again when shared/live gets faster
+SECONDS = "3"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -403,6 +406,7 @@ def _pages(out, index):
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
+            ("seconds", SECONDS),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
