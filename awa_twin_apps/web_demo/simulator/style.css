@@ -13,7 +13,7 @@ body { max-width: none; }
 #machine { position: relative; aspect-ratio: 18.7 / 1.36; min-height: 78px; background: url(machine-dark.webp) center 60% / cover no-repeat; cursor: pointer; } [data-mode="light"] #machine { background-image: url(machine-light.webp); }
 #frame { position: absolute; top: 0; bottom: 0; border: 3px solid var(--c); pointer-events: none; }
 #along { position: relative; height: clamp(118px, 14vh, 230px); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; } #along canvas { width: 100%; height: 100%; display: block; color: var(--ink); } #along:focus-visible { outline-offset: -3px; }
-#here { position: absolute; left: -1.5px; top: 0; bottom: calc(clamp(14px, 1vw, 19px) * 2.9); width: 3px; background: #fff; } #here::after { content: ""; position: absolute; left: -9px; bottom: -9px; width: 21px; height: 21px; border-radius: 50%; background: var(--ink); border: 3px solid var(--room); }
+#here { position: absolute; left: -1.5px; top: 0; bottom: calc(clamp(14px, 1vw, 19px) * 2.9); width: 3px; background: #fff; } #here::after { content: ""; position: absolute; box-sizing: border-box; left: calc(-12px + var(--in, 0px)); bottom: -12px; width: 27px; height: 27px; border-radius: 50%; background: var(--ink); border: 3px solid var(--room); }
 
 /* what one does with the bunch */
 #ride { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; padding: .5rem var(--side); background: var(--room); border-bottom: 1px solid var(--edge); }
