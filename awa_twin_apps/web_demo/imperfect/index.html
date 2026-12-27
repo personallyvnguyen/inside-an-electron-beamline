@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>If laser and machine are not perfect</title>
+<meta name="description" content="What an uneven laser spot and crooked parts do to the beam of this electron beamline: 20 other starting beams with standard deviation and standard error, and 100 crooked machines. Simulated.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="imperfect.css">
+</head>
+<body>
+{{header}}
+<main>
+<section class="answer" id="answer" data-number="+70 % against +0.6 %">
+<h1>What if laser and machine are not perfect?</h1>
+<p class="answer-say">An uneven laser spot costs far more than parts that are 0.3 mm off.</p>
+<figure class="answer-picture"><figcaption>How much larger the emittance on the last screen gets. Emittance says how large and disorderly the beam is; smaller is better.</figcaption><ul class="answer-bars"><li><span>1 nC, laser spot 20 percent uneven</span><b>+70 %</b><i style="--long: 67%"></i></li><li class="ours"><span>1 nC, every part 0.3 mm off</span><b>+0.6 %</b><i style="--long: .6%"></i></li><li><span>50 nC, laser spot 20 percent uneven</span><b>+104 %</b><i style="--long: 100%"></i></li><li class="ours"><span>50 nC, every part 0.3 mm off</span><b>+7 %</b><i style="--long: 6.6%"></i></li></ul></figure>
+<p class="answer-sure is-open"><b>Simulated, not measured.</b> Our own program Pocketbeam. RF-Track has computed four of the starting beams at 1 nC: 2 to 8 percent apart in emittance.</p>
+</section>
+<section id="beams"><h2>Other starting beams: an uneven laser spot costs the most</h2>
+<p>A laser flash on the cathode makes the electrons. We changed its spot, its length in time and the electrons' directions, and let each beam fly to YAG7, the last screen.</p>
+<div class="tabs charge" role="group" aria-label="Charge"><button type="button" data-charge="1000" aria-pressed="true">1 nC</button><button type="button" data-charge="50000" aria-pressed="false">50 nC</button></div>
+<div id="chart">
+<p class="over">Emittance at YAG7, in percent of the evenly filled spot</p>
+<!-- beams -->
+<div class="scale" aria-hidden="true"><span></span><span class="marks"><i style="left:14.29%">100 %</i><i style="left:42.86%">300</i><i style="left:71.43%">500</i><i style="left:100.00%">700 %</i></span><span></span></div>
+<div class="beams" data-charge="1000">
+<h3>The laser spot on the cathode</h3><ul>
+<li class=even><i class="pic" style="--i:0;--j:0"></i><b>Evenly filled</b><span class="bar"><i style="width:14.29%"></i><u style="left:14.13%;width:0.31%"></u></span><span class="much">100 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:1;--j:0"></i><b>Gaussian<small>bright middle, faint edge</small></b><span class="bar"><i style="width:81.56%"></i><u style="left:81.46%;width:0.20%"></u></span><span class="much">571 %<small>&plusmn; 0.7</small></span></li>
+<li><i class="pic" style="--i:2;--j:0"></i><b>Cut Gaussian<small>cut at 1 sigma</small></b><span class="bar"><i style="width:15.22%"></i><u style="left:15.09%;width:0.26%"></u></span><span class="much">107 %<small>&plusmn; 0.9</small></span></li>
+<li><i class="pic" style="--i:3;--j:0"></i><b>Ring<small>hollow to 60 percent</small></b><span class="bar"><i style="width:95.40%"></i><u style="left:95.34%;width:0.11%"></u></span><span class="much">668 %<small>&plusmn; 0.4</small></span></li>
+<li><i class="pic" style="--i:4;--j:0"></i><b>Six holes<small>half dark</small></b><span class="bar"><i style="width:28.73%"></i><u style="left:25.97%;width:5.52%"></u></span><span class="much">201 %<small>&plusmn; 19.3</small></span></li>
+<li><i class="pic" style="--i:5;--j:0"></i><b>Six holes<small>dark</small></b><span class="bar"><i style="width:60.46%"></i><u style="left:52.10%;width:16.71%"></u></span><span class="much">423 %<small>&plusmn; 58.5</small></span></li>
+<li><i class="pic" style="--i:6;--j:0"></i><b>One side brighter<small>by 25 percent at the edge</small></b><span class="bar"><i style="width:21.99%"></i><u style="left:21.40%;width:1.17%"></u></span><span class="much">154 %<small>&plusmn; 4.1</small></span></li>
+<li><i class="pic" style="--i:7;--j:0"></i><b>One side brighter<small>by 50 percent at the edge</small></b><span class="bar"><i style="width:27.01%"></i><u style="left:25.95%;width:2.11%"></u></span><span class="much">189 %<small>&plusmn; 7.4</small></span></li>
+<li><i class="pic" style="--i:8;--j:0"></i><b>Patches<small>20 percent uneven</small></b><span class="bar"><i style="width:24.23%"></i><u style="left:22.06%;width:4.34%"></u></span><span class="much">170 %<small>&plusmn; 15.2</small></span></li>
+<li><i class="pic" style="--i:9;--j:0"></i><b>Patches<small>50 percent uneven</small></b><span class="bar"><i style="width:46.51%"></i><u style="left:36.41%;width:20.21%"></u></span><span class="much">326 %<small>&plusmn; 70.7</small></span></li>
+</ul>
+<h3>The laser flash in time</h3><ul>
+<li><i class="pic" style="--i:10;--j:0"></i><b>Soft edges<small>1 ps instead of 0.3</small></b><span class="bar"><i style="width:17.05%"></i><u style="left:16.87%;width:0.36%"></u></span><span class="much">119 %<small>&plusmn; 1.3</small></span></li>
+<li><i class="pic" style="--i:11;--j:0"></i><b>Four short pulses</b><span class="bar"><i style="width:27.15%"></i><u style="left:26.34%;width:1.62%"></u></span><span class="much">190 %<small>&plusmn; 5.7</small></span></li>
+<li><i class="pic" style="--i:12;--j:0"></i><b>Gaussian flash</b><span class="bar"><i style="width:42.70%"></i><u style="left:42.62%;width:0.15%"></u></span><span class="much">299 %<small>&plusmn; 0.5</small></span></li>
+</ul>
+<h3>How widely the electrons leave the cathode</h3><ul>
+<li><i class="pic" style="--i:13;--j:0"></i><b>0.2 eV<small>narrower; usual here 0.41</small></b><span class="bar"><i style="width:13.81%"></i><u style="left:13.65%;width:0.32%"></u></span><span class="much">97 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:14;--j:0"></i><b>0.6 eV</b><span class="bar"><i style="width:14.72%"></i><u style="left:14.57%;width:0.30%"></u></span><span class="much">103 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:15;--j:0"></i><b>1 eV<small>wider</small></b><span class="bar"><i style="width:15.62%"></i><u style="left:15.48%;width:0.29%"></u></span><span class="much">109 %<small>&plusmn; 1.0</small></span></li>
+</ul>
+<h3>The laser spot off centre</h3><ul>
+<li><i class="pic" style="--i:16;--j:0"></i><b>0.2 mm off</b><span class="bar"><i style="width:14.30%"></i><u style="left:14.14%;width:0.31%"></u></span><span class="much">100 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:17;--j:0"></i><b>0.5 mm off</b><span class="bar"><i style="width:14.38%"></i><u style="left:14.22%;width:0.31%"></u></span><span class="much">101 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:18;--j:0"></i><b>1 mm off</b><span class="bar"><i style="width:14.67%"></i><u style="left:14.51%;width:0.31%"></u></span><span class="much">103 %<small>&plusmn; 1.1</small></span></li>
+<li><i class="pic" style="--i:19;--j:0"></i><b>2 mm off</b><span class="bar"><i style="width:15.82%"></i><u style="left:15.66%;width:0.31%"></u></span><span class="much">111 %<small>&plusmn; 1.1</small></span></li>
+</ul>
+<h3>Several at once</h3><ul>
+<li><i class="pic" style="--i:20;--j:0"></i><b>From shot to shot<small>small shakes of all settings, our guess</small></b><span class="bar"><i style="width:14.07%"></i><u style="left:13.75%;width:0.63%"></u></span><span class="much">98 %<small>&plusmn; 2.2</small></span></li>
+<li><i class="pic" style="--i:21;--j:0"></i><b>All together<small>patches 50 percent, Gaussian flash, 1 eV, 0.5 mm off</small></b><span class="bar"><i style="width:63.30%"></i><u style="left:54.67%;width:17.26%"></u></span><span class="much">443 %<small>&plusmn; 60.4</small></span></li>
+</ul>
+</div>
+<div class="beams" data-charge="50000" hidden>
+<h3>The laser spot on the cathode</h3><ul>
+<li class=even><i class="pic" style="--i:0;--j:1"></i><b>Evenly filled</b><span class="bar"><i style="width:14.29%"></i><u style="left:14.18%;width:0.21%"></u></span><span class="much">100 %<small>&plusmn; 0.7</small></span></li>
+<li><i class="pic" style="--i:1;--j:1"></i><b>Gaussian<small>bright middle, faint edge</small></b><span class="bar"><i style="width:28.45%"></i><u style="left:28.36%;width:0.18%"></u></span><span class="much">199 %<small>&plusmn; 0.6, 18 % lost</small></span></li>
+<li><i class="pic" style="--i:2;--j:1"></i><b>Cut Gaussian<small>cut at 1 sigma</small></b><span class="bar"><i style="width:14.09%"></i><u style="left:14.00%;width:0.19%"></u></span><span class="much">99 %<small>&plusmn; 0.7</small></span></li>
+<li><i class="pic" style="--i:3;--j:1"></i><b>Ring<small>hollow to 60 percent</small></b><span class="bar"><i style="width:68.76%"></i><u style="left:68.30%;width:0.92%"></u></span><span class="much">481 %<small>&plusmn; 3.2, 48 % lost</small></span></li>
+<li><i class="pic" style="--i:4;--j:1"></i><b>Six holes<small>half dark</small></b><span class="bar"><i style="width:38.62%"></i><u style="left:34.79%;width:7.66%"></u></span><span class="much">270 %<small>&plusmn; 26.8, 4 % lost</small></span></li>
+<li><i class="pic" style="--i:5;--j:1"></i><b>Six holes<small>dark</small></b><span class="bar"><i style="width:63.70%"></i><u style="left:57.13%;width:13.13%"></u></span><span class="much">446 %<small>&plusmn; 46.0, 19 % lost</small></span></li>
+<li><i class="pic" style="--i:6;--j:1"></i><b>One side brighter<small>by 25 percent at the edge</small></b><span class="bar"><i style="width:27.45%"></i><u style="left:25.77%;width:3.37%"></u></span><span class="much">192 %<small>&plusmn; 11.8, 1 % lost</small></span></li>
+<li><i class="pic" style="--i:7;--j:1"></i><b>One side brighter<small>by 50 percent at the edge</small></b><span class="bar"><i style="width:33.20%"></i><u style="left:30.83%;width:4.74%"></u></span><span class="much">232 %<small>&plusmn; 16.6, 5 % lost</small></span></li>
+<li><i class="pic" style="--i:8;--j:1"></i><b>Patches<small>20 percent uneven</small></b><span class="bar"><i style="width:29.16%"></i><u style="left:24.90%;width:8.52%"></u></span><span class="much">204 %<small>&plusmn; 29.8, 3 % lost</small></span></li>
+<li><i class="pic" style="--i:9;--j:1"></i><b>Patches<small>50 percent uneven</small></b><span class="bar"><i style="width:49.01%"></i><u style="left:40.24%;width:17.54%"></u></span><span class="much">343 %<small>&plusmn; 61.4, 15 % lost</small></span></li>
+</ul>
+<h3>The laser flash in time</h3><ul>
+<li><i class="pic" style="--i:10;--j:1"></i><b>Soft edges<small>1 ps instead of 0.3</small></b><span class="bar"><i style="width:14.37%"></i><u style="left:14.26%;width:0.22%"></u></span><span class="much">101 %<small>&plusmn; 0.8</small></span></li>
+<li><i class="pic" style="--i:11;--j:1"></i><b>Four short pulses</b><span class="bar"><i style="width:17.15%"></i><u style="left:16.98%;width:0.34%"></u></span><span class="much">120 %<small>&plusmn; 1.2</small></span></li>
+<li><i class="pic" style="--i:12;--j:1"></i><b>Gaussian flash</b><span class="bar"><i style="width:17.47%"></i><u style="left:17.33%;width:0.27%"></u></span><span class="much">122 %<small>&plusmn; 1.0, 1 % lost</small></span></li>
+</ul>
+<h3>How widely the electrons leave the cathode</h3><ul>
+<li><i class="pic" style="--i:13;--j:1"></i><b>0.2 eV<small>narrower; usual here 0.41</small></b><span class="bar"><i style="width:14.15%"></i><u style="left:14.04%;width:0.22%"></u></span><span class="much">99 %<small>&plusmn; 0.8</small></span></li>
+<li><i class="pic" style="--i:14;--j:1"></i><b>0.6 eV</b><span class="bar"><i style="width:14.40%"></i><u style="left:14.30%;width:0.20%"></u></span><span class="much">101 %<small>&plusmn; 0.7</small></span></li>
+<li><i class="pic" style="--i:15;--j:1"></i><b>1 eV<small>wider</small></b><span class="bar"><i style="width:14.63%"></i><u style="left:14.53%;width:0.21%"></u></span><span class="much">102 %<small>&plusmn; 0.7</small></span></li>
+</ul>
+<h3>The laser spot off centre</h3><ul>
+<li><i class="pic" style="--i:16;--j:1"></i><b>0.2 mm off</b><span class="bar"><i style="width:14.33%"></i><u style="left:14.23%;width:0.20%"></u></span><span class="much">100 %<small>&plusmn; 0.7</small></span></li>
+<li><i class="pic" style="--i:17;--j:1"></i><b>0.5 mm off</b><span class="bar"><i style="width:14.58%"></i><u style="left:14.47%;width:0.22%"></u></span><span class="much">102 %<small>&plusmn; 0.8</small></span></li>
+<li><i class="pic" style="--i:18;--j:1"></i><b>1 mm off</b><span class="bar"><i style="width:15.43%"></i><u style="left:15.23%;width:0.40%"></u></span><span class="much">108 %<small>&plusmn; 1.4</small></span></li>
+<li><i class="pic" style="--i:19;--j:1"></i><b>2 mm off</b><span class="bar"><i style="width:18.49%"></i><u style="left:17.85%;width:1.27%"></u></span><span class="much">129 %<small>&plusmn; 4.4</small></span></li>
+</ul>
+<h3>Several at once</h3><ul>
+<li><i class="pic" style="--i:20;--j:1"></i><b>From shot to shot<small>small shakes of all settings, our guess</small></b><span class="bar"><i style="width:14.15%"></i><u style="left:13.87%;width:0.55%"></u></span><span class="much">99 %<small>&plusmn; 1.9</small></span></li>
+<li><i class="pic" style="--i:21;--j:1"></i><b>All together<small>patches 50 percent, Gaussian flash, 1 eV, 0.5 mm off</small></b><span class="bar"><i style="width:51.76%"></i><u style="left:42.89%;width:17.73%"></u></span><span class="much">362 %<small>&plusmn; 62.1, 14 % lost</small></span></li>
+</ul>
+</div>
+<!-- /beams -->
+</div>
+<p class="under">Bar: the mean of 12 random draws. Bracket and &plusmn;: one standard deviation, from draw to draw. The small pictures show the laser spot, its brightness over time, or the electrons' directions.</p>
+<ul>
+<li><b>The settings stay as they were</b> for the evenly filled spot. They were not set again for each beam. Setting them again would win some of it back.</li>
+<li><b>Same size:</b> the Gaussian spot, the cut one and the ring are as wide as the even spot (rms). The uneven spots have the same edge as the even one.</li>
+<li><b>Lost electrons</b> are not in the emittance. At 50 nC the ring loses half its beam, so its bar shows only what is left.</li>
+</ul>
+<details class="expert" id="table"><summary>All numbers: emittance, size, energy, Twiss parameters and loss, with standard deviation and standard error</summary>
+<div class="tabs charge" role="group" aria-label="Charge"><button type="button" data-charge="1000" aria-pressed="true">1 nC</button><button type="button" data-charge="50000" aria-pressed="false">50 nC</button></div>
+<div class="tabs" id="values" role="group" aria-label="Which number"></div>
+<div class="wide" id="numbers"></div>
+<p>At YAG7. 12 draws each, 10,000 electrons. The standard deviation says how far one draw lies from the mean, the standard error how well 12 draws know the mean. Alpha can be close to zero; its percent then say little.</p>
+</details>
+<p class="files"><a href="beams.csv" download>Download all numbers as CSV</a>, at YAG1, YAG4 and YAG7, x and y</p>
+</section>
+<section id="crooked"><h2>A crooked machine: up to 0.3 mm the cost is small</h2>
+<p>We built 100 machines by lot. In each one every cavity, solenoid and four-pole magnet, the laser spot and every screen are a little off and tilted. Each square is one machine. A filled one brings the beam to YAG7.</p>
+<div class="tabs charge" role="group" aria-label="Charge"><button type="button" data-charge="1000" aria-pressed="true">1 nC</button><button type="button" data-charge="50000" aria-pressed="false">50 nC</button></div>
+<!-- hundred -->
+<div class="hundred" data-charge="1000">
+<article><h3>Off by 0.1 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+0.1 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+0.1 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>15</dd></div><div><dt>Looks for all three steps</dt><dd>102</dd></div></dl></article>
+<article><h3>Off by 0.3 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+0.6 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+0.6 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>24</dd></div><div><dt>Looks for all three steps</dt><dd>118</dd></div></dl></article>
+<article><h3>Off by 1 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="91 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i class=no></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>91</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+7 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+6 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>27</dd></div><div><dt>Looks for all three steps</dt><dd>136</dd></div></dl></article>
+</div>
+<div class="hundred" data-charge="50000" hidden>
+<article><h3>Off by 0.1 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+0.9 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+0.9 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>15</dd></div><div><dt>Looks for all three steps</dt><dd>100</dd></div></dl></article>
+<article><h3>Off by 0.3 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="97 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>97</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="100 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>100</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+7 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+2 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>24</dd></div><div><dt>Looks for all three steps</dt><dd>122</dd></div></dl></article>
+<article><h3>Off by 1 mm</h3><div class="pair"><figure><div class="squares" role="img" aria-label="32 of 100 machines bring the beam to the end"><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i></i><i></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i></i><i></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i></i><i></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i class=no></i><i class=no></i><i class=no></i><i></i><i></i></div><figcaption><b>32</b>before steering</figcaption></figure><figure><div class="squares" role="img" aria-label="97 of 100 machines bring the beam to the end"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class=no></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>97</b>after steering</figcaption></figure></div><dl><div><dt>Emittance, before</dt><dd>+24 %</dd></div><div><dt>Steered, centred, focused</dt><dd>+14 %</dd></div><div><dt>Looks at a screen to steer</dt><dd>27</dd></div><div><dt>Looks for all three steps</dt><dd>143</dd></div></dl></article>
+</div>
+<!-- /hundred -->
+<p class="under">"Off by" is the rms of each part's error sideways and up and down. Tilts are 0.1 mrad, and 0.5 mrad with 1 mm. A machine counts if 99 percent of the electrons that a straight one brings arrive. Emittance: the middle machine of those that count, against a straight machine after the same steps.</p>
+<p>A program did the work of an operator. It saw only the spot on one screen at a time. First it steered the beam to the end. Then it centred the beam in the magnets, by changing a magnet until the spot stood still. Last it focused with the four-pole magnets.</p>
+<p>Steering brings the beam back, but not the whole emittance. At 50 nC and 1 mm, 14 percent more are left after all three steps.</p>
+<p><a class="btn main" href="{{root}}crooked/">Try it yourself: a crooked machine</a></p>
+</section>
+<section id="scan"><h2>A four-pole scan finds the beam at 1 nC, but not at 50 nC</h2>
+<p>People measure emittance and Twiss parameters by changing one four-pole magnet and watching the spot on a screen behind it. We did the same in the simulation, where the true beam is known. The fit was done twice: with the push between the electrons, and with the textbook formula that leaves it out.</p>
+<div class="wide"><table class="scan"><caption>How far the fitted beam is from the true one, on average. Last column: how much the emittance scatters from scan to scan</caption><thead><tr><th scope="col">Fit</th><th scope="col">Emittance</th><th scope="col">Alpha</th><th scope="col">Beta</th><th scope="col">Gamma</th><th scope="col">One scan</th></tr></thead><tbody>
+<!-- scan -->
+<tr class="of"><th scope="rowgroup" colspan="6">0.1 nC, DQ4 and YAG5</th></tr>
+<tr><th scope="row">With the push</th><td>+2 %</td><td>+2 %</td><td>+1 %</td><td>+2 %</td><td>&plusmn; 19 %</td></tr>
+<tr><th scope="row">Textbook</th><td>0 %</td><td>+6 %</td><td>+5 %</td><td>+8 %</td><td>&plusmn; 22 %</td></tr>
+<tr class="of"><th scope="rowgroup" colspan="6">0.1 nC, DQ7 and YAG7</th></tr>
+<tr><th scope="row">With the push</th><td>+4 %</td><td>0 %</td><td>0 %</td><td>+1 %</td><td>&plusmn; 20 %</td></tr>
+<tr><th scope="row">Textbook</th><td>0 %</td><td>+7 %</td><td>+6 %</td><td>+8 %</td><td>&plusmn; 23 %</td></tr>
+<tr class="of"><th scope="rowgroup" colspan="6">1 nC, DQ4 and YAG5</th></tr>
+<tr><th scope="row">With the push</th><td>&minus;2 %</td><td>+2 %</td><td>+1 %</td><td>+3 %</td><td>&plusmn; 4 %</td></tr>
+<tr><th scope="row">Textbook</th><td>+1 %</td><td>&minus;4 %</td><td>&minus;1 %</td><td>&minus;7 %</td><td>&plusmn; 4 %</td></tr>
+<tr class="of"><th scope="rowgroup" colspan="6">1 nC, DQ7 and YAG7</th></tr>
+<tr><th scope="row">With the push</th><td>&minus;4 %</td><td>+4 %</td><td>+3 %</td><td>+5 %</td><td>&plusmn; 5 %</td></tr>
+<tr><th scope="row">Textbook</th><td>+4 %</td><td>&minus;6 %</td><td>&minus;2 %</td><td>&minus;10 %</td><td>&plusmn; 5 %</td></tr>
+<!-- /scan -->
+</tbody></table></div>
+<ul>
+<li><b>1 nC:</b> both fits come within 4 percent in emittance. With the push, gamma is nearer: 3 to 5 percent off instead of 7 to 10. The fit's own error bar says about 1 percent, which is too little.</li>
+<li><b>0.1 nC:</b> right on average, but a single scan is about 20 percent off.</li>
+<li><b>50 nC:</b> neither fit works. The textbook formula gives no beam at all; with the push the emittance comes out at a tenth of the true one. How to scan at this charge is open.</li>
+</ul>
+<p>Errors in it: sizes 2 percent a shot with three shots each, screen scale 2 percent, magnet 1 percent, energy 0.5 percent, bunch length 10 percent.</p>
+</section>
+<section id="missing"><h2>2021: an uneven laser spot could explain what is missing</h2>
+<p>In a real measurement of 2021 the beam was less orderly than ours: <a href="{{root}}real-beam/#unknown">about 23 mm mrad of emittance are missing</a>. An uneven laser spot adds 7 to 26 mm mrad in our simulation of that day. So it is a possible cause. It is not shown that it was the cause: only a picture of that day's laser spot could tell.</p>
+<div class="wide"><table class="past"><caption>About 5 nC, the older electron gun, 12 of the 51 settings, seen through the slits as in 2021. Last column: spread of directions against the measured one</caption><thead><tr><th scope="col">Laser spot</th><th scope="col">Adds, mm mrad</th><th scope="col">Heights off</th><th scope="col">Directions</th></tr></thead><tbody>
+<tr><th scope="row">Even</th><td>0</td><td>4 %</td><td>&minus;54 %</td></tr>
+<tr><th scope="row">Patches, 20 percent uneven</th><td>7</td><td>5 %</td><td>&minus;47 %</td></tr>
+<tr><th scope="row">One side brighter, by 50 percent</th><td>8</td><td>6 %</td><td>&minus;46 %</td></tr>
+<tr><th scope="row">Six holes, half dark</th><td>9</td><td>6 %</td><td>&minus;43 %</td></tr>
+<tr><th scope="row">One side brighter, by 90 percent</th><td>14</td><td>14 %</td><td>&minus;35 %</td></tr>
+<tr><th scope="row">Gaussian, not cut</th><td>22</td><td>11 %</td><td>&minus;18 %</td></tr>
+<tr><th scope="row">Patches, 50 percent uneven</th><td>24</td><td>20 %</td><td>&minus;14 %</td></tr>
+<tr><th scope="row">Six holes, dark</th><td>26</td><td>23 %</td><td>&minus;12 %</td></tr>
+</tbody></table></div>
+<p>The spots that add the most bring the spread of directions near the measured one. But then the beam's heights fit less well than with an even spot, 11 to 23 percent off instead of 4. Nothing was fitted again.</p>
+</section>
+<section id="rests"><h2>What this rests on</h2>
+<ul>
+<li><b>One program.</b> All numbers here are from Pocketbeam, our own. RF-Track 2.7.3 has computed four of the starting beams at 1 nC with the same electrons: even, Gaussian, ring and patches. Emittances differ by 2 to 8 percent, sizes by 1 to 6. The comparison at 50 nC and for crooked machines is still running.</li>
+<li><b>50 nC is not settled.</b> At other settings for 50 nC the two programs <a href="{{root}}results/">differ more</a>.</li>
+<li><b>The settings are ours</b>, searched for a small emittance; the machine does not run at them. SolM is at 480 A for 1 nC and 489 A for 50 nC, above the 440 A its field map is made for.</li>
+<li><b>The pipe is assumed:</b> 25 mm in radius up to YAG4, 15 mm behind it. How many crooked machines lose their beam depends on it.</li>
+<li><b>No wakefields.</b> A beam off centre leaves fields in the cavities that push it further off. They are not in the model, so a crooked machine costs more than shown here, above all at 50 nC.</li>
+<li><b>How uneven a real laser spot is</b>, and how far off the real parts are, we do not know.</li>
+</ul>
+</section>
+</main>
+{{footer}}
+<script type="module" src="imperfect.js"></script>
+</body>
+</html>

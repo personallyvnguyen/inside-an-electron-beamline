@@ -1,0 +1,27 @@
+/* starting beams: picture, name, bar with its standard deviation, number */
+#chart { margin-top: var(--s3); } #chart .over { margin-bottom: var(--s2); font-weight: 600; } .under { font-size: var(--t2); color: var(--ink-2); }
+.scale, .beams li { display: grid; grid-template-columns: 44px minmax(0, 250px) minmax(0, 1fr) 128px; gap: 0 var(--s3); align-items: center; }
+.scale { grid-template-columns: calc(44px + var(--s3) + 250px) minmax(0, 1fr) 128px; font-size: var(--t1); color: var(--ink-2); } .scale .marks { position: relative; height: 22px; } .scale .marks i { position: absolute; font-style: normal; white-space: nowrap; transform: translateX(-50%); } .scale .marks i:last-child { transform: translateX(-100%); }
+.beams ul { list-style: none; margin: 0; padding: 0; } .beams li { max-width: none; margin: 0; padding: 2px 0; } [data-kind="read"] main .beams h3 { margin: var(--s3) 0 var(--s1); font-size: var(--t3); }
+.pic { width: 44px; height: 44px; background: url("beams.webp") calc(var(--i) * -44px) calc(var(--j) * -44px) / 968px 88px; }
+.beams b { line-height: 1.2; } .beams small, .scan small { display: block; font-size: var(--t1); line-height: 1.3; font-weight: 400; color: var(--ink-2); }
+.bar { position: relative; align-self: stretch; --at: calc(100% / 7); background: linear-gradient(90deg, transparent calc(3 * var(--at) - 1px), var(--slot) 0 calc(3 * var(--at)), transparent 0 calc(5 * var(--at) - 1px), var(--slot) 0 calc(5 * var(--at)), transparent 0 calc(100% - 1px), var(--slot) 0); }
+.bar::after { content: ""; position: absolute; left: calc(100% / 7 - 1px); top: 0; bottom: 0; border-left: 1px dashed var(--ink-2); }
+.bar i { position: absolute; left: 0; top: calc(50% - 9px); height: 18px; background: var(--solenoid); } .even .bar i { background: var(--steel); }
+.bar u { position: absolute; top: calc(50% - 7px); height: 14px; border: solid var(--ink); border-width: 0 2px; background: linear-gradient(var(--ink) 0 0) 0 50% / 100% 2px no-repeat; }
+.much { font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+#beams > ul, #scan > ul { margin-top: var(--s3); padding-left: 22px; } :is(#beams, #scan, #rests) > ul > li { margin-bottom: var(--s2); }
+.wide { overflow-x: auto; margin: var(--s3) 0; } .wide table { width: 100%; border-collapse: collapse; font-size: var(--t2); line-height: 1.3; font-variant-numeric: tabular-nums; } .wide caption { text-align: left; padding-bottom: var(--s2); color: var(--ink-2); }
+.wide :is(td, th) { padding: 7px 0 7px 14px; text-align: right; border-bottom: 1px solid var(--raised); vertical-align: baseline; } .wide td { white-space: nowrap; } .wide thead th { vertical-align: bottom; border-color: var(--edge); } .wide tr > :first-child { padding-left: 0; text-align: left; } .wide tbody th { min-width: 11em; }
+.wide .of th { padding-top: var(--s3); } .wide .scan tr:not(.of) > th { font-weight: 400; }
+/* 100 machines: a square each */
+.hundred { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4) var(--s5); margin: var(--s3) 0; } .hundred[hidden] { display: none; } .hundred h3 { margin-bottom: var(--s2); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); } .pair figure { margin: 0; } .pair figcaption { margin-top: var(--s2); font-size: var(--t2); line-height: 1.3; } .pair b { display: block; font-size: var(--t5); line-height: 1.1; }
+.squares { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; } .squares i { aspect-ratio: 1; background: var(--solenoid); } .squares .no { background: none; box-shadow: inset 0 0 0 1.5px var(--copper-lit); }
+.hundred dl { margin: var(--s3) 0 0; font-size: var(--t2); line-height: 1.3; } .hundred dl > div { display: flex; justify-content: space-between; gap: var(--s2); padding: 6px 0; border-top: 1px solid var(--raised); } .hundred dt { color: var(--ink-2); } .hundred dd { margin: 0; font-weight: 600; white-space: nowrap; }
+@media (max-width: 860px) {
+  .beams li { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 12px; padding: 6px 0; } .bar { grid-column: 2 / 4; grid-row: 2; height: 20px; margin-top: 3px; } .bar i { top: 3px; height: 14px; } .bar u { top: 4px; height: 12px; } .much { grid-column: 3; grid-row: 1; text-align: right; } .pic { grid-row: 1 / 3; }
+  .scale { grid-template-columns: 56px minmax(0, 1fr); } .scale > :last-child { display: none; }
+  .hundred { grid-template-columns: minmax(0, 1fr); }
+  .wide :is(.scan, .past) { font-size: var(--t1); } .wide :is(.scan, .past) :is(td, th) { padding-left: 8px; } .wide :is(.scan, .past) tbody th { min-width: 0; } .wide :is(.scan, .past) tr > :first-child { padding-left: 0; }
+}

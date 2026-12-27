@@ -123,6 +123,14 @@
     "xfel": "Rows of magnets shake electrons into X-rays; taken by Dirtsc.",
     "lhc": "The blue tubes are bending magnets; taken by Maximilien Brice."
   },
+  "not-perfect": {
+    "top": "An uneven laser spot costs far more than parts 0.3 mm off.",
+    "beams": ["+70 %", "emittance at 1 nC, laser spot 20 percent uneven"],
+    "crooked": ["97 of 100", "machines, 0.3 mm off, bring 50 nC to the end"],
+    "scan": "At 1 nC within 4 percent in emittance; at 50 nC it fails.",
+    "missing": "A possible cause of the missing 23 mm mrad, not shown.",
+    "rests": "One program, an assumed pipe, no wakefields."
+  },
   "finding-the-best": {
     "top": ["10^120", "settings, and few of them are good"],
     "try": "Your browser turns every knob at random and counts.",

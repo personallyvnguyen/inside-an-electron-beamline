@@ -98,6 +98,7 @@ PAGES = {
     # everything that is not needed first: one page that lists it, in the parts of `PARTS`
     "wiki": ("wiki", "Wiki", "Wiki"),
     "what-we-learned": ("rules", "What we learned: seven rules", "Wiki"),
+    "not-perfect": ("imperfect", "If laser and machine are not perfect", "Wiki"),
     "finding-the-best": ("finding", "How rare is a good setting", "Wiki"),
     "better-machine": ("better", "Possible changes", "Wiki"),
     "how-it-computes": ("computes", "Inside the simulators", "Wiki"),
@@ -128,6 +129,7 @@ VIEWS = (
     ("side", "Side by side", "side-by-side/?compare=solenoid"),
 )
 SHORT = {
+    "not-perfect": "If not perfect",
     "finding-the-best": "How rare is a good one",
     "data": "Settings and data",
     "compare": "Compare yours",
@@ -161,6 +163,7 @@ ABOUT = {
     "findings": "What came out, one by one",
     "better-machine": "Eight changes that might help",
     "what-we-learned": "Seven rules from 55,000 runs",
+    "not-perfect": "Uneven laser spots and crooked parts, simulated",
     "finding-the-best": "One in how many, and which knobs decide",
     "real-beam": "Our beam beside real measurements",
     "research": "What papers say, beside our numbers",
@@ -211,6 +214,7 @@ READING = (
     "findings",
     "what-we-learned",
     "real-beam",
+    "not-perfect",
     "finding-the-best",
     "research",
     "better-machine",
@@ -251,6 +255,7 @@ ANSWERS = (
     "better-machine",
     "report",
     "real-beam",
+    "not-perfect",
     "finding-the-best",
     "research",
     "next",
@@ -269,6 +274,7 @@ DATED = (
     "next",
     "what-we-learned",
     "real-beam",
+    "not-perfect",
     "research",
     "notes",
     "changes",
