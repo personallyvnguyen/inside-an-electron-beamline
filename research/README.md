@@ -27,7 +27,7 @@ What we computed about the drive beamline of the Argonne Wakefield Accelerator, 
 | [`figures/`](figures), [`tables/`](tables) | what `make.py` writes | 1 MB |
 | [`notes/`](notes) | [findings](notes/findings.md), [tried and dropped](notes/tried-and-dropped.md), [open questions](notes/open-questions.md), [recipe](notes/reference-recipe.md), [how it was made](notes/how-it-was-made.md), [photographs](notes/photographs.md) | |
 
-Elsewhere in this repository: [the report](../docs/report), [the best settings](../docs/results.md), [what would make the machine better](../docs/better-machine.md) with
+Elsewhere in this repository: [the report](../docs/report), [the narrowest beams found](../docs/results.md), [what could be changed on the machine](../docs/better-machine.md) with
 [its calculations](../studies/better_machine), [comparison with published research](../docs/research.md), [the small tracker](../awa_twin_apps/web_demo/shared/live).
 
 ## Make every figure again

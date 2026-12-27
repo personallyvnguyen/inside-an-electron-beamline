@@ -46,6 +46,11 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 | `points` | the envelope's points, `{z1: 160, z2: 90}` |
 | `signal` | an `AbortSignal` |
 
+How long it takes, 2,000 macroparticles on a Mac mini (M5 Pro): about 0.1 s. A run starts where the one before it in the same
+`worker` was still the same, so a setting far down the line costs less: 0.04 s for the first linac, 0.02 s for the fifth, 0.016 s
+for a quadrupole after YAG4; the numbers are those of a whole run. For this, move one setting at a time and keep to one
+`worker`, `particles`, `grid` and `planes`. The laser, the charge, the gun, SolBF and SolM always take a whole run.
+
 The promise has a `cancel()`; a cancelled run rejects with an `AbortError`. For a slider, cancel the run before and start
 the next. `stop()` ends the worker.
 

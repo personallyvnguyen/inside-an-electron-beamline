@@ -207,4 +207,9 @@ const Aid = {
   },
 };
 
+// a link to a source or another place inside closed details opens them first
+const openFor = (hash) => { const e = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); for (let d = e && e.closest("details:not([open])"); d; d = d.parentElement.closest("details:not([open])")) d.open = true; return e; };
+addEventListener("click", (ev) => { const a = ev.target.closest?.('a[href^="#"]'); if (a) openFor(a.hash); }, true);
+{ const e = openFor(location.hash); if (e && e.closest("details")) e.scrollIntoView(); }
+
 Aid.start();

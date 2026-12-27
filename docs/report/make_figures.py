@@ -52,11 +52,11 @@ def comparison():
     ax[0].set_ylabel(r"settings below it (\%)"); ax[1].legend(loc="lower right", handlelength=1.8); save(f, "comparison")
 # 6 the spot
 def spot():
-    P = json.loads((ROOT / "docs/report/data/four_magnets_electrons.json").read_text())["at"]; f, ax = plt.subplots(1, 3, figsize=(C2, 2.35), gridspec_kw=dict(wspace=.3)); lim = (9, 9, .45)
-    for a, s, l, t in zip(ax, ("today", "spot4", "spot4"), lim, ("(a) start settings", "(b) DQ4 to DQ7 set", "(c) the same, 20 times larger")):
-        p = np.array(P[s]); p = p - np.median(p, 0); a.plot(p[:, 0], p[:, 1], ".", ms=1.6, mec="none", color=BL if s == "today" else OR, alpha=.6, rasterized=True); a.set(xlim=(-l, l), ylim=(-l, l), aspect="equal", title=t, xlabel="$x$ (mm)")
+    P = json.loads((ROOT / "docs/report/data/four_magnets_electrons.json").read_text())["at"]; f, ax = plt.subplots(1, 2, figsize=(C2 * .7, 2.35), gridspec_kw=dict(wspace=.3)); lim = (9, .45)
+    for a, s, l, t in zip(ax, ("spot4", "spot4"), lim, ("(a) DQ4 to DQ7 set", "(b) the same, 20 times larger")):
+        p = np.array(P[s]); p = p - np.median(p, 0); a.plot(p[:, 0], p[:, 1], ".", ms=1.6, mec="none", color=OR, alpha=.6, rasterized=True); a.set(xlim=(-l, l), ylim=(-l, l), aspect="equal", title=t, xlabel="$x$ (mm)")
         print(s, l, "outside", int((np.abs(p).max(1) > l).sum()))
-    ax[1].add_patch(Rectangle((-.45, -.45), .9, .9, fill=False, ec=INK, lw=.7)); ax[0].set_ylabel("$y$ (mm)"); save(f, "spot")
+    ax[0].add_patch(Rectangle((-.45, -.45), .9, .9, fill=False, ec=INK, lw=.7)); ax[0].set_ylabel("$y$ (mm)"); save(f, "spot")
 # 7 errors of the magnets
 def errors():
     f, ax = plt.subplots(figsize=(C1, 2.1)); j = np.linspace(-.17, .17, 16)

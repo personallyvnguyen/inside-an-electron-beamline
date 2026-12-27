@@ -8,22 +8,22 @@
     "world": "The principle is the same everywhere, but the settings are not."
   },
   "argonne": {
-    "top": ["150 MeV", "gained per metre, best single step"],
+    "top": ["150 MeV", "gained per metre, best single step, in short tubes"],
     "argonne-and-its-wakefield-accelerator": "If one bunch can push another, accelerators could become much shorter.",
-    "laboratory": ["1942", "its founders ran the first reactor"],
+    "laboratory": ["1996", "first experiments with one bunch pushing another"],
     "accelerator": "A strong beam makes the wave, and a weak beam tests it.",
     "wake": "The distance decides whether the wave pushes or brakes.",
     "two-beams": ["4.9 MeV", "from two steps in a row"],
-    "reached": ["320 MeV", "per metre, the record, at SLAC"],
+    "reached": ["320 MeV", "per metre at SLAC, in a short tube"],
     "open": "Nobody has shown more than two steps in a row.",
     "day": "Most of the day goes into centring the beam.",
     "twin": ["1.04 mm", "typical miss of the computed beam"]
   },
   "better-machine": {
-    "top": ["5.9 to 2.1", "mm mrad emittance, by settings alone"],
-    "ranked": "New settings gain the most and need no new part.",
-    "settings": ["5.9 to 2.1", "mm mrad emittance, but longer bunches"],
-    "tube": ["12 MV/m", "wake in quartz, 0.4 today"],
+    "top": ["2.1", "mm mrad at 2 nC, by settings alone, simulated"],
+    "ranked": "New settings come first, because they need no new part.",
+    "settings": ["2.1", "mm mrad at 2 nC, with a long bunch"],
+    "tube": ["12 MV/m", "wake in a narrow quartz tube, by formula"],
     "bunch": ["12 to 38", "MV/m wake, bunch four times shorter"],
     "focus": ["21 to 23 %", "narrower beam, with both changes together"],
     "cathode": ["10 to 11 %", "lower emittance, cathode like copper"],
@@ -35,7 +35,7 @@
   },
   "changes": {
     "top": ["0", "original files changed"],
-    "tracker": ["0.7 s", "for a run, instead of 60"],
+    "tracker": ["{{count-seconds}} s", "for a run; RF-Track takes about 60"],
     "data": ["875", "settings from 35 full runs"],
     "simulator": "Machine, controls and beam now fit on one screen.",
     "front": "Small experiments show newcomers what a beamline is.",
@@ -47,7 +47,7 @@
     "top": "What helps most is somebody who can compare with the real beam.",
     "the-question": ["63", "settings: which ones move the beam?"],
     "what-is-there-in-one-picture": ["1 second", "a setting, where RF-Track takes minutes"],
-    "what-is-known-and-how-sure": "Beam size is well checked, but emittance is still open.",
+    "what-is-known-and-how-sure": "Two programs agree on size; emittance and the real beam stay open.",
     "what-was-tried-and-did-not-work": "RF-Track cannot run in the browser, so we wrote our own.",
     "open-questions-the-most-useful-first": "First of all: does the real beam agree?",
     "data-and-3d-models": ["55,000", "simulated runs, with programs and 3D models"],
@@ -64,7 +64,7 @@
     "build": "The simulation starts from drawings, without any picture.",
     "adjust": ["1.8 times", "the metered charge fits best"],
     "open": ["0.4 mm", "in the twin, 1.1 in reality"],
-    "better": ["1.5 s", "for a try, instead of 20"],
+    "better": ["{{count-seconds}} s", "for a try; the twin takes 20 to 70"],
     "use": "The table is for reading only; an operator must check it."
   },
   "how-it-computes": {
@@ -77,7 +77,7 @@
     "screen": "The spot is all dots together, where they hit the screen.",
     "ways": "We use no neural network, because it can fail without a sign.",
     "good": ["3 to 4 %", "typical size difference, 6.3 at worst"],
-    "out": "A simulated beam is a very good guess, not a measurement.",
+    "out": "A simulated beam is not a measurement; sizes were 17 to 34 percent off.",
     "files": "These links lead to the code of every step."
   },
   "how-it-was-made": {
@@ -127,7 +127,7 @@
     "lhc": "The blue tubes are bending magnets; taken by Maximilien Brice."
   },
   "real-beam": {
-    "top": "The simulation is roughly right, but not in its details.",
+    "top": "The size comes near; the spread of directions may be half.",
     "scan": ["51", "settings: only the size fits"],
     "pictures": ["9 %", "largest miss, 16 without the deflector"],
     "unknown": "The laser's spot and flash length are not published.",
@@ -142,35 +142,34 @@
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
     "comparison": ["4.3 %", "or less apart in size, usually"],
-    "sec-magnets": ["3.71 to 0.079", "mm spot, with four magnets"],
+    "sec-magnets": ["0.08 mm", "spot with four magnets, simulated"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",
     "knobs": "Few knobs matter much, says our fast program alone.",
-    "sure": "The formulas and the small spot stand; the knobs' ranking is unsure.",
+    "sure": "Formulas and small spot hold in simulation; the knobs' ranking is unsure.",
     "sec-repeat": "A few commands draw one figure again from stored data.",
     "more": "Ten words explained, and eight sources."
   },
   "research": {
-    "top": "The energy fits the papers, but beam quality stays open.",
+    "top": "The energy is near the papers, but beam quality stays open.",
     "emittance": ["5 and 17 times", "our value, in two measurements"],
     "energy": ["44.6 MeV", "here, 40 to 43 in papers"],
     "codes": ["30 %", "largest gap between established programs"],
-    "speed": ["0.72 s", "for a setting, RF-Track takes 130"],
-    "claims": "The energy claim holds, and one count was out of date.",
+    "speed": ["{{count-seconds}} s", "for a setting; RF-Track takes about 60"],
+    "claims": "The energy is near the papers; one count was out of date.",
     "reading": "Eight texts from easy to hard; start with the first.",
     "sources": "Each entry says how much we read and what we took."
   },
   "results": {
-    "top": "Everything is computed; none of our settings was tried for real.",
-    "answer": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
-    "what-we-found-and-how-sure-it-is": "Two programs give the tube and the spot, 6 percent apart at most.",
+    "top": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
+    "look": "Every page's question, its answer and how sure it is.",
+    "found-part": "Two programs give the tube and the spot, 6 percent apart at most.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
     "cases-h": "Ten settings from RF-Track, one from our own program.",
     "attack": "The spot stays small, unless the magnets drift by 1 percent.",
     "try": ["16", "settings; the simplest needs four magnets"],
-    "why": "Many electrons through a narrow tube, order, or a small spot.",
-    "which-wishes-fight-each-other": "No setting gives everything at once.",
+    "fights-part": "No setting gives everything at once.",
     "limits": "Expect the real machine to reach less than this."
   },
   "system": {
@@ -181,10 +180,10 @@
     "colours": "Green is the beam and nothing else."
   },
   "tried": {
-    "top": ["0.02 %", "apart: another program read our file"],
+    "top": "Files that other programs can read helped most.",
     "centre": ["6 pictures", "centre the laser; learning needs 9"],
     "rebuild": "The beam's shape comes back well, but its emittance does not.",
-    "files": ["0.02 %", "difference in size in another program"],
+    "files": ["0.02 %", "apart behind YAG4, in another program"],
     "others": "No large program that we found runs in a browser."
   },
   "words": {

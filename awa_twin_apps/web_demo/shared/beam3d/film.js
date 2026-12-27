@@ -17,7 +17,7 @@ export const CHAPTERS = [
   [51, "Steering", "A small magnet pushes the whole bunch aside. That is how it is aimed.", "Corrector DT8: the bunch leaves the middle of the pipe", "DT8_strength_x", "steering-magnet", 55],
   [60, "Four poles", "Four magnet poles press the bunch narrow one way, and stretch it the other way.", "Quadrupole DQ4: round before it, a standing line after it", "DQ4_K1", "quadrupole", 64],
   [69, "The screen", "At the end the electrons hit a crystal plate. Where they hit, it glows.", "YAG screen: a camera looks at this spot, and that is how the beam is seen", null, "yag-screen", 75.6],
-  [77.5, "What for", "Here people learn to build much shorter accelerators. Accelerators treat cancer and take X-ray pictures of proteins.", "Wakefield research: one bunch leaves a wave behind it, and the next one rides on it", null, null, 81.5],
+  [77.5, "What for", "Here people test a way to much shorter accelerators. Accelerators treat cancer and take X-ray pictures of proteins.", "Wakefield research: one bunch leaves a wave behind it, and the next one rides on it", null, null, 81.5],
   [84.5, "The copy", "None of this was filmed. A computer worked out the path of every glowing point.", "A digital twin by RadiaSoft: the same magnets, set in software first", null, null, 87.5],
   [90, "Now you", "The spot is 4.3 mm left of the middle. Bring it back.", "Same bunch, same settings, now in your hands", "DT8_strength_x", null, 95.5],
 ];

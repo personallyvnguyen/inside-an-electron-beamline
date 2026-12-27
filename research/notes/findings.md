@@ -5,16 +5,16 @@ Simulated, not measured, not peer reviewed. Each finding names its data and the 
 | Finding | How sure |
 |---|---|
 | [1. Few of the 63 knobs decide most](#1-few-of-the-63-knobs-decide-most) | likely; the ranking for knobs turned alone agrees between two programs |
-| [2. Other settings give a much smaller beam in the simulation](#2-other-settings-give-a-much-smaller-beam-in-the-simulation) | confirmed in RF-Track for five charges; unknown on the machine |
-| [3. More charge needs a stronger solenoid](#3-more-charge-needs-a-stronger-solenoid) | confirmed in RF-Track |
-| [4. 2,000 macroparticles are not enough for an emittance](#4-2000-macroparticles-are-not-enough-for-an-emittance) | confirmed in RF-Track |
-| [5. Our small tracker follows RF-Track closely, but not exactly](#5-our-small-tracker-follows-rf-track-closely-but-not-exactly) | confirmed for 125 settings; the cause of a steady 2 percent is being checked |
+| [2. The narrowest beams a search found](#2-the-narrowest-beams-a-search-found) | computed with two programs for five charges; not tried on the machine |
+| [3. More charge needs a stronger solenoid](#3-more-charge-needs-a-stronger-solenoid) | computed with RF-Track |
+| [4. 2,000 macroparticles are not enough for an emittance](#4-2000-macroparticles-are-not-enough-for-an-emittance) | computed with RF-Track |
+| [5. Our small tracker follows RF-Track within a few percent](#5-our-small-tracker-follows-rf-track-within-a-few-percent) | 125 settings compared; the cause of a steady difference in size is being checked |
 | [6. A small trained model finds the important knobs, not yet the numbers](#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | tested on 1,672 unseen runs |
 | [7. Sizes at one setting leave the source open](#7-sizes-at-one-setting-leave-the-source-open) | likely |
 
-Findings on single questions have pages of their own: [best settings](https://pocketbeam.pages.dev/results/),
+Findings on single questions have pages of their own: [what we found](https://pocketbeam.pages.dev/results/),
 [the report](https://pocketbeam.pages.dev/report/), [three ideas tried](https://pocketbeam.pages.dev/tried/),
-[what would make the machine better](../../docs/better-machine.md), [comparison with published research](../../docs/research.md).
+[what could be changed on the machine](../../docs/better-machine.md), [comparison with published research](../../docs/research.md).
 
 ## 1. Few of the 63 knobs decide most
 
@@ -32,20 +32,19 @@ For the emittance the gun's phase alone explains a quarter of the variance.
 - The second figure comes from the emulator, which is a first version; its three members agree on the order of the first ones.
 - `python3 research/scripts/make.py knobs shares`
 
-## 2. Other settings give a much smaller beam in the simulation
+## 2. The narrowest beams a search found
 
 ![Best setting so far](../figures/search.png)
 
-A search with our tracker tried 8,100 settings for each of four charges. The goal: the narrowest tube that 95 of 100 electrons fly through. Its winners were run
-again in RF-Track; [the table of best settings](../../docs/results.md) has both numbers.
+A search with our tracker tried 8,100 settings for each of four charges. The goal: the narrowest tube that 95 of 100 electrons fly through. The narrowest were run
+again in RF-Track; [the table](../../docs/results.md) has both numbers.
 
 ![Order against size](../figures/source.png)
 
 A separate study in RF-Track itself turned only laser, gun and solenoids. At 2,000 pC it reached a 4D emittance of 2.6 mm mrad and,
-at other settings, a size at YAG5 of about 0.3 mm. The start setting has 5.8 mm mrad and 3.5 mm.
+at other settings, a size at YAG5 of about 0.3 mm.
 
-- The start setting was used to centre the beam. Nobody may have wanted a small beam that day.
-- Several winners lie at the edge of the range that was searched, so better ones may exist.
+- Several of them lie at the edge of the range that was searched, so narrower ones may exist.
 - `python3 research/scripts/make.py search source`
 
 ## 3. More charge needs a stronger solenoid
@@ -63,7 +62,7 @@ The beam's size hardly changes with the number of computed particles, but the em
 on the finer one, at the same setting. A bunch drawn at random needs far more particles than a quasi-random one. [The recipe](reference-recipe.md) says what to use.
 `python3 research/scripts/make.py numerics`
 
-## 5. Our small tracker follows RF-Track closely, but not exactly
+## 5. Our small tracker follows RF-Track within a few percent
 
 ![Two programs](../figures/programs.png)
 
@@ -82,7 +81,7 @@ The version of the tracker used here needed 1.5 seconds on one thread where RF-T
 ![Emulator](../figures/emulator.png)
 
 Three small neural networks learned the beam up to YAG4 from 4,096 runs; behind YAG4 the magnets are computed exactly. An answer takes milliseconds. Errors are still
-large. When the three members disagree, the error is large too, so the model can say when it is unsure.
+large. When the three members disagree, the error is large too, so the model can say when it is unsure. At YAG7 one size in ten is off by more than 58 percent.
 `python3 research/scripts/make.py emulator`
 
 ## 7. Sizes at one setting leave the source open

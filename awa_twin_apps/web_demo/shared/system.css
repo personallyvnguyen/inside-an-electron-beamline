@@ -73,6 +73,11 @@ html[data-kind="read"] main > section:has(> :is(div, figure, canvas, svg, table,
 [data-kind="read"] .page > .intro > :not(.answer), [data-kind="read"] .page > .parts, [data-kind="read"] .page > main { max-width: var(--column); margin-left: auto; margin-right: auto; }
 [data-kind="read"] .page > .intro { max-width: none; }
 [data-kind="read"] .page > main { margin-top: var(--s5); }
+/* below an answer with its picture all of it begins at the answer's edge */
+[data-kind="read"] .page:has(> .intro > .answer > .answer-picture) > .intro > :not(.answer), [data-kind="read"] .page:has(> .intro > .answer > .answer-picture) > .parts, [data-kind="read"] main > .intro:has(> .answer > .answer-picture) > :not(.answer) { margin-left: 0; }
+[data-kind="read"] .page:has(> .intro > .answer > .answer-picture) > main { max-width: none; }
+html[data-kind="read"] .page:has(> .intro > .answer > .answer-picture) > main > section { max-width: none; margin-left: 0; }
+html[data-kind="read"] .page > main > section:not(.answer) > article:has(> .pic, > table) { max-width: none; }
 [data-kind="read"] :is(.keys, .pick, .parts, .bench) button:not([class]) { min-height: 40px; padding: 0 var(--s3); border: 0; border-radius: 20px; background: var(--raised); font-size: var(--t2); font-weight: 600; }
 [data-kind="read"] :is(.keys, .pick, .parts, .bench) button:not([class]):hover { background: var(--hover); }
 [data-kind="read"] :is(.keys, .pick, .parts, .bench) button:not([class])[aria-pressed="true"] { background: var(--ink); color: var(--room); }

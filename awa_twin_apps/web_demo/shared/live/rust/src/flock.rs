@@ -1,5 +1,6 @@
-//! The bunch once all its electrons are fast: in columns of four numbers at once, single precision, each electron's place
-//! along the beam from a point that flies at the speed of light, so that little is lost to rounding.
+//! The bunch in columns of four numbers at once, single precision. At first, while electrons leave the cathode and until all
+//! are fast, their places along the beam are from the cathode (`young`); then from a point that flies at the speed of light, so
+//! that little is lost to rounding.
 
 use super::fast::{Table, COLS};
 use super::*;
@@ -10,10 +11,16 @@ const APART: f64 = 40.0;
 
 #[derive(Clone)]
 pub struct Flock {
-    /// how many, and which macroparticles they are; the columns' last block is filled up with the last one
+    /// how many, and which macroparticles they are, in the order in which they leave the cathode; the columns' last block is
+    /// filled up with the last one
     n: usize,
     id: Vec<u32>,
-    /// the point that flies at the speed of light [mm]
+    pub young: bool,
+    /// how many have left the cathode, when each does [mm/c], and half of each one's own time step
+    out: usize,
+    t0: Vec<f64>,
+    half: Vec<F4>,
+    /// the point that flies at the speed of light, 0 while they are young [mm]
     pub z: f64,
     x: Vec<F4>,
     y: Vec<F4>,
@@ -54,46 +61,95 @@ impl Flock {
         a.chunks_exact(4).map(|c| F4::new([c[0], c[1], c[2], c[3]])).collect()
     }
 
-    /// Of the run's electrons under way
+    /// Of the run's electrons, before its first step
     pub fn from(r: &Run) -> Self {
-        let on: Vec<usize> = (0..r.p.len()).filter(|&i| r.is[i] == 1).collect();
-        let z = on.iter().map(|&i| r.p.z[i]).sum::<f64>() / on.len().max(1) as f64;
+        let mut on: Vec<usize> = (0..r.p.len()).collect();
+        on.sort_by(|&a, &b| r.p.t0[a].total_cmp(&r.p.t0[b]));
         let c = |v: &[f64]| Self::column(on.iter().map(|&i| v[i]));
         let (ux, uy, uz) = (c(&r.p.ux), c(&r.p.uy), c(&r.p.uz));
         let (slow, slip) = (0..uz.len()).map(|i| speeds(ux[i], uy[i], uz[i])).unzip();
-        let own: [Vec<F4>; 5] = std::array::from_fn(|k| c(&r.own[k]));
-        // one that was not there two solutions ago has only the last
-        let before = std::array::from_fn(|k| {
-            Self::column(on.iter().map(|&i| if r.before[2][i] == 0.0 { r.own[k][i] } else { r.before[k][i] }))
-        });
-        let mut f = Flock {
+        let none = vec![F4::all(0.0); uz.len()];
+        Flock {
             n: on.len(),
-            z,
+            young: true,
+            out: 0,
+            t0: on.iter().map(|&i| r.p.t0[i]).collect(),
+            half: none.clone(),
+            z: 0.0,
             x: c(&r.p.x),
             y: c(&r.p.y),
-            s: Self::column(on.iter().map(|&i| r.p.z[i] - z)),
+            s: c(&r.p.z),
             ux,
             uy,
             uz,
             slow,
             slip,
-            own,
-            before,
+            own: std::array::from_fn(|_| none.clone()),
+            before: std::array::from_fn(|_| none.clone()),
             lo: 0.0,
             hi: 0.0,
-            beta: 1.0,
+            beta: 0.0,
             energy: 1.0,
             lean: [0.0; 2],
             id: on.iter().map(|&i| i as u32).collect(),
+        }
+    }
+
+    /// Lets those that leave the cathode in the step from `time` to `end` go, in the field `grid` of those before them
+    pub(super) fn leave(&mut self, time: f64, end: f64, grid: Option<&Grid>, size: Size) {
+        let from = self.out;
+        while self.out < self.n && self.t0[self.out] < end {
+            self.out += 1;
+        }
+        let new = (self.out - from) as f64;
+        self.half[..].fill(F4::all((0.5 * (end - time)) as f32));
+        let set = |v: &mut F4, k: usize, to: f64| {
+            let mut a = v.get();
+            a[k] = to as f32;
+            *v = F4::new(a);
         };
-        f.ends();
-        f
+        for i in from..self.out {
+            let (b, k) = (i / 4, i % 4);
+            set(&mut self.half[b], k, 0.5 * (end - self.t0[i]));
+            if let Some(g) = grid.filter(|g| g.solved) {
+                let mut v = g.at(size, [self.x[b].get()[k] as f64, self.y[b].get()[k] as f64, self.s[b].get()[k] as f64]);
+                // those that left since the last solution hold a new one back as well, by its place in time among them
+                v[2] *= 1.0 + (new * ((self.t0[i] - time) / (end - time)).clamp(0.0, 1.0) / g.count.max(1.0)).min(1.0);
+                for (c, v) in v.into_iter().enumerate() {
+                    set(&mut self.own[c][b], k, v);
+                    set(&mut self.before[c][b], k, v);
+                }
+            }
+        }
+        for i in self.out..self.n.min(self.out.next_multiple_of(4)) {
+            set(&mut self.half[i / 4], i % 4, 0.0);
+        }
+    }
+
+    /// All have left the cathode and are faster than `u` [m c]: from here on the flying point is where their middle is
+    pub(super) fn grown(&mut self, u: f64) -> bool {
+        if self.out < self.n || self.uz.iter().any(|v| v.least() < u as f32) {
+            return false;
+        }
+        self.young = false;
+        self.ends();
+        self.z = 0.5 * (self.lo + self.hi);
+        for s in &mut self.s {
+            *s = *s - F4::all(self.z as f32);
+        }
+        self.ends();
+        true
+    }
+
+    /// Which macroparticle and where [mm], one after another
+    pub(super) fn each(&self) -> impl Iterator<Item = (usize, f64)> + '_ {
+        self.id.iter().enumerate().map(|(i, &id)| (id as usize, self.z + self.s[i / 4].get()[i % 4] as f64))
     }
 
     /// Its ends and means anew
     fn ends(&mut self) {
         let (mut lo, mut hi, mut u, mut g) = (F4::all(f32::MAX), F4::all(f32::MIN), F4::all(0.0), F4::all(0.0));
-        for i in 0..self.s.len() {
+        for i in 0..if self.young { self.out.div_ceil(4) } else { self.s.len() } {
             lo = lo.min(self.s[i]);
             hi = hi.max(self.s[i]);
             u = u + self.slip[i] / self.slow[i];
@@ -106,7 +162,7 @@ impl Flock {
     fn means(&mut self, lo: F4, hi: F4, u: F4, g: F4) {
         (self.lo, self.hi) = (lo.least() as f64, hi.most() as f64);
         self.beta = 1.0 - u.sum() as f64 / g.sum() as f64;
-        self.energy = g.sum() as f64 / (4 * self.s.len()).max(1) as f64;
+        self.energy = g.sum() as f64 / (4 * if self.young { self.out.div_ceil(4) } else { self.s.len() }).max(1) as f64;
     }
 
     fn columns(&mut self) -> [&mut Vec<F4>; 18] {
@@ -118,11 +174,11 @@ impl Flock {
         ]
     }
 
-    /// Takes out those too far from the axis, whose numbers it gives
+    /// Takes out those too far from the axis or back at the cathode, whose numbers it gives
     fn lose(&mut self) -> Vec<u32> {
         let far = |i: usize| {
-            let (x, y) = (self.x[i / 4].get()[i % 4] as f64, self.y[i / 4].get()[i % 4] as f64);
-            !(x * x + y * y <= APERTURE * APERTURE)
+            let v = |v: &[F4]| v[i / 4].get()[i % 4] as f64;
+            !(v(&self.x).powi(2) + v(&self.y).powi(2) <= APERTURE * APERTURE) || self.young && v(&self.s) < 0.0
         };
         let (gone, kept): (Vec<usize>, Vec<usize>) = (0..self.n).partition(|&i| far(i));
         let res = gone.iter().map(|&i| self.id[i]).collect();
@@ -130,6 +186,9 @@ impl Flock {
             *c = Self::column(kept.iter().map(|&i| c[i / 4].get()[i % 4] as f64));
         }
         self.id = kept.iter().map(|&i| self.id[i]).collect();
+        self.t0 = kept.iter().map(|&i| self.t0[i]).collect();
+        self.half.truncate(kept.len().div_ceil(4));
+        self.out = kept.partition_point(|&i| i < self.out);
         self.n = kept.len();
         self.ends();
         res
@@ -195,7 +254,10 @@ impl Flock {
     /// The bunch's own field on each, `grid`'s solution
     pub(super) fn solve(&mut self, grid: &mut Grid, steps: &Steps, charge: f64) {
         std::mem::swap(&mut self.own, &mut self.before);
-        let n = self.n;
+        let n = if self.young { self.out } else { self.n };
+        let blocks = n.div_ceil(4);
+        grid.solved = false;
+        grid.sheet = None;
         if n < 2 {
             self.own.iter_mut().for_each(|o| o.fill(F4::all(0.0)));
             return;
@@ -207,8 +269,23 @@ impl Flock {
                 *e = (e.0.min(v), e.1.max(v));
             }
         }
-        let lo = [e[0].0.least() as f64, e[1].0.least() as f64, self.lo];
-        let hi = [e[0].1.most() as f64, e[1].1.most() as f64, self.hi];
+        let mut lo = [e[0].0.least() as f64, e[1].0.least() as f64, self.lo];
+        let mut hi = [e[0].1.most() as f64, e[1].1.most() as f64, self.hi];
+        if self.young {
+            // only those that have left the cathode
+            (lo, hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+            let (mut u, mut g) = (0.0, 0.0);
+            for i in 0..n {
+                let v = |v: &[F4]| v[i / 4].get()[i % 4] as f64;
+                for (a, v) in [v(&self.x), v(&self.y), v(&self.s)].into_iter().enumerate() {
+                    lo[a] = lo[a].min(v);
+                    hi[a] = hi[a].max(v);
+                }
+                u += v(&self.uz);
+                g += 1.0 / v(&self.slow);
+            }
+            self.beta = u / g;
+        }
         let size = steps.grid;
         grid.lay(steps, lo, hi, self.beta);
         let (first, per) = (grid.first.map(|v| F4::all(v as f32)), grid.per_mm.map(|v| F4::all(v as f32)));
@@ -219,7 +296,7 @@ impl Flock {
             let c = |v: F4, a: usize| ((v - first[a]) * per[a]).max(F4::all(0.0)).min(top[a]).get();
             (c(self.x[i], 0), c(self.y[i], 1), c(self.s[i], 2))
         };
-        for i in 0..self.x.len() {
+        for i in 0..blocks {
             let (x, y, z) = place(i);
             for k in 0..(n - 4 * i).min(4) {
                 let (a, b, c) = (x[k] as u32, y[k] as u32, z[k] as u32);
@@ -233,8 +310,13 @@ impl Flock {
         }
         grid.solve(steps, charge, self.z);
         grid.count = n as f64;
+        grid.solved = true;
+        if self.young && grid.image && steps.sheet {
+            let q = (0..n).map(|i| [&self.x, &self.y, &self.s].map(|v| v[i / 4].get()[i % 4] as f64));
+            grid.sheet = Sheet::new(q, lo, [hi[0], hi[1]], grid.first[2], 1.0 / grid.per_mm[2], grid.cells.sizes()[2], (size.0 / 2).max(8));
+        }
         let (across, along) = (F4::all(grid.unit[0] as f32), F4::all(grid.unit[1] as f32));
-        for i in 0..self.x.len() {
+        for i in 0..blocks {
             let (x, y, z) = place(i);
             let mut e = [[F4::all(0.0); 4]; 2];
             for k in 0..4 {
@@ -249,7 +331,11 @@ impl Flock {
                 }
             }
             let [a, b, c, _] = F4::turned(e[0]);
-            let (a, b, c) = (a * across, b * across, c * along);
+            let (a, b, mut c) = (a * across, b * across, c * along);
+            if let Some(t) = &grid.sheet {
+                let (x, y, z) = (self.x[i].get(), self.y[i].get(), self.s[i].get());
+                c = c + F4::new(std::array::from_fn(|k| t.at(x[k] as f64, y[k] as f64, z[k] as f64) as f32)) * along;
+            }
             if grid.image {
                 let [p, q, r, _] = F4::turned(e[1]);
                 let (p, q, r) = (p * across, q * across, r * along);
@@ -268,59 +354,86 @@ impl Flock {
 }
 
 impl Run {
-    /// One long step of the flock
+    /// One step of the flock
     pub(super) fn flock_step(&mut self, dt: f64) {
         let mut f = self.flock.take().unwrap();
         let (h, end) = (0.5 * dt, self.time + dt);
+        if f.young {
+            f.leave(self.time, end, Some(&self.grid).filter(|_| self.steps.space_charge), self.steps.grid);
+        }
         let (lo, hi) = (f.z + f.lo, f.z + f.hi);
         self.last = dt;
         self.place = [lo + dt, hi + dt, f.energy];
-        let mut tables = self.tables(lo + 0.8 * h, hi + h, self.time + h, dt, f.beta);
+        // while they are young the fields where they are, later the means over the step
+        let mut tables = if f.young {
+            let lo = if f.out < f.n || self.time < self.emitted + dt { 2e-3 } else { lo.max(2e-3) };
+            self.tables(lo, hi.max(lo) + h, self.time + h, 2e-3, 1.0)
+        } else {
+            self.tables(lo + 0.8 * h, hi + h, self.time + h, dt, f.beta)
+        };
         // the table's rows from the flying point in the middle of the step
+        let middle = if f.young { 0.0 } else { f.z + h };
         for t in &mut tables {
-            t.first -= f.z + h;
+            t.first -= middle;
         }
-        let crossing = !self.planes.is_empty() || machine().screens[..4].iter().any(|s| lo < s.1 && hi + dt >= s.1);
+        let crossing = hi + dt >= self.watch;
         let trims: Vec<Trim> = self.trims.iter().filter(|t| hi + dt > t.z0 && lo < t.z0 + t.length).cloned().collect();
         let last = self.solved - self.solved_before;
         let on = if self.solved_before > -1e300 && last > 0.0 { (self.time + h - self.solved) / last } else { 0.0 };
-        let far = match (crossing || !trims.is_empty(), tables.len()) {
-            (false, 0) => self.fly::<false, 0>(&mut f, end, h, on as f32, &tables, &trims),
-            (false, 1) if tables[0].plain() => self.fly::<false, 1>(&mut f, end, h, on as f32, &tables, &trims),
-            _ => self.fly::<true, 2>(&mut f, end, h, on as f32, &tables, &trims),
+        let (odd, plain) = (crossing || !trims.is_empty(), tables.len() == 1 && tables[0].plain());
+        let far = match (f.young, odd, plain, tables.len()) {
+            (true, false, true, _) => self.fly::<false, 1, true>(&mut f, end, h, on as f32, &tables, &trims),
+            (true, ..) => self.fly::<true, 2, true>(&mut f, end, h, on as f32, &tables, &trims),
+            (_, false, _, 0) => self.fly::<false, 0, false>(&mut f, end, h, on as f32, &tables, &trims),
+            (_, false, true, _) => self.fly::<false, 1, false>(&mut f, end, h, on as f32, &tables, &trims),
+            _ => self.fly::<true, 2, false>(&mut f, end, h, on as f32, &tables, &trims),
         };
-        f.z += dt;
         self.time = end;
-        if !(far as f64 <= APERTURE * APERTURE) {
+        if !(far as f64 <= APERTURE * APERTURE) || f.young && f.lo < 0.0 {
             for i in f.lose() {
                 self.is[i as usize] = 2;
             }
         }
-        if f.n > 1 && f.z + 0.5 * (f.lo + f.hi) >= self.next {
-            let m = f.moments(self.charge);
-            self.next = m[0] + APART;
-            self.envelope.push(m);
+        if !f.young {
+            f.z += dt;
+        } else if self.count % 8 == 0 && self.grid.sheet.is_none() {
+            f.grown(self.steps.swift);
+        }
+        if f.out == f.n {
+            if f.n > 1 && f.z + 0.5 * (f.lo + f.hi) >= self.next {
+                let m = f.moments(self.charge);
+                self.next = m[0] + APART;
+                self.envelope.push(m);
+            }
+            // the next screen or plane that none has come to
+            let z = f.z + f.lo;
+            let next = |v: f64| if v >= z { v } else { f64::MAX };
+            let screens = machine().screens[..4].iter().map(|s| next(s.1));
+            self.watch = screens.chain((0..self.planes.len()).map(|i| next(plane(i)))).fold(f64::MAX, f64::min);
         }
         let there = machine().zone2();
-        if f.n == 0 || f.z + f.lo >= there || self.time > there + 1000.0 {
+        if f.n == 0 || f.out == f.n && f.z + f.lo >= there || self.time > there + 1000.0 {
             self.zone2();
             self.done = true;
+            self.keep();
         }
         self.flock = Some(f);
     }
 
     /// Half a step of flight, the kick, half a step of flight; the largest squared distance from the axis. `TABLES`: 0
-    /// none, 1 one of elements in their places, 2 any; `ODD`: screens, planes or trims are on the way
-    fn fly<const ODD: bool, const TABLES: usize>(&mut self, f: &mut Flock, end: f64, h: f64, on: f32, tables: &[Table], trims: &[Trim]) -> f32 {
+    /// none, 1 one of elements in their places, 2 any; `ODD`: screens, planes or trims are on the way; `YOUNG`: each has its own time step
+    fn fly<const ODD: bool, const TABLES: usize, const YOUNG: bool>(&mut self, f: &mut Flock, end: f64, h: f64, on: f32, tables: &[Table], trims: &[Trim]) -> f32 {
         let one = F4::all(1.0);
         let (t, on, beta) = (F4::all(h as f32), F4::all(on), F4::all(f.beta as f32));
         let zero = F4::all(0.0);
         let (mut lo, mut hi, mut sum, mut energy, mut far) = (F4::all(f32::MAX), F4::all(f32::MIN), zero, zero, zero);
-        let m = f.x.len();
+        let m = if YOUNG { f.out.div_ceil(4) } else { f.x.len() };
+        let middle = if YOUNG { 0.0 } else { f.z + h };
         for i in 0..m {
+            let t = if YOUNG { f.half[i] } else { t };
             let (mut ux, mut uy, mut uz) = (f.ux[i], f.uy[i], f.uz[i]);
             let g = t * f.slow[i];
-            let (x, y, s) = (f.x[i] + g * ux, f.y[i] + g * uy, f.s[i] - t * f.slip[i]);
+            let (x, y, s) = (f.x[i] + g * ux, f.y[i] + g * uy, if YOUNG { f.s[i] + g * uz } else { f.s[i] - t * f.slip[i] });
             if ODD {
                 self.crossed(f, i, [f.x[i], f.y[i], f.s[i], ux, uy, uz, g], f.z, end - 2.0 * h, h);
             }
@@ -339,7 +452,7 @@ impl Run {
                         let v = a.four(x, y, s, [ux, uy, uz], &mut e, &mut b);
                         late = [late[0] + v[0], late[1] + v[1]];
                     } else {
-                        a.out(f.z + h, [x, y, s, ux, uy, uz], &mut e, &mut b, &mut late);
+                        a.out(middle, [x, y, s, ux, uy, uz], &mut e, &mut b, &mut late);
                     }
                 }
             }
@@ -357,7 +470,7 @@ impl Run {
             uz = uz + q * (vx * b[1] - vy * b[0]) + e[2];
             if ODD {
                 for a in trims {
-                    a.four(f.z + h, h, s, &mut ux, &mut uy, &mut uz);
+                    a.four(middle, h, s, &mut ux, &mut uy, &mut uz);
                 }
             }
             let (slow, slip) = speeds(ux, uy, uz);
@@ -365,9 +478,9 @@ impl Run {
             // where the push came earlier or later in the step than its middle
             let (x, y) = (x - F4::all(2.0) * g * late[0], y - F4::all(2.0) * g * late[1]);
             if ODD {
-                self.crossed(f, i, [x, y, s, ux, uy, uz, g], f.z + h, end - h, h);
+                self.crossed(f, i, [x, y, s, ux, uy, uz, g], middle, end - h, h);
             }
-            let (x, y, s) = (x + g * ux, y + g * uy, s - t * slip);
+            let (x, y, s) = (x + g * ux, y + g * uy, if YOUNG { s + g * uz } else { s - t * slip });
             (f.x[i], f.y[i], f.s[i]) = (x, y, s);
             (f.ux[i], f.uy[i], f.uz[i]) = (ux, uy, uz);
             (f.slow[i], f.slip[i]) = (slow, slip);
