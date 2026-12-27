@@ -39,7 +39,7 @@ For the emittance the gun's phase alone explains a quarter of the variance.
 A search with our tracker tried 8,100 settings for each of four charges. The goal: the narrowest tube that 95 of 100 electrons fly through. The narrowest were run
 again in RF-Track; [the table](../../docs/results.md) has both numbers.
 
-A second search looked for the smallest spot on the last screen, YAG7. At 2,000 pC RF-Track gives 0.0159 mm rms for its best setting,
+A second search looked for the smallest spot on the last screen, YAG7. With 50,000 particles the same setting at 2,000 pC gives 0.0147 mm in RF-Track, 0.0181 mm in Impact-T and 0.0193 mm in Pocketbeam, so we say about 0.02 mm. At 2,000 pC RF-Track gives 0.0159 mm rms for its best setting,
 with 10,000 macroparticles; 99.1 percent of the electrons arrive. With 50,000 it is 0.0147 mm, and 99.0 percent of the electrons arrive. Our tracker gives 0.0196 mm at the same
 setting. Magnets off by 0.1 percent typically give 0.036 mm.
 
