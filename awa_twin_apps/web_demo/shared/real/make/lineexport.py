@@ -12,11 +12,11 @@ for p in range(6):
     if not os.path.exists(f'out/{tag}{p}-4096-dn.npy'): print('no light yet for piece',p); continue
     im=Image.fromarray(np.load(f'out/{tag}{p}-4096-dn.npy')[::-1]); [ (im if s==4096 else im.resize((s,s),Image.BOX)).save(f'{O}/{p}-{s}.webp',quality=q,method=6) for s,q in ((4096,88),(2048,86),(1024,84))]
     Image.fromarray(enc(np.load(f'out/{tag}{p}-pano.npy'))).resize((512,256),Image.BOX).save(f'{O}/{p}-room.webp',quality=90)
-    keep=np.where((d['piece'][C]==p)&(seen[C]|(M==gl)))[0]; kind=np.where(M[keep]==gl,2,d['fine'][C[keep]]); key=list(zip(el[C[keep]],d['lid'][C[keep]],kind)); u,inv=np.unique(np.array([f'{a}|{b}|{c}' for a,b,c in key]),return_inverse=True); o=np.lexsort((np.arange(len(keep)),inv)); keep=keep[o]; inv=inv[o]
+    keep=np.where((d['piece'][C]==p)&(seen[C]|(M==gl)))[0]; wire=np.array([m.startswith(('cable','hose')) for m in mats]); kind=np.where(M[keep]==gl,2,np.where(wire[M[keep]],3,d['fine'][C[keep]])); key=list(zip(el[C[keep]],d['lid'][C[keep]],kind)); u,inv=np.unique(np.array([f'{a}|{b}|{c}' for a,b,c in key]),return_inverse=True); o=np.lexsort((np.arange(len(keep)),inv)); keep=keep[o]; inv=inv[o]
     f=F[keep]; use,first=np.unique(f,return_index=True); use=use[np.argsort(first)]; mp=np.zeros(len(V),int); mp[use]=np.arange(len(use)); f=mp[f]; P=V[use]; lo,hi=P.min(0),P.max(0); n=len(use)
     vm=np.zeros(len(V),int); vm[F[keep].ravel()]=np.repeat(M[keep],3); z=np.diff(f.ravel().astype('i8'),prepend=0); z=np.where(z<0,-2*z-1,2*z)
     b=planes(np.round((P-lo)/(hi-lo)*65535),16)+planes(np.round(np.clip(uv[use],0,1)*65535),16)+planes(np.round(NN[use]*127),8)+A[vm[use]].tobytes(); b+=b'\0'*(-len(b)%4)+b''.join(((z>>s)&255).astype('u1').tobytes() for s in (0,8,16))
     open(f'{O}/{p}.bin.gz','wb').write(gzip.compress(b,9,mtime=0)); runs=[]
-    for i,k in enumerate(u): s=np.where(inv==i)[0]; a,l,q=k.split('|'); runs.append([a,int(l),int(s[0]),len(s),['','fine','glass'][int(q)]])
-    out['pieces'].append({'n':n,'t':len(f),'lo':lo.tolist(),'d':(hi-lo).tolist(),'mid':[mid[p],.22,-.85],'from':E[p],'to':E[p+1],'runs':runs}); print('piece',p,'vertices',n,'triangles',len(f),{q:round(os.path.getsize(f'{O}/{q}')/1e6,2) for q in sorted(os.listdir(O)) if q.startswith(str(p))})
+    for i,k in enumerate(u): s=np.where(inv==i)[0]; a,l,q=k.split('|'); runs.append([a,int(l),int(s[0]),len(s),['','fine','glass','wire'][int(q)]])
+    out['pieces'].append({'id':p,'n':n,'t':len(f),'lo':lo.tolist(),'d':(hi-lo).tolist(),'mid':[mid[p],.22,-.85],'from':E[p],'to':E[p+1],'runs':runs}); print('piece',p,'vertices',n,'triangles',len(f),{q:round(os.path.getsize(f'{O}/{q}')/1e6,2) for q in sorted(os.listdir(O)) if q.startswith(str(p))})
 out['wires']=json.load(open('out/wires.json')) if os.path.exists('out/wires.json') else {}; json.dump(out,open(f'{O}/line.json','w')); print('all MB',round(sum(os.path.getsize(f'{O}/{q}') for q in os.listdir(O))/1e6,1))

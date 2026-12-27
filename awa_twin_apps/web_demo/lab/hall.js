@@ -7,7 +7,7 @@ const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix
 export const CLOSED = 0, HALF = 1 / 3, OPEN = 2 / 3, BEAM = 1;
 
 export async function hall(canvas, index, options = {}) {
-  const s = await open(canvas, { index, mode: "light", hands: false, ...options }); s.blur = false;
+  const s = await open(canvas, { index, mode: "light", hands: false, real: new URLSearchParams(location.search).has("real"), ...options }); s.blur = false;
   cover(s); free(s, options); steady(s); return s;
 }
 
@@ -17,6 +17,11 @@ function steady(s) { const size = s.size.bind(s); s.size = (force) => { const w 
 
 // The scene's own cut(), and after it the machine fading away; x-ray
 function cover(s) {
+  if (s.baked) { // the photorealistic machine: its lid comes off, then all of it turns to glass and fades
+    s.unveiled = null; s.rayed = false;
+    s.unveil = (k, ray = s.rayed) => { k = clamp(k, 0, 1); s.unveiled = k; const thin = clamp((k - OPEN) / (BEAM - OPEN), 0, 1); s.rayed = ray; s.ghosted = ray || thin > 0.01; s.cut(clamp(k / OPEN, 0, 1)); s.machine.veil(s.ghosted ? 2.4 * mix(1, 0.06, thin) : null); s.tube.material.uniforms.k.value = mix(0.5, 2.6, Math.max(thin, ray ? 0.4 : 0)); s.tube.material.uniforms.all.value = Math.max(thin, ray ? 0.5 : 0); s.dirty = true; return s; };
+    s.unveil(OPEN); return;
+  }
   const pipe = s.machine.all.children.find((c) => c.name === "pipe");
   const glass = new Map(), ghost = { value: 1 }, dark = { value: 0 }, seen = [], all = [...s.machine.parts.values(), pipe, ...s.machine.all.children.filter((c) => c.name === "tables")];
   const xray = (m, far) => { const key = `${(Array.isArray(m) ? m[0] : m).color?.getHexString() || "888888"}${far ? "far" : ""}`; if (!glass.has(key)) glass.set(key, new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(`#${key.slice(0, 6)}`) }, k: ghost, dark, w: { value: far ? 0.3 : 1 } }, vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }",
@@ -40,8 +45,8 @@ function free(s, options) {
   const fold = () => { const v = s.view, t = s.turned; s.view = { ...v, az: v.az + t.az, el: clamp(v.el + t.el, -20, 89), d: v.d * t.d }; s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; s.fly = null; s.dirty = true; return s.view; };
   s.now = () => { const v = s.fly ? s.fly.to : s.view, t = s.turned; return { ...v, az: v.az + t.az, el: v.el + t.el, d: v.d * t.d }; };
 // across: along the line, so that the machine cannot be lost; up and down: higher and lower, or nearer when seen from above
-  s.pan = (dx, dy) => { const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD, c = Math.cos(a); v.x = clamp(v.x - dx * k * (c < 0 ? -1 : 1) / Math.max(0.5, Math.abs(c)), -0.8, 18.8); v.z = clamp(v.z - dy * k * c * Math.sin(e), -1.1, 1.6); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
-  s.spin = (az, el) => { const v = fold(); v.az += az; v.el = clamp(v.el + el, -14, 88); s.emit("turn"); };
+  s.pan = (dx, dy) => { if (s.baked) dx = -dx; const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD, c = Math.cos(a); v.x = clamp(v.x - dx * k * (c < 0 ? -1 : 1) / Math.max(0.5, Math.abs(c)), -0.8, 18.8); v.z = clamp(v.z - dy * k * c * Math.sin(e), -1.1, 1.6); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
+  s.spin = (az, el) => { const v = fold(); v.az += s.baked ? -az : az; v.el = clamp(v.el + el, -14, 88); s.emit("turn"); };
   s.zoom = (f) => { const v = fold(); v.d = clamp(v.d * f, 0.16, 32); s.emit("turn"); };
   c.addEventListener("contextmenu", (e) => e.preventDefault());
   c.addEventListener("pointerdown", (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; mid = null; if (held.size === 1) moved = 0; c.setPointerCapture(e.pointerId); turning = (e.button === 2 || e.shiftKey || e.altKey) !== (s.grip === "turn"); c.classList.add("held"); });

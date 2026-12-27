@@ -7,6 +7,8 @@ import * as T from "./three.js";
 
 const DATA = new URL("../real/line/", import.meta.url);
 const VERT = `attribute vec2 mr; varying vec3 at, nor; varying vec2 u, m; void main() { at = position; nor = normal; u = uv; m = mr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); at = (modelMatrix * vec4(position, 1.0)).xyz; }`;
+// a wire that is followed is drawn a little thicker, so that it is found among the others
+const WIDER = VERT.replaceAll("vec4(position, 1.0)", "vec4(position + normalize(normal) * 0.006, 1.0)");
 const FRAG = `uniform sampler2D light, room; uniform vec3 mid, from, bunch, tint; uniform float gain, glow, ghost; uniform vec3 hot; varying vec3 at, nor; varying vec2 u, m;
 vec3 lin(vec3 c) { vec3 x = pow(c, vec3(2.2)); return x / max(1.0 - x, 0.004); }
 vec3 look(vec3 d, float rough) { vec3 a = (vec3(20.6, 1.38, 1.15) - at) / d, b = (vec3(-6.2, -1.2, -3.1) - at) / d, f = max(a, b); d = normalize(at + d * clamp(min(f.x, min(f.y, f.z)), 0.05, 9.0) - mid);
@@ -47,7 +49,7 @@ function undo(b, at, n, k, half) {
 export async function baked(index, options = {}) {
   const info = await (await fetch(new URL("line.json", DATA))).json(), all = new T.Group(), parts = new Map(), light = Boolean(options.light);
   const shared = { from: { value: new T.Vector3(...info.from) }, bunch: { value: new T.Vector3() }, glow: { value: 0 }, ghost: { value: 0 }, hot: { value: new T.Color(0, 0, 0) }, gain: { value: 1.7 }, tint: { value: new T.Color(1, 1, 1) } };
-  const lids = [], wires = new Map(), glassy = [], hot = { value: new T.Color(1.5, 0.62, 0.08) }, through = { value: new T.Color(0.20, 0.08, 0.01) };
+  const lids = [], cables = [], wires = new Map(), glassy = [], hot = { value: new T.Color(1.5, 0.62, 0.08) }, through = { value: new T.Color(0.42, 0.17, 0.02) };
   const start = options.first ?? 1.5;
   for (const e of index.elements) { const g = new T.Group(); g.name = e.name; g.userData = { element: e }; parts.set(e.name, g); all.add(g); }
   const pieces = info.pieces.map((p, i) => ({ ...p, i: p.id ?? i, size: 0, group: new T.Group() })); for (const p of pieces) all.add(p.group);
@@ -60,7 +62,7 @@ export async function baked(index, options = {}) {
     const A = { position: new T.BufferAttribute(real, 3), normal: new T.BufferAttribute(n2, 4, true), uv: new T.BufferAttribute(uv, 2, true), mr: new T.BufferAttribute(mr, 2, true) }, ix = new T.BufferAttribute(I, 1);
     p.uniforms = { ...shared, light: { value: tex }, room: { value: room }, mid: { value: new T.Vector3(...p.mid) } }; p.size = first;
     const M = new T.ShaderMaterial({ uniforms: p.uniforms, vertexShader: VERT, fragmentShader: FRAG }), G = new T.ShaderMaterial({ uniforms: p.uniforms, vertexShader: VERT, fragmentShader: GLASS, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor });
-    const ghosts = new T.ShaderMaterial({ uniforms: { ...p.uniforms, ghost: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }), lit = new T.ShaderMaterial({ uniforms: { ...p.uniforms, hot }, vertexShader: VERT, fragmentShader: FRAG }), behind = new T.ShaderMaterial({ uniforms: { hot: through }, vertexShader: VERT, fragmentShader: "uniform vec3 hot; void main() { gl_FragColor = vec4(hot, 1.0); }", transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }); p.more = [ghosts, lit];
+    const ghosts = new T.ShaderMaterial({ uniforms: { ...p.uniforms, ghost: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }), lit = new T.ShaderMaterial({ uniforms: { ...p.uniforms, hot }, vertexShader: WIDER, fragmentShader: FRAG }), behind = new T.ShaderMaterial({ uniforms: { hot: through }, vertexShader: WIDER, fragmentShader: "uniform vec3 hot; void main() { gl_FragColor = vec4(hot, 1.0); }", transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }); p.more = [ghosts, lit]; ghosts.uniforms.ghost.value = api.thick ?? 1;
     for (const [name, lid, from, count, kind] of p.runs) {
       if (light && kind === "fine") continue; const g = new T.BufferGeometry(); for (const [k, a] of Object.entries(A)) g.setAttribute(k, a); g.setIndex(ix); g.setDrawRange(from * 3, count * 3);
       // the size of this run only, so that picking and leaving out what is behind the viewer are quick
@@ -69,6 +71,7 @@ export async function baked(index, options = {}) {
       const mine = name.startsWith("W:"); if (mine && !wires.has(name.slice(2))) { const q = new T.Group(); q.userData.way = info.wires?.[name.slice(2)]; wires.set(name.slice(2), q); all.add(q); }
       const o = new T.Mesh(g, kind === "glass" ? G : M); o.renderOrder = kind === "glass" ? 5 : 0; o.userData.fine = kind === "fine"; if (lid) { o.userData.lid = true; o.visible = api.closed > 0.001; lids.push(o); } if (lid) o.material = lidded(M, p); o.userData.usual = o.material;
       if (kind !== "wire") { o.userData.ghost = lid ? null : ghosts; glassy.push(o); }
+      if (kind === "wire") { o.userData.thin = ghosts; cables.push(o); if (api.veiled) o.material = ghosts; }
       if (mine) { o.userData.lit = lit; o.userData.behind = new T.Mesh(g, behind); o.userData.behind.visible = false; o.userData.behind.renderOrder = 8; wires.get(name.slice(2)).add(o, o.userData.behind); } else (parts.get(name) || p.group).add(o);
       api.dress(o);
     }
@@ -78,7 +81,9 @@ export async function baked(index, options = {}) {
   const edge = { value: 9 }, made = new Map(), lidded = (M, p) => { if (!made.has(p.i)) made.set(p.i, new T.ShaderMaterial({ uniforms: { ...p.uniforms, edge }, vertexShader: VERT, fragmentShader: FRAG.replace("void main() {", "uniform float edge; void main() { if (atan(at.y, -at.z) > edge) discard;"), side: T.DoubleSide })); return made.get(p.i); };
   const api = { all, parts, pieces, shared, closed: 0, roof: new T.Group(), end: 17.95, lids, edge, light, wires, only: false, followed: null,
     // "Only the wiring": all else as thin glass. And one part's own wires alight, faintly also where something hides them
-    dress(o) { if (o.userData.ghost !== undefined) { o.material = api.only && o.userData.ghost ? o.userData.ghost : o.userData.usual; if (o.userData.lid) o.visible = !api.only && api.closed > 0.001; } if (o.userData.lit) { const on = api.followed && o.parent === wires.get(api.followed); o.material = on ? o.userData.lit : o.userData.usual; o.userData.behind.visible = Boolean(on); } },
+    dress(o) { if (o.userData.ghost !== undefined) { o.material = (api.only || api.veiled) && o.userData.ghost ? o.userData.ghost : o.userData.usual; if (o.userData.lid) o.visible = !api.only && !api.veiled && api.closed > 0.001; } if (o.userData.lit) { const on = api.followed && o.parent === wires.get(api.followed); o.material = on ? o.userData.lit : o.userData.usual; o.userData.behind.visible = Boolean(on); } },
+    // the whole machine as glass, `k` thick (1) to nearly gone (0); null gives it back
+    veil(k) { const on = k !== null; for (const p of pieces) if (p.more) p.more[0].uniforms.ghost.value = on ? k : 1; if (on === Boolean(api.veiled)) return; api.veiled = on; for (const o of glassy) api.dress(o); for (const o of cables) o.material = on ? o.userData.thin : o.userData.usual; },
     wiring(yes) { api.only = Boolean(yes); for (const o of glassy) api.dress(o); }, follow(name) { api.followed = name; for (const g of wires.values()) for (const o of g.children) if (o.userData.lit) api.dress(o); return wires.get(name)?.userData.way || null; },
     // the finer textures for what is near, at most three at once; the coarser ones stay for the rest
     async near(x) {

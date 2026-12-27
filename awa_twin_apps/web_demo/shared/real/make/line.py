@@ -84,21 +84,17 @@ def drum(x,name,w=.103,RO=.186,ri=.047,paint='blue',r0=.056,feet=True):
         for k,m in enumerate(('cable','cable','hose_green','hose_red')): b.tube([(x-.06+.04*k,-.1,RO*.86),(x-.06+.04*k,-.17,RO+.05),(x-.05+.03*k+j(.02),-.32,RO+.02+j(.03)),(x-.03+.03*k,-.5,-.05),(x-.03+.02*k,-.62,-.45),(x-.1,-.7,-.9)],(.0085,.0085,.006,.006)[k],m,9,.04)
 # ---------- quadrupole (red: the only drawing), the quarter towards the aisle comes off
 def quad(x,length,name):
-    el(name); h=max(.03,length/2-.014); a,root,w=.027,.108,.021; b.start(); s=.7071; O=[]
-    def corner(L,S,k): n0=np.array([np.cos(np.radians(45*k)),np.sin(np.radians(45*k))]);n1=np.array([np.cos(np.radians(45*k+45)),np.sin(np.radians(45*k+45))]); return tuple(np.linalg.solve([n0,n1],[(S if k%2==0 else L),(L if k%2==0 else S)]))
-    for hf in (0,1):
-        o=[(.151,.0002)]+[corner(.133,.151,k) for k in range(4)]+[(-.151,.0002)]; i=[(-.128,.0002)]+[corner(root,.128,k) for k in range(3,-1,-1)]+[(.128,.0002)]; P=[(p,q) for p,q in o+i]; b.extr(P,-h,h,'red',AX(x,0,0)@rot('x',180*hf),c=.0015)
-        for y in (-.166,.166):
-            b.box(x,y,(.011,-.011)[hf],2*h*.9,.03,.0205,'red'); [b.hexbolt(ZP(x+u*h,y,.0215) if hf==0 else frame((x+u*h,y,-.0215),(0,0,-1)),.009,.007,'zinc') for u in (-.55,.55)]
+    el(name); h=max(.03,length/2-.014); a,root,w=.027,.124,.021; b.start(); s=.7071
+    b.solid(rect(-h,h,.1245,.158),'ring','iron_cut',x,112,.0016,(0,90))   # a bare steel ring, as on the photographs of 2017
+    for q in range(4): b.box(x,0,.1185,2*h*.7,.05,.012,'milled',AX(0,0,0)@rot('x',90*q),c=.002); b.box(x+h+.004,0,.114,.006,.034,.02,'cable_blue',rot('x',90*q),c=.001)
     face=[(p,float(np.hypot(a,p))) for p in np.linspace(-w-.004,w+.004,13)]; sh=face[-1][1]+.007
     for q in range(4):
         T=AX(x,0,0)@rot('x',45+90*q-90); b.extr([*face,(w,sh),(w,root+.001),(-w,root+.001),(-w,sh)],-h-.006,h+.006,'iron_cut',T,c=.001)
-        for lay in range(3):   # three layers of varnished wire
-            v=w+.0055+lay*.0075; z0=sh+(.004,.0085,.0175)[lay]; z1=root-.003; e=h+.012+lay*.0075
-            for sg in (-1,1): b.box(0,sg*v,(z0+z1)/2,2*e,.0072,z1-z0,'coil',T,c=.003); b.box(sg*e,0,(z0+z1)/2,.0072,2*v,z1-z0,'coil',T,c=.003)
-    b.rects([(x-h,x+h,.1281,.1509)],'iron_cut',0,(0,90)); b.end((0,90))
-    wires(name,x-.01,(-.12,.12),'power'); b.box(x,0,(-.151+TB)/2-.004,2*h*.8,.2,-.151-TB-.008,'milled') ; b.box(x,0,TB+.006,2*h+.05,.32,.012,'milled'); b.box(x,.152,-.035,.04,.001,.02,'label_white',c=.0002)
-    for k,m in ((0,'cable_red'),(.014,'cable')): b.tube([(x+k-.01,-.1,.12),(x+k-.01,-.16,.2),(x-.03+k,-.34,.12+j(.04)),(x-.04+k,-.52,-.2),(x-.04+k,-.6,-.6)],.0045,m,8,.04)
+        v=.049; e=h+.024; z1=root-.004; z0=.052      # coils cast in cream resin, round at the corners, wider outside
+        for sg in (-1,1): b.extr([(sg*(w+.001),z0,.004),(sg*.031,z0-.001,.006),(sg*v,z0+.030,.008),(sg*.057,z1-.016,.01),(sg*.047,z1,.008),(sg*(w+.001),z1,.004)][::sg],-e+.012,e-.012,'cream',T,c=.004); b.box(sg*(h+.014),0,(z0+z1)/2+.006,.021,.086,z1-z0-.012,'cream',T,c=.009)
+    b.end((0,90))
+    wires(name,x-.01,(-.12,.12),'power'); b.box(x,0,(-.160+TB)/2-.004,2*h*.8,.24,-.160-TB-.008,'milled'); [b.box(x,q*.105,-.165,2*h*.9,.03,.11,'milled',c=.003) for q in (-1,1)]; b.box(x+h+.012,.13,-.215,.012,.07,.03,'black_an',c=.002); [b.tube([(x+h+.02,.11+.011*q,-.21),(x+h+.05,.12+.011*q,-.13+j(.02)),(x+h+.03,.09,-.09+.02*q)],.0022,['cable_white','cable_red'][q%2],6,.03) for q in range(5)] ; b.box(x,0,TB+.006,2*h+.05,.32,.012,'milled'); b.box(x,.152,-.035,.04,.001,.02,'label_white',c=.0002) if 0 else None
+    for k,m in ((0,'cable_white'),(.014,'cable_white')): b.tube([(x+k-.01,-.1,.12),(x+k-.01,-.16,.2),(x-.03+k,-.34,.12+j(.04)),(x-.04+k,-.52,-.2),(x-.04+k,-.6,-.6)],.0045,m,8,.04)
 # ---------- accelerating tank
 def tip(x,ri,t,a0=180,a1=0,n=9): return [(x+t/2*np.cos(u),ri+t/2-t/2*np.sin(u)) for u in np.radians(np.linspace(a0,a1,n))]
 def tank(xm,name,cover,h=.4617):
@@ -240,7 +236,13 @@ for q in (5.9,10.7,15.5): vpipe(q+.05,WALL+.075,.036); b.box(q+.05,WALL+.112,.66
 for q in (12.35,17.25): b.box(q,WALL+.15,(FL+CEIL)/2,.45,.34,CEIL-FL,'wall',c=.008,skip='z- y- z+')   # piers
 for q,w,h,m in ((5.0,.3,.42,'boxgrey'),(8.0,.24,.32,'boxgrey'),(11.4,.36,.5,'steelbox'),(14.3,.28,.36,'boxgrey'),(16.4,.3,.4,'boxgrey')):
     b.box(q,WALL+.085,.35+j(.1),w,.14,h,m,c=.004); b.rod(.5,CEIL,.0135,'galv',ZP(q-.05,WALL+.05,0),12); b.rod(-1.0,.2,.0135,'galv',ZP(q+.06,WALL+.05,0),12); b.box(q+.02,WALL+.1565,.42,.09,.001,.05,'label_white',c=.0002); b.rod(0,.02,.014,'red_plastic',YP(q+.08,WALL+.155,.27),16); b.box(q+w/2+.012,WALL+.1,.36,.02,.03,.09,'black_an')
-for q in np.arange(-5.,20.,2.44): b.box(q,.95,CEIL-.112,.10,2.2,.004,'stripes') if 6<q<13 else None
+for q in np.arange(-5.,20.,2.44): b.box(q,.95,CEIL-.112,.10,2.2,.004,'stripes') if 0 else None
+# the stripe along the wall, the silver duct under the ceiling, and leads that hang from the trays (photographs of 2017)
+for q in np.arange(-5.5,20.4,1.0): b.box(float(q)+.5,WALL+.02,.90,1.0,.004,.055,'stripes',c=.0005)
+for q in np.arange(-3.,20.,2.0): b.rod(float(q),float(q)+1.99,.085,'sheet',AX(0,-.52,1.20),40,caps=(0,0)); b.ring(float(q)-.012,float(q)+.012,.085,.090,'galv',AX(0,-.52,1.20),40)
+for k in range(46):
+    x=.2+.385*k+j(.15); y=.28+j(.12); c=['cable','cable_white','cable','cable_blue','cable','cable_red','cable_white'][k%7]; e=(x+j(.5),float(R.choice([-.12,.0,-.3])),float(R.uniform(.12,.35))); sag=R.uniform(.0,.35); b.tube([(x,y,1.19),(x+.02,y+.03+j(.05),.95-sag*.5),((x+e[0])/2+j(.1),(y+e[1])/2+.05,.62-sag),(e[0]+j(.05),e[1]+.02,e[2]+.12),e],.003+.0017*(k%3==0),c,7,.05)
+b.box(18.0,.95,1.12,.30,.03,.16,'green_sign',c=.003)
 # aisle side: a grey rack, a bench, a cart, fire extinguisher
 b.name('aisle')
 for x,y,w,d,h,m in ((-2.6,2.7,.6,.7,1.75,'rack'),(3.5,2.75,1.3,.6,.82,'boxgrey'),(7.7,2.75,.6,.7,1.8,'rack'),(8.32,2.75,.6,.7,1.8,'steelbox'),(14.5,2.75,1.5,.6,.84,'steelbox'),(18.8,2.72,.6,.7,1.7,'rack')): b.box(x,y,FL+h/2+.02,w,d,h,m,c=.005); [b.box(x,y-d/2-.004,FL+.2+.21*k,w*.9,.008,.19,['boxgrey','dark','steelbox'][k%3],c=.002) for k in range(int((h-.2)/.21))]

@@ -487,8 +487,8 @@ class Beam3D {
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
-    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.5 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0)); }
-    this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
+    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0)); }
+    this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.baked && (this.machine.only || this.machine.veiled)) this.scene.background.setRGB(0.012, 0.018, 0.022); else if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
@@ -505,7 +505,7 @@ class Beam3D {
     this.mips.forEach((m, i) => { const q = this.pDown.uniforms; q.t.value = src; q.px.value.set(1 / w, 1 / h); q.first.value = i ? 0 : 1; this._pass(this.pDown, m); src = m.texture; w = m.width; h = m.height; });
     const clear = r.autoClear; r.autoClear = false;
     for (let i = this.mips.length - 1; i > 0; i--) { const q = this.pUp.uniforms; q.t.value = this.mips[i].texture; q.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); q.k.value = 0.85; this._pass(this.pUp, this.mips[i - 1]); }
-    r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = l.bloom * 0.5; q.expo.value = this.baked ? 1 : l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
+    r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = this.baked ? 0.05 : l.bloom * 0.5; q.expo.value = this.baked ? 1 : l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
     this._pass(this.pEnd, null);
   }
   end() { this.stop(); this.watch.disconnect(); this.renderer.dispose(); }

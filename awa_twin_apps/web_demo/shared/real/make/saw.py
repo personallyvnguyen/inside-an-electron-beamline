@@ -16,7 +16,8 @@ class Saw(Build):
         s.fine+=1; super().nut(*a,**k); s.fine-=1
     # ---- a closed outline [(x,r)] turned round the axis, with its two sections
     def solid(s,cs,mat,cut=None,x=0,seg=72,c=.0008,a=(A0,A1)):
-        s.rev([*cs,cs[0]],mat,tr(x),seg,c=c); s.section(cs,cut or mat,x,a)
+        ar=sum(p[0]*q[1]-q[0]*p[1] for p,q in zip(cs,[*cs[1:],cs[0]])); o=cs if ar<0 else cs[::-1]   # so that all surfaces look outwards
+        s.rev([*o,o[0]],mat,tr(x),seg,c=c); s.section(cs,cut or mat,x,a)
     def section(s,cs,mat,x=0,a=(A0,A1)):
         p=np.array([q[:2] for q in cs],float); p[:,0]+=x; ar=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1]); p=p if ar>0 else p[::-1]; f=ears(p); q=p[f]; got=abs((q[:,1,0]-q[:,0,0])*(q[:,2,1]-q[:,0,1])-(q[:,1,1]-q[:,0,1])*(q[:,2,0]-q[:,0,0])).sum(); print('SECTION not closed',mat,round(x,2),round(got/abs(ar),2)) if abs(got/abs(ar)-1)>.01 else 0; s.cuts(p,f,mat,a)
     def cuts(s,p,f,mat,a=(A0,A1)):
