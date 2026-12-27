@@ -45,8 +45,8 @@ function free(s, options) {
   const fold = () => { const v = s.view, t = s.turned; s.view = { ...v, az: v.az + t.az, el: clamp(v.el + t.el, -20, 89), d: v.d * t.d }; s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; s.fly = null; s.dirty = true; return s.view; };
   s.now = () => { const v = s.fly ? s.fly.to : s.view, t = s.turned; return { ...v, az: v.az + t.az, el: v.el + t.el, d: v.d * t.d }; };
 // across: along the line, so that the machine cannot be lost; up and down: higher and lower, or nearer when seen from above
-  s.pan = (dx, dy) => { if (s.baked && !s.mirrored) dx = -dx; const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD, c = Math.cos(a); v.x = clamp(v.x - dx * k * (c < 0 ? -1 : 1) / Math.max(0.5, Math.abs(c)), -0.8, 18.8); v.z = clamp(v.z - dy * k * c * Math.sin(e), -1.1, 1.6); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
-  s.spin = (az, el) => { const v = fold(); v.az += s.baked && !s.mirrored ? -az : az; v.el = clamp(v.el + el, -14, 88); s.emit("turn"); };
+  s.pan = (dx, dy) => { if (s.rtl) dx = -dx; const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD, c = Math.cos(a); v.x = clamp(v.x - dx * k * (c < 0 ? -1 : 1) / Math.max(0.5, Math.abs(c)), -0.8, 18.8); v.z = clamp(v.z - dy * k * c * Math.sin(e), -1.1, 1.6); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
+  s.spin = (az, el) => { const v = fold(); v.az += s.rtl ? -az : az; v.el = clamp(v.el + el, -14, 88); s.emit("turn"); };
   s.zoom = (f) => { const v = fold(); v.d = clamp(v.d * f, 0.16, 32); s.emit("turn"); };
   c.addEventListener("contextmenu", (e) => e.preventDefault());
   c.addEventListener("pointerdown", (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; mid = null; if (held.size === 1) moved = 0; c.setPointerCapture(e.pointerId); turning = (e.button === 2 || e.shiftKey || e.altKey) !== (s.grip === "turn"); c.classList.add("held"); });

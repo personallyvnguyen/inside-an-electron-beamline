@@ -93,3 +93,5 @@ h1 { padding: 26px var(--gap) 0; max-width: 1560px; margin: 0 auto; }
   #try { gap: 18px; padding-top: 36px; } #try > a { justify-self: center; }
   .shares { grid-template-columns: minmax(0, 1fr); }
 }
+/* the pictures were taken with the beam to the right */
+html[data-beam="rtl"] #names i { scale: -1 1; }

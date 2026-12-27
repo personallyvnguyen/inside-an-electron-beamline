@@ -78,7 +78,7 @@ export function inside(s, page, more, hold) {
   function way(to) {
     const w = to.clientWidth || 300, h = 92, key = `${st.electron} ${s.stamp} ${w}`; const m = `${(s.z / END * w).toFixed(1)}`;
     if (to.dataset.key !== key) { to.dataset.key = key; const top = Math.max(1, ...st.way.map((p) => Math.max(Math.abs(p[1]), Math.abs(p[2])))), Y = (v) => (18 + (h - 18) / 2 * (1 - v / top * 0.96)).toFixed(1), l = (k) => `M${st.way.map((p) => `${(p[0] / END * w).toFixed(1)} ${Y(p[k])}`).join("L")}`;
-      to.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Its place along the machine"><text x="0" y="12"><tspan class="w">sideways x</tspan>  <tspan class="h">height y</tspan></text><text x="${w}" y="12" text-anchor="end">up to ${top.toFixed(1)} mm</text><path class="zero" d="M0 ${Y(0)}H${w}"/><path class="lh" d="${l(2)}"/><path class="lw" d="${l(1)}"/><path class="mark" d="M0 18V${h}"/></svg>`; }
+      to.innerHTML = `<svg data-along viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Its place along the machine"><text x="0" y="12"><tspan class="w">sideways x</tspan>  <tspan class="h">height y</tspan></text><text x="${w}" y="12" text-anchor="end">up to ${top.toFixed(1)} mm</text><path class="zero" d="M0 ${Y(0)}H${w}"/><path class="lh" d="${l(2)}"/><path class="lw" d="${l(1)}"/><path class="mark" d="M0 18V${h}"/></svg>`; }
     to.querySelector(".mark").setAttribute("transform", `translate(${m} 0)`);
   }
   function drawOne(b) {

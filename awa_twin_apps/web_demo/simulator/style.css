@@ -245,3 +245,6 @@ body { max-width: none; }
 }
 /* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
 @media (min-width: 1000px) { #sim[data-view="one"] #happens { min-height: 153px; } }
+/* the line is written with the gun on the left and turned here; its words are turned back (../shared/direction.js) */
+html[data-beam="rtl"] :is(#machine, #named, #marks, #track, #rail, .photo, .photo .sign:not([data-sign="along"], [data-sign="brake"]) svg, .curve, .moves > :not(#play) svg) { scale: -1 1; }
+html[data-beam="rtl"] #marks button > span { display: block; scale: -1 1; }

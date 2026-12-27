@@ -47,7 +47,7 @@ export function small(canvas, at, half) {
 // Returns where it wrote: {names: [[screen, middle, width], ...], ns: [middle, width] of the last time, font} [px]
 export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, end, clock }) {
   const c = fit(canvas); if (!c) return; const { g, W, H } = c, font = clamp(W / 100, 14, 19), h = H - font * 2.9, mid = h / 2, k = h / 2 / half;
-  g.clearRect(0, 0, W, H); g.fillStyle = "#050807"; g.fillRect(X(0), 0, X(end) - X(0), h);
+  g.clearRect(0, 0, W, H); const turned = Direction.canvas(g, W); g.fillStyle = "#050807"; g.fillRect(X(0), 0, X(end) - X(0), h);
   g.save(); g.beginPath(); g.rect(X(0), 0, X(end) - X(0), h); g.clip();
   // where a magnet squeezes: its color, over the whole height
   for (const [z, wide, css, on] of focus) { const x = X(z - wide / 2), w = Math.max(2, X(z + wide / 2) - x); g.globalAlpha = on ? 0.42 : 0.12; g.fillStyle = css; g.fillRect(x, 0, w, h); } g.globalAlpha = 1;
@@ -63,5 +63,5 @@ export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, 
   for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6 || (n !== final && at + w / 2 > W - g.measureText(final).width - 10)) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, h + font * 1.15); names.push([n, at, w]); }
   // the same line in time
   const total = clock.at(end), each = W < 600 ? 10 : 5; g.fillRect(X(0), h + font * 1.55, X(end) - X(0), 1); for (let ns = 0; ns < total; ns += each) { const x = X(clock.place(ns)), name = ns + each > total ? `${ns} ns` : String(ns); g.fillRect(Math.round(x), h + font * 1.55, 1, 5); g.fillText(name, Math.max(x, 8), H - 2); time = [Math.max(x, 8), g.measureText(name).width]; }
-  return { names, ns: time, font };
+  return turned ? { names: names.map(([n, at, w]) => [n, W - at, w]), ns: time && [W - time[0], time[1]], font } : { names, ns: time, font };
 }

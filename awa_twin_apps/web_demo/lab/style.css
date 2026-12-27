@@ -108,3 +108,5 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18p
 }
 @media (max-width: 350px) { #knobs h2 { font-size: 14px; } #screen { grid-template: 150px / 150px 1fr; } #colours span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { #scene { transition: none; } }
+/* the line is written with the gun on the left and turned here (../shared/direction.js) */
+html[data-beam="rtl"] :is(#parts, #marks) { scale: -1 1; } html[data-beam="rtl"] #parts span { transform: translateX(-50%) scaleX(-1); } html[data-beam="rtl"] #parts button:last-child span { transform: scaleX(-1); }

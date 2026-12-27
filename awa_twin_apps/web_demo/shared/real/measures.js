@@ -60,7 +60,7 @@ export function measures(scene, box, { again = () => {} } = {}) {
     again();
   }
   scene.on("frame", () => {
-    if (!on) return; scene._place(); const now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${scene.eye.matrixWorld.elements.map((v) => v.toFixed(4))} ${document.documentElement.dataset.mode}`;
+    if (!on) return; scene._place(); const now = `${scene.hand} ${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${scene.eye.matrixWorld.elements.map((v) => v.toFixed(4))} ${document.documentElement.dataset.mode}`;
     if (now !== seen) { seen = now; draw(); }
   });
   return { get on() { return on; }, // how much of the line can be seen from here [m]

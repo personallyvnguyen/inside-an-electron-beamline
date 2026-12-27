@@ -59,7 +59,7 @@ class Analyse {
   // The place follows the pointer while the beam stands; while it flies, a press takes it
   _hands(canvas) {
     let held = false;
-    const to = (e) => { const b = canvas.getBoundingClientRect(), k = (e.clientX - b.left - LEFT) / (b.width - LEFT - RIGHT); this.shared.go(Math.min(1, Math.max(0, k)) * this.shared.machine.end); };
+    const to = (e) => { const b = canvas.getBoundingClientRect(), x = Direction.place((e.clientX - b.left) / b.width) * b.width, k = (x - LEFT) / (b.width - LEFT - RIGHT); this.shared.go(Math.min(1, Math.max(0, k)) * this.shared.machine.end); };
     canvas.addEventListener("pointerdown", (e) => { held = true; canvas.setPointerCapture(e.pointerId); to(e); });
     canvas.addEventListener("pointermove", (e) => { if (held || (e.pointerType === "mouse" && !this.shared.playing)) to(e); });
     for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () => { held = false; });
@@ -123,6 +123,7 @@ class Analyse {
     if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); }
     p.setTransform(k, 0, 0, k, 0, 0);
     p.clearRect(0, 0, W, H);
+    Direction.canvas(p, W);
     const top = 14, low = 26, h = H - top - low, X = (v) => LEFT + v / end * (W - LEFT - RIGHT);
     let most = 0, peak = 0;
     // in the field of the first coils the emittance is many times higher for a moment: it leaves the graph there, and that is said

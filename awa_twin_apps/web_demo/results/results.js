@@ -102,14 +102,16 @@ function cloud(n, a, b, arrows) {   // electrons spread evenly by the golden ang
 }
 function waist(small, wide, end, after) {   // the beam's outline: narrow at the screen, wide before it and after it
   const x0 = after ? 60 : 130, half = (x) => Math.hypot(small, (x - x0) * (after ? end / 130 : wide / 120)), P = Array.from({ length: 41 }, (_, i) => i * 5).filter((x) => after || x <= x0);
-  return sv("g", {}, sv("path", { class: "fill", d: "M" + P.map((x) => `${x} ${H / 2 - half(x)}`).join("L") + "L" + P.toReversed().map((x) => `${x} ${H / 2 + half(x)}`).join("L") + "Z" }), sv("path", { class: "screen", d: `M${x0} 14V${H - 14}` }));
+  return sv("g", { class: "waist" }, sv("path", { class: "fill", d: "M" + P.map((x) => `${x} ${H / 2 - half(x)}`).join("L") + "L" + P.toReversed().map((x) => `${x} ${H / 2 + half(x)}`).join("L") + "Z" }), sv("path", { class: "screen", d: `M${x0} 14V${H - 14}` }));
 }
 function valley(at) {   // the spot against the magnet's strength, and a mark at the strength `at`: 100 is the best one
   const low = 26, f = (x) => Math.max(14, H - low - ((x - 100) / 24) ** 2 * 40), P = Array.from({ length: 101 }, (_, i) => i * 2).filter((x) => f(x) > 14);
   return sv("g", {}, sv("path", { class: "curve", d: "M" + P.map((x) => `${x} ${f(x)}`).join("L") }), sv("path", { class: "axis", d: `M4 ${H - 12}H196` }), sv("path", { class: "off", d: `M100 ${H - 12}V${H - low}M${at} ${H - 12}V${f(at)}` }), sv("circle", { class: "mark", cx: at, cy: f(at), r: 5 }));
 }
+// the beam's outline is turned with the machine (../direction.js), the other small drawings stay
+const along = (g) => sv("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true", "data-along": g.classList.contains("waist") ? "" : null }, g);
 function fights() {
-  $("fights").replaceChildren(...D.fights.map(([want, price, why], i) => el("figure", {}, ...[["You want ", want, 0], ["You pay with ", price, 1]].map(([a, t, n]) => el("div", { className: n ? "price" : "" }, PAIRS[i] ? sv("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, PAIRS[i][n]()) : "", el("p", {}, el("small", { textContent: a }), t))), el("figcaption", { textContent: `The reason: ${why}.` }))));
+  $("fights").replaceChildren(...D.fights.map(([want, price, why], i) => el("figure", {}, ...[["You want ", want, 0], ["You pay with ", price, 1]].map(([a, t, n]) => el("div", { className: n ? "price" : "" }, PAIRS[i] ? along(PAIRS[i][n]()) : "", el("p", {}, el("small", { textContent: a }), t))), el("figcaption", { textContent: `The reason: ${why}.` }))));
 }
 function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) => el("li", { innerHTML: t })))); }
 

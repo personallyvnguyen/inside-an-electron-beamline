@@ -65,11 +65,7 @@ class Beam3D {
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.real ? false : options.blur ?? !small; this.baked = Boolean(options.real);
-    // On every picture of this website the beam flies from left to right. The baked room can be seen only from its aisle, where
-    // it flies from right to left: its picture is therefore shown mirrored (`mirrored: false` shows it as it was built). It is
-    // turned round when it is laid on the canvas; project(), pick(), slide() and turn() know of it, so a page need not. The
-    // beam, its fields and the plots are turned round beforehand (`hand`), so that only the hardware is mirrored
-    this.mirrored = this.baked && options.mirrored !== false; this.hand = this.mirrored ? -1 : 1;
+    this.rtl = options.direction ? options.direction === "rtl" : Direction.rtl; this.mirrored = this.baked !== this.rtl; this.hand = this.mirrored ? -1 : 1;
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
     this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
@@ -81,8 +77,22 @@ class Beam3D {
     await rest(true); await (this.baked ? this._bunker(this.index, this.M) : this._hall()); await rest(); this._beam(); await this._lines(); this._post(); for (const o of [this.points, this.spots, this.tube, ...this.lines.values()]) o.scale.z = this.hand; await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
+    if (!options.direction) document.addEventListener("beam-direction", this.turned_round = (e) => this.direction(e.detail));
     this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size(); this.sight = new IntersectionObserver((es) => { this.away = !es[es.length - 1].isIntersecting; if (!this.away) this.dirty = true; }, { rootMargin: "60px" }); this.sight.observe(canvas);
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.emit("lost"); });
+  }
+
+  // Which way the beam flies on the picture ("rtl" or "ltr"; ../direction.js): the choice of all pages, unless a page gave its
+  // own `direction`. The baked room can be seen only from its aisle, where it flies from right to left, the simple drawing from
+  // the other side: for the other direction the picture is shown mirrored. It is turned round when it is laid on the canvas;
+  // project(), pick(), slide() and turn() know of it, so a page need not. The beam, its fields and the plots are turned round
+  // beforehand (`hand`), so that only the hardware is mirrored
+  direction(id) {
+    this.rtl = id === "rtl"; this.mirrored = this.baked !== this.rtl; this.hand = this.mirrored ? -1 : 1;
+    if (!this.lines) return this;
+    for (const o of [this.points, this.spots, this.tube, ...this.lines.values()]) o.scale.z = this.hand;
+    this.pEnd.material.uniforms.hand.value = this.hand; this.stamp = (this.stamp || 0) + 1; this.dirty = true;
+    this._rule(this.tone.mark); if (this.plotted) this.space(this.plotted, 1); this.emit("direction", id); return this.at(this.z);
   }
 
   on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
@@ -142,8 +152,8 @@ class Beam3D {
   // Draws the points in another space: `axes` are two or three lists of values with their ranges [[values, [lo, hi]], ...],
   // to the right, up, towards the viewer. The same points glide there; null lets them glide back into the bunch
   space(axes, ms = 1100) {
-    const n = this.count, u = this.points.material.uniforms, was = this.spot && this.spot.length === 3 * n && u.m.value > 0.01 ? this.spot : null, to = new Float32Array(3 * n);
-    if (axes) for (let k = 0; k < axes.length; k++) { const [v, [lo, hi]] = axes[k]; for (let i = 0; i < n; i++) to[3 * i + k] = ((v[i] - lo) / (hi - lo) * 2 - 1) * PLOT; }
+    this.plotted = axes; const n = this.count, u = this.points.material.uniforms, was = this.spot && this.spot.length === 3 * n && u.m.value > 0.01 ? this.spot : null, to = new Float32Array(3 * n);
+    if (axes) for (let k = 0; k < axes.length; k++) { const [v, [lo, hi]] = axes[k]; for (let i = 0; i < n; i++) to[3 * i + k] = ((v[i] - lo) / (hi - lo) * 2 - 1) * PLOT * (k || !this.rtl ? 1 : -1); } // the first axis goes to the right whichever way the beam flies
     if (!axes && !was) { u.m.value = 0; this.back.visible = false; this.points.material.depthTest = true; this.gliding = null; return this; }
     this.back.scale.setScalar(axes && axes.length > 2 ? 1.4 : 1); this.gliding = { from: was || to, to: axes ? to : was, m0: u.m.value, m1: axes ? 1 : 0, t0: performance.now(), ms: Math.max(1, ms) }; return this.start();
   }
@@ -301,7 +311,7 @@ class Beam3D {
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
-  turn(az, el) { this.machine.whole?.(); const t = this.turned; t.az += this.baked && !this.mirrored ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  turn(az, el) { this.machine.whole?.(); const t = this.turned; t.az += this.rtl ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
   // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
   // Not further than the hall
   slide(dx, dy) {
@@ -406,7 +416,8 @@ class Beam3D {
   _rule(color) {
     const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19, X = (q) => (0.5 + q) * k; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
     for (let i = 0; i <= 180; i++) { const x = X(i / 10), m = i % 10 === 0; g.globalAlpha = m ? 1 : 0.5; g.fillRect(x - (m ? 2 : 1), 0, m ? 4 : 2, m ? 26 : 12); }
-    g.globalAlpha = 1; for (let i = 0; i <= 18; i++) g.fillText(i === 18 ? "18 m" : i, X(i), 72); g.fillRect(0.5 * k, 0, 18 * k, 3);
+    // in a mirrored picture the numbers are written mirrored, so that one can read them
+    g.globalAlpha = 1; for (let i = 0; i <= 18; i++) { g.save(); g.translate(X(i), 72); g.scale(this.hand, 1); g.fillText(i === 18 ? "18 m" : i, 0, 0); g.restore(); } g.fillRect(0.5 * k, 0, 18 * k, 3);
     this.rule.material.map?.dispose(); const t = this.rule.material.map = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; this.rule.material.needsUpdate = true;
   }
 
@@ -606,5 +617,5 @@ class Beam3D {
     r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = this.baked ? 0.05 : l.bloom * 0.5; q.expo.value = this.baked ? 1 : l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
     this._pass(this.pEnd, null);
   }
-  end() { this.stop(); this.watch.disconnect(); this.sight.disconnect(); this.renderer.dispose(); }
+  end() { this.stop(); document.removeEventListener("beam-direction", this.turned_round); this.watch.disconnect(); this.sight.disconnect(); this.renderer.dispose(); }
 }

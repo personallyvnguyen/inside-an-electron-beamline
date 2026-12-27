@@ -30,6 +30,7 @@ const PICTURES = {
   },
   // twice the rms width on both sides of the middle, along the line
   flight(c, w) {
+    Direction.canvas(c, w);
     const X = (z) => 10 + z / 17.8 * (w - 20), Y = (mm) => w / 2 - mm * w / 26, up = [], down = [];
     for (const e of [run.beam.z1, run.beam.z2]) for (let i = 0; i < e.z.length; i++) { up.push([X(e.z[i]), Y(e.x_mm[i] + 2 * e.rms_x_mm[i])]); down.push([X(e.z[i]), Y(e.x_mm[i] - 2 * e.rms_x_mm[i])]); }
     c.fillStyle = "rgba(120,225,70,.22)"; c.beginPath(); [...up, ...down.reverse()].forEach(([x, y]) => c.lineTo(x, y)); c.fill();
@@ -97,7 +98,7 @@ const none = { wide: 8, mode: "dark", index: { elements: [] }, sweep: { position
 function eye(t) { film.film.pose(none, t); const v = none.view, a = v.az * Math.PI / 180, r = v.d * Math.cos(v.el * Math.PI / 180); return [v.x + r * Math.sin(a), v.z + r * Math.cos(a), v.x, v.z]; }
 function drawPath() {
   if (!film.film || !d) return;
-  const { c, w, h } = size($("path")), k = w / 24, X = (x) => (x + 3.6) * k, Y = (z) => 1.1 * k + z * k, ink = css("--ink"), soft = css("--ink-2");
+  const { c, w, h } = size($("path")); Direction.canvas(c, w); const k = w / 24, X = (x) => (x + 3.6) * k, Y = (z) => 1.1 * k + z * k, ink = css("--ink"), soft = css("--ink-2");
   film.way ||= Array.from({ length: 481 }, (_, i) => eye(i / 5));
   for (const e of d.elements) { c.fillStyle = css({ cavity: "--copper", solenoid: "--solenoid", quadrupole: "--quadrupole", corrector: "--corrector", screen: "--steel" }[e.kind] || "--steel"); const q = Math.max(2, e.width_m * k), y = e.kind === "cavity" ? 0.3 * k : 0.4 * k; c.fillRect(X(e.z_m) - q / 2, Y(0) - y, q, 2 * y); }
   path(c, [[X(0), Y(0)], [X(17.8), Y(0)]], ink, 1.5);

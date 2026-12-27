@@ -6,6 +6,7 @@
 //   import { machineView, over, which } from "../machine-view.js";
 //   const v = machineView(box, { first: "real", change: async (which) => ... });   // box: the picture; it needs a position of its own
 //   { cut: (k) => ... }     // also a slider from closed (0) to cut open (1); v.opened(k) puts it there
+//   { turns: true }         // also the beam's direction (direction.js): right to left or left to right
 //   { shows: "real" }       // what the page has drawn, if it began before this was called: a choice made since then is caught up
 //   which("real")            // "real" or "simple", to be asked before the scene is opened; the word: what this page opens without a choice
 //   v.weak()                 // the real one is too slow here: says that the simple one is quicker
@@ -18,7 +19,7 @@ document.head.appendChild(Object.assign(document.createElement("link"), { rel: "
 
 export const which = (first = "real") => Machine3D.now(first);
 
-export function machineView(box, { first = "real", change, cut, shows }) {
+export function machineView(box, { first = "real", change, cut, shows, turns }) {
   const e = document.createElement("div"), row = document.createElement("div"), note = document.createElement("p");
   let now = shows || which(first), busy = false, wanted = null;
   e.className = "machine-view";
@@ -50,6 +51,14 @@ export function machineView(box, { first = "real", change, cut, shows }) {
     e.append(l);
   }
   e.append(row);
+  if (turns) {
+    const d = document.createElement("div");
+    d.setAttribute("role", "group");
+    d.setAttribute("aria-label", "Which way the beam flies");
+    d.className = "machine-turn";
+    d.innerHTML = '<span>Beam flies</span><button type="button" data-beam="rtl">Right to left</button><button type="button" data-beam="ltr">Left to right</button>';
+    e.append(Direction.buttons(d));
+  }
   // a press here is no drag of the picture below
   for (const n of ["pointerdown", "dblclick", "wheel"]) e.addEventListener(n, (x) => x.stopPropagation(), { passive: true });
   box.append(e);

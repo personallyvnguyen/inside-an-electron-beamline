@@ -119,7 +119,7 @@ export class Sizes {
     this.offers = el("div", { className: "offers", role: "group", "aria-label": "Add runs" });
     this.note = el("p", { role: "status" });
     this.kinds = el("div", { className: "choice", role: "group", "aria-label": "What the graph shows" }, ...Object.keys(QUANTITIES).map((k) => button(k, () => { this.quantity = k; this.on.changed(); this.draw(); })));
-    this.graph = svg("svg", { role: "img" });
+    this.graph = svg("svg", { role: "img", "data-along": "" });
     this.cursor = svg("g");
     this.title = el("p", { className: "title", "data-words": "" });
     this.file = el("input", { type: "file", accept: ".json,application/json", hidden: true });
@@ -142,6 +142,7 @@ export class Sizes {
     this.graph.addEventListener("pointermove", (ev) => { if (held) go(ev); });
     for (const w of ["pointerup", "pointercancel"]) this.graph.addEventListener(w, () => { held = false; });
     this._offers();
+    document.addEventListener("beam-direction", () => { this.sort = null; this._table(); });
   }
   _say(text) { put(this.note, text); }
   _offers() {
@@ -260,7 +261,7 @@ export class Sizes {
       return run.least ||= line.z.reduce((best, z) => { const v = z > 0.3 && z <= this.on.end ? size(run, z) : Infinity; return v < best.v ? { v, z } : best; }, { v: Infinity, z: 0 });
     };
     return [
-      ...this.on.screens.map(([name, z]) => [name, (r) => size(r, z), few, true]),
+      ...Direction.order(this.on.screens).map(([name, z]) => [name, (r) => size(r, z), few, true]),
       [`Against the chosen, ${this.screen}`, (r) => (r.beam && than !== null ? size(r, at) - than : null), (v, r) => (r === this.base ? "chosen" : `${v > 0 ? "+" : ""}${few(v)} (${v > 0 ? "+" : ""}${minus((100 * v / than).toFixed(0))} %)`), false],
       ["Smallest on the way", (r) => least(r)?.v ?? null, (v, r) => `${few(v)} at ${least(r).z.toFixed(1)} m`, true],
     ];

@@ -1,6 +1,6 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. The visitor chooses
 // between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
-// beam flies from left to right in both, as along the line below.
+// beam flies the same way in both, as along the line below (../direction.js).
 // the 3D is asked for when the stage is opened, so that the panels do not wait for it
 const DRAWS = () => import("../beam3d/beam3d.js");
 import { machineView, over, which } from "../machine-view.js";
@@ -36,7 +36,7 @@ export class Stage {
     } finally { line.end(); }
     box.classList.add("stands");
     this.scene.start();
-    this.view = machineView(box, { shows: this.real ? "real" : "simple", cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
+    this.view = machineView(box, { shows: this.real ? "real" : "simple", turns: true, cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
     this._button(box);
     this.layout();
     return this;
