@@ -43,3 +43,6 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
   #now, .plotting #now { position: static; width: auto; min-height: 15em; margin: 8px var(--side) 4px; padding: 0; background: none; } .riding #card { display: none; } #ride, #true { order: 1; } #ride { padding-top: 16px; } .step { margin: 0; } #track { flex-wrap: wrap; gap: 4px 14px; } #opener { flex: 1 0 100%; order: 3; } #open { flex: 1; } #line { order: -1; flex: 1 0 100%; } #parts button { min-width: 5px; }
 }
 #whose { padding: 6px var(--side) 0; } #whose[hidden] { display: none; }
+/* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
+#ride:empty { min-height: 86px; } #tabs:empty { min-height: 32px; } #space:not(:has(button)) { min-height: 132px; }
+@media (max-width: 860px) { #ride:empty { min-height: 307px; } #now[hidden] { display: block; visibility: hidden; } }

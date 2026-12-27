@@ -42,3 +42,6 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   #stats tbody th { white-space: normal; }
   #stats td:not(.on, .error), #stats thead th:not(:first-child, .on, .error) { display: none; } #where { min-width: 100%; }
 }
+/* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
+#views:empty { min-height: 133px; } #wide:empty { min-height: 25px; } #near-title:empty { min-height: 24px; } #whole:empty { min-height: 33px; } #spots:empty { min-height: 660px; } #stats:empty { display: block; min-height: 632px; } #defined:empty { min-height: 479px; } #count:empty { min-height: 21px; }
+@media (max-width: 860px) { #views:empty { min-height: 284px; } #wide:empty { min-height: 46px; } #spots:empty { min-height: 1405px; } #stats:empty { min-height: 694px; } #defined:empty { min-height: 874px; } }
