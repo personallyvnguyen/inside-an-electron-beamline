@@ -317,7 +317,7 @@ async function begin() {
   machine.on("setting", () => { story(); remember(); });
   machine.on("beam", () => {
     row = phases(machine);
-    if (!page.picked && !page.playing) page.phase = phaseAt(row, page.z);
+    if (!page.picked && !page.playing && !page.gliding) { page.phase = phaseAt(row, page.z); if (!page.phase.knobs.includes(page.knob)) page.knob = page.phase.knobs[0] || ""; }
     scale.to = reach();
     stage?.beam();
     stage?.shine(page.phase);
