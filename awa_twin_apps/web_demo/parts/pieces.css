@@ -34,7 +34,7 @@ details { grid-column: 1 / -1; margin-top: 10px; max-width: 58em; } summary { cu
 html:not(.live) .stage button, html:not(.live) .turn { visibility: hidden; }
 .words { grid-column: 9 / 13; align-self: center; } .words p { margin: 14px 0; }
 dl { display: grid; gap: 10px; } dt { font-weight: 600; } dd { margin: 0; color: var(--ink-2); }
-.hard { grid-column: 1 / 7; } .off { grid-column: 7 / 13; } .hard svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 14px 0 10px; font-family: inherit; }
+.hard { grid-column: 1 / 7; } .off { grid-column: 7 / 13; } .hard svg, .off svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 14px 0 10px; font-family: inherit; }
 .spots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0 10px; } .spots canvas { width: 100%; aspect-ratio: 1; border-radius: 50%; background: #040605; border: 2px solid var(--edge); } .spots figcaption { text-align: center; padding-top: 5px; color: var(--ink-2); }
 .flow { animation: flow 1.4s linear infinite; } @keyframes flow { to { stroke-dashoffset: -38; } }
 @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
@@ -47,3 +47,13 @@ dl { display: grid; gap: 10px; } dt { font-weight: 600; } dd { margin: 0; color:
   .hard svg g { font-size: 23px; }
   #difference .turn { position: sticky; bottom: 0; background: var(--room); padding: 8px 0 0; z-index: 2; }
 }
+
+/* the still picture: until the piece is drawn, and where it cannot be */
+.stage[data-model="steering-magnet"] canvas:not(.drawn) { background: url(pictures/steering-magnet.webp) center / contain no-repeat; }
+.stage[data-model="quadrupole"] canvas:not(.drawn) { background: url(pictures/quadrupole.webp) center / contain no-repeat; }
+.stage[data-model="solenoid"] canvas:not(.drawn) { background: url(pictures/solenoid.webp) center / contain no-repeat; }
+.stage[data-model="gun-solenoids"] canvas:not(.drawn) { background: url(pictures/gun-solenoids.webp) center / contain no-repeat; }
+.stage[data-model="gun"] canvas:not(.drawn) { background: url(pictures/gun.webp) center / contain no-repeat; }
+.stage[data-model="cavity"] canvas:not(.drawn) { background: url(pictures/cavity.webp) center / contain no-repeat; }
+.stage[data-model="screen"] canvas:not(.drawn) { background: url(pictures/screen.webp) center / contain no-repeat; }
+.flat .stage button, .flat #shelf canvas, .flat #shelf .turn, .flat #shelf .lead p { display: none; }

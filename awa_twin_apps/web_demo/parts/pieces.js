@@ -22,16 +22,19 @@ const NAMES = {
   "steering-magnet": [["iron bar", "iron_top", -0.02, 0.079, -0.03, -1], ["copper wire", "coil_front", 0.02, 0.03, 0.09, 1], ["beam pipe", null, 0.18, 0.02, 0.01, 1]],
   quadrupole: [["iron frame, in two halves", "frame_top", -0.05, 0.13, 0.06, -1], ["pole with a curved face", "pole_top_front", 0.084, 0.05, 0.05, 1], ["copper wire", "coil_bottom_front", 0.09, -0.06, 0.07, 1]],
   solenoid: [["cooling water", "fittings", -0.055, 0.2, -0.1, -1], ["iron drum", "shell_whole", -0.05, 0.13, 0.05, -1], ["beam pipe", null, 0.2, 0.02, 0.01, 1], ["hollow copper", "coils_cut", 0.03, 0.08, 0.04, 1, "cut"]],
+  gun: [["copper body", "body_whole", -0.06, 0.11, 0.06, -1], ["cathode", "cathode", -0.105, 0.012, 0, -1, "cut"], ["radio wave comes in", "feed", 0.022, 0.05, -0.236, 1], ["beam and laser light", null, 0.155, 0, 0, 1]],
+  cavity: [["cover", "cover", -0.05, 0.158, 0, -1], ["cooling water", "feed_and_feet", -0.22, -0.28, -0.165, -1], ["tuning stud", "body_whole", 0.231, -0.062, 0.117, 1], ["cell", "body_cut", 0, 0.05, 0.03, 1, "cut"]],
+  screen: [["moves the plate", "mover", -0.03, 0.3, 0, -1], ["glowing plate", "plate", 0, 0.01, 0.01, -1, "cut"], ["mirror", "plate", 0.032, -0.02, 0.01, 1, "cut"], ["camera", "camera", 0.05, 0.02, 0.33, 1]],
   "gun-solenoids": [["pushes back", "bucking_whole", -0.065, 0.26, 0.05, -1], ["the gun sits in here", null, 0.11, 0.05, -0.08, 1], ["focuses", "focusing_whole", 0.111, 0.05, 0.19, 1], ["aluminium cradle", "cradle", -0.08, -0.22, 0.2, -1]],
 };
 
 function names(stage, g, k) {
   const c = stage.canvas, w = c.clientWidth, h = c.clientHeight, v = stage.view, a = v.az * Math.PI / 180, b = v.el * Math.PI / 180, d = stage.size() / 2 / Math.tan(12 * Math.PI / 180), q = stage.scale();
   g.save(); g.scale(k, k);
-  if (stage.home.hand) { const [x, y] = stage.home.hand; hand(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("a hand", w * x, h * y + 19); }
+  if (stage.home.hand && !window.bare) { const [x, y] = stage.home.hand; hand(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("a hand", w * x, h * y + 19); }
   g.font = "600 17px Barlow, sans-serif"; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
   for (const [text, node, x, y, z, side, only] of NAMES[stage.name] || []) {
-    if ((only === "cut") !== stage.cut && only) continue;
+    if (window.bare || ((only === "cut") !== stage.cut && only)) continue;
     const e = node && stage.model.children.find((n) => n.name === node), p = e ? [x + e.position.x, y + e.position.y, z + e.position.z] : [x, y, z];
     const sx = p[0] * Math.cos(a) - p[2] * Math.sin(a), f = p[0] * Math.sin(a) + p[2] * Math.cos(a), sy = p[1] * Math.cos(b) - f * Math.sin(b), near = d / (d - (p[1] * Math.sin(b) + f * Math.cos(b)));
     const px = w / 2 + sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = row[side]; row[side] += 30;
@@ -155,7 +158,7 @@ function field(g, C, p, s, back) {
 
 // --- the shelf: everything at one scale, from a hand to the longest magnet of the LHC
 const SHELF = [
-  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["person", 0.5, null], ["cavity", 0.923, 0.2, "copper"],
+  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["person", 0.5, null], ["cavity", 0.923, "cavity"],
   ["hospital linac's tube", 0.32, 0.05, "away"], ["light source's quadrupole", 0.484, 0.1, "away"], ["LHC dipole", 15, 0.3, "away"],
 ];
 async function shelf() {
@@ -170,7 +173,7 @@ async function shelf() {
   const mat = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide, ...more });
   for (const it of SHELF) {
     const [name, l, m, look] = it, wide = Math.max(l, 0.3); x += wide / 2; it[4] = x; const h = new T.Group(); h.position.x = x; s.group.add(h);
-    if (typeof m === "string") { const p = await piece(T, m, "../models/"); p.position.y = { "steering-magnet": 0.085, quadrupole: 0.165, solenoid: 0.19 }[m]; p.rotation.y = 0.75; h.add(p); s.turn.push(p); }
+    if (typeof m === "string") { const p = await piece(T, m, "../models/"); p.position.y = { "steering-magnet": 0.085, quadrupole: 0.165, solenoid: 0.19, cavity: 0.27 }[m]; p.rotation.y = m === "cavity" ? 0.12 : 0.75; h.add(p); s.turn.push(p); }
     else if (name === "person") { const o = new T.Shape(), P = [[0.05, 0], [0.13, 0], [0.13, 0.05], [0.115, 0.45], [0.15, 0.9], [0.165, 1.12], [0.185, 1.38], [0.21, 1.15], [0.215, 0.8], [0.265, 0.8], [0.27, 1.15], [0.245, 1.4], [0.19, 1.47], [0.06, 1.5], [0.055, 1.56], [0.1, 1.62], [0.095, 1.72], [0.05, 1.75]]; [...P, ...P.map(([a, b]) => [-a, b]).reverse()].forEach(([a, b], i) => (i ? o.lineTo(a, b) : o.moveTo(a, b))); s.person = new T.Mesh(new T.ExtrudeGeometry(o, { depth: 0.02, bevelEnabled: false }), mat(0x8c8578, 0, 1)); h.add(s.person); }
     else { const p = new T.Mesh(new T.CylinderGeometry(m, m, l, 48), look === "away" ? mat(0x9aa0a5, 0, 0.9, { transparent: true, opacity: 0.45 }) : mat(0xd98d5f, 1, 0.35)); p.rotation.z = Math.PI / 2; p.position.y = m; p.castShadow = true; h.add(p); s.turn.push(h); }
     x += wide / 2 + (l > 1 ? 0.3 : 0.24);
@@ -180,6 +183,6 @@ async function shelf() {
   range.addEventListener("input", () => s.ask()); s.ask();
 }
 
-if (possible()) { stages(); shelf().catch((e) => console.warn(e.message)); }
+if (possible()) { stages(); shelf().catch((e) => console.warn(e.message)); } else document.documentElement.classList.add("flat");
 compare(); off().catch((e) => console.warn(e.message));
 document.documentElement.classList.add("live");
