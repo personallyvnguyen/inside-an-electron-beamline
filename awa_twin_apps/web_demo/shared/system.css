@@ -121,3 +121,11 @@ html.one-view { overflow: hidden; }
 @media (max-width: 860px) { .views { position: static; margin: 0 var(--side); } .tabs.views { display: grid; grid-template-columns: repeat(3, auto); } .tabs.views button { padding: 0 8px; } }
 /* where head and views do not fit side by side, the menu sign alone leads to the pages */
 @media (max-width: 1430px) and (min-width: 861px) { body:has(.views) header nav[aria-label="Main"] { visibility: hidden; } }
+/* what the machine in the picture is, on every page that shows it large */
+p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px; margin: 0; padding: 6px 12px; max-width: none; border-radius: 6px; background: color-mix(in srgb, var(--room) 82%, transparent); color: var(--ink); font-size: 15px; line-height: 1.3; text-align: right; pointer-events: none; }
+.whatis a { pointer-events: auto; color: inherit; font-weight: 600; } .whatis button { display: block; margin: 0 0 0 auto; padding: 2px 0; min-height: 0; background: none; border: 0; box-shadow: none; color: var(--ink-2); font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; pointer-events: auto; cursor: help; }
+.whatis small { display: none; position: absolute; right: 0; top: calc(100% - 2px); width: min(380px, 86vw); padding: 14px 18px 16px; border-radius: 10px; background: var(--raised); color: var(--ink); font-size: 15px; line-height: 1.4; text-align: left; box-shadow: 0 8px 28px rgb(0 0 0 / .28); pointer-events: auto; }
+.whatis small b { display: block; margin-top: 8px; } .whatis small b:first-child { margin-top: 0; } .whatis small a { display: block; margin-top: 10px; } .whatis:is(:hover, :focus-within) small { display: block; } p.whatis:is(:hover, :focus-within), #film .whatis:is(:hover, :focus-within) { z-index: 40; }
+#flight .whatis { right: 128px; } [data-way="bench"] .whatis, [data-way="analyse"] .whatis { display: none; } #stage > .whatis { top: 14px; }
+@media (max-width: 860px) { .whatis button { display: none; } p.whatis, #film .whatis { right: 10px; font-size: 13px; } #film .whatis { display: none; } #flight .whatis { display: none; } #stage > .whatis { top: auto; bottom: 34px; } }
+body:has(.views) .head .at { display: none; } @media (max-width: 1240px) { .head .at { display: none; } }
