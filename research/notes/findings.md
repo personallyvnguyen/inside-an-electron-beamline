@@ -40,7 +40,7 @@ A search with our tracker tried 8,100 settings for each of four charges. The goa
 again in RF-Track; [the table](../../docs/results.md) has both numbers.
 
 A second search looked for the smallest spot on the last screen, YAG7. At 2,000 pC RF-Track gives 0.0159 mm rms for its best setting,
-with 10,000 macroparticles; 99.1 percent of the electrons arrive. A check with 50,000 is still running. Our tracker gives 0.0196 mm at the same
+with 10,000 macroparticles; 99.1 percent of the electrons arrive. With 50,000 it is 0.0147 mm, and 99.0 percent of the electrons arrive. Our tracker gives 0.0196 mm at the same
 setting. Magnets off by 0.1 percent typically give 0.036 mm.
 
 ![Order against size](../figures/source.png)
