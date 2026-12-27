@@ -38,6 +38,7 @@ PAGES = {
     "story": ("story", "The film", "Start"),
     "simulator": ("new", "Simulator", "Play"),
     "explore": ("explore", "In 3D", "Play"),
+    "lab": ("lab", "The laboratory", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
     "parts": ("parts", "Piece by piece", "Understand"),
@@ -68,7 +69,7 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "explore")
+WHOLE = ("story", "simulator", "explore", "lab")
 # What the sidebar links after a page
 OUTSIDE = {
     "simulator": (
