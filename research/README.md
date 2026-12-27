@@ -20,7 +20,7 @@ What we computed about the drive beamline of the Argonne Wakefield Accelerator, 
 
 | Folder | What | Size |
 |---|---|---|
-| [`3d/`](3d/README.md) | the photorealistic machine and its single pieces: pictures, how to open and build them, what is guessed | 1 MB, models beside the website |
+| [`3d/`](3d/README.md) | the machine rebuilt after photographs, and its single pieces: pictures, how to open and build them, what is guessed | 1 MB, models beside the website |
 | [`data/`](data/README.md) | about 55,000 runs as tables, the trained emulator, times; [larger files](data/RELEASE-FILES.md) in a release | 26 MB |
 | [`programs/`](programs/README.md) | what made the data: sampling, search, emulator, RF-Track runs | |
 | [`scripts/`](scripts) | `make.py`: one command for each figure and table; `fetch_measurements.py`: two public sets of real measurements | |

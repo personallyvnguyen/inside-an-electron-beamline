@@ -16,7 +16,7 @@ published lattice; the shapes follow photographs, and some parts are our guess (
 | What | Files | How to open |
 |---|---|---|
 | **Single pieces**, each whole and cut open: gun, gun solenoids, cavity, solenoid, quadrupole, steering magnet, screen, pump, klystron | [`shared/models/*.glb`](../../awa_twin_apps/web_demo/shared/models), 0.2 to 0.7 MB each | Blender: File, Import, glTF 2.0. Windows 3D Viewer and most web viewers open them too. Metres, x along the beam, y up. The parts have names such as `coils_cut`; hide `..._whole` to look inside |
-| **The whole photorealistic line and its bunker**, 1.7 million triangles, with its computed light | [`shared/real/line/`](../../awa_twin_apps/web_demo/shared/real/line), 6 stretches, about 20 MB; described in [its README](../../awa_twin_apps/web_demo/shared/real/README.md) | made for our viewer, [`shared/beam3d/hall.js`](../../awa_twin_apps/web_demo/shared/beam3d/hall.js) |
+| **The whole line and its bunker, rebuilt after photographs**, 1.7 million triangles, with its computed light | [`shared/real/line/`](../../awa_twin_apps/web_demo/shared/real/line), 6 stretches, about 20 MB; described in [its README](../../awa_twin_apps/web_demo/shared/real/README.md) | made for our viewer, [`shared/beam3d/hall.js`](../../awa_twin_apps/web_demo/shared/beam3d/hall.js) |
 | **The first three metres**, lit for the place where a photographer stood in 2012 | [`shared/real/data/`](../../awa_twin_apps/web_demo/shared/real/data) | [`shared/real/real.js`](../../awa_twin_apps/web_demo/shared/real/real.js) |
 | **The surfaces**: 16 scans of concrete, copper, steel, paint, dust | not copied: [`textures.csv`](textures.csv) has maker, licence (all CC0 1.0), link and checksum | `python3 research/3d/fetch_textures.py tex` |
 
@@ -51,6 +51,6 @@ The machine is rebuilt from time to time, so today's may look different. If you 
 
 Our shapes, light and programs: Apache 2.0, pictures CC BY 4.0. The scans are CC0. No photograph is in this folder.
 
-## The photorealistic machine as .glb files
+## The machine as .glb files
 
 [`glb/`](glb/README.md) holds the bunker and every part alone; the whole machine (28 MB) is in the [release of 27 December 2026](https://github.com/personallyvnguyen/inside-an-electron-beamline/releases/tag/data-2026-12-27). They open in Blender, in three.js and in most 3D viewers.
