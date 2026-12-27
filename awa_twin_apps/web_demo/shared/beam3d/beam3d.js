@@ -20,8 +20,12 @@ const LOOKS = {
   light: { room: 0xe3e7ea, floor: 0xb9c0bb, wall: 0xeceae4, key: 2.3, fill: 1.15, env: 0.95, exposure: 0.82, bloom: 0.35, cover: 0.75, mark: "#39424a" },
 };
 
+let can; // asked once: a drawing context costs time
 export function possible() {
-  try { const g = document.createElement("canvas").getContext("webgl2"); return Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); } catch { return false; }
+  if (can !== undefined) return can;
+  try {
+    const g = document.createElement("canvas").getContext("webgl2"); can = Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); g?.getExtension("WEBGL_lose_context")?.loseContext(); return can;
+  } catch { return false; }
 }
 
 // The index gives of a corrector and a quadrupole the place where it begins (the lattice's `elemedge`), of every other
@@ -31,18 +35,29 @@ function middles(index) {
   return { ...index, elements: index.elements.map((e) => e.kind === "corrector" || e.kind === "quadrupole" ? { ...e, z_m: e.z_m + e.width_m / 2 } : e) };
 }
 
+// Work in small pieces, so that the page answers while the scene is made: `await rest()` pauses when `ms` are used up.
+// `quiet` does one piece after each picture of the page, for a scene nobody waits for yet
+function pace(quiet, ms = quiet ? 6 : 12) {
+  let t0 = performance.now(); const line = new MessageChannel(), waiting = []; line.port1.onmessage = () => waiting.shift()();
+  const pause = quiet ? () => new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 150); }) : () => new Promise((ok) => { waiting.push(ok); line.port2.postMessage(0); });
+  let now = null; return (must) => { if (!must && !now && performance.now() - t0 < ms) return; return now ||= pause().then(() => { t0 = performance.now(); now = null; }); };
+}
+
 // The runs' index and the shapes' field lines are loaded once for a page
 export async function open(canvas, options = {}) {
-  if (!possible()) throw new Error("this browser has no WebGL 2");
+  const draws = () => new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+  // a drawing context takes the page some 20 ms: the scene nobody waits for asks its own whether it can draw, not one more
+  let r = null; if (options.quiet && can === undefined) { r = draws(); can = r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float"); }
+  if (!possible()) { r?.dispose(); throw new Error("this browser has no WebGL 2"); }
   // the shapes are asked for beside the field lines, not after them
-  const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M)]);
-  return new Beam3D(canvas, index, fields, options, M, m);
+  const rest = pace(options.quiet); await rest(true); const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M, rest)]);
+  await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
 
 class Beam3D {
-  constructor(canvas, index, fields, options, M, m) {
+  constructor(canvas, index, fields, options, M, m, rest, r) {
     Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }, opened: 1, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
-    const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+    this.renderer = r;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
@@ -50,7 +65,11 @@ class Beam3D {
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
     this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all);
     this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = OUT; this.home[n] = OUT; }
-    this._hall(); this._beam(); this._lines(); this._post();
+    this.rest = rest;
+  }
+  async _make(rest) {
+    const { canvas, options } = this;
+    await rest(true); await this._hall(); await rest(); this._beam(); await this._lines(); this._post(); await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
     this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size();
@@ -159,7 +178,7 @@ class Beam3D {
     u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); if (own) { u.wx.value.set(1, 0); u.wy.value.set(1, 0); u.size.value.set(1, 1); u.mid.value.set(0, 0); } u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
     const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
     this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
-    const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.glow.visible = seen; this.born = seen;
+    const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.born = seen; // the light stays, at nothing: with one light fewer three.js would make every shader anew
     return this;
   }
 
@@ -293,19 +312,20 @@ class Beam3D {
     if (this.options.ratio) return;
     this.took = mix(this.took ?? 0.016, dt, 0.06); this.frames = (this.frames || 0) + 1;
     if (this.frames < 45) return;
-    if (this.took > 0.027 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.034) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true); }
+    if (this.took > 0.027 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.034) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true, true); }
   }
 
-  size(force) {
+  // `drawn`: only the picture drawn gets another size; the canvas keeps its own, a change of which would halt the page
+  size(force, drawn) {
     const b = (this.canvas.parentElement || this.canvas).getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
     if (!w || !h || (!force && w === this.cssw && h === this.cssh)) return;
-    this.cssw = w; this.cssh = h; this.w = Math.round(w * this.ratio); this.h = Math.round(h * this.ratio); this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); this.eye.aspect = w / h;
+    this.cssw = w; this.cssh = h; this.w = Math.round(w * this.ratio); this.h = Math.round(h * this.ratio); if (!drawn) { this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); } this.eye.aspect = w / h;
     this.rt.setSize(this.w, this.h); this.soft.setSize(this.w, this.h); this.mips.forEach((m, i) => m.setSize(Math.max(2, this.w >> (i + 1)), Math.max(2, this.h >> (i + 1)))); this.dirty = true;
   }
 
   // --- how it is made
 
-  _hall() {
+  async _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
     this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
     this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72);
@@ -320,7 +340,12 @@ class Beam3D {
     lamp(0, 0, 0, 1, 1, 1, 0); e.children[0].visible = false;
     const box = new T.Mesh(new T.BoxGeometry(24, 12, 24), new T.MeshBasicMaterial({ color: new T.Color(0.11, 0.105, 0.1), side: T.BackSide })); e.add(box);
     lamp(0, 5.6, 2.5, 22, 0.2, 0.9, 9); lamp(0, 5.6, -3, 22, 0.2, 0.7, 7); lamp(-10, 1, 6, 0.3, 5, 3, 3.5); lamp(10, 2, 7, 0.3, 4, 2, 4); lamp(0, 0.2, 11.6, 16, 0.5, 0.2, 3); lamp(0, -5.8, 3, 20, 0.2, 8, 0.35);
-    const p = new T.PMREMGenerator(this.renderer); s.environment = p.fromScene(e, 0.02).texture; p.dispose(); this.renderer.shadowMap.needsUpdate = true;
+    // its programs are made ahead, side by side with the page (_setSize and the others are three.js' own, of the version in three.js)
+    const p = new T.PMREMGenerator(this.renderer); if (p._allocateTargets) { p._setSize(256); p._allocateTargets().dispose(); const o = [p._blurMaterial, p._ggxMaterial].filter(Boolean).map((m) => new T.Mesh(box.geometry, m)); const wait = []; for (const x of [...o, ...e.children]) { await this.rest(); wait.push(this.renderer.compileAsync(x, this.eye)); } await Promise.all(wait); await this.rest(true);
+      // what fromScene() does, one step after the other
+      const to = p._allocateTargets(), next = () => this.rest(true); to.depthBuffer = true; p._sceneToCubeUV(e, 0.1, 100, to, new T.Vector3()); await next(); p._blur(to, 0, 0, 0.02); await next(); p._applyPMREM(to); this.renderer.setRenderTarget(null); to.scissorTest = false; to.viewport.set(0, 0, to.width, to.height); to.scissor.set(0, 0, to.width, to.height); s.environment = to.texture; await next();
+    } else s.environment = p.fromScene(e, 0.02).texture;
+    p.dispose(); this.renderer.shadowMap.needsUpdate = true;
   }
 
   // Metres, written on the floor
@@ -401,11 +426,11 @@ class Beam3D {
       `uniform float on, phase, flow, dash, wave, way; uniform vec3 color; varying vec4 v; void main() { float a = mix(way, phase * v.z, wave), run = fract((v.y - flow * sign(a)) / dash), w = on * abs(a) * (1.0 - v.x * v.x) * (0.34 + 1.5 * smoothstep(0.55, 0.98, run)) * smoothstep(0.0, 0.06, v.w) * smoothstep(1.0, 0.94, v.w); gl_FragColor = vec4(color * w, min(1.0, w * cover)); }`, { side: T.DoubleSide });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; this.scene.add(o); return o;
   }
-  _lines() {
+  async _lines() {
     this.lines = new Map(); const F = this.fields, R = 1;
     const round = (l, z, a) => { const o = []; for (let k = 0; k < l.length; k += 2) o.push(z + l[k], l[k + 1] * R * Math.cos(a), l[k + 1] * R * Math.sin(a)); return o; };
     for (const e of this.index.elements) {
-      const z = e.z_m, out = [];
+      await this.rest(); const z = e.z_m, out = [];
       if (e.kind === "solenoid") {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
@@ -464,6 +489,39 @@ class Beam3D {
   }
   _pass(m, to) { this.sheet.material = m; this.renderer.setRenderTarget(to); this.renderer.render(this.flat, this.lens); }
 
+  // Everything the first picture needs, made ahead in pieces: the shaders all at once beside the page, then each part drawn
+  // once where nobody sees it. Call it when all is in the scene, before the first render()
+  async warm() {
+    const r = this.renderer, g = r.getContext(), rest = this.rest, eye = this.eye, scene = this.scene; this.size(); if (!this.w) return this; this._place();
+    // until the graphics chip has done what it was given
+    const done = async () => { const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); for (let i = 0; i < 200 && !g.isContextLost(); i++) { await rest(true); if (g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(f); };
+    const shown = (o) => { for (; o; o = o.parent) if (!o.visible && o.parent !== scene) return false; return true; }, all = [], seen = new Set(), wait = [];
+    scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material && shown(o)) all.push(o); });
+    const target = () => r.setRenderTarget(this.rt); target();
+    for (const o of all) { if (o.geometry.attributes.position && !o.geometry.boundingSphere) { await rest(); o.geometry.computeBoundingSphere(); } if (seen.has(o.material)) continue; seen.add(o.material); await rest(); target(); wait.push(r.compileAsync(o, eye, scene)); }
+    for (const m of [this.pDof, this.pDown, this.pUp, this.pEnd]) { this.sheet.material = m; r.setRenderTarget(m === this.pEnd ? null : this.soft); wait.push(r.compileAsync(this.sheet, this.lens)); }
+    // the shadows' own, as three.js makes them: with and without a cutting plane
+    for (const c of [null, [new T.Plane()]]) { await rest(); target(); const m = new T.MeshDepthMaterial({ side: T.DoubleSide }); m.clippingPlanes = c; m.clipShadows = Boolean(c); const fog = scene.fog; scene.fog = null; wait.push(r.compileAsync(new T.Mesh(this.sheet.geometry, m), eye, scene)); scene.fog = fog; }
+    await Promise.all(wait); await rest(true);
+    // `some` drawn once with the camera `cam`, and the shadows they throw; the others are out of the picture meanwhile
+    const once = async (list, max, cam, culled) => {
+      for (let i = 0, n = 4; i < list.length;) {
+        const t0 = performance.now(), some = []; for (let v = 0; i < list.length && some.length < n && v < max; i++) { some.push(list[i]); v += list[i].geometry.attributes.position?.count || 0; }
+        const was = every.map((o) => [o.visible, o.frustumCulled]), up = groups.filter((o) => !o.visible); for (const o of every) o.visible = false; for (const o of some) { o.visible = true; o.frustumCulled = culled; } for (const o of up) o.visible = true;
+        r.shadowMap.needsUpdate = true; target(); r.render(scene, cam); every.forEach((o, k) => { [o.visible, o.frustumCulled] = was[k]; }); for (const o of up) o.visible = false;
+        const t1 = performance.now(); await done(); n = clamp(Math.round(n * (t1 - t0 > 8 || performance.now() - t1 > 45 ? 0.5 : 1.6)), 2, 40);
+      }
+    };
+    const every = [], groups = []; scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material) every.push(o); else if (o !== scene && !o.isLight) groups.push(o); });
+    await once(all, 15000, eye, false);
+    // The shadows are those of the whole machine, also of the parts that are taken off for the view (as render() makes them when
+    // it was not warmed): thrown for a camera that looks away, so that nothing but the shadows is drawn
+    const away = new T.PerspectiveCamera(1, 1, 0.01, 0.02); away.position.set(0, 60, 0); away.lookAt(0, 90, 0.1); const now = new Set(all); await once(every.filter((o) => o.castShadow && !now.has(o)), 40000, away, true);
+    const hidden = [], loose = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } if (!o.frustumCulled) { loose.push(o); o.frustumCulled = true; } });
+    r.shadowMap.needsUpdate = true; target(); r.render(scene, away); for (const o of hidden) o.visible = false; for (const o of loose) o.frustumCulled = false; await done();
+    this.ready = true; this.render(); await done(); return this;
+  }
+
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
@@ -471,7 +529,7 @@ class Beam3D {
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
-    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = 0.05 * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
+    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = (this.born ? 0.05 : 0) * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
     for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each
