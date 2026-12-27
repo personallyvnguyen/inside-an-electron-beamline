@@ -92,7 +92,11 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
   #film .say { padding: 74px var(--gap) 12px; background: linear-gradient(rgba(var(--floor), 0), rgba(var(--floor), .94) 78px); } #film .say p { font-size: 18px; line-height: 1.3; margin-top: 8px; } #film .say .go { margin-top: 18px; gap: 4px 20px; justify-content: space-between; } #film .say #scale-says { font-size: 15px; line-height: 1.3; margin-top: 6px; }
   #film .say .pipe { flex: 1 0 calc(100% - 12px); } .pipe span { padding: 0; } #film .say .calm { margin: 6px 0 0; font-size: 17.5px; }
   #film .say::before { background: linear-gradient(rgba(var(--floor), 0), rgba(var(--floor), .97) 60px); }
-  #hands { right: 16px; bottom: auto; top: 62px; } #hands button { padding: 0 14px; } #drag { display: none; }
+  #hands { left: 16px; right: 16px; bottom: auto; top: 62px; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  #hands button { padding: 0 12px; }
+  #hands .recenter { order: 1; }
+  #drag { display: none; }
+  .held #drag { display: block; position: static; order: 2; }
   #push { grid-template-columns: minmax(0, 1fr); gap: 6px; } #dish { height: 92vw; } #push .turn { max-width: none; }
   #finds { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 40px; padding-bottom: 36px; --px: 14px; } #finds h2, #finds .tube { grid-column: 1; grid-row: auto; } #finds figcaption { min-height: 0; font-size: 18px; } #finds b { font-size: 30px; }
   #why { flex-direction: column; height: auto; gap: 3px; } #why figure { flex: none; height: calc(130px + var(--n) * 4.2px); } #why figcaption, #why figure + figure figcaption { left: var(--gap); bottom: 14px; max-width: 14em; } #why b { font-size: 68px; } #why .say { position: static; display: block; color: var(--ink); background: none; padding: 34px var(--gap) 18px; } #why .say p { margin-top: 8px; } #why .say a { color: var(--ink); }
