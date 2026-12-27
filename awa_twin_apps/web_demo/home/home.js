@@ -206,7 +206,7 @@ function parts() {
   choose("gun");
 }
 
-// --- 4: sizes true to scale, the wave, the hundred
+// --- 4: sizes true to scale, the wave
 
 function sizes() {
   const wide = (v) => 22 * (16000 / 22) ** (v / 1000), out = control("out", (v) => { const m = wide(v); return m < 1000 ? `${num(m)} m across` : `${num(m / 1000, 1)} km across`; });
@@ -262,8 +262,6 @@ function wake() {
   });
 }
 
-function hundred() { for (const f of document.querySelectorAll("#hundred figure")) { const n = Number(f.style.getPropertyValue("--n")), e = f.querySelector(".dots"); for (let i = 0; i < n; i++) { const o = document.createElement("i"); if (n === 15 && i === n - 1) o.className = "giant"; e.append(o); } } }
-
 // --- 5: one setting, two machines: above the real one, below it the same line as numbers, place under place
 
 function twin() {
@@ -312,7 +310,6 @@ function bar() { const c = document.documentElement.classList; c.toggle("scrolle
 
 async function init() {
   bar(); addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
-  hundred();
   $("still").addEventListener("click", () => { moving = !moving; motion(); label(); again(); });
   document.addEventListener("mode", () => { if (Hero.film.currentSrc && !Hero.it) reel().then(() => { if (!moving) Hero.film.pause(); }).catch(() => {}); });
   document.addEventListener("mode", again);

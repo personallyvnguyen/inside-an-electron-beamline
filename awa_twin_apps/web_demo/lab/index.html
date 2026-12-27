@@ -17,7 +17,7 @@
 <body>
 {{header}}
 <main id="lab">
-  <script>(function () { var q = new URLSearchParams(location.search), kept = null, low = 0; try { kept = localStorage.getItem("lab-controls"); low = localStorage.getItem("lab-low"); } catch (e) {} low = Number(q.get("low") || low); document.body.classList.toggle("wide", (q.get("controls") || kept || (innerWidth <= 860 ? "hidden" : "shown")) === "hidden"); if (low >= 20 && low <= 80) document.getElementById("lab").style.setProperty("--low", Math.max(236, low / 100 * innerHeight) + "px"); })();</script>
+  <script>(function () { var q = new URLSearchParams(location.search), kept = null, low = 0; try { kept = localStorage.getItem("lab-controls"); low = localStorage.getItem("lab-low"); } catch (e) {} low = Number(q.get("low") || low); document.body.classList.toggle("wide", (q.get("controls") || kept || (innerWidth <= 860 ? "hidden" : "shown")) === "hidden"); if (low >= 20 && low <= 80) document.getElementById("lab").style.setProperty("--low", Math.max(318, low / 100 * innerHeight) + "px"); })();</script>
   <h1 class="unseen">The laboratory: the beamline in 3D, with its controls</h1>
   <div id="stage">
     <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in 3D. Arrow keys move along it, with Shift they turn it, plus and minus go nearer and away, 0 shows the whole machine"></canvas>
@@ -39,7 +39,7 @@
   <div id="rail">
     <button type="button" id="play" aria-label="Let the bunch fly"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" fill="currentColor" d="M7 4v16l13-8z"/><path class="stop" fill="currentColor" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
     <p id="place"><b></b><span></span></p>
-    <div id="line"><div id="parts" role="group" aria-label="Parts of the machine"></div><input type="range" id="z" min="0" max="17.7927" step="0.0001" aria-label="Place of the bunch on the line, in metres"></div>
+    <div id="line"><div id="parts" role="group" aria-label="Parts of the machine"></div><div id="marks" role="group" aria-label="Where the beam changes most"></div><input type="range" id="z" min="0" max="17.7927" step="0.0001" aria-label="Place of the bunch on the line, in metres"></div>
     <div id="wider"><button type="button" id="graph" aria-pressed="false" title="Key G">Show a graph</button><button type="button" id="hide" title="Key H">Hide the controls</button><button type="button" id="full" title="Key F">Full screen</button></div>
   </div>
   <div id="low">
@@ -49,8 +49,12 @@
     <div id="looks" role="group" aria-label="What the picture shows"></div>
     <div id="colours" role="group" aria-label="What the colours mean"></div>
     <dl id="numbers"></dl>
-    <p id="say" role="status"></p>
   </div>
+  <section id="happens" aria-label="What is happening here">
+    <div id="tour"><button type="button" id="explain">Explain the whole flight</button><button type="button" id="before">Back</button><button type="button" id="next">Next</button><span id="count"></span><button type="button" id="done">End</button></div>
+    <div id="told"><h2></h2><p></p></div>
+    <p id="say" role="status"></p>
+  </section>
   </div>
 </main>
 {{footer}}

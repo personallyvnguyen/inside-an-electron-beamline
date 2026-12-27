@@ -26,11 +26,6 @@
   </section>
 
   <div id="ride">
-    <button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" fill="currentColor" d="M7 4v16l13-8z"/><path class="stop" fill="currentColor" d="M5 5h14v14H5z"/></svg><span></span></button>
-    <button type="button" id="back">Step back</button>
-    <button type="button" id="on">Step on</button>
-    <div id="speeds" role="group" aria-label="How fast it plays"></div>
-    <p id="rate"></p>
     <a id="to-why" href="#why">Why does the beam grow and shrink?</a>
     <div id="views" role="group" aria-label="What to look at">
       <button type="button" data-view="one">One setting</button>
@@ -74,6 +69,8 @@
     <article><canvas></canvas><h3>Magnets squeeze them together again</h3><p data-says></p></article>
     <article><canvas></canvas><h3>The drawing makes it larger than it is</h3><p data-says></p></article>
   </section>
+
+  <section id="bar" aria-label="Player"></section>
 </main>
 {{footer}}
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>

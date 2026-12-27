@@ -1,7 +1,7 @@
 /* The machine, piece by piece. A piece lies wide open at the left; what it is stands beside it, what is hard about it and
    what a wrong setting does stand under it. */
-:root { --gap: clamp(16px, 4.4vw, 76px); --side: var(--gap); --field: #c39bff; --iron: #59606a; --hand: #4a4238; --water: #4fb3d9; --gun-blue: #2f9fc4; }
-:root[data-mode="light"] { --field: #6d35c9; --iron: #8f99a3; --hand: #bcb3a6; --water: #2f93bd; --gun-blue: #1b7ea1; }
+:root { --gap: clamp(16px, 4.4vw, 76px); --side: var(--gap); --field: #c39bff; --iron: #59606a; --water: #4fb3d9; --gun-blue: #2f9fc4; }
+:root[data-mode="light"] { --field: #6d35c9; --iron: #8f99a3; --water: #2f93bd; --gun-blue: #1b7ea1; }
 body { max-width: none; overflow-x: clip; }
 /* the whole window wide, so the side menu stands at its edge: further in it covered the foot and "next and back" */
 @media (min-width: 1100px) { #way:not(:modal) { left: 0; } }
