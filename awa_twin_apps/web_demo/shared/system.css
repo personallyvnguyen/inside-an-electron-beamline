@@ -144,3 +144,10 @@ p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px
 .head:has(#read-place.is-on) #share span { display: none; } .head #read-place { right: 118px; } @media (max-width: 860px) { .head #read-place { right: 104px; } }
 @media (min-width: 861px) { .head #read-place { left: 960px; } } @media (min-width: 861px) and (max-width: 1240px) { .head #read-place { left: 860px; } }
 @media (max-width: 380px) { .head .site { font-size: 16px; letter-spacing: -.01em; } .head { gap: 4px; } }
+/* the row under the head: the other pages of the same group, one press away; it scrolls off with the page */
+:root:has(.siblings) { --row: 34px; }
+.siblings { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; min-height: var(--row); padding: 0 28px 4px; background: var(--room); font-size: 16px; line-height: 30px; }
+.siblings a { color: var(--ink-2); text-decoration: none; white-space: nowrap; } .siblings a:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+.siblings a[aria-current] { color: var(--ink); text-shadow: .35px 0 0 currentColor, -.35px 0 0 currentColor; }
+@media (max-width: 860px) { .siblings { gap: 0 18px; padding: 0 16px 6px; line-height: 36px; } }
+@media print { .siblings { display: none; } }

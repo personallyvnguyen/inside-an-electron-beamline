@@ -78,12 +78,12 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("flight", "Simulator", "Simulate"),
+    "room": ("real", "The room in 3D", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
     "argonne": ("argonne", "Argonne, and what it is for", "Machine"),
-    "room": ("real", "The room in 3D", "Machine"),
     "parts": ("parts", "Every part, one by one", "Machine"),
     "photographs": ("photographs", "Photographs of the real one", "Machine"),
     "results": ("results", "What we found", "Results"),
@@ -109,6 +109,24 @@ PAGES = {
 }
 # A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
 PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
+# The pages' names in the row under the head, where they stand beside each other; the others keep their own
+SHORT = {
+    "room": "Room in 3D",
+    "data": "Settings and data",
+    "compare": "Compare yours",
+    "wakefield": "Beam that chases",
+    "argonne": "Argonne",
+    "parts": "Every part",
+    "photographs": "Photographs",
+    "what-we-learned": "Seven rules",
+    "real-beam": "Real beam beside ours",
+    "research": "Other research",
+    "tried": "Methods we tried",
+    "next": "What to do next",
+    "learn": "Lessons and riddles",
+    "accelerators": "Accelerators",
+    "from-pictures-to-twin": "From pictures to a twin",
+}
 # One line for each page in the menu that opens under a group's name
 ABOUT = {
     "simulator": "Change settings, see the beam",
@@ -484,6 +502,7 @@ def _pages(out, index):
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("smaller", (s / "smaller.html").read_text()),
             ("groups", _groups(k, here)),
+            ("siblings", _siblings(k, here)),
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
@@ -952,6 +971,19 @@ def _groups(page: str, here: dict) -> str:
         for g, k in first.items()
         if g != "Start"
     )
+
+
+def _siblings(page: str, here: dict) -> str:
+    """The row under the head: the other pages of this page's group, one press away. None for Start and a group of one."""
+    g = here[page][2] if page in here else "Start"
+    own = [k for k, v in here.items() if v[2] == g]
+    if g == "Start" or len(own) < 2:
+        return ""
+    a = "".join(
+        f'<a href="{{{{root}}}}{k}/"{" aria-current=page" if k == page else ""}>{SHORT.get(k, here[k][1])}</a>'
+        for k in own
+    )
+    return f'<nav class="siblings" aria-label="{g}">{a}</nav>'
 
 
 def _headings(address: str, name: str, page: str) -> list:

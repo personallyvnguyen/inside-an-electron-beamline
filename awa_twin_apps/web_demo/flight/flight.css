@@ -21,6 +21,14 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .stage-load span { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: var(--panel); font-size: var(--t2); font-weight: 600; white-space: nowrap; }
 @media (max-width: 860px) { .stage-load span { top: 110px; } }
 
+/* the row of the group's other pages stands between the head and the machine */
+@media (min-width: 861px) {
+  body:has(> .siblings) > .head { background: var(--room); }
+  body > .siblings { position: absolute; z-index: 20; left: 0; right: 0; top: 45px; }
+  body:has(> .siblings) #flight { flex: none; margin-top: var(--row); height: calc(100dvh - var(--row)); }
+}
+@media (max-width: 860px) { body > .siblings { display: none; } }
+
 /* two ways of working with one state: the workbench lies over the stage below the head */
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }
 [data-way="bench"] :is(#stage, #doors, #panel, #corner, #console, #here, #bar, #simulated, #task) { visibility: hidden; }
@@ -247,8 +255,8 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #flight[data-way="show"] #here figcaption { top: 100%; left: 50%; right: auto; width: max-content; transform: translateX(-50%); padding: 0; background: none; color: var(--ink-2); font-size: var(--t2); }
 #flight[data-way="show"] #here b { color: var(--ink); }
 [data-way="show"] #panel { bottom: 0; z-index: 5; }
-body > .head, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
-.rests :is(body > .head, #doors, #ways, #corner, .machine-view) { opacity: 0; pointer-events: none; }
+body > .head, body > .siblings, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
+.rests :is(body > .head, body > .siblings, #doors, #ways, #corner, .machine-view) { opacity: 0; pointer-events: none; }
 .rests #flight { cursor: none; } .rests #stage canvas { cursor: none; }
 @media (max-width: 860px) {
   #flight[data-way="show"] { --eye: 150px !important; }

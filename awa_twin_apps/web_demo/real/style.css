@@ -1,4 +1,4 @@
-#real { flex: none; display: flex; flex-direction: column; height: calc(100svh - 45px); min-height: 460px; padding: 0; max-width: none; }
+#real { flex: none; display: flex; flex-direction: column; height: calc(100svh - 45px - var(--row, 0px)); min-height: 460px; padding: 0; max-width: none; }
 #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #20221f; }
 #scene, #still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #still { object-fit: cover; transition: opacity .5s; pointer-events: none; } #still.gone { opacity: 0; }

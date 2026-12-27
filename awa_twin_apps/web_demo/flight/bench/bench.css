@@ -173,7 +173,7 @@
   .wb { height: auto; min-height: 100%; grid-template-rows: auto minmax(max-content, 1fr); }
   /* a long list of runs scrolls by itself, so that the pictures stay in sight */
   .wb .lines { max-height: max(136px, calc(100dvh - 768px)); }
-  .wb .settings { position: sticky; top: 0; align-self: start; height: calc(100dvh - 50px); }
+  .wb .settings { position: sticky; top: 0; align-self: start; height: calc(100dvh - 50px - var(--row, 0px)); }
 }
 
 /* the five views stand in two rows on a phone */
