@@ -141,21 +141,21 @@
 <a class="stair" href="#step-5" style="--h:.0087"><b>0.02 s</b><i></i><span>A late setting</span></a>
 </div>
 <article id="step-1"><h3>1. Long steps where nothing happens</h3>
-<div class="two"><figure><svg data-draw="steps" data-new="0"></svg><figcaption>Before: a step was at most 2 mm. A run took 5,869 steps.</figcaption></figure><figure><svg data-draw="steps" data-new="1"></svg><figcaption>Now: up to 16 mm in empty pipe, short where a magnet is strong. A run takes 1,280 steps.</figcaption></figure></div>
+<div class="two"><figure><svg data-draw="steps" data-new="0" aria-hidden="true"></svg><figcaption>Before: a step was at most 2 mm. A run took 5,869 steps.</figcaption></figure><figure><svg data-draw="steps" data-new="1" aria-hidden="true"></svg><figcaption>Now: up to 16 mm in empty pipe, short where a magnet is strong. A run takes 1,280 steps.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/fast.rs|let l = s.turn * g|d = d.min(l.max}}<p>The stronger the magnet <code>b</code>, the shorter the step. The higher the energy <code>g</code>, the longer: a fast electron turns less.</p></div>
 </article>
 <article id="step-2"><h3>2. The bunch&rsquo;s own field is solved less often</h3>
-<div class="two"><figure><svg data-draw="solves" data-new="0"></svg><figcaption>Before: a new solution at least every 10 mm, 1,271 in a run.</figcaption></figure><figure><svg data-draw="solves" data-new="1"></svg><figcaption>Now: the gap grows with the distance flown, up to 100 mm. First 309 in a run, today 230.</figcaption></figure></div>
+<div class="two"><figure><svg data-draw="solves" data-new="0" aria-hidden="true"></svg><figcaption>Before: a new solution at least every 10 mm, 1,271 in a run.</figcaption></figure><figure><svg data-draw="solves" data-new="1" aria-hidden="true"></svg><figcaption>Now: the gap grows with the distance flown, up to 100 mm. First 309 in a run, today 230.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/track.rs|let every = if s.solve_fixed|if self.time >= self.solved + every}}<p>Near the cathode the bunch is slow and pushes itself hard, so its field is solved often there. Later it changes slowly.</p></div>
 <div class="lines">{{code:shared/live/rust/src/flock.rs|let o = |c: usize||v + on *}}<p>Between two solutions the field goes on changing as it did last.</p></div>
 </article>
 <article id="step-3"><h3>3. Tables made before they are needed</h3>
-<div class="two"><figure><svg data-draw="tables" data-new="0"></svg><figcaption>Before: each electron looked up the field of each magnet and cavity at its own place.</figcaption></figure><figure><svg data-draw="tables" data-new="1"></svg><figcaption>Now: each step makes one small table along the bunch, already averaged over the step.</figcaption></figure></div>
+<div class="two"><figure><svg data-draw="tables" data-new="0" aria-hidden="true"></svg><figcaption>Before: each electron looked up the field of each magnet and cavity at its own place.</figcaption></figure><figure><svg data-draw="tables" data-new="1" aria-hidden="true"></svg><figcaption>Now: each step makes one small table along the bunch, already averaged over the step.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/fast.rs|for (j, out) in sum[i].3|average(f, m}}<p>One row at most every half millimetre: the element&rsquo;s field, averaged over the way of the whole step. So no sharp edge is stepped over.</p></div>
 <p class="gain"><b>These three together: 2.29 s to 0.48 s.</b> The largest error from the steps went from 0.45 to 0.6 percent in size and from 2.5 to 0.4 percent in emittance.</p>
 </article>
 <article id="step-4"><h3>4. Four electrons in one instruction</h3>
-<div class="two"><figure><svg data-draw="four" data-new="0"></svg><figcaption>Before: one electron after another, each number with 16 digits.</figcaption></figure><figure><svg data-draw="four" data-new="1"></svg><figcaption>Now: four side by side, with 7 digits. Places are counted from a point that flies along, so 7 are enough.</figcaption></figure></div>
+<div class="two"><figure><svg data-draw="four" data-new="0" aria-hidden="true"></svg><figcaption>Before: one electron after another, each number with 16 digits.</figcaption></figure><figure><svg data-draw="four" data-new="1" aria-hidden="true"></svg><figcaption>Now: four side by side, with 7 digits. Places are counted from a point that flies along, so 7 are enough.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/flock.rs|let g = t * f.slow[i]|let (x, y, s) = (f.x[i]}}<p>Half a step of flight. Each name stands for four electrons: <code>F4</code> is a vector of four numbers.</p></div>
 <p class="gain"><b>Together with faster transforms for the bunch&rsquo;s own field: 0.38 s to 0.15 s.</b> The largest error from the steps is now 0.54 percent in size and 0.5 percent in emittance.</p>
 </article>

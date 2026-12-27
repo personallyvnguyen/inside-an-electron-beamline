@@ -25,7 +25,7 @@
     <div id="marks" role="group" aria-label="Where the shape of the beam changes most"></div>
     <div id="machine"><i id="lit" hidden></i><i id="frame"></i><b id="named" aria-hidden="true"></b></div>
     <canvas id="mini" aria-hidden="true"></canvas>
-    <div id="along" tabindex="0" role="slider" aria-label="Place of the bunch on the line, in metres" aria-valuemin="0" aria-valuemax="17.79"><canvas></canvas><i id="here"></i></div>
+    <div id="along" tabindex="0" role="slider" aria-label="Place of the bunch on the line, in metres" aria-valuemin="0" aria-valuemax="17.79"><canvas role="img" aria-label="Beam width, height and mean energy along the beamline"></canvas><i id="here"></i></div>
     <div id="names" aria-label="The names under the line"></div>
   </section>
 
@@ -57,7 +57,7 @@
     <div id="beam">
       <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption>
         <div id="drawn"><button type="button" id="marking" data-term="look-marks" data-act>Marks</button><button type="button" id="zoom" aria-pressed="false" title="The axes follow the beam; else they stay the same for the whole flight">Fit to the beam</button></div>
-        <canvas aria-label="The graph: drag it, zoom with + and -"></canvas></figure>
+        <canvas role="img" aria-label="The graph: drag it, zoom with + and -"></canvas></figure>
       <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span><button type="button" data-large title="Key G">Fill the screen</button></figcaption><div class="hole"></div><p class="says"></p></figure>
       <dl id="numbers"></dl>
       <div id="foot"><p id="say" data-words></p><details id="read"><summary>Explain this graph</summary></details><p id="source" role="status" data-words></p><button type="button" id="keep">Keep this setting to compare</button></div>
@@ -80,9 +80,9 @@
 
   <section id="why">
     <h2>Why does the beam grow and shrink?</h2>
-    <article><canvas></canvas><h3>The electrons push each other apart</h3><p data-says data-words></p></article>
-    <article><canvas></canvas><h3>Magnets squeeze them together again</h3><p data-says data-words></p></article>
-    <article><canvas></canvas><h3>The drawing makes it larger than it is</h3><p data-says data-words></p></article>
+    <article><canvas role="img" aria-label="Two beam spots at YAG1 on the same scale: this setting beside the lowest charge"></canvas><h3>The electrons push each other apart</h3><p data-says data-words></p></article>
+    <article><canvas role="img" aria-label="Beam width along the beamline for the current SolM current, beside a dashed outline for SolM at its weakest"></canvas><h3>Magnets squeeze them together again</h3><p data-says data-words></p></article>
+    <article><canvas role="img" aria-label="A thin horizontal line showing the beam in true proportion along the 17.8 metre machine"></canvas><h3>The drawing makes it larger than it is</h3><p data-says data-words></p></article>
   </section>
 
   <section id="bar" aria-label="Player"></section>

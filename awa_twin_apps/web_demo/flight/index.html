@@ -18,7 +18,7 @@
 <body>
 {{header}}
 <main id="flight">
-  <div id="stage"><canvas aria-label="The machine, cut open, with the beam flying through it"></canvas><div class="stage-load" role="status"><span>Loading the machine</span><i><b></b></i></div></div>
+  <div id="stage"><canvas role="img" aria-label="The machine, cut open, with the beam flying through it"></canvas><div class="stage-load" role="status"><span>Loading the machine</span><i><b></b></i></div></div>
   <nav id="doors" class="tabs" aria-label="More of the simulator"><button type="button" aria-controls="panel">Settings</button><button type="button" aria-controls="panel">Beam</button><button type="button" aria-controls="panel">Compare</button></nav>
   <button type="button" id="shut" title="Key Esc"><span aria-hidden="true">&times;</span> Close</button>
   <nav id="ways"></nav>
@@ -45,7 +45,7 @@
     </div>
     <figure id="end"><canvas id="end-eye" aria-hidden="true"></canvas><figcaption>At the end<b id="end-size"></b></figcaption></figure>
   </section>
-  <figure id="here"><canvas id="eye" aria-label="The beam here, looking down the pipe"></canvas><figcaption><b id="change"></b> <span id="change-unit"></span> <small id="sure"></small></figcaption></figure>
+  <figure id="here"><canvas id="eye" role="img" aria-label="The beam here, looking down the pipe"></canvas><figcaption><b id="change"></b> <span id="change-unit"></span> <small id="sure"></small></figcaption></figure>
 
   <footer id="bar"></footer>
   <section id="analyse" aria-label="Analyse" hidden></section>
