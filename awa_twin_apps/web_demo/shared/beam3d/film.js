@@ -9,7 +9,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { co
 
 // [starts at, its name in the bar, the caption, the line under it, the control it is about, its lesson, the time of its still picture]
 export const CHAPTERS = [
-  [0, "The machine", "This machine is about as long as a bowling lane. Electrons fly through it in 59 billionths of a second.", "The beamline of the Argonne Wakefield Accelerator near Chicago, cut open and slowed down about a billion times", null, null, 5.5],
+  [0, "The machine", "This machine is 18 metres long. Electrons fly through it in 59 billionths of a second.", "The beamline of the Argonne Wakefield Accelerator near Chicago, cut open and slowed down about a billion times", null, null, 5.5],
   [9, "The flash", "A flash of laser light knocks 12.5 billion electrons out of a metal plate.", "Photocathode gun: its electric field pulls them away at once, to nearly the speed of light", "charge_pC", "gun-and-laser", 14.6],
   [18.5, "Apart", "All of them carry the same charge, so they push each other away. The bunch swells.", "Space charge: 1.9 mm (rms) at the plate, 3.1 mm after 40 centimetres", "charge_pC", "electron-bunch", 23.5],
   [27, "The lens", "Ring-shaped coils make the electrons circle and squeeze them together. A lens for electrons.", "Focusing solenoid SolM, 460 amperes", "SolM_current", "solenoid", 31],
