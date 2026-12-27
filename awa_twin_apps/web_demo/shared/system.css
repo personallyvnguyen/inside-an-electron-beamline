@@ -149,3 +149,5 @@ p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px
 @media (min-width: 861px) and (max-width: 1130px) { .siblings { gap: 0 11px; padding: 0 16px 4px; font-size: 14.5px; } }
 @media (max-width: 860px) { .siblings { gap: 0 18px; padding: 0 16px 6px; line-height: 36px; } }
 @media print { .siblings { display: none; } }
+/* plus and minus are drawn, so that they stand in the middle of their buttons; a letter hangs at its line */
+.pm { display: block; width: 16px; height: 16px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; } button.step:has(> .pm) { padding: 0; } .step .pm { width: 13px; height: 13px; }
