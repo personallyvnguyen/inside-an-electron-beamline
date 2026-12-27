@@ -140,4 +140,5 @@ body:has(.views) .head nav { column-gap: 15px; }
 #share { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 8px; background: none; border: 0; color: inherit; font: inherit; font-size: 17px; cursor: pointer; white-space: nowrap; } #share:hover { text-decoration: underline; text-underline-offset: 4px; }
 #share-said { position: fixed; z-index: 70; right: 20px; top: 54px; margin: 0; padding: 10px 16px; max-width: min(420px, 90vw); border-radius: 8px; background: var(--ink); color: var(--room); font-weight: 600; overflow-wrap: anywhere; }
 @media (max-width: 1640px) { body:has(.views) #share span { display: none; } } @media (max-width: 860px) { #share span { display: none; } #share { width: 44px; min-height: 44px; justify-content: center; } }
-@media (max-width: 1640px) { body:has(.views) .views { right: 104px; } } @media (max-width: 860px) { body:has(.views) .views { right: 8px; } }
+@media (max-width: 1640px) { body:has(.views) .views { right: 122px; } } @media (max-width: 860px) { body:has(.views) .views { right: 8px; } }
+.head:has(#read-place.is-on) #share span { display: none; } .head #read-place { right: 118px; } @media (max-width: 860px) { .head #read-place { right: 104px; } }
