@@ -6,7 +6,7 @@ const el = (name, attrs = {}, text) => {
   if (text !== undefined) e.textContent = text;
   return e;
 };
-const many = n => n < 1e4 ? String(Math.round(n / (n < 1e3 ? 1 : 100)) * (n < 1e3 ? 1 : 100)).replace(/\B(?=(\d{3})+$)/g, ",") : n < 1e6 ? `${two(n / 1e3)},000` : n < 1e9 ? `${two(n / 1e6)} million` : n < 1e12 ? `${two(n / 1e9)} billion` : `${two(n / 1e12)} trillion`;
+const many = n => n < 1e4 ? String(+n.toPrecision(2)).replace(/\B(?=(\d{3})+$)/g, ",") : n < 1e6 ? `${two(n / 1e3)},000` : n < 1e9 ? `${two(n / 1e6)} million` : n < 1e12 ? `${two(n / 1e9)} billion` : `${two(n / 1e12)} trillion`;
 const two = x => String(+x.toPrecision(2));
 export const oneIn = share => `one in ${many(1 / share)}`;
 
