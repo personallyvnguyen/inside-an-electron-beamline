@@ -17,7 +17,7 @@ export function hand(g, x, y, k) {
   g.restore();
 }
 
-// Names with a line to the place they mean: [text, node, x, y, z (m, in the model), side]
+// Names with a line to the place they mean: [text, node, x, y, z (m, in the model), side, "cut": only when open, height\n// of the name as a part of the picture]
 const NAMES = {
   "steering-magnet": [["iron bar", "iron_top", -0.02, 0.079, -0.03, -1], ["copper wire", "coil_front", 0.02, 0.03, 0.09, 1], ["beam pipe", null, 0.18, 0.02, 0.01, 1]],
   quadrupole: [["iron frame, in two halves", "frame_top", -0.05, 0.13, 0.06, -1], ["pole with a curved face", "pole_top_front", 0.084, 0.05, 0.05, 1], ["copper wire", "coil_bottom_front", 0.09, -0.06, 0.07, 1]],
@@ -25,6 +25,8 @@ const NAMES = {
   gun: [["copper body", "body_whole", -0.06, 0.11, 0.06, -1], ["cathode", "cathode", -0.105, 0.012, 0, -1, "cut"], ["radio wave comes in", "feed", 0.022, 0.05, -0.236, 1], ["beam and laser light", null, 0.155, 0, 0, 1]],
   cavity: [["cover", "cover", -0.05, 0.158, 0, -1], ["cooling water", "feed_and_feet", -0.22, -0.28, -0.165, -1], ["tuning stud", "body_whole", 0.231, -0.062, 0.117, 1], ["cell", "body_cut", 0, 0.05, 0.03, 1, "cut"]],
   screen: [["moves the plate", "mover", -0.03, 0.3, 0, -1], ["glowing plate", "plate", 0, 0.01, 0.01, -1, "cut"], ["mirror", "plate", 0.032, -0.02, 0.01, 1, "cut"], ["camera", "camera", 0.05, 0.02, 0.33, 1]],
+  pump: [["empty pipe", "pipe", -0.1, 0.15, 0.015, -1, "", 0.12], ["magnet", "magnet_front", -0.1, -0.16, 0.09, -1, "", 0.66], ["titanium plate", "plate_front", 0.1, -0.05, 0.03, 1, "cut", 0.5], ["short tubes", "comb", 0.093, -0.074, 0.015, 1, "cut", 0.34]],
+  klystron: [["catches the electrons", "fins", -0.1, 0.8, 0.07, -1, "", 0.1], ["coil", "coil_whole", -0.2, 0, 0.09, -1, "", 0.47], ["wave goes out", "wave_out", 0.52, 0.32, 0.05, 1, "", 0.24], ["even stream", "beam", 0, -0.36, 0.01, -1, "cut", 0.64], ["bunches", "beam", 0, 0.05, 0.01, 1, "cut", 0.56], ["cavity", "tube_cut", 0.05, 0.16, -0.02, 1, "cut", 0.45], ["start", "tank", 0.2, -0.75, 0.15, 1, "", 0.82]],
   "gun-solenoids": [["pushes back", "bucking_whole", -0.065, 0.26, 0.05, -1], ["the gun sits in here", null, 0.11, 0.05, -0.08, 1], ["focuses", "focusing_whole", 0.111, 0.05, 0.19, 1], ["aluminium cradle", "cradle", -0.08, -0.22, 0.2, -1]],
 };
 
@@ -33,11 +35,11 @@ function names(stage, g, k) {
   g.save(); g.scale(k, k);
   if (stage.home.hand && !window.bare) { const [x, y] = stage.home.hand; hand(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("a hand", w * x, h * y + 19); }
   g.font = "600 17px Barlow, sans-serif"; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
-  for (const [text, node, x, y, z, side, only] of NAMES[stage.name] || []) {
+  for (const [text, node, x, y, z, side, only, at] of NAMES[stage.name] || []) {
     if (window.bare || ((only === "cut") !== stage.cut && only)) continue;
     const e = node && stage.model.children.find((n) => n.name === node), p = e ? [x + e.position.x, y + e.position.y, z + e.position.z] : [x, y, z];
     const sx = p[0] * Math.cos(a) - p[2] * Math.sin(a), f = p[0] * Math.sin(a) + p[2] * Math.cos(a), sy = p[1] * Math.cos(b) - f * Math.sin(b), near = d / (d - (p[1] * Math.sin(b) + f * Math.cos(b)));
-    const px = w / 2 + sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = row[side]; row[side] += 30;
+    const px = w / 2 + sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = at ? h * at : row[side]; if (!at) row[side] += 30;
     const t = g.measureText(text).width; g.strokeStyle = g.fillStyle = css("--ink"); g.textAlign = side < 0 ? "left" : "right"; g.fillText(text, tx, ty);
     const sxt = side < 0 ? tx + t + 7 : tx - t - 7; g.beginPath(); g.moveTo(sxt, ty - 5); g.lineTo(px, py); g.stroke(); g.beginPath(); g.arc(px, py, 3.5, 0, 7); g.fill();
   }
@@ -48,7 +50,8 @@ function stages() {
   for (const f of $$(".stage")) {
     const c = $("canvas", f), s = new Stage(c, f.dataset.model, JSON.parse(f.dataset.view), names); f.stage = s;
     if (c.clientWidth < 500) { s.view.size *= 1.12; s.home.size = s.view.size; }
-    s.load().then(() => f.classList.add("ready"), (e) => console.warn(e.message));
+    // a piece is fetched when the visitor comes near it
+    new IntersectionObserver((e, o) => { if (e[e.length - 1].isIntersecting) { o.disconnect(); s.load().then(() => f.classList.add("ready"), (x) => console.warn(x.message)); } }, { rootMargin: "1200px" }).observe(c);
     const r = $("input", f); r?.addEventListener("input", () => { if (f.dataset.how === "cut") s.open(r.value > 50); else s.apart(r.value / 100); });
     for (const b of $$("[data-do]", f)) b.addEventListener("click", () => {
       const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
