@@ -61,8 +61,6 @@ function show(way) {
   if (way === "show") { if (from === "bench" && page.z > machine.end - 0.02) go(0); showing.begin(); showing.say(page.phase); if (!calm && !page.playing && !page.still) fly(true); } else showing.end();
   $("bench").hidden = way !== "bench";
   $("analyse").hidden = way !== "analyse";
-  // the graphs run from left to right, and the line below them with them
-  bar.turn(way !== "analyse");
   ways?.mark(way);
   if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else if (way === "analyse") { bench?.hide(); stage?.scene.stop(); analyse ||= analysis($("analyse"), shared); page.stale = true; } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
@@ -294,6 +292,7 @@ function hands() {
     story();
   });
   for (const b of $("doors").children) b.addEventListener("click", () => { touched(); door(b.textContent); });
+  $("shut").addEventListener("click", () => { if (page.door) door(page.door); });
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, dialog, a, #line") || e.ctrlKey || e.metaKey || e.altKey) return;
     const act = { " ": () => fly(!page.playing), k: () => fly(!page.playing), ArrowLeft: () => next(-1), ArrowRight: () => next(1), j: () => next(-1), l: () => next(1) }[e.key];
@@ -322,10 +321,6 @@ const open3d = () => made ||= (async () => {
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
     stage.moved = () => middle.show();
-    // said once to each visitor, with an arrow at the start of the line
-    let said = false;
-    try { said = Boolean(localStorage.getItem("aisle-said")); localStorage.setItem("aisle-said", "1"); } catch { /* a browser that keeps nothing */ }
-    if (!said && !task) { $("aisle").hidden = false; $("flight").classList.add("tells-way"); setTimeout(() => { $("aisle").hidden = true; $("flight").classList.remove("tells-way"); }, 12000); }
   } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
 })();
 

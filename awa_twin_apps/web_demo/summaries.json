@@ -161,15 +161,15 @@
     "sources": "Each entry says how much we read and what we took."
   },
   "results": {
-    "top": "The machine can do much better, but only in simulation so far.",
-    "answer": ["{{count-tube-best}} mm", "narrowest tube, four magnets, 2,000 pC"],
-    "what-we-found-and-whether-you-can-trust-it": "A second program confirms the narrower beam and the smaller spot.",
+    "top": "Everything is computed; none of our settings was tried for real.",
+    "answer": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
+    "what-we-found-and-how-sure-it-is": "Two programs give the tube and the spot, 6 percent apart at most.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
-    "choose": ["0.24 mm", "narrowest tube, everything tuned, 2,000 pC"],
-    "cases-h": "Only settings that RF-Track has confirmed count as best.",
-    "attack": "The gain survives; its weak point is magnets that drift.",
+    "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
+    "cases-h": "Ten settings from RF-Track, one from our own program.",
+    "attack": "The spot stays small, unless the magnets drift by 1 percent.",
     "try": ["16", "settings; the simplest needs four magnets"],
-    "why": "Above all: many electrons through a narrow tube.",
+    "why": "Many electrons through a narrow tube, order, or a small spot.",
     "which-wishes-fight-each-other": "No setting gives everything at once.",
     "limits": "Expect the real machine to reach less than this."
   },

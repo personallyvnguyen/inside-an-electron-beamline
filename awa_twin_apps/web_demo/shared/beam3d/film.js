@@ -48,7 +48,7 @@ export const place = (t) => t < 83.6 ? flight(t) : again(t);
 export function pose(s, t) {
   const z = place(t), [f, x, y, az, el, d, fov] = eye.map((g) => g(t)), q = s.numbers(clamp(z, 0, 17.79)), k = s.wide / 1000;
   s.light = t < 83.6 ? 1 : 1.15; s.at(z);
-  s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k, az, el, d, fov });
+  s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k * (s.hand || 1), az, el, d, fov });
   const dusk = during(84.2, 91.8, t, 1.6), dawn = step(0.2, 4.5, t);
   s.power = (0.10 + 0.90 * dawn) * (1 - (s.mode === "dark" ? 0.84 : 0.55) * dusk); s.black = 1 - step(0, 1.2, t);
   s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 5 * during(0.1, 6.6, t, 1.2);
