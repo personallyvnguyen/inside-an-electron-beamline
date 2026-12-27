@@ -42,6 +42,8 @@ body { max-width: none; }
 #stations #track { grid-column: 2; }
 /* the part the bunch is in lights up on the machine */
 #lit[hidden] { display: none; }
+/* on a phone, which shows a part of the machine, the lit part may be outside */
+#machine { overflow: hidden; }
 #lit { position: absolute; top: 0; bottom: 0; width: 0; background: #ffcf70; mix-blend-mode: overlay; box-shadow: 0 0 14px 6px #ffcf70; pointer-events: none; }
 #much::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; background: var(--steel); vertical-align: -1px; } [data-much="fast"] #much::before { background: var(--quadrupole); } [data-much="slowly"] #much::before { background: var(--corrector); } [data-much="stopped"] #much::before { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
 #track { position: relative; height: 26px; cursor: pointer; touch-action: none; margin: 1px 0; } #track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 6px; background: var(--groove); } #blocks i { position: absolute; top: 5px; height: 16px; background: var(--c); min-width: 2px; } #blocks b { position: absolute; top: 3px; width: 2px; height: 20px; margin-left: -1px; background: var(--steel); } #run { position: absolute; top: 11px; height: 4px; background: var(--ink); } #head { position: absolute; top: 0; width: 6px; height: 26px; margin-left: -3px; background: var(--ink); box-shadow: 0 0 0 2px var(--room); pointer-events: none; }
@@ -142,6 +144,7 @@ body { max-width: none; }
 #many .light { top: 0; width: 100%; height: 100%; z-index: 0; }
 #views3d { position: absolute; z-index: 2; right: var(--side); top: .7rem; display: flex; gap: 1.3rem; }
 #views3d button, #deep [data-large] { line-height: 1.9rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+#views3d .recenter { position: static; order: -1; padding: 0 .7rem; color: #0b100e; }
 #views3d button:hover { border-color: var(--edge); }
 #views3d [aria-pressed="true"] { font-weight: 600; border-color: #fff; }
 #views3d [data-large], #deep [data-large] { font-weight: 600; }
