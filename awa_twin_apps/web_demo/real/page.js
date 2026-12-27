@@ -34,18 +34,21 @@ function choose(p) {
   h.textContent = `${name} ${p.name === "Gun" ? "" : p.name}, at ${p.z_m.toFixed(2)} m`; t.textContent = text; $("part").replaceChildren(h, t); details(true);
 }
 
+// how far the machine is, while the still picture stands there
+function far(k) { const n = Math.round(10 + 85 * k); say(`Loading the machine, ${n} %`); $("load").firstElementChild.style.width = `${n}%`; }
+
 async function begin() {
   stage.style.setProperty("--h", `${stage.clientHeight}px`);
-  if (!possible()) { say("This browser cannot draw in 3D, so you see a still picture of the room."); $("bar").hidden = true; return; }
+  if (!possible()) { $("load").hidden = true; say("This browser cannot draw in 3D, so you see a still picture of the room."); $("bar").hidden = true; return; }
   Runs.root = "../"; await Runs.open(); const want = q.get("detail"), z = q.has("z") && Number.isFinite(Number(q.get("z"))) ? Math.min(17.79, Math.max(0, Number(q.get("z")))) : null;
   // the setting that the visitor brought from another view, and its stored run, if there is one
   Setting.open({}); Setting.read(q); views($("ways"), { here: "room", place: () => (s ? Math.min(17.79, Math.max(0, s.z)) : z) }); const mine = Setting.stored(), changed = Setting.changes().length > 0;
   $("whose").textContent = !changed ? "The bunch: the start setting, a stored run of RF-Track." : mine ? "The bunch: your setting, a stored run of RF-Track." : "The bunch: the stored start setting. Yours has not been computed for this room.";
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5 }), Runs.beam(mine || Runs.find({}))]);
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5, progress: far }), Runs.beam(mine || Runs.find({}))]);
   s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
   if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   if (z !== null) { PLACES.brought = { x: z, y: 0, z: 0, az: 44, el: 13, d: 1.7, fov: 44 }; $("place").add(new Option(`at the place you came from, ${z.toFixed(2)} m`, "brought"), 0); }
-  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); s.start(); window.room = { stand, compare, details, choose }; if (q.has("compare")) compare(true);
+  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); $("load").hidden = true; if ($("state").textContent.startsWith("Loading")) say(""); s.start(); window.room = { stand, compare, details, choose }; if (q.has("compare")) compare(true);
   new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
   s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
@@ -61,4 +64,4 @@ async function begin() {
   $("size").value = want || "auto"; $("size").addEventListener("change", () => { const v = $("size").value; v === "auto" ? q.delete("detail") : q.set("detail", v); location.search = q; });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else return; e.preventDefault(); s.start(); });
 }
-begin().catch((e) => { console.error(e); say("The 3D room did not load, so you see a still picture of it."); });
+begin().catch((e) => { console.error(e); $("load").hidden = true; say("The 3D room did not load, so you see a still picture of it."); });
