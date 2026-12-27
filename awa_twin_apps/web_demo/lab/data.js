@@ -52,7 +52,7 @@ export class Data {
       for (const s of d.screens[zone]) {
         const c = {}; for (const k of Object.keys(d.particle)) { c[k] = v.subarray(o, o + d.counts[k]); o += d.counts[k]; }
         const id = []; for (let i = 0; i < c.x_mm.length; i++) if (c.x_mm[i] !== d.lost) id.push(i);
-        screens[s] = { id: Float32Array.from(id) }; for (const [k, u] of Object.entries(d.particle)) screens[s][SHORT[k]] = Float32Array.from(id, (i) => i < c[k].length ? c[k][i] * u : NaN);
+        screens[s] = { id: Float32Array.from(id) }; for (const [k, u] of Object.entries(d.particle)) { const from = c[k], to = screens[s][SHORT[k]] = new Float32Array(id.length); for (let i = 0; i < id.length; i++) to[i] = id[i] < from.length ? from[id[i]] * u : NaN; }
       }
       return { envelope, screens };
     });
@@ -76,8 +76,10 @@ export class Way {
   get stops() {
     if (this._stops) return this._stops; const { beam, where, names } = this;
     // only macroparticles that are at every screen can be followed from one to the next
-    const sets = names.map((n) => new Set(beam.screens[n].id)), all = Array.from(beam.screens[names[0]]?.id || []).filter((i) => sets.every((s) => s.has(i)));
-    return this._stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
+    // (a table for each screen: where the macroparticle of a number is; numbers are whole and from 0)
+    const first = beam.screens[names[0]]?.id || []; let most = 0; for (const n of names) for (const i of beam.screens[n].id) if (i > most) most = i;
+    const tables = names.map((n) => { const t = new Int32Array(most + 1).fill(-1), id = beam.screens[n].id; for (let i = 0; i < id.length; i++) t[id[i]] = i; return t; }), all = []; for (const i of first) if (tables.every((t) => t[i] >= 0)) all.push(i);
+    return this._stops = names.map((name, j) => { const s = beam.screens[name], t = tables[j], out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) { const o = out[k] = new Float32Array(all.length), v = s[k]; for (let i = 0; i < o.length; i++) o[i] = v[t[all[i]]]; } return out; });
   }
   set stops(v) { this._stops = v; }
   numbers(z) {

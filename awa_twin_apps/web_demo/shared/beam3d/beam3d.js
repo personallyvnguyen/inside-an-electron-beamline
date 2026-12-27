@@ -63,7 +63,7 @@ class Beam3D {
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
-    this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all);
+    this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
     this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = OUT; this.home[n] = OUT; }
     this.rest = rest;
   }
@@ -72,7 +72,7 @@ class Beam3D {
     await rest(true); await this._hall(); await rest(); this._beam(); await this._lines(); this._post(); await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
-    this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size();
+    this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size(); this.sight = new IntersectionObserver((es) => { this.away = !es[es.length - 1].isIntersecting; if (!this.away) this.dirty = true; }, { rootMargin: "60px" }); this.sight.observe(canvas);
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.emit("lost"); });
   }
 
@@ -90,12 +90,12 @@ class Beam3D {
     this.way = Object.fromEntries(keys.map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
     const where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])), got = Object.entries(beam.screens).filter(([n, s]) => where[n] !== undefined && s.x.length > 9).sort((a, b) => where[a[0]] - where[b[0]]);
     // a macroparticle keeps its number (id) where the run gives one: only those that are at every screen are drawn
-    if (got[0][1].id) {
+    if (got[0][1].id && got.some(([, s]) => s.id.length !== got[0][1].id.length || s.id.some((v, i) => v !== got[0][1].id[i]))) {
       const last = got.map(([, s]) => new Set(s.id)), all = Array.from(got[0][1].id).filter((k) => last.every((q) => q.has(k)));
       if (all.length > 49) for (const g of got) { const at = new Map(Array.from(g[1].id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)); g[1] = Object.fromEntries(Object.entries(g[1]).map(([k, v]) => [k, Float32Array.from(pick, (i) => v[i])])); }
     }
     const n = this.count = Math.min(...got.map(([, s]) => s.x.length)); this.full = Boolean(got[0][1].k_kev);
-    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; return Float32Array.from({ length: n }, (_, i) => (a[i] - m) / q); };
+    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (a[i] - m) / q; return o; };
     this.stops = got.map(([name, s]) => ({ name, z: where[name], raw: s, x: unit(s.x), y: unit(s.y) }));
     this.steps = this.stops.slice(1).map((b, i) => {
       const a = this.stops[i], angle = (u, v) => { let c = 0; for (let k = 0; k < n; k++) c += u[k] * v[k] / n; return Math.min(Math.acos(clamp(c, -1, 1)), 0.94 * Math.PI); };
@@ -117,7 +117,7 @@ class Beam3D {
     this.beam = beam; const m = this.morph = { from: old.now || old, to: beam, t0: performance.now(), ms }; void m; return this;
   }
   _blend(k) {
-    const { from, to } = this.morph, arr = (a, b) => b && (a && a.length === b.length ? Float32Array.from(b, (v, i) => mix(a[i], v, k)) : b), all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
+    const { from, to } = this.morph, arr = (a, b) => { if (!b || !a || a === b || a.length !== b.length) return b; const o = new Float32Array(b.length); for (let i = 0; i < o.length; i++) o[i] = a[i] + (b[i] - a[i]) * k; return o; }, all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
     return { length_mm: to.length_mm, z1: all(from.z1, to.z1), z2: all(from.z2, to.z2), screens: Object.fromEntries(Object.entries(to.screens).map(([n, s]) => [n, all(from.screens[n], s)])) };
   }
   // The run's own columns at the screen the bunch passed last (before the first: the first)
@@ -305,25 +305,53 @@ class Beam3D {
     if (this.morph) { const m = this.morph, k = clamp((now - m.t0) / m.ms, 0, 1), b = this._blend(ease(k)); this.show(b); m.to.now = k < 1 ? b : null; if (k >= 1) this.morph = null; }
     for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.apart && c !== g.userData.plate) c.position.set(...c.userData.apart.map((v) => v * g.userData.is * 1.15)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     for (const g of this.machine.parts.values()) { const p = g.userData.plate; if (p && p.userData.to !== undefined && Math.abs(p.position.y - p.userData.to) > 1e-4) { p.position.y = mix(p.position.y, p.userData.to, 1 - Math.exp(-dt * 7)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
-    if (this.dirty) { this.render(now / 1000); this._pace(dt); }
+    if (this.away) return; // drawn when it comes into view again
+    if (this.dirty) { if (this.rested) { this.rested = false; this.size(true); } this.changed = now; this.render(now / 1000); this._pace(dt); }
+    else if (!this.rested && now - this.changed > 350) { this.rested = true; if (this._best() > this.ratio * 1.05) { this.size(true); this.render(now / 1000); } }
   }
+  // Once it stands still: one picture with all the display's points, as far as the memory for it is no burden
+  _best() { return this.options.ratio || Math.max(this.ratio, Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / (this.cssw * this.cssh)))); }
   // Fewer pixels where the machine is slow, and no depth of field
   _pace(dt) {
     if (this.options.ratio) return;
     this.took = mix(this.took ?? 0.016, dt, 0.06); this.frames = (this.frames || 0) + 1;
     if (this.frames < 45) return;
-    if (this.took > 0.027 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.034) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true, true); }
+    if (this.took > 0.0205 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.027) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true, true); }
   }
 
   // `drawn`: only the picture drawn gets another size; the canvas keeps its own, a change of which would halt the page
   size(force, drawn) {
     const b = (this.canvas.parentElement || this.canvas).getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
     if (!w || !h || (!force && w === this.cssw && h === this.cssh)) return;
-    this.cssw = w; this.cssh = h; this.w = Math.round(w * this.ratio); this.h = Math.round(h * this.ratio); if (!drawn) { this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); } this.eye.aspect = w / h;
+    this.cssw = w; this.cssh = h; const k = this.fine = this.rested ? this._best() : this.ratio; this.w = Math.round(w * k); this.h = Math.round(h * k); if (!drawn) { this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); } this.eye.aspect = w / h;
     this.rt.setSize(this.w, this.h); this.soft.setSize(this.w, this.h); this.mips.forEach((m, i) => m.setSize(Math.max(2, this.w >> (i + 1)), Math.max(2, this.h >> (i + 1)))); this.dirty = true;
   }
 
   // --- how it is made
+
+  // The machine has ten equal quadrupoles, eight equal steering magnets and so on, of a dozen pieces each. The parts stay
+  // as they are for everything that moves, hides or picks them, but out of the scene; what is drawn are their equal
+  // pieces together, one drawing for each shape and material. Made again when the machine changed: whoever changes it
+  // asks for a new shadow, too
+  _together() { const { all, parts } = this.machine; this.store = new T.Group(); for (const g of parts.values()) this.store.add(g); this.equal = new T.Group(); this.equal.name = "equal"; this.batches = new Map(); this.twins = new Map(); all.add(this.equal); }
+  // Everything made ready to be drawn, also what is taken off for the view; gives what puts that away again
+  _all() { const off = []; this.store.traverse((o) => { if (!o.visible) { off.push(o); o.visible = true; } }); this._gather(); return () => { for (const o of off) o.visible = false; this._gather(); }; }
+  _gather() {
+    const got = new Map(); let plain = false; this.store.updateMatrixWorld();
+    const walk = (o) => { if (!o.visible) return; if (o.isMesh) { const m = o.material; if (!m.isMeshStandardMaterial && !m.isMeshBasicMaterial) plain = true; const k = `${o.geometry.id} ${m.id} ${o.castShadow} ${o.receiveShadow}`, l = got.get(k); l ? l.push(o) : got.set(k, [o]); } for (const c of o.children) walk(c); }; walk(this.store);
+    // materials that know nothing of this (the x-ray of ../lab/hall.js): the parts themselves
+    const all = this.machine.all; this.equal.visible = !plain; if (plain) { if (!this.store.parent) all.add(this.store); return; } if (this.store.parent) all.remove(this.store);
+    for (const b of this.batches.values()) b.visible = false;
+    for (const [k, l] of got) {
+      let b = this.batches.get(k); if (!b || b.room < l.length) {
+        // a material that the pipe has as well gets a twin, or its program would change to and fro in each picture
+        const o = l[0]; let m = o.material; if (Object.values(this.M).includes(m)) { if (!this.twins.has(m)) this.twins.set(m, m.clone()); m = this.twins.get(m); }
+        if (b) { this.equal.remove(b); b.dispatchEvent({ type: "dispose" }); } b = new T.Mesh(o.geometry, m); b.castShadow = o.castShadow; b.receiveShadow = o.receiveShadow; b.frustumCulled = false; b.matrixAutoUpdate = false; b.room = l.length;
+        const at = new T.BufferAttribute(new Float32Array(16 * l.length), 16); at.isInstancedBufferAttribute = true; at.meshPerAttribute = 1; Object.assign(b, { isInstancedMesh: true, instanceMatrix: at, instanceColor: null, morphTexture: null }); this.batches.set(k, b); this.equal.add(b);
+      }
+      b.visible = true; b.count = l.length; l.forEach((o, i) => o.matrixWorld.toArray(b.instanceMatrix.array, 16 * i)); b.instanceMatrix.needsUpdate = true;
+    }
+  }
 
   async _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
@@ -399,13 +427,11 @@ class Beam3D {
     const g = this.spots.geometry; g.setAttribute("a", new T.BufferAttribute(a, 2)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute("s", new T.BufferAttribute(this.along, 1)); this.spots.material.uniforms.end.value = s.z + 0.0016; this.spots.renderOrder = 6;
   }
   _tube() {
-    const w = this.way, n = w.z.length, m = 36, p = new Float32Array(n * (m + 1) * 3), q = new Float32Array(p.length), i = []; let o = 0;
-    for (let k = 0; k < n; k++) for (let j = 0; j <= m; j++) {
-      const a = j / m * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), rx = 2 * w.rms_x_mm[k] * this.wide / 1000, ry = 2 * w.rms_y_mm[k] * this.wide / 1000, l = Math.hypot(c * rx, s * ry) || 1;
-      p.set([w.z[k], w.y_mm[k] * this.wide / 1000 + ry * c, -w.x_mm[k] * this.wide / 1000 + rx * s], o); q.set([0, c * rx / l, s * ry / l], o); o += 3;
-      if (k < n - 1 && j < m) { const u = k * (m + 1) + j; i.push(u, u + 1, u + m + 1, u + 1, u + m + 2, u + m + 1); }
-    }
-    const g = this.tube.geometry; g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("normal", new T.BufferAttribute(q, 3)); g.setIndex(i);
+    const w = this.way, n = w.z.length, m = 36, g = this.tube.geometry, size = n * (m + 1) * 3, W = this.wide / 1000, round = this.round ||= Array.from({ length: m + 1 }, (_, j) => [Math.cos(j / m * 2 * Math.PI), Math.sin(j / m * 2 * Math.PI)]);
+    if (g.attributes.position?.array.length !== size) { const i = []; for (let k = 0; k < n - 1; k++) for (let j = 0; j < m; j++) { const u = k * (m + 1) + j; i.push(u, u + 1, u + m + 1, u + 1, u + m + 2, u + m + 1); } g.setAttribute("position", new T.BufferAttribute(new Float32Array(size), 3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(size), 3)); g.setIndex(i); }
+    const p = g.attributes.position.array, q = g.attributes.normal.array; let o = 0;
+    for (let k = 0; k < n; k++) { const rx = 2 * w.rms_x_mm[k] * W, ry = 2 * w.rms_y_mm[k] * W, x = w.z[k], y = w.y_mm[k] * W, z = -w.x_mm[k] * W; for (let j = 0; j <= m; j++) { const [c, s] = round[j], a = c * rx, b = s * ry, l = Math.sqrt(a * a + b * b) || 1; p[o] = x; q[o++] = 0; p[o] = y + ry * c; q[o++] = a / l; p[o] = z + rx * s; q[o++] = b / l; } }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
   }
 
   // Ribbons of light from lines [[x, y, z, ...], sign], as wide on the canvas everywhere
@@ -492,7 +518,7 @@ class Beam3D {
   // Everything the first picture needs, made ahead in pieces: the shaders all at once beside the page, then each part drawn
   // once where nobody sees it. Call it when all is in the scene, before the first render()
   async warm() {
-    const r = this.renderer, g = r.getContext(), rest = this.rest, eye = this.eye, scene = this.scene; this.size(); if (!this.w) return this; this._place();
+    const r = this.renderer, g = r.getContext(), rest = this.rest, eye = this.eye, scene = this.scene; this.size(); if (!this.w) return this; this._place(); this._all()();
     // until the graphics chip has done what it was given
     const done = async () => { const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); for (let i = 0; i < 200 && !g.isContextLost(); i++) { await rest(true); if (g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(f); };
     const shown = (o) => { for (; o; o = o.parent) if (!o.visible && o.parent !== scene) return false; return true; }, all = [], seen = new Set(), wait = [];
@@ -517,8 +543,8 @@ class Beam3D {
     // The shadows are those of the whole machine, also of the parts that are taken off for the view (as render() makes them when
     // it was not warmed): thrown for a camera that looks away, so that nothing but the shadows is drawn
     const away = new T.PerspectiveCamera(1, 1, 0.01, 0.02); away.position.set(0, 60, 0); away.lookAt(0, 90, 0.1); const now = new Set(all); await once(every.filter((o) => o.castShadow && !now.has(o)), 40000, away, true);
-    const hidden = [], loose = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } if (!o.frustumCulled) { loose.push(o); o.frustumCulled = true; } });
-    r.shadowMap.needsUpdate = true; target(); r.render(scene, away); for (const o of hidden) o.visible = false; for (const o of loose) o.frustumCulled = false; await done();
+    const back = this._all(), hidden = [], loose = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } if (!o.frustumCulled) { loose.push(o); o.frustumCulled = true; } });
+    r.shadowMap.needsUpdate = true; target(); r.render(scene, away); for (const o of hidden) o.visible = false; for (const o of loose) o.frustumCulled = false; back(); await done();
     this.ready = true; this.render(); await done(); return this;
   }
 
@@ -531,11 +557,11 @@ class Beam3D {
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
     this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = (this.born ? 0.05 : 0) * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
-    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
+    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.fine) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each
-      this.ready = true; const hidden = []; this.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); r.setRenderTarget(this.rt); r.compile(this.scene, this.eye); r.render(this.scene, this.eye); for (const o of hidden) o.visible = false;
+      this.ready = true; const hidden = [], show = (o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }; this.store.traverse(show); this._gather(); this.scene.traverse(show); r.setRenderTarget(this.rt); r.compile(this.scene, this.eye); r.render(this.scene, this.eye); for (const o of hidden) o.visible = false; this._gather();
     }
-    r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
+    if (r.shadowMap.needsUpdate) this._gather(); r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
     let from = this.rt;
     if (this.blur) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
     let src = from.texture, w = this.w, h = this.h;
@@ -545,5 +571,5 @@ class Beam3D {
     r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = l.bloom * 0.5; q.expo.value = l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
     this._pass(this.pEnd, null);
   }
-  end() { this.stop(); this.watch.disconnect(); this.renderer.dispose(); }
+  end() { this.stop(); this.watch.disconnect(); this.sight.disconnect(); this.renderer.dispose(); }
 }
