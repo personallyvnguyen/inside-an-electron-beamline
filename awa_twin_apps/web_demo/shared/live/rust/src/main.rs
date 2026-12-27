@@ -13,6 +13,7 @@ fn main() {
     let mut base = knobs::START;
     let mut file: Option<Vec<f64>> = None;
     let mut dump = false;
+    let mut snap: Vec<f64> = vec![];
     let set = |k: &mut [f64], a: &str| {
         let (n, v) = a.split_once('=').unwrap_or_else(|| panic!("not KNOB=VALUE: {a}"));
         let i = knobs::NAMES.iter().position(|x| *x == n).unwrap_or_else(|| panic!("not a knob: {n}"));
@@ -33,6 +34,9 @@ fn main() {
             "solve_fixed" => steps.solve_fixed = f(),
             "space_charge" => steps.space_charge = f() != 0.0,
             "image" => steps.image = f() != 0.0,
+            "image_along" => steps.image_along = f() != 0.0,
+            "sheet" => steps.sheet = f() != 0.0,
+            "direct" => steps.direct = f(),
             "first_order" => steps.first_order = f() != 0.0,
             "after_yag4" => steps.after_yag4 = f() != 0.0,
             "grid" => {
@@ -43,6 +47,8 @@ fn main() {
                 file = Some(std::fs::read_to_string(v).unwrap().split_whitespace().map(|x| x.parse().unwrap()).collect())
             }
             "dump" => dump = true,
+            // the bunch and its own field at these times [mm/c] instead of the run, rows of `Run::snapshot()`
+            "snap" => snap = v.split(',').map(|x| x.parse().unwrap()).collect(),
             _ => set(&mut base, &a),
         }
     }
@@ -73,6 +79,17 @@ fn main() {
                 };
                 for m in &moved {
                     r.misalign(m[0] as usize, [m[1], m[2], m[3]], [m[4] * 1e-3, m[5] * 1e-3, m[6] * 1e-3]);
+                }
+                for t in &snap {
+                    while r.time() < *t {
+                        r.step();
+                    }
+                    for v in r.snapshot() {
+                        println!("@S {t} {}", v.map(|x| format!("{x:.8e}")).join(" "));
+                    }
+                }
+                if !snap.is_empty() {
+                    continue;
                 }
                 while !r.done {
                     r.step();

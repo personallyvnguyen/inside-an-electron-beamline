@@ -3,6 +3,7 @@
 use crate::bunch::Bunch;
 use crate::knobs::*;
 use crate::line::{self, Field, Kind, Map, Trim, Two, K, SCREENS, TWO, ZONE2};
+use crate::sheet::Sheet;
 use crate::space::{Cells, Size, Solver};
 use crate::{C_MM_PS, MASS_MEV};
 use std::sync::OnceLock;
@@ -33,6 +34,14 @@ pub struct Steps {
     pub space_charge: bool,
     /// the image behind the cathode as well
     pub image: bool,
+    /// a control, wrong on purpose: the image's magnetic push as if it flew along with the bunch (what RF-Track 2.7.3's
+    /// PIC does by its forces)
+    pub image_along: bool,
+    /// the layer at the cathode, thinner than a cell, from flat sheets (`sheet`)
+    pub sheet: bool,
+    /// a judge for the emission: up to this time [mm/c] the field is summed over every pair, each charge and its image with
+    /// its own velocity; slow, 0 for never
+    pub direct: f64,
     pub grid: Size,
     /// the solenoids' fields only to first order in r, as RF-Track's 1D maps have them: Bz the same at every r. False:
     /// with the next order, which Maxwell's equations ask for
@@ -51,6 +60,9 @@ impl Steps {
         solve_fixed: 0.0,
         space_charge: true,
         image: true,
+        image_along: false,
+        sheet: true,
+        direct: 0.0,
         grid: Size::USUAL,
         first_order: false,
         after_yag4: false,
@@ -120,7 +132,11 @@ struct Grid {
     per_mm: [f64; 3],
     unit: [f64; 2],
     image: bool,
+    along: bool,
     solved: bool,
+    sheet: Option<Sheet>,
+    /// the electrons emitted when it was solved
+    count: f64,
 }
 
 impl Grid {
@@ -135,7 +151,10 @@ impl Grid {
             per_mm: [0.0; 3],
             unit: [0.0; 2],
             image: false,
+            along: false,
             solved: false,
+            sheet: None,
+            count: 0.0,
         }
     }
 }
@@ -154,7 +173,7 @@ impl Grid {
         let (j, [x, y, z]) = self.place(n, v);
         let c = corners(n, x, y, z);
         let mut r = [0.0; 5];
-        for (g, sign) in self.grad.iter().zip([1.0, -1.0]).take(1 + self.image as usize) {
+        for (g, sign) in self.grad.iter().zip([1.0, if self.along { 1.0 } else { -1.0 }]).take(1 + self.image as usize) {
             let mut e = [0f32; 3];
             for (k, w) in c {
                 for a in 0..3 {
@@ -168,6 +187,9 @@ impl Grid {
             // an image flies the other way: its magnetic field is turned
             r[3] += sign * ex;
             r[4] += sign * ey;
+        }
+        if let Some(s) = &self.sheet {
+            r[2] += self.unit[1] * s.at(v[0], v[1], v[2]);
         }
         r
     }
@@ -260,6 +282,23 @@ impl Run {
         (self.grid.solver.solves, self.grid.solver.kernels)
     }
 
+    /// How far the time is [mm/c], from the middle of the emission
+    pub fn time(&self) -> f64 {
+        self.time
+    }
+
+    /// Those under way now: x, y, z [mm], ux, uy, uz [m c] and the bunch's own field solved here, `own`'s five [1/mm]
+    pub fn snapshot(&mut self) -> Vec<[f64; 11]> {
+        self.own_field();
+        let (p, o) = (&self.p, &self.own);
+        (0..p.len())
+            .filter(|&i| self.is[i] == 1)
+            .map(|i| {
+                [p.x[i], p.y[i], p.z[i], p.ux[i], p.uy[i], p.uz[i], o[0][i], o[1][i], o[2][i], o[3][i], o[4][i]]
+            })
+            .collect()
+    }
+
     /// How far the bunch is, 0 to 1
     pub fn progress(&self) -> f64 {
         if self.done {
@@ -294,6 +333,8 @@ impl Run {
         // each one's own time step: from its emission
         let mut d = vec![dt; n];
         let end = self.time + dt;
+        // those that left since the last solution hold a new one back as well
+        let new = (0..n).filter(|&i| self.is[i] == 0 && self.p.t0[i] < end).count() as f64;
         for i in 0..n {
             if self.is[i] == 0 {
                 if self.p.t0[i] < end {
@@ -301,7 +342,9 @@ impl Run {
                     d[i] = end - self.p.t0[i];
                     // the field of those before it, from the last solution
                     if s.space_charge && self.grid.solved {
-                        let v = self.grid.at(s.grid, [self.p.x[i], self.p.y[i], self.p.z[i]]);
+                        let mut v = self.grid.at(s.grid, [self.p.x[i], self.p.y[i], self.p.z[i]]);
+                        // by its place in time among those of this step
+                        v[2] *= 1.0 + (new * ((self.p.t0[i] - self.time) / dt).clamp(0.0, 1.0) / self.grid.count.max(1.0)).min(1.0);
                         for (o, v) in self.own.iter_mut().zip(v) {
                             o[i] = v;
                         }
@@ -484,6 +527,9 @@ impl Run {
     /// The bunch's own field on each macroparticle: the potential in the frame that moves with it (`space`), its
     /// charges and its image's put on the grid, and back, by the nearest eight nodes
     fn own_field(&mut self) {
+        if self.steps.direct != 0.0 && self.time < self.steps.direct {
+            return self.own_field_by_pairs();
+        }
         let size = self.steps.grid;
         let Size(nx, ny, nz) = size;
         let (mut lo, mut hi, mut n) = ([f64::MAX; 3], [f64::MIN; 3], 0);
@@ -536,11 +582,18 @@ impl Run {
         g.unit = [-s * gamma, -s];
         g.solver.potential(&g.rho, cells, &mut g.phi);
         gradient(size, &g.phi, h, &mut g.grad[0]);
+        g.along = self.steps.image_along;
         g.image = self.steps.image && 2.0 * gamma * lo[2] < 10.0 * most;
         if g.image {
             g.solver.image_potential(&g.rho, cells, g.first[2] * gamma, &mut g.phi);
             gradient(size, &g.phi, h, &mut g.grad[1]);
         }
+        g.sheet = None;
+        if g.image && self.steps.sheet {
+            let q = (0..p.len()).filter(|&i| self.is[i] == 1).map(|i| [p.x[i], p.y[i], p.z[i]]);
+            g.sheet = Sheet::new(q, lo, [hi[0], hi[1]], g.first[2], 1.0 / f[2], h[2]);
+        }
+        g.count = n as f64;
         g.solved = true;
         for i in 0..p.len() {
             if self.is[i] == 1 {
@@ -548,6 +601,64 @@ impl Run {
                 for (o, v) in self.own.iter_mut().zip(v) {
                     o[i] = v;
                 }
+            }
+        }
+    }
+
+    /// The same by the sum over every pair: each charge flies on with its own velocity, and so does its image, mirrored
+    fn own_field_by_pairs(&mut self) {
+        // each charge is a flat disk of about this radius [mm] (Kuzmin's, whose field is known): sharp along the flight,
+        // smooth across, so that a few big charges do not stand for a grainy sheet
+        const DISK: f64 = 0.03;
+        let p = &self.p;
+        let on: Vec<usize> = (0..p.len()).filter(|&i| self.is[i] == 1).collect();
+        // those about to leave the cathode need it as well
+        let soon = self.time + self.steps.first;
+        let to: Vec<usize> = (0..p.len()).filter(|&i| self.is[i] == 1 || self.is[i] == 0 && p.t0[i] < soon).collect();
+        for v in &mut self.own {
+            v.fill(0.0);
+        }
+        self.grid.solved = false;
+        if on.len() < 2 {
+            return;
+        }
+        let row = |i: usize| {
+            let g = (1.0 + p.uz[i] * p.uz[i]).sqrt();
+            [p.x[i], p.y[i], p.z[i], p.ux[i], p.uy[i], p.uz[i], g]
+        };
+        let a: Vec<[f64; 7]> = on.iter().map(|&i| row(i)).collect();
+        let beta = a.iter().map(|v| v[5]).sum::<f64>() / a.iter().map(|v| v[6]).sum::<f64>();
+        let s = COULOMB * self.charge;
+        // E and B at a place, the next electron's own share left out by its distance 0
+        let at = |x: f64, y: f64, z: f64| {
+            let mut e = [0.0; 5];
+            for v in &a {
+                for (m, q) in [(1.0, 1.0), (-1.0, -1.0)] {
+                    let g = v[6];
+                    let (dx, dy, dz) = (x - v[0], y - v[1], g * (z - m * v[2]));
+                    let h = DISK + dz.abs();
+                    let r2 = dx * dx + dy * dy + h * h;
+                    let k = q / (r2 * r2.sqrt());
+                    let (ex, ey) = (g * k * dx, g * k * dy);
+                    e[0] += ex;
+                    e[1] += ey;
+                    e[2] += if dz == 0.0 { 0.0 } else { k * h * dz.signum() };
+                    // By and -Bx
+                    e[3] += m * v[5] / g * ex;
+                    e[4] += m * v[5] / g * ey;
+                }
+            }
+            [s * e[0], s * e[1], s * e[2], s * e[3] / beta, s * e[4] / beta]
+        };
+        let w = std::thread::available_parallelism().map_or(1, |n| n.get()).min(4);
+        let out: Vec<Vec<[f64; 5]>> = std::thread::scope(|t| {
+            let at = &at;
+            let h: Vec<_> = to.chunks(to.len().div_ceil(w)).map(|c| t.spawn(move || c.iter().map(|&i| at(p.x[i], p.y[i], p.z[i])).collect())).collect();
+            h.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        for (&i, v) in to.iter().zip(out.iter().flatten()) {
+            for (o, v) in self.own.iter_mut().zip(v) {
+                o[i] = *v;
             }
         }
     }
@@ -1208,5 +1319,25 @@ mod review {
         r.p.t0 = vec![-1.0, -1.0, 0.01];
         r.step();
         assert!(r.p.uz[2] < 0.0, "{}", r.p.uz[2]);
+    }
+}
+
+#[cfg(test)]
+mod cathode {
+    use super::*;
+
+    /// The gun's field on an electron at rest on the cathode at time 0, for the loss's setting
+    #[test]
+    fn field_at_the_cathode() {
+        for (d, power) in [(1.5, 1.0), (-6.846, 1.0), (-12.0, 1.0)] {
+            let mut k = START;
+            k[GUN_PHID] = d;
+            k[GUN_P] = power;
+            let f = &line::fields(&k, crests())[0];
+            for t in [-1.17, 0.0, 1.17] {
+                let e = f.strength * line::maps()[0].v[0] * (K * t + f.phase).cos() * MASS_MEV * 1e3;
+                println!("ANALYTIC gun field on the cathode, phase {d}, t {t} mm/c: {e:.2} MV/m on an electron");
+            }
+        }
     }
 }
