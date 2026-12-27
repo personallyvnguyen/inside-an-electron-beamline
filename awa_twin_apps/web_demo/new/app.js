@@ -470,7 +470,9 @@ function layStrip() {
 
 function drawStrip() {
   const { c, w, h } = size($("strip")), q = strip.size, g = strip.glow ||= el("canvas", { width: 56, height: 56 }), z0 = looks();
-  c.clearRect(0, 0, w, h);
+  // on the way from one beam to the next every picture is new only each second time: half the work, and no eye sees it
+  const all = !page.from || page.glide === 1, turn = strip.turn = 1 - (strip.turn || 0);
+  if (all) c.clearRect(0, 0, w, h);
   let near = null;
   // one scale for all of them, in which the widest beam has room; the first macroparticles stand for all in so small a
   // picture
@@ -478,9 +480,10 @@ function drawStrip() {
   strip.mm = Math.max(DISC_MM, ...few.flatMap(reach).map((v) => v * 1.04));
   for (const [i, z] of strip.cells.entries()) {
     const x = px(z) - q / 2;
+    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
+    if (!all) { if (i % 2 !== turn) continue; c.clearRect(x - 0.5, 0, q + 1, h); }
     drawGlow(g, few[i], strip.mm, size2(statsAt(page.now, z)));
     c.drawImage(g, x, (h - q) / 2, q, q);
-    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
   }
   strip.near = near;
   markStrip();
