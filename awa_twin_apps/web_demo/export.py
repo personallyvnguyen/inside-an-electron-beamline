@@ -82,6 +82,7 @@ PAGES = {
     "better-machine": ("better", "A better machine", "Results"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),
+    "tried": ("tried", "Three methods we tried", "Analysis"),
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
