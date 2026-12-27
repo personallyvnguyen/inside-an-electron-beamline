@@ -78,12 +78,12 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("flight", "Simulator", "Simulate"),
+    "room": ("real", "3D room", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
     "argonne": ("argonne", "Argonne, and what it is for", "Machine"),
-    "room": ("real", "The room in 3D", "Machine"),
     "parts": ("parts", "Every part, one by one", "Machine"),
     "photographs": ("photographs", "Photographs of the real one", "Machine"),
     "results": ("results", "What we found", "Results"),
@@ -109,6 +109,31 @@ PAGES = {
 }
 # A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
 PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
+# The pages' names in the row under the head, where they stand beside each other; the others keep their own
+# The simulator's own views stand in that row in its place, in the order of shared/views.js: [id, name, address]
+VIEWS = (
+    ("show", "Show", "simulator/?way=show"),
+    ("watch", "Watch", "simulator/?way=watch"),
+    ("analyse", "Analyse", "simulator/?way=analyse"),
+    ("bench", "Workbench", "simulator/?way=bench"),
+    ("side", "Side by side", "side-by-side/?compare=solenoid"),
+)
+SHORT = {
+    "data": "Settings and data",
+    "compare": "Compare yours",
+    "wakefield": "Beam that chases",
+    "argonne": "Argonne",
+    "parts": "Every part",
+    "photographs": "Photographs",
+    "what-we-learned": "Seven rules",
+    "real-beam": "Real beam beside ours",
+    "research": "Other research",
+    "tried": "Methods we tried",
+    "next": "What to do next",
+    "learn": "Lessons and riddles",
+    "accelerators": "Accelerators",
+    "from-pictures-to-twin": "From pictures to a twin",
+}
 # One line for each page in the menu that opens under a group's name
 ABOUT = {
     "simulator": "Change settings, see the beam",
@@ -485,6 +510,7 @@ def _pages(out, index):
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("smaller", (s / "smaller.html").read_text()),
             ("groups", _groups(k, here)),
+            ("siblings", _siblings(k, here)),
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
@@ -980,10 +1006,27 @@ def _groups(page: str, here: dict) -> str:
     for k, (_, _, g) in here.items():
         first.setdefault(g, k)
     return "\n".join(
-        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if page in here and g == here[page][2] else ""}>{g}</a>'
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == {**here, **HIDDEN}.get(page, ("", "", ""))[2] else ""}>{g}</a>'
         for g, k in first.items()
         if g != "Start"
     )
+
+
+def _siblings(page: str, here: dict) -> str:
+    """The row under the head: the other pages of this page's group, one press away. None for Start and a group of one."""
+    g = here[page][2] if page in here else "Simulate" if page in ("side-by-side", "ride") else "Start"
+    own = [k for k, v in here.items() if v[2] == g]
+    if g == "Start" or len(own) < 2:
+        return ""
+    a = "".join(
+        "".join(
+            f'<a href="{{{{root}}}}{u}" data-view="{i}">{n}</a>' for i, n, u in VIEWS
+        )
+        if k == "simulator"
+        else f'<a href="{{{{root}}}}{k}/"{" data-view=room" if k == "room" else ""}{" aria-current=page" if k == page else ""}>{SHORT.get(k, here[k][1])}</a>'
+        for k in own
+    )
+    return f'<nav class="siblings" aria-label="{g}">{a}</nav>'
 
 
 def _headings(address: str, name: str, page: str) -> list:

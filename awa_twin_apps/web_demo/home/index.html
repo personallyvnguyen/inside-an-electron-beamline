@@ -51,7 +51,7 @@
     <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">All results</a><a data-needs="story" class="calm film" href="story/">Watch the film</a></p>
   </div>
   <div id="part" hidden><b></b><button type="button" aria-label="Close">&times;</button><p></p><a href="simulator/">Open in the simulator</a></div>
-  <p id="hands"><span id="drag" role="status">Drag to turn it</span><button type="button" id="farther" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" id="nearer" aria-label="Zoom in" title="Zoom in">+</button><label id="opener"><span>Closed</span><input type="range" id="cut" min="0" max="1" step="0.01" value="1" aria-label="The machine, from closed to cut open"><span>Cut open</span></label><button type="button" id="names" aria-pressed="false">Names</button><button type="button" id="whole">Full screen</button><button type="button" id="still">Pause</button></p>
+  <p id="hands"><span id="drag" role="status">Drag to turn it</span><button type="button" id="farther" aria-label="Zoom out" title="Zoom out"><svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button><button type="button" id="nearer" aria-label="Zoom in" title="Zoom in"><svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg></button><label id="opener"><span>Cut open</span><input type="range" id="cut" min="0" max="1" step="0.01" value="1" dir="rtl" aria-label="How far the machine is cut open"><span>Closed</span></label><button type="button" id="names" aria-pressed="false">Names</button><button type="button" id="whole">Full screen</button><button type="button" id="still">Pause</button></p>
   <!-- what was reached, from results/data.json, 2,000 pC, RF-Track: the spot (`spot7`, its electrons in spot.webp) and the tube
        (`structure`), both in a window of 1 mm. The seconds of a run are SECONDS of ../export.py -->
   <ul id="gains" aria-label="What was reached">
@@ -126,13 +126,11 @@
   </div>
 </section>
 
-<!-- the rest of the results, from results/data.json: the tube and the spot at other charges, RF-Track, and the comparison of the
-     two programs on 27 Dec 2026. Tubes and spots are drawn to one scale, a tube's bore twice its radius, a spot 2 rms wide -->
+<!-- the rest of the results, from results/data.json: the tube and the spot at other charges, and RF-Track. Tubes and spots are drawn to one scale, a tube's bore twice its radius, a spot 2 rms wide -->
 <section id="finds" aria-labelledby="finds-title">
   <h2 id="finds-title">More of what we found</h2>
   <figure class="tube"><p aria-hidden="true"><i style="--mm: 6.6"></i><i style="--mm: 4.9"></i><i style="--mm: 5.8"></i></p><figcaption><b>0.33, 0.24, 0.29 mm</b> is the radius of the narrowest tube we found with 1,000, 2,000 and 3,000 pC. With 1,000 pC only four magnets were changed. <em>RF-Track, simulated</em></figcaption></figure>
   <figure class="spot"><p aria-hidden="true"><i style="--mm: 1.7"></i><i style="--mm: 1.5"></i><i style="--mm: 1.7"></i></p><figcaption><b>0.08, 0.07, 0.09 mm</b> is the smallest spot we found, rms, with the same three charges. <em>RF-Track, simulated</em></figcaption></figure>
-  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.2"></i><i style="--mm: 7.5"></i></p><figcaption>Our program gave smaller spots at YAG7 than RF-Track. Across 130 settings, the median difference was <b>3.6 %</b>. The largest difference was 4.9 %.</figcaption></figure>
   <p class="go"><a class="main" href="simulator/?task=smallest">Make the spot smaller yourself</a><a data-needs="results" href="results/">All results, and how sure they are</a></p>
 </section>
 
@@ -145,14 +143,13 @@
 </section>
 
 <!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
-     charges), shared/live/ and the notes on it (seconds, the difference from RF-Track) -->
+     charges), shared/live/ and the notes on it (seconds) -->
 <section id="facts" aria-labelledby="facts-title">
   <h2 id="facts-title">For researchers</h2>
   <dl>
     <div><dt>17.8 m</dt><dd>from the cathode to the last screen</dd></div>
     <div><dt>63 settings</dt><dd>62 of them computed live in your browser</dd></div>
     <div><dt>{{seconds}} s a run</dt><dd>2,000 macroparticles in Chrome on a Mac mini with an Apple M5 Pro, one core. RF-Track: about a minute on 4 threads of a Linux PC</dd></div>
-    <div><dt>3.0 % from <span style="white-space: nowrap">RF-Track</span></dt><dd>or closer in half of 24 test settings: spot size at the last screen</dd></div>
     <div><dt>50 to 3,000 pC</dt><dd>charge of one bunch</dd></div>
   </dl>
   <nav aria-label="For researchers">

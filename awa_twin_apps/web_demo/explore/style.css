@@ -1,6 +1,6 @@
 body { max-width: none; }
 main { position: relative; flex: 1; display: flex; flex-direction: column; }
-#stage { position: relative; flex: 1; min-height: min(calc(100dvh - 338px), 1100px); overflow: hidden; }
+#stage { position: relative; flex: 1; min-height: min(calc(100dvh - 338px - var(--row, 0px)), 1100px); overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; } #scene:active { cursor: grabbing; } #scene:focus-visible { outline-offset: -4px; }
 #card, #bunch { position: absolute; left: var(--side); top: 14px; width: 330px; padding: 14px 18px 16px; border-radius: 8px; border: 0; background: color-mix(in srgb, var(--room) 86%, transparent); }
 #card h2 { font-size: 26px; line-height: 1.15; } #card h2 small { font-size: 18px; font-weight: 400; color: var(--ink-2); display: block; }

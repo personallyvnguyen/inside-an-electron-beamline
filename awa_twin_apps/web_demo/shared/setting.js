@@ -283,7 +283,7 @@ function field(k, props) {
 
 // A button for one fine step, on and on while it is held
 function stepper(k, s) {
-  const b = make("button", { type: "button", className: "step", textContent: s > 0 ? "+" : "\u2212", tabIndex: -1 }), once = (ev) => set(k, clean(get(k) + s * step(k) * (ev.shiftKey ? 10 : 1)), "steps");
+  const b = make("button", { type: "button", className: "step", innerHTML: `<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12${s > 0 ? "M8 2v12" : ""}"/></svg>`, tabIndex: -1 }), once = (ev) => set(k, clean(get(k) + s * step(k) * (ev.shiftKey ? 10 : 1)), "steps");
   let held;
   b.setAttribute("aria-label", `${s > 0 ? "More" : "Less"}: ${k}, by ${typed(step(k))}`);
   b.addEventListener("pointerdown", (ev) => { if (ev.button) return; ev.preventDefault(); if (on.about) on.about(k); once(ev); held = setTimeout(function on() { once(ev); held = setTimeout(on, 90); }, 420); });
