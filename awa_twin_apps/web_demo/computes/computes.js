@@ -29,10 +29,12 @@ function arrow(c, x, y, dx, dy, color) {
 }
 
 // --- the loop
-const N = 500, CELLS = 14, SPAN = 1.7, DT = 0.08, OWN = 0.9, LENS = 1.9, PHASE_MS = [650, 650, 650, 500];
-const sim = { p: [], v: [], f: [], m: [], phase: 0, at: 0, steps: 0, run: !calm, own: true, lens: true, move: 0 };
+const N = 500, CELLS = 14, SPAN = 1.7, DT = 0.08, OWN = 0.9, LENS = 1.9, PHASE_MS = [4000, 4000, 4000, 3000], past = [];
+// how long a phase stays while it plays: 7 s at the slow end of the pace, half a second at the fast one
+function pace() { const s = 7 * (0.5 / 7) ** (Number($("pace").value) / 100); PHASE_MS.splice(0, 4, ...[1, 1, 1, 0.75].map((q) => q * s * 1000)); }
+const sim = { p: [], v: [], f: [], m: [], phase: 0, at: 0, steps: 0, run: false, own: true, lens: true, move: 0 };
 
-function reset() { sim.p = even(N).map(([x, y]) => [x * 0.9, y * 0.9]); sim.v = sim.p.map(() => [0, 0]); sim.steps = 0; sim.phase = 0; count(); }
+function reset() { sim.p = even(N).map(([x, y]) => [x * 0.9, y * 0.9]); sim.v = sim.p.map(() => [0, 0]); sim.steps = 0; sim.phase = 0; past.length = 0; count(); }
 
 function count() {
   const g = new Float64Array(CELLS * CELLS), h = 2 * SPAN / CELLS;
@@ -46,6 +48,7 @@ function count() {
 }
 
 function next() {
+  past.push({ p: sim.p, v: sim.v, old: sim.old, phase: sim.phase, steps: sim.steps }); if (past.length > 400) past.shift();
   sim.phase = (sim.phase + 1) % 4; sim.at = 0;
   if (sim.phase === 3) {
     sim.old = sim.p;
@@ -61,20 +64,25 @@ function next() {
   tell();
 }
 
+function back() { const q = past.pop(); if (!q) return; Object.assign(sim, q, { at: PHASE_MS[3] }); count(); tell(); }
+
 function tell() {
+  $("back").disabled = !past.length;
   [...$("phases").children].forEach((e, i) => (i === sim.phase ? e.setAttribute("aria-current", "step") : e.removeAttribute("aria-current")));
   $("say").textContent = `${sim.steps} steps, width ${Math.sqrt(sim.p.reduce((s, [x]) => s + x * x, 0) / N).toFixed(2)}`;
 }
 
+const numbers = [];
 function draw() {
   const [c, w, h] = fit($("stage")), k = Math.min(w, h) / (2 * SPAN), x = w / 2, y = h / 2, s = 2 * SPAN * k / CELLS;
   if (sim.phase < 2) {
-    const top = Math.max(...sim.g);
-    sim.g.forEach((q, i) => { const u = x - SPAN * k + (i % CELLS) * s, v = y - SPAN * k + Math.floor(i / CELLS) * s; if (q) { c.fillStyle = `rgba(162,236,104,${0.42 * q / top})`; c.fillRect(u, v, s, s); } c.strokeStyle = "rgba(233,228,216,.13)"; c.lineWidth = 1; c.strokeRect(u + 0.5, v + 0.5, s, s); });
+    const top = Math.max(...sim.g); numbers.length = 0;
+    sim.g.forEach((q, i) => { const u = x - SPAN * k + (i % CELLS) * s, v = y - SPAN * k + Math.floor(i / CELLS) * s; if (q) { c.fillStyle = `rgba(162,236,104,${0.42 * q / top})`; c.fillRect(u, v, s, s); if (!sim.phase && s > 15) numbers.push([Math.round(q * N), u + s / 2, v + s / 2]); } c.strokeStyle = "rgba(233,228,216,.13)"; c.lineWidth = 1; c.strokeRect(u + 0.5, v + 0.5, s, s); });
   }
   if (sim.phase === 2 && sim.lens) { c.strokeStyle = BLUE; c.lineWidth = 9; c.globalAlpha = 0.75; c.beginPath(); c.arc(x, y, Math.min(w, h) / 2 - 8, 0, 7); c.stroke(); c.globalAlpha = 1; }
   const f = sim.phase === 3 && sim.old ? Math.min(1, sim.at / PHASE_MS[3]) : 1;
   dots(c, f < 1 ? sim.p.map(([a, b], i) => [sim.old[i][0] * (1 - f) + a * f, sim.old[i][1] * (1 - f) + b * f]) : sim.p, x, y, k);
+  if (!sim.phase) { c.font = `600 ${Math.max(11, Math.round(s * 0.5))}px Barlow, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.strokeStyle = "rgba(10,12,10,.85)"; c.fillStyle = "#fff"; for (const [n, u, v] of numbers) { c.strokeText(n, u, v); c.fillText(n, u, v); } }
   const F = sim.phase === 1 ? sim.f : sim.phase === 2 ? sim.m : null;
   if (F) for (let i = 0; i < N; i += 11) arrow(c, x + sim.p[i][0] * k, y + sim.p[i][1] * k, F[i][0] * k * 0.42, F[i][1] * k * 0.42, sim.phase === 1 ? PALE : BLUE);
 }
@@ -86,9 +94,13 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }).observe($("stage"));
-const keep = (on) => { sim.run = on; $("run").textContent = on ? "Pause" : "Run"; };
+const keep = (on) => { sim.run = on; $("run").textContent = on ? "Pause" : "Play"; };
 $("run").addEventListener("click", () => keep(!sim.run));
 $("one").addEventListener("click", () => { keep(false); next(); if (calm) sim.at = PHASE_MS[3]; draw(); });
+$("back").addEventListener("click", () => { keep(false); back(); draw(); });
+$("pace").addEventListener("input", pace); pace();
+// a phase pressed: on to it, one after the other, as the real one goes
+[...$("phases").querySelectorAll("button")].forEach((b, i) => b.addEventListener("click", () => { keep(false); for (let n = 0; n < 4 && sim.phase !== i; n++) next(); sim.at = 0; draw(); }));
 $("again").addEventListener("click", () => { reset(); tell(); draw(); });
 for (const [id, k, name] of [["own", "own", "Own push"], ["lens", "lens", "Magnet"]]) $(id).addEventListener("click", (e) => { sim[k] = !sim[k]; e.target.setAttribute("aria-pressed", sim[k]); e.target.textContent = `${name} ${sim[k] ? "on" : "off"}`; count(); draw(); });
 
