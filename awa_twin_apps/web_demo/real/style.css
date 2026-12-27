@@ -35,3 +35,8 @@
 @media (min-width: 861px) and (max-width: 1599px) { #where { gap: 6px; } #where select { width: 146px; padding: 0 26px 0 11px; background-position: right 10px center; } #open { width: 58px; } #opener { gap: 6px; } }
 /* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
 @media (max-width: 480px) { #bar { min-height: 233px; } }
+/* the first picture was taken in the light look: as dark as the room that takes its place */
+[data-mode="dark"] #still { filter: brightness(.64); }
+/* on a phone below the buttons of the views, which would hide it */
+@media (max-width: 860px) { #state { top: 140px; } }
+@media (max-width: 860px) { #whose { bottom: 52px; } } /* above the line about the 3D model */

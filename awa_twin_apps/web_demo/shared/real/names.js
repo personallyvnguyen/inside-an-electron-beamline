@@ -52,7 +52,8 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   let mode = "off", kept = false, on = false, few = false, seen = "", chosen = null, pixels = 1;
 
   const size = () => { pixels = Math.min(2, devicePixelRatio || 1); lines.width = Math.round(scene.cssw * pixels); lines.height = Math.round(scene.cssh * pixels); };
-  const wide = (t) => { if (!t.w) { t.b ||= button(t); t.b.style.visibility = "hidden"; layer.append(t.b); t.w = t.b.offsetWidth; t.h = t.b.offsetHeight; t.b.remove(); t.b.style.visibility = ""; } return t.w; };
+  // all names are measured together: one after the other the browser would lay out the page anew for each
+  const wide = (t) => { if (!t.w) { const all = things.filter((o) => !o.w); for (const o of all) { o.b ||= button(o); o.b.style.visibility = "hidden"; layer.append(o.b); } for (const o of all) { o.w = o.b.offsetWidth; o.h = o.b.offsetHeight; } for (const o of all) { if (!o.is && !o.was) o.b.remove(); o.b.style.visibility = ""; } } return t.w; };
   function button(t) {
     const b = make("button", { type: "button", className: "name", textContent: t.text }); b.addEventListener("click", () => press(t));
     // pointed at, or reached by keyboard: its description beside it
