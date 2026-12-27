@@ -6,7 +6,8 @@ The twin is run ahead of time at a grid of settings, and the pages show those ru
 - `old`: the [twin viewer](../twin_viewer/README.md), its style and script unchanged. Its `/api/` requests are
   answered in the browser from the stored runs (`old/adapter.js`). AWA's measurements are not in this repository, so
   the measured side is empty and says why.
-- `new`: a page for people who have never seen a beamline, with the same runs and every number the viewer has.
+- `new`: the page at `/simulator/` of the new site (`export.PAGES`; `shared/` has the head, the foot, the colours and
+  the light and dark mode of all its pages), for people who have never seen a beamline, with the same runs and every number the viewer has.
 
 ```bash
 awa-web-demo-runs RUNS [--jobs N] [--threads N] [--particles N]   # about 15 minutes on 20 threads
@@ -40,6 +41,11 @@ zone 1. The two states of `notebooks/states/` are run once each, with their cali
   picture stay in view together.
 - **The beam moves.** The viewer draws the beamline as labelled boxes. The new page shows the machine cut open and
   flies the bunch through it. The line can be dragged to carry the bunch along.
+- **Values are read in a fixed place.** The graph's legend is its readout: the part, the place and the numbers at the
+  cursor, in columns that do not move. A control's own head shows the setting under the pointer and the beam it would
+  make, and the picture its ellipse. Nothing floats over the instrument.
+- **Light and dark.** As the visitor's system has it, or as chosen (`shared/theme.js`). The pipe and the screens are dark
+  in both.
 - **One axis.** The screens' windows, the graph of rms size and mean energy, and the machine share the distance from the
   cathode. A cursor reads all of them at one place.
 - **A control is joined to its magnet.** Each one that was varied has a cable to its place on the line, and stands

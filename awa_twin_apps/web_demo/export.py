@@ -3,7 +3,8 @@
 - `OUT/old`: the twin viewer's own page, style and script (`twin_viewer/static/`), with the server's answers made in
   the browser from the stored runs (`old/adapter.js`) and a note, a line where the measured image would be and the
   credit added to its page (`_old_page()`);
-- `OUT/new`: the web demo's own page (`new/`).
+- `OUT/new`: the web demo's own pages (`PAGES`), each in its directory, with one head and foot (`shared/`), and the runs
+  once for all of them.
 
 Each is complete on its own: the runs (`data/`), the license and headers that keep it out of search engines.
 
@@ -27,6 +28,19 @@ HEADERS = (
 )
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
+# The new site's pages {address: (its directory here, its name in the head)}. One whose directory is not there is left out
+PAGES = {
+    "": ("home", None),
+    "simulator": ("new", "Simulator"),
+    "how-it-works": ("how", "How it works"),
+    "notes": ("notes", "Notes for the team"),
+}
+# At the first address, while it has no page of its own: on to the simulator, with the settings in the address
+_FORWARD = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Electron beamline at Argonne</title>
+<script>location.replace("simulator/" + location.search + location.hash)</script></head>
+<body><p><a href="simulator/">Electron beamline at Argonne</a></p></body></html>
+"""
 STATIC = pathlib.Path(__file__).resolve().parent
 VIEWER = pathlib.Path(twin_viewer.__file__).resolve().parent / "static"
 # What is added to the twin viewer's page: (the text of it, what is put before it)
@@ -77,9 +91,12 @@ def export(runs, out) -> list:
     for n in SITES:
         d = pathlib.Path(out) / n
         (d / "data").mkdir(parents=True, exist_ok=True)
-        for f in (*(VIEWER.iterdir() if n == "old" else ()), *(STATIC / n).iterdir()):
-            shutil.copyfile(f, d / f.name)
-        shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
+        if n == "old":
+            for f in (*VIEWER.iterdir(), *(STATIC / n).iterdir()):
+                shutil.copyfile(f, d / f.name)
+            shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
+        else:
+            _pages(d)
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
         for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
             shutil.copyfile(f, d / "data" / f.name)
@@ -110,6 +127,34 @@ def _old_page(page: str) -> str:
             raise ValueError(f"the twin viewer's page has not one {at!r}")
         page = page.replace(at, added + at)
     return page
+
+
+def _pages(out):
+    """The new site's `PAGES` and what they share, in `out`."""
+    s = STATIC / "shared"
+    for f in s.iterdir():
+        if f.suffix != ".html":
+            shutil.copyfile(f, out / f.name)
+    here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
+    if "" not in here:
+        (out / "index.html").write_text(_FORWARD)
+    for k, (n, _) in here.items():
+        shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
+        root = "../" if k else "./"
+        a = [
+            f'    <a href="{root}{x}/"{" aria-current=page" if x == k else ""}>{t}</a>'
+            for x, (_, t) in here.items()
+            if t
+        ]
+        p = (out / k / "index.html").read_text()
+        for x, t in (
+            ("header", (s / "header.html").read_text()),
+            ("footer", (s / "footer.html").read_text()),
+            ("pages", "\n".join(a)),
+            ("root", root),
+        ):
+            p = p.replace("{{" + x + "}}", t)
+        (out / k / "index.html").write_text(p)
 
 
 if __name__ == "__main__":

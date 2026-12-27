@@ -8,33 +8,29 @@
 <title>Electron beamline at Argonne: turn a magnet, see the beam</title>
 <meta name="description" content="Fly a bunch of electrons down the Argonne Wakefield Accelerator, turn its magnets and see the beam change. Simulated by RadiaSoft's digital twin.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
-<link rel="preload" href="barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Electron beamline at Argonne</h1>
-  <button type="button" id="why" class="why">What is it for?</button>
-  <nav aria-label="Links">
-    <a href="https://awa-twin-old.funplannrweb.workers.dev" class="quiet">The original viewer</a>
-    <a href="https://github.com/radiasoft/awa-twin-apps" class="origin">Original project by RadiaSoft</a>
-    <a href="https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo" class="code"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Code on GitHub</a>
-  </nav>
-</header>
-
+{{header}}
+<h1 class="unseen">Simulator: turn a magnet, see the beam</h1>
 <main id="rig">
   <div id="tools">
-    <button type="button" id="play">Pause</button>
+    <button type="button" class="why">What is it for?</button>
+    <button type="button" id="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <p id="bunch" aria-hidden="true"><b id="bunch-e"></b><span id="bunch-z"></span></p>
     <div role="group" aria-label="Direction you look from">
-      <button type="button" data-plane="x">From above, x</button>
-      <button type="button" data-plane="y">From the side, y</button>
+      <button type="button" data-plane="x"><span class="long">From above, x</span><span class="short">Above, x</span></button>
+      <button type="button" data-plane="y"><span class="long">From the side, y</span><span class="short">Side, y</span></button>
     </div>
   </div>
   <div id="screens" role="group" aria-label="Screens on the line: choose one to see it large"></div>
   <div id="line" tabindex="0" role="slider" aria-label="Place of the bunch on the beamline" aria-valuemin="0">
     <canvas id="graph"></canvas>
     <div id="machine"><canvas id="tunnel"></canvas><canvas id="threads"></canvas><canvas id="over"></canvas></div>
-    <p id="tag" hidden></p>
+    <p id="readout"><b id="at-z"></b><b id="at-part"></b><span class="rx"><i></i>rms x<em>, width</em> <b id="at-x"></b><small class="unit"> mm</small></span><span class="ry"><i></i>rms y<em>, height</em> <b id="at-y"></b><small class="unit"> mm</small></span><span class="en"><i></i><em>mean </em><span class="word">energy </span><b id="at-e"></b> MeV</span><span id="scale"></span></p>
   </div>
   <svg id="cables" aria-hidden="true"></svg>
 
@@ -45,7 +41,7 @@
         <canvas id="big" role="img"></canvas>
         <canvas id="marks"></canvas>
         <h2 id="sees-title"></h2>
-        <p id="spot" hidden></p>
+        <p id="spot"></p>
         <button type="button" id="zoom" aria-pressed="false">Zoom in</button>
       </div>
       <div id="numbers"></div>
@@ -57,14 +53,11 @@
       <button type="button" id="open">All the numbers</button>
       <button type="button" id="reset">Back to the start</button>
     </div>
-    <p id="tip" hidden></p>
   </div>
   <p id="result" role="status"></p>
 </main>
 
-<footer>
-  <p>Simulated: the laboratory's measurements are not public. An unofficial demo, not run by RadiaSoft or Argonne. <a href="LICENSE.txt">Apache License 2.0</a></p>
-</footer>
+{{footer}}
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="top">
@@ -85,7 +78,7 @@
   <div id="sheet-body" role="tabpanel" tabindex="0"></div>
 </dialog>
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
-<script src="runs.js"></script>
+<script src="{{root}}runs.js"></script>
 <script src="light.js"></script>
 <script src="app.js"></script>
 </body>

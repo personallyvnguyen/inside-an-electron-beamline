@@ -5,10 +5,12 @@
 
 const Runs = {
   index: null,
+  // Where `data/` is, from the page
+  root: "",
   _files: new Map(),
 
   async open() {
-    const r = await fetch("data/index.json");
+    const r = await fetch(`${this.root}data/index.json`);
     if (!r.ok) throw new Error(`the stored results did not load (${r.status})`);
     this.index = await r.json();
     return this.index;
@@ -50,7 +52,7 @@ const Runs = {
 
   _file(name) {
     if (!this._files.has(name)) {
-      const p = fetch(`data/${name}.bin`).then(async (r) => {
+      const p = fetch(`${this.root}data/${name}.bin`).then(async (r) => {
         if (!r.ok) throw new Error(`a stored run did not load (${r.status})`);
         return this._decode(await r.arrayBuffer(), name.startsWith("z2") || name.endsWith("_z2") ? "z2" : "z1");
       });
