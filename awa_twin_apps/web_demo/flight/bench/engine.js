@@ -15,7 +15,7 @@
 import { behindYag4, fromRun, keyOf } from "./beam.js";
 import { Sketch } from "./sketch.js";
 
-export const LEVELS = [null, { count: 0, name: "Estimate" }, { count: 500, name: "500 particles, coarse" }, { count: 2000, name: "2,000 particles" }, { count: 10000, name: "10,000 particles" }];
+export const LEVELS = [null, { count: 0, name: "Estimate" }, { count: 500, name: "500 particles" }, { count: 2000, name: "2,000 particles" }, { count: 10000, name: "10,000 particles" }];
 const RUNS = { 2: { particles: 500, rough: true, worker: 21 }, 3: { particles: 2000, worker: 22 }, 4: { particles: 10000, grid: 2, worker: 23 } };
 const STRAYS = ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev"]; // what the number of particles acts on
 const KEPT = 24; // beams whose particles stay in memory
