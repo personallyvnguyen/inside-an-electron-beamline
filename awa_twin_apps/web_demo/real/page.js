@@ -15,7 +15,7 @@ const ends = () => { $("fly").textContent = s.busy ? "Stop the bunch" : "Let the
 function where(z) { const q = s.numbers(Math.min(z, s.end)); $("z").value = Math.round(q.z * 1000); $("nums").textContent = `${q.z.toFixed(2)} m from the cathode, ${q.energy_mev.toFixed(1)} MeV, ${q.rms_x_mm.toFixed(1)} mm wide (rms)`; }
 async function inside(on) {
   if (!s) { say("The look inside needs the 3D view."); return; }
-  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("data/bunch.json")).json()); s.ended = ends; }
+  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("../real/data/bunch.json")).json()); s.ended = ends; }
   if (on) { compare(null); if (s.z === null) s.at(1.9); where(s.z); } else s.pause();
   s.inside(on ? 1 : 0); $("inside").setAttribute("aria-pressed", String(on)); for (const n of ["fly", "along", "nums"]) $(n).hidden = !on;
 }
