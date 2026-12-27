@@ -679,7 +679,7 @@ const SHEET = {
       el("p", { textContent: "rms is the root mean square distance from the beam's own middle, over every macroparticle that arrives. The place is measured from the cathode." })];
   },
   settings() {
-    const word = $("find").value.trim().toLowerCase(), axes = Runs.axes(), all = Object.entries(d.knobs).filter(([k]) => k !== "EEX_D1_P_MeV");
+    const word = $("sheet-find").value.trim().toLowerCase(), axes = Runs.axes(), all = Object.entries(d.knobs).filter(([k]) => k !== "EEX_D1_P_MeV");
     const rows = all.map(([k, [name, u, note]]) => {
       const e = element(knobElement(k)), v = page.values[k] ?? d.base[k];
       return { k, v, u: unit(u) || "\u2013", name, what: e ? `${kind(e)[0]}, ${kind(e)[1]}` : k.startsWith("laser") ? "laser on the cathode" : k.startsWith("gun") ? "electron source" : k === "charge_pC" ? "electrons in a bunch" : "cathode", turns: k in axes, note: k in axes ? `can be set to ${axes[k].map(value).join(", ")}` : note === "zone 2" ? "" : note };
@@ -689,7 +689,7 @@ const SHEET = {
       el("tbody", {}, ...rows.map((r) => el("tr", {}, el("th", { scope: "row", textContent: r.name }), cell(r.what), cell(value(r.v), "n"), cell(r.u), cell(r.k), cell(r.note)))))];
   },
   parts() {
-    const word = $("find").value.trim().toLowerCase(), rows = d.elements.filter((e) => `${e.name} ${kind(e).slice(0, 2).join(" ")}`.toLowerCase().includes(word));
+    const word = $("sheet-find").value.trim().toLowerCase(), rows = d.elements.filter((e) => `${e.name} ${kind(e).slice(0, 2).join(" ")}`.toLowerCase().includes(word));
     $("count").textContent = `${rows.length} of ${d.elements.length}`;
     return [el("table", {}, head(["Part", ""], ["Kind", ""], ["What it is", ""], ["Place of its middle", "m", "n"], ["Length drawn", "m", "n"], ["Definition", "on GitHub"]),
       el("tbody", {}, ...rows.map((e) => el("tr", {}, el("th", { scope: "row" }, swatch(e.kind), e.name), cell(Terms.mark(e.name === "Gun" ? "gun" : KIND_TERM[e.kind], kind(e)[0])), cell(kind(e)[1]), cell(e.z_m.toFixed(3), "n"), cell(e.width_m.toFixed(3), "n"), cell(link(source(e.name), `${e.name} in the lattice`))))))];
@@ -875,10 +875,10 @@ function build() {
   $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) $("sheet").close(); });
   const tabs = [...$("tabs").children];
   tabs.forEach((b, i) => {
-    b.addEventListener("click", () => { page.tab = b.id.slice(4); $("find").value = ""; sheet(); $("sheet-body").scrollTo(0, 0); });
+    b.addEventListener("click", () => { page.tab = b.id.slice(4); $("sheet-find").value = ""; sheet(); $("sheet-body").scrollTo(0, 0); });
     b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { const t = tabs[(i + s + tabs.length) % tabs.length]; t.click(); t.focus(); } });
   });
-  $("find").addEventListener("input", sheet); $("used").addEventListener("change", sheet);
+  $("sheet-find").addEventListener("input", sheet); $("used").addEventListener("change", sheet);
   handleLine();
   const over = (ev) => { const r = $("picture").getBoundingClientRect(); page.mouse = [ev.clientX - r.left, ev.clientY - r.top]; drawMarks(); };
   $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => { page.mouse = null; drawMarks(); });

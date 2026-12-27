@@ -115,7 +115,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .66); }
 #tabs [aria-selected="true"] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
 #tabs button:focus-visible { outline-offset: -3px; }
 #filter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
-#find { width: 260px; margin-left: 8px; padding: 8px 10px; background: var(--slot); border: 1px solid var(--edge); border-radius: 0; font-size: 16px; }
+#sheet-find { width: 260px; margin-left: 8px; padding: 8px 10px; background: var(--slot); border: 1px solid var(--edge); border-radius: 0; font-size: 16px; }
 #used { width: 18px; height: 18px; vertical-align: -3px; margin-right: 5px; accent-color: var(--ink); }
 #count { color: var(--ink-2); margin-left: auto; }
 #sheet-hint { min-height: 42px; padding: 0 28px 8px; line-height: 20px; }
@@ -151,16 +151,13 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #numbers { padding-top: 5px; } #hint, #acts { padding-top: 5px; } #hint { line-height: 19px; }
   .foot { padding: 5px var(--side) 6px; }
 }
-/* the head's links and the play control on one line */
-@media (max-width: 1360px) and (min-width: 1121px) { .head .code { font-size: 0; gap: 0; } #tools { right: 112px; margin-top: -4px; } }
-@media (max-width: 1210px) and (min-width: 1121px) { #bunch, #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } }
+@media (max-width: 1210px) and (min-width: 1121px) { #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } }
 @media (max-width: 1420px) and (min-width: 861px) { #numbers q { max-width: 108px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
 @media (max-width: 1120px) and (min-width: 861px) { #tools { position: static; padding: 0 var(--side) 2px; } #readout { grid-template-columns: 60px 300px 138px 138px 170px; } #readout em, #scale { display: none; } #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
 @media (max-width: 860px) {
   :root { --disc: 28px; --graph: 78px; --machine: 122px; --cable: 8px; --curve: 36px; }
   body, main { display: block; } main { overflow-x: clip; }
   header .why { display: none; }
-  header { position: relative; } #mode { position: absolute; right: calc(var(--side) - 5px); top: 6px; }
   #tools { position: static; display: flex; justify-content: space-between; gap: 10px; padding: 1px var(--side) 0; }
   #tools div { display: flex; gap: 14px; margin-left: 0; }
   #tools div button { line-height: 36px; } #tools .long { display: none; } #tools .short { display: inline; }
@@ -189,7 +186,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   .top { padding: 14px 16px 10px; }
   #tabs { gap: 20px; }
   #sheet-body { padding: 0 16px 20px; }
-  #find { width: 190px; }
+  #sheet-find { width: 190px; }
   th, td { padding: 9px 10px 9px 6px; }
   #sheet-body.wide table { min-width: 820px; }
   tbody th:first-child { position: sticky; left: 0; background: inherit; }

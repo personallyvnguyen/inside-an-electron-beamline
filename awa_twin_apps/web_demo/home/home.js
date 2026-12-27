@@ -4,72 +4,7 @@
 // touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
 // sketch is drawn from the plain law it shows.
 
-const $ = (id) => document.getElementById(id);
-const TAU = 2 * Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = (f) => f * f * (3 - 2 * f);
-const FLIGHT_S = 6.5, REST_S = 1.2, GLOW = "#a2ec68";
-const num = (v, n = 0) => v.toFixed(n).replace("-", "\u2212");
-let d, moving = !calm;
-
-// --- the clock: one for the page. {el, draw(t, dt)}, drawn while in view; once more after a change when all stands still
-const acts = [];
-function act(el, draw) {
-  const a = { el, draw, seen: false, stale: true, t: 0 };
-  acts.push(a);
-  new IntersectionObserver((es) => { a.seen = es[es.length - 1].isIntersecting; }, { rootMargin: "80px" }).observe(el);
-  new ResizeObserver(() => { a.stale = true; a.resized = true; }).observe(el);
-  return a;
-}
-let last = 0;
-function tick(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  for (const a of acts) if (a.seen && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
-  requestAnimationFrame(tick);
-}
-const again = () => { for (const a of acts) { a.stale = true; a.resized = true; } };
-
-function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
-  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  const c = canvas.getContext("2d");
-  c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = "round"; c.lineJoin = "round";
-  return { c, w, h };
-}
-function text(c, s, x, y, { px = 16, color = css("--ink"), align = "left", bold = false } = {}) { c.font = `${bold ? 600 : 400} ${px}px Barlow, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); }
-function path(c, pts, color, width = 2, dash = []) { c.strokeStyle = color; c.lineWidth = width; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
-function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-function arrow(c, x0, y0, x1, y1, color, width = 3) {
-  const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0), k = Math.min(9 + width, l * 0.6);
-  if (l < 3) return;
-  path(c, [[x0, y0], [x1, y1]], color, width); path(c, [[x1 - k * Math.cos(a - 0.5), y1 - k * Math.sin(a - 0.5)], [x1, y1], [x1 - k * Math.cos(a + 0.5), y1 - k * Math.sin(a + 0.5)]], color, width);
-}
-// an electron: a grain of light with its glow
-const sprite = (() => { const s = document.createElement("canvas"); s.width = s.height = 64; const c = s.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "#fbffe8"); g.addColorStop(0.16, "#c8fb95"); g.addColorStop(0.32, "rgba(120,225,70,.5)"); g.addColorStop(1, "rgba(60,180,40,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return s; })();
-const electron = (c, x, y, r) => c.drawImage(sprite, x - r * 3, y - r * 3, r * 6, r * 6);
-
-// --- the stored runs' pictures: a round window, `mm` from its middle to its edge
-const START = {}, windows = new Map();
-async function look(values, screen, mm = 9.5, px = 300) {
-  const at = Runs.find(values), k = `${at} ${screen} ${mm} ${px}`;
-  if (!windows.has(k)) windows.set(k, Runs.beam(at).then((b) => { const e = document.createElement("canvas"); e.width = e.height = px; const s = Runs.stats(at, screen); drawGlow(e, b.screens[screen], mm, [s[4] || 1, s[5] || 1]); return { picture: e, stats: s }; }));
-  return windows.get(k);
-}
-// the same, for a drawing that cannot wait: the last one until the asked one is there
-function shelf(a) { let shown = null, asked = ""; return (values, screen, mm) => { const k = JSON.stringify([values, screen, mm]); if (k !== asked) { asked = k; look(values, screen, mm).then((v) => { if (asked === k) { shown = v; a().stale = true; } }).catch(() => {}); } return shown; }; }
-function plate(c, spot, x, y, r, flash = 0) {
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = "#040605"; c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  if (spot) { if (flash) c.filter = `brightness(${1 + 0.5 * flash})`; c.drawImage(spot.picture, x - r, y - r, 2 * r, 2 * r); c.filter = "none"; }
-  c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.moveTo(x, y - 5); c.lineTo(x, y + 5); c.stroke();
-  c.restore(); c.strokeStyle = css("--steel"); c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-}
-
-// a control: it plays by itself until a hand is on it
-function control(id, say) {
-  const input = $(id), out = $(id.startsWith("turn-") ? `now-${id.slice(5)}` : `${id}-now`), k = { input, free: !calm, touch: () => {}, get v() { return Number(input.value); }, set(v) { v = Math.round(v); if (v !== k.v) { input.value = v; k.write(); } }, write() { out.textContent = say(k.v); input.setAttribute("aria-valuetext", out.textContent); } };
-  for (const e of ["pointerdown", "keydown", "input"]) input.addEventListener(e, (ev) => { if (ev.key === "Tab") return; k.free = false; k.write(); again(); k.touch(); });
-  k.write();
-  return k;
-}
+const FLIGHT_S = 6.5, REST_S = 1.2;
 
 // --- 1: the machine with its beam, on its stands, with a metre scale
 
@@ -104,33 +39,6 @@ function hall() {
   const ink = css("--ink-2"); c.fillStyle = css("--edge"); c.fillRect(0, floor, w, 1.5);
   for (let i = 0; i <= 18; i++) { const x = l.px(i), long = i % 3 === 0; c.fillStyle = ink; c.fillRect(x - 0.75, floor, 1.5, long ? 9 : 5); if (i % (small ? 6 : 3) === 0) text(c, i ? `${i} m` : "0", x, floor + (small ? 20 : 27), { px: small ? 14 : 15, color: ink, align: "center" }); }
   return l;
-}
-
-// Somebody of the laboratory in a coat, seen from the side, looking at a tablet: `H` high, feet at (x, y)
-function person(c, x, y, H) {
-  const at = (px, py) => [x + px * H, y + py * H], poly = (fill, ...p) => { c.fillStyle = fill; c.beginPath(); c.moveTo(...at(...p[0])); for (const q of p.slice(1)) if (q.length === 2) c.lineTo(...at(...q)); else c.bezierCurveTo(...at(q[0], q[1]), ...at(q[2], q[3]), ...at(q[4], q[5])); c.closePath(); c.fill(); }, g = (y0, y1, ...k) => shade(c, y + y0 * H, y + y1 * H, ...k);
-  const coat = c.createLinearGradient(x - 0.09 * H, 0, x + 0.09 * H, 0); coat.addColorStop(0, "#ffffff"); coat.addColorStop(0.45, "#dfe5e8"); coat.addColorStop(1, "#98a2a9");
-  // the far leg, the near leg, shoes
-  poly(g(-0.45, 0, "#2e3a4a", "#1b232d"), [-0.055, -0.42], [0.01, -0.42], [-0.012, -0.03], [-0.055, -0.03]);
-  poly(g(-0.45, 0, "#435469", "#273240"), [-0.012, -0.42], [0.062, -0.42], [0.058, -0.25, 0.05, -0.15, 0.052, -0.03], [0.006, -0.03], [0.004, -0.16, -0.004, -0.25, -0.012, -0.42]);
-  poly("#14181c", [-0.054, -0.034], [-0.014, -0.034], [-0.012, 0], [-0.1, 0], [-0.1, -0.022, -0.07, -0.02, -0.054, -0.034]); poly("#1d2328", [0.006, -0.034], [0.054, -0.034], [0.058, 0], [-0.042, 0], [-0.042, -0.022, -0.01, -0.02, 0.006, -0.034]);
-  // the coat, open at the front, to the knee
-  poly(coat, [-0.022, -0.835], [-0.07, -0.81, -0.082, -0.76, -0.08, -0.69], [-0.078, -0.6, -0.072, -0.56, -0.078, -0.48], [-0.082, -0.42, -0.088, -0.37, -0.09, -0.315], [-0.03, -0.3, 0.04, -0.3, 0.083, -0.318], [0.078, -0.42, 0.07, -0.5, 0.072, -0.58], [0.078, -0.68, 0.084, -0.79, 0.03, -0.835]);
-  poly("rgba(70,84,94,.28)", [0.03, -0.54], [0.074, -0.56], [0.083, -0.318], [0.052, -0.31]); 
-  // neck, head with its profile, hair
-  poly("#c98f6c", [-0.03, -0.875], [0.02, -0.875], [0.03, -0.825], [-0.026, -0.82]);
-  poly(g(-1, -0.86, "#ecb994", "#d79b77"), [-0.05, -0.965], [-0.056, -0.945, -0.054, -0.94, -0.055, -0.93], [-0.066, -0.918], [-0.056, -0.91], [-0.056, -0.89, -0.05, -0.868, -0.025, -0.866], [0.012, -0.866, 0.03, -0.89, 0.034, -0.92], [0.034, -0.98, -0.03, -0.995, -0.05, -0.965]);
-  poly(g(-1, -0.84, "#4a382c", "#241a13"), [-0.056, -0.955], [-0.06, -0.995, -0.02, -1.012, 0.012, -1.0], [0.052, -0.985, 0.056, -0.935, 0.046, -0.895], [0.042, -0.87, 0.03, -0.858, 0.014, -0.862], [0.012, -0.89, 0.006, -0.92, -0.004, -0.935], [-0.02, -0.952, -0.04, -0.952, -0.056, -0.955]);
-  // the tablet, then the near arm that holds it
-  c.save(); c.translate(...at(-0.135, -0.615)); c.rotate(-0.5); c.fillStyle = "#101417"; c.beginPath(); c.roundRect(-0.008 * H, -0.055 * H, 0.016 * H, 0.11 * H, 0.004 * H); c.fill(); c.fillStyle = "#a2ec68"; c.fillRect(0.004 * H, -0.045 * H, 0.005 * H, 0.09 * H); c.restore();
-  poly(g(-0.82, -0.56, "#f6f9fa", "#b4bdc3"), [-0.012, -0.8], [0.03, -0.822, 0.056, -0.79, 0.052, -0.74], [0.05, -0.68, 0.044, -0.64, 0.03, -0.602], [0.012, -0.582, -0.02, -0.584, -0.082, -0.592], [-0.086, -0.628], [-0.05, -0.63, -0.02, -0.636, -0.006, -0.646], [0, -0.69, -0.01, -0.74, -0.012, -0.8]);
-  poly("#dca07c", [-0.08, -0.625], [-0.112, -0.63, -0.124, -0.612, -0.12, -0.596], [-0.108, -0.588, -0.094, -0.59, -0.08, -0.595]);
-}
-
-// A part of the machine, drawn as in the machine, on the wall of a pipe at `y`: above it, or below it (`down`)
-function part(c, kind, x, y, w, h, down = false, name = "") {
-  const l = Object.create(Line.prototype); Object.assign(l, { d: { base: {} }, small: false, m: h, t: 6, px: (z) => z });
-  c.save(); c.translate(0, y); if (down) c.scale(1, -1); l.half(c, { kind, name, z_m: x, width_m: w }); c.restore();
 }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
@@ -190,7 +98,6 @@ function push() {
 
 // --- 3: the parts. Left of the plate a sketch of the part at work, on the plate the computed beam for this setting
 
-function tube(c, x0, x1, y, r) { c.fillStyle = shade(c, y - r, y + r, "#4b4f51", "#15181a", "#050706", "#050706", "#121415", "#33373a"); c.fillRect(x0, y - r, x1 - x0, 2 * r); for (const q of [y - r - 6, y + r]) { c.fillStyle = shade(c, q, q + 6, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(x0, q, x1 - x0, 6); } }
 
 const axis = (k) => Runs.axes()[k];
 const PARTS = {
