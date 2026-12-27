@@ -31,6 +31,7 @@ fn main() {
             "largest" => steps.largest = f(),
             "growth" => steps.growth = f(),
             "long" => steps.long = f(),
+            "swift" => steps.swift = f(),
             "turn" => steps.turn = f(),
             "solve" => steps.solve = f(),
             "solve_most" => steps.solve_most = f(),
