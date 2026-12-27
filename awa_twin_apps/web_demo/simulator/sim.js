@@ -56,21 +56,22 @@ const reach = (b, m = 2.1) => { const l = b.line(); let r = 0; for (let i = 0; i
 const FROM_LIVE = "Computed in your browser by Pocketbeam, our own small tracker, not RF-Track (sizes within 8 % in 95 of 100 checks).";
 // Setting asks this for each change. A stored setting, or one between two stored ones while it is dragged, is there at once
 async function resolve(values, moving) {
-  const turn = page.asked = (page.asked || 0) + 1, known = beams.known(values); if (!known && !moving) { const b = await beams.at(values, false); if (turn !== page.asked) return; if (b) put(b, values); return compute(values, turn); }
-  const b = await beams.at(values, moving); if (turn !== page.asked) return; if (b) { put(b, values); if (!moving) want(); } else if (!moving) compute(values, turn); else rough(values, turn);
+  if (moving) { follower.move(values); return; } if (!beams.known(values)) { page.busy = true; text($("source"), "Computing this setting in your browser."); } await follower.rest(values);
 }
-let job = null, mod = null; const tracker = async () => mod ||= await import("../live/live.js"), drop = () => { if (job) { job.cancel(); job = null; } };
-async function compute(values, turn) {
-  drop(); beams.hush(); page.busy = true; text($("source"), "Computing this setting in your browser.");
-  try { const m = await tracker(); if (turn !== page.asked) return; job = m.run(values, { particles: 2000, planes: true }, ({ progress }) => { if (turn === page.asked) text($("source"), `Computing this setting in your browser, ${String(Math.round(progress * 100)).padStart(2, "\u2007")} %.`); }); const r = await job; job = null; beams.keep(values, r); if (turn !== page.asked) return; page.busy = false; put(await beams.at(values, false), values); want(); }
-  catch (e) { if (e.name !== "AbortError" && turn === page.asked) { page.busy = false; text($("source"), `This setting could not be computed here. ${e.message}`); } } finally { if (turn === page.asked) page.busy = false; }
+let follower = null, mod = null;
+const tracker = async () => mod ||= await import("../live/live.js");
+// What stands in while a control moves, and the run that takes over (../live/slide.js)
+async function following() {
+  follower = page.follower = await (await tracker()).follow(beams, (b, about) => { page.busy = follower?.busy || false; put(b, about.values, about); if (about.how === "computed" && !b.over && !page.held) want(); }, {
+    working: (part) => { page.busy = part !== null; if (part !== null && !page.held) text($("source"), `Computing this setting in your browser, ${String(Math.round(part * 100)).padStart(2, "\u2007")} %.`); else tell(); },
+    failed: (e) => { page.busy = false; text($("source"), `This setting could not be computed here. ${e.message}`); },
+  });
 }
-// Off the stored grid in more than one control: rough runs, one after another, while it is dragged
-async function rough(values, turn) { if (job) return; beams.hush(); try { const m = await tracker(); job = m.run(values, { particles: 2000, rough: true, planes: true }); const r = await job; job = null; beams.keep(values, r); const b = await beams.at(values, true); if (b) put(b, values); if (turn !== page.asked) resolve(Setting.state(), page.held); } catch (e) { job = null; if (e.name !== "AbortError") console.error(e); } }
-function put(b, values) {
+const within = (v) => (v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0)), estimate = (v) => `Estimate, within ${within(v)} % of the run: from stored runs of Pocketbeam. Let go to compute it.`;
+function put(b, values, about = {}) {
   if (!b.arrives) { text($("source"), "Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
-  beam = page.beam = b; page.values = values; source = b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track."}${b.ready ? " Dots: 2,000 of our own tracker, fitted to it." : ""}`;
-  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); cards.effects(values); tell(); page.stale = true; explain(); if (!page.held) { marks(); if (page.ready && !b.mixed) sizes.visit(Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)]))); }
+  beam = page.beam = b; page.values = values; source = about.how === "estimate" && b.instant ? estimate(about.error) : b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track."}${b.ready ? " Dots: 2,000 of our own tracker, fitted to it." : ""}`;
+  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); cards.effects(values); tell(); page.stale = true; explain(); if (!page.held) { marks(); if (page.ready && !b.mixed && !b.instant && !b.over) sizes.visit(Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)]))); }
 }
 function explain() { why.show(beam, page.values, $("along").clientHeight && ($("along").clientHeight - 24) / (2 * half / 1000) / (page.W / (TO - FROM))); }
 // The macroparticles that are likely to be wanted next: of this setting, then of the stored values beside it on the control in hand
@@ -190,7 +191,7 @@ function choose(name) {
 // --- the controls
 
 // A control is taken in hand: its part is framed on the machine
-function take(k) { page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); if (beam && !page.busy) want(); later(); }
+function take(k) { follower?.take(k); page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); if (beam && !page.busy) want(); later(); }
 // A part is pressed: its card comes; a screen has none
 function pick(name, stay) { const k = cards.part(name); choose(name); if (!k) return; page.knob = k; if (beam) cards.effects(page.values); if (beam && !page.busy) want(); if (page.all) mixer.faders.get(k)?.scrollIntoView({ block: "nearest" }); else if (innerWidth < 700 && !stay) $("knobs").querySelector(`[data-knob="${k}"]`).scrollIntoView({ block: "start", behavior: "smooth" }); later(); }
 // The numbers at the last screen of a setting that is stored or needs only the magnets' formulas; null otherwise
@@ -370,7 +371,7 @@ async function begin() {
   mixer = page.mixer = new Mixer($("mixer"), { axes: data.axes, held: (yes) => { page.held = yes; }, take: (k) => { page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); }, changed: () => changed(), close: () => { all(false); $("faders").focus(); }, ready: [["Start setting", {}, true], ["Smallest stored spot", { SolM_current: 460 }, true], ["Quadrupoles off", () => Object.fromEntries(ALL.filter((k) => k.endsWith("_K1")).map((k) => [k, 0]))]] });
   // setting.js asks the stored runs through this
   window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: () => null, beam: async () => null };
-  Setting.open({ changed, beam() {}, working() {}, say: (t, x) => tell(`${t} ${x || ""}`), about() {} }); Setting.live.ask = (state, moving) => resolve(state, moving && page.held); Setting.read(q);
+  Setting.open({ changed, beam() {}, working() {}, say: (t, x) => tell(`${t} ${x || ""}`), about() {} }); Setting.live.ask = (state, moving) => { if (follower) resolve(state, moving && page.held); }; Setting.read(q);
   if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); if (data.stops.includes(q.get("screen"))) page.z = data.where[q.get("screen")]; if (KINDS[q.get("picture")]) page.kind = q.get("picture"); if (q.get("task") in TASKS) page.task = q.get("task");
   const hold = q.get("hold"), wanted = (q.get("cards") || "").split(",").map((x) => ({ k: x.replace("*", ""), kept: x.endsWith("*") })).filter((c) => ALL.includes(c.k)).slice(0, 8); cards.open(wanted.length ? wanted : FIRST.map((k) => ({ k }))); if (ALL.includes(hold)) { cards.knob(hold); page.part = partOf(hold); page.knob = hold; } strip(); mixer.snap = JSON.stringify(Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])));
   for (const s of (q.get("keep") || "").split(";").filter(Boolean).slice(0, MOST - 1)) page.kept.push(s === "start" ? {} : Object.fromEntries(s.split(",").map((x) => x.split(":")).filter(([k, v]) => Setting.known(k) && v && !Setting.refused(k, Number(v))).map(([k, v]) => [k, Number(v)]))); if (q.get("compare") in sets && (q.get("compare") !== "mine" || page.kept.length)) page.set = q.get("compare");
@@ -380,7 +381,7 @@ async function begin() {
   scales = new Scales(data.end); press($("zoom"), page.zoom = q.has("fit"));
   press($("marking"), page.marks = q.get("marks") !== "0"); $("marking").addEventListener("click", () => { page.marks = !page.marks; press($("marking"), page.marks); page.stale = true; later(); });
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
-  first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link")); views($("ways"), { here: "side", place: () => page.z });
+  await following(); first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link")); views($("ways"), { here: "side", place: () => page.z });
   big = page.bigView = new Big(page, data.end); page.to = data.end; stations = new Stations(data.index.elements);
   sizes = page.sizes = new Sizes($("sizes"), {
     beam: beamOf, named, sets: () => sets, now: () => Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])),

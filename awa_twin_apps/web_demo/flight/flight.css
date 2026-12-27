@@ -188,6 +188,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   .row { grid-template-columns: minmax(0, 1fr) 84px 66px 34px; } .tiles { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-height: 760px) and (min-width: 861px) { #flight { --console: 214px; --eye: 320px; } #console { padding-top: 16px; } }
+#sure:empty { display: none; } #sure { display: block; width: max-content; margin: 2px auto 0; padding: 0 8px; border-radius: 9px; background: rgb(4 7 6 / .78); font-size: var(--t1); }
 
 /* --- which gun computes */
 #which-gun { display: block; font-size: var(--t1); line-height: 1.5; color: var(--ink-2); text-align: left; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } #which-gun:hover { color: var(--ink); }

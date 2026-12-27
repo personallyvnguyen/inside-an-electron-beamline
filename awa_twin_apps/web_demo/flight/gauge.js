@@ -18,6 +18,7 @@ export class Gauge {
     this.input.addEventListener("change", () => this.on.turn(this.knob, this._stepped(), false));
     // near today's value it catches
     this.input.addEventListener("pointerdown", () => { this.held = true; });
+    for (const w of ["pointerenter", "pointerdown", "focus"]) this.input.addEventListener(w, () => this.on.hold?.(this.knob));
     addEventListener("pointerup", () => { this.held = false; });
   }
   _stepped() {
