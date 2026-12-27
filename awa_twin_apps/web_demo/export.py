@@ -70,6 +70,7 @@ PAGES = {
     "simulator": ("new", "Simulator", "Play"),
     "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
+    "lab": ("lab", "The laboratory", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
     "original": ("original", "Original viewer", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
@@ -101,7 +102,7 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "data", "explore", "original")
+WHOLE = ("story", "simulator", "data", "explore", "lab", "original")
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -186,6 +187,10 @@ def export(runs, out) -> list:
         (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
         for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
+        # the runs in the packed format with all six values of a macroparticle (`runs.py`), beside the first ones
+        packed = runs.with_name(runs.name + "2")
+        if n == "new" and (packed / "index.json").is_file():
+            shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
     _packed(res[1])
