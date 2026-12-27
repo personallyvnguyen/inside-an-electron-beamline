@@ -27,7 +27,7 @@ const IN_PART = 0.36, BETWEEN = 1.5;
 const FIRST_FLIGHT = [[0.24, 0.14], [0.8, 0.26], [1.8, 0.6], [99, 0.85]];
 const EXPERT = { solenoid: "solenoid", cavity: "linac", quadrupole: "quadrupole", corrector: "corrector", screen: "", Gun: "photocathode gun" };
 const TASKS = {
-  smallest: ["Make the spot at the end smaller than 1 mm.", (s) => Math.hypot(s.rms_x_mm, s.rms_y_mm) / Math.SQRT2 < 1, FIRST],
+  smallest: ["Make the spot at the end smaller than 1 mm. A small beam fits a narrow tube.", (s) => Math.hypot(s.rms_x_mm, s.rms_y_mm) / Math.SQRT2 < 1, FIRST],
   steer: ["Push the spot at the end 5 mm off the middle.", (s) => Math.abs(s.x_mm) > 5, "DT8"],
   line: ["Make the spot at the end five times as long as it is wide.", (s) => Math.max(s.rms_x_mm / s.rms_y_mm, s.rms_y_mm / s.rms_x_mm) > 5, "DQ4"],
 };

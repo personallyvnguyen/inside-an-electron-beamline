@@ -448,6 +448,7 @@ def _pages(out, index):
         for x, t in (
             ("header", (s / "header.html").read_text()),
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
+            ("smaller", (s / "smaller.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
             ("beside", ""),
