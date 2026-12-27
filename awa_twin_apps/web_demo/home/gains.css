@@ -31,5 +31,5 @@
   #film .say { padding: 60px var(--gap) 6px; background: linear-gradient(rgba(var(--floor), 0), rgba(var(--floor), .94) 58px); } #film h1 { font-size: 26px; }
   #film .say p { font-size: 16px; line-height: 1.28; margin-top: 6px; } #film .say .go { margin-top: 14px; gap: 22px; flex-wrap: nowrap; } #film .say .pipe { flex: 1; } #film .say .calm { margin: 0; } #film .say .film { display: none; }
   #gains { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 12px var(--gap) 10px; background: rgba(var(--floor), .94); }
-  #gains .pair { gap: 10px; } #gains figure { width: 68px; } #gains figcaption { margin-top: 3px; font-size: 14px; } #gains b { margin-top: 4px; font-size: 16px; } #gains p { margin-top: 1px; font-size: 14px; line-height: 1.2; }
+  #gains .pair { gap: 10px; } #gains figure { width: 68px; } #gains figcaption { margin-top: 3px; font-size: 14px; } #gains figcaption small { font-size: 13px; margin-top: 0; } #gains b { margin-top: 4px; font-size: 16px; } #gains p { margin-top: 1px; font-size: 14px; line-height: 1.2; }
 }
