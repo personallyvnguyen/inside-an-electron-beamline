@@ -31,7 +31,7 @@ for f, r in zip(F, R):
     for y in ("YAG1", "YAG4", "YAG7"):
         a = f["at"].get(y)
         if a and "sx" in a and a["n"] > 1500: o[y] = dict(rf={c: a[c] * (1e3 if c[0] == "e" and a[c] < .5 else 1) for c in ("n", "x", "y", "sx", "sy", "ex", "ey", "K")}, pb={c: v for c, v in zip(C, r["at"][y]) if c in ("n", "x", "y", "sx", "sy", "ex", "ey", "K")})
-    rows.append(dict(id=f["job"]["id"], kind="off" if len(rows) < 24 else "knob", crowding=q * 1e-12 / (4 * math.pi * (s * 1e-3) ** 2) / (8.854e-12 * 51.6e6), at=o))
+    rows.append(dict(id=f["job"]["id"], kind="off" if len(rows) < 24 else "knob", knobs=k, crowding=q * 1e-12 / (4 * math.pi * (s * 1e-3) ** 2) / (8.854e-12 * 51.6e6), at=o))
 put("comparison", "Pocketbeam df713e0 (10,000 macroparticles, 32x32x64) against RF-Track 2.7.3 (2,000, 16x16x32, usual tolerance; NOT converged) at 155 settings", rows=rows)
 # 4. the four magnets
 t, q, u = (load(W / f"goals/data/hard/{n}.json") for n in ("t10", "q10", "r1")); S = load(W / "goals/box/sets.json"); keep = ("f", "sx", "sy", "ex", "ey", "K", "L", "r95")

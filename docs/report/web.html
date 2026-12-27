@@ -19,13 +19,16 @@
 <main>
 <div class="intro"><section class="answer" id="answer" data-number="[[n:CmpSizeMed]] % apart in size">
 <h1>How far can the two programs be trusted?</h1>
-<p class="answer-say">They agree on the beam's size, less on its focus.</p>
+<p class="answer-say">They agree on size, less on focus.</p>
 <figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:CmpOffEmitWorst]]</b><i style="--long: calc(100% * [[n:CmpOffEmitWorst]] / [[n:CmpOffEmitWorst]])"></i></li></ul></figure>
-<ul class="answer-lines"><li>Four magnets that are off shrink the last spot from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</li><li>Nobody has tried that on the machine.</li></ul>
+<ul class="answer-lines"><li>Four magnets that are off shrink the last spot from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</li><li>Nobody has tried that on the machine, and its runs are being repeated.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
 <p class="who">Research and text by Claude, an AI (Anthropic), for somebody who is learning about accelerators. Not peer reviewed. Simulation only, no measurement. Contact: on <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline">GitHub</a>.</p>
+<div class="beside"><div><h2>An electron beamline in the browser: simulation, checks and limits</h2>
+<p>At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.</p></div>
+<div class="there" data-view="machine">[[there:machine]]</div></div>
 </div>
 
 <section id="sec-check"><h2>What must be checked before you rely on this</h2>
@@ -36,18 +39,21 @@
 
 <section id="machine"><h2>The machine: gun, six cavities, magnets and screens</h2>
 <p>A photocathode sits inside the gun. The solenoids SolBF and SolM focus the beam, the cavities L1 to L6 accelerate it, and the screens YAG1 to YAG7 show it. Behind YAG4 stand the quadrupole magnets.</p>
+<div class="there wide-view" id="stage-machine" data-view="machine">[[there:machine]]</div>
+<div id="parts" class="parts" role="group" aria-label="Look at a part" hidden></div><p id="part-says" aria-live="polite"></p>
 [[figure:machine]]
 <p>Unless something else is said, runs start from the state the twin's authors stored for 19 November 2026: 2 nC, a laser disk of 3.75 mm radius, L4 and L6 off, all quadrupoles at zero. It gives [[n:StartEnergy]] MeV, an rms length of [[n:StartLength]] ps and an emittance of [[n:StartEmit]] mm mrad at YAG4. We do not know that anybody wanted a small beam that day.</p></section>
 
 <section id="loop"><h2>Pocketbeam follows every computed electron in small steps of time</h2>
-<p>Pocketbeam is our own small program for this one beamline. It is no neural network and does not contain RF-Track, the program behind RadiaSoft's twin.</p>
+<div class="beside"><div><p>Pocketbeam is our own small program for this one beamline. It is no neural network and does not contain RF-Track, the program behind RadiaSoft's twin.</p>
 <figure id="fig-loop" data-figure="loop"><ol class="loop"><li>Electrons leave the cathode<small>laser disk, plateau in time, thermal push</small></li>
 <li class="again">Fields of gun, cavities and solenoids act on each electron<small>from the twin's maps</small></li>
 <li class="again">The electrons push each other<small>charge on a grid, then potential, then field, with the image behind the cathode</small></li>
 <li class="again">Each momentum is turned and pushed, then each electron moves<small>and back to the fields, thousands of times</small></li>
 <li>At a screen: position, momentum, time<small>sizes, emittance, picture</small></li></ol>
 <figcaption><b>Fig. 2.</b> How Pocketbeam computes. The three steps with a line beside them repeat until the last electron has passed YAG4.</figcaption>
-<p class="ways"><a href="[[pdf]]#page=[[page:fig:loop]]">Read this part in the paper, page [[page:fig:loop]]</a></p></figure></section>
+<p class="ways"><a href="[[pdf]]#page=[[page:fig:loop]]">Read this part in the paper, page [[page:fig:loop]]</a></p></figure></div>
+<div class="there" data-view="gun">[[there:gun]]</div></div></section>
 
 <section id="formulas"><h2>Against exact formulas, the push between electrons is the weak part</h2>
 <p>The outside fields and the magnets are right to a few hundredths of a percent. The field of a charged ball comes out too low on the usual grid, and the error falls quickly when the cells are halved.</p>
@@ -55,16 +61,21 @@
 <details><summary>All eleven comparisons with formulas</summary>[[table:tab:formulas]]</details></section>
 
 <section id="settling"><h2>The reference itself still moves when it is computed more finely</h2>
-<p>A simulation is converged when more particles, a finer grid or smaller steps no longer change the answer. At 2 nC the finer grid changes the size at YAG1 by [[n:GridSize]] percent and the emittance by [[n:GridEmit]] percent.</p>
+<div class="beside"><div><p>A simulation is converged when more particles, a finer grid or smaller steps no longer change the answer. At 2 nC the finer grid changes the size at YAG1 by [[n:GridSize]] percent and the emittance by [[n:GridEmit]] percent.</p></div>
+<div class="there" data-view="screen">[[there:screen]]</div></div>
 [[figure:settling]]
 <p>The usual tolerance overstates the emittance by [[n:NoscOver]] percent only without the push between electrons. With it, a tighter tolerance changes it by [[n:TightLo]] to [[n:TightHi]] percent.</p></section>
 
 <section id="comparison"><h2>The two programs agree much better on size than on emittance</h2>
 <p>We ran both at [[one-knob]] settings that change one knob and at [[many-knobs]] that change many. The reference had few particles and the coarse grid, so these differences are not Pocketbeam's error. They are what a user of both programs would see.</p>
-[[figure:comparison]]</section>
+[[figure:comparison]]
+<p>Changing one setting at a time, our quick calculation, run with 10,000 macroparticles on the finer grid, gives beam sizes within [[n:KnobSizeMost]] percent of RF-Track's at the last screen in 95 of 100 runs and [[n:KnobSizeWorst]] percent apart at worst. Emittances differ by up to [[n:KnobEmitWorst]] percent, and most of the worst difference comes from the comparison runs themselves, which had too few macroparticles. So we do not yet know how exact either program is.</p>
+<details open><summary>What the largest difference is made of</summary>[[table:tab:parts]]</details></section>
 
 <section id="sec-magnets"><h2>Four magnets shrink the simulated spot about [[n:SpotFactor]]-fold</h2>
-<p>With DQ4 to DQ7 set, the spot at YAG7 falls from [[n:TodaySeven]] to [[n:SpotSeven]] mm, and [[n:SpotKept]] percent of the electrons arrive, as many as before. The emittance does not improve; it rises. The magnets focus the beam, they do not make it better.</p>
+<div class="beside"><div><p>With DQ4 to DQ7 set, the spot at YAG7 falls from [[n:TodaySeven]] to [[n:SpotSeven]] mm, and [[n:SpotKept]] percent of the electrons arrive, as many as before. The emittance does not improve; it rises. The magnets focus the beam, they do not make it better.</p>
+<p class="again"><b>Being repeated.</b> RF-Track's losses at the cathode depend on how many steps the emission is computed in. These runs used its default of ten; they are being computed again with 300. Until then the electrons kept, and the settings themselves, are provisional.</p></div>
+<div class="there" data-view="magnets">[[there:magnets]]</div></div>
 [[figure:spot]]
 <p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings were not chosen for a small spot: this is no comparison with a tuned machine.</p>
 [[table:tab:magnets]]</section>
@@ -74,7 +85,8 @@
 [[figure:errors]]</section>
 
 <section id="phase"><h2>A small sideways kick shows the gun's phase; the beam's size does not</h2>
-<p>The twin's authors found that beam sizes alone put the gun 21.2 degrees before its energy crest, while the laboratory's rule puts it 1.5 degrees past it. In simulation, a steering magnet separates the two: its kick moves the beam least when the energy is highest.</p>
+<div class="beside"><div><p>The twin's authors found that beam sizes alone put the gun 21.2 degrees before its energy crest, while the laboratory's rule puts it 1.5 degrees past it. In simulation, the steering magnet DT1 separates the two: its kick moves the beam least when the energy is highest.</p></div>
+<div class="there" data-view="kick">[[there:kick]]</div></div>
 [[figure:phase]]
 <p>In [[n:CrestCases]] disturbed cases the crest was found at [[n:CrestLo]] to [[n:CrestHi]] degrees. It has not been tried on the machine, and position errors of 1 mm would spoil it.</p>
 <details><summary>Settings that look alike: how much each one moves the size</summary><p>Charge, pulse length, the gun's power and SolM change the sizes in nearly the same pattern, so sizes at a single setting cannot tell these four apart.</p>[[table:tab:sens]]</details></section>
@@ -108,6 +120,7 @@ env/bin/python make_figures.py errors</pre>
 <p>The model of the beamline, its field maps and its calibration are the work of RadiaSoft and the Argonne Wakefield Accelerator group. RF-Track is written by A. Latina at CERN and is distributed under CERN's own licence; we ran it and copied nothing from it. None of them has read or approved this report.</p></section>
 </main>
 {{footer}}
+<script src="{{root}}runs.js" defer></script>
 <script src="report.js" type="module"></script>
 </body>
 </html>
