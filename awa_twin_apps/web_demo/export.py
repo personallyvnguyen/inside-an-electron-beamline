@@ -86,6 +86,7 @@ PAGES = {
     "research": ("research", "Other research", "Results"),
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
+    "continue": ("continue", "Continue this work", "For the team"),
     "how-it-was-made": ("made", "How it was made", "For the team"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
@@ -101,11 +102,12 @@ READING = (
     "research",
     "notes",
     "changes",
+    "continue",
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("research", "notes", "changes", "argonne", "results", "better-machine")
+DATED = ("research", "notes", "changes", "continue", "argonne", "results", "better-machine")
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
