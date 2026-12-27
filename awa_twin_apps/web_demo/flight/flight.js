@@ -294,6 +294,7 @@ function hands() {
     story();
   });
   for (const b of $("doors").children) b.addEventListener("click", () => { touched(); door(b.textContent); });
+  $("shut").addEventListener("click", () => { if (page.door) door(page.door); });
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, dialog, a, #line") || e.ctrlKey || e.metaKey || e.altKey) return;
     const act = { " ": () => fly(!page.playing), k: () => fly(!page.playing), ArrowLeft: () => next(-1), ArrowRight: () => next(1), j: () => next(-1), l: () => next(1) }[e.key];

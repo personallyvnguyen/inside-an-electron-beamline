@@ -18,7 +18,17 @@ th, td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-
   .wide tr { padding: 9px 0; border-bottom: 1px solid var(--edge); } .wide td { border: 0; padding: 0; } .wide td:first-child { font-weight: 600; } .wide td:not(:first-child)::before { content: attr(data-head) ": "; color: var(--ink-2); }
 }
 .flow { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 26px; }
-main section > .flow { padding: 0; } main section > .flow li { margin: 0; }
+main section > div > .flow { padding: 0; } main section > div > .flow li { margin: 0; }
 .flow li { position: relative; padding: 12px 14px; background: var(--raised); font-size: var(--t3); line-height: 1.35; } .flow b { display: block; margin-bottom: 4px; }
 .flow li + li::before { content: "\2192"; position: absolute; left: -22px; top: 10px; color: var(--ink-2); }
 @media (max-width: 860px) { .flow { grid-template-columns: 1fr; } .flow li + li::before { content: "\2193"; left: 14px; top: -26px; } }
+/* a list whose lines open */
+html[data-kind] main section > .fold { list-style: none; padding: 0; } html[data-kind] main section > .fold > li { margin: 0; border-bottom: 1px solid var(--edge); max-width: none; } .fold summary { padding: 10px 0; cursor: pointer; } .fold summary:hover, .expert summary:hover { text-decoration: underline; text-underline-offset: 4px; } .fold p { padding: 0 0 14px 20px; } .plain-line { padding: 10px 0 10px 20px; }
+.expert { margin-top: 14px; } .expert summary { cursor: pointer; padding: 8px 0; font-weight: 600; } .expert p, .expert ul { margin-top: 8px; }
+/* how far off: a dot for the middle, the line to the far ones, all on 0 to 25 percent */
+html[data-kind] main section > .off { list-style: none; padding: 0; } html[data-kind] main section > .off li { max-width: none; margin: 14px 0 0; } .off span, .off b { display: inline-block; font-size: var(--t2); line-height: 1.35; } .off b { float: right; } .off i { display: block; position: relative; clear: both; height: 22px; margin-top: 4px; background: linear-gradient(var(--edge) 0 0) 0 50% / 100% 1px no-repeat; border-left: 2px solid var(--edge); }
+.off i::before { content: ""; position: absolute; left: calc(var(--a) * 4%); width: calc((var(--b) - var(--a)) * 4%); top: 8px; height: 6px; background: var(--solenoid); } .off i::after { content: ""; position: absolute; left: calc(var(--a) * 4% - 8px); top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--solenoid); box-shadow: 0 0 0 2px var(--room); }
+.pipe-end { margin: 14px 0; } .pipe-end svg { display: block; width: 100%; max-width: 560px; } .pipe-end text { fill: var(--ink); font-size: 17px; } .lost { fill: var(--vacuum); stroke: var(--steel); stroke-width: 3; } .known { fill: var(--slot); stroke: var(--copper); stroke-width: 2.5; } .pipe-end .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+[data-mode="light"] .known { fill: #dfe6e0; } .flow code { font-size: .85em; }
+@media (max-width: 860px) { .off b { float: none; display: block; margin-top: 2px; } }
+.off + .expert { margin-top: 22px; }

@@ -62,8 +62,11 @@ async function compiled() {
 
 const numbers = (p, n) => new Float64Array(wasm.memory.buffer, p, n);
 
+// The knobs' names, the same in every tracker
+let known = null;
+
 function names() {
-  return Array.from({ length: wasm.ft_knobs() }, (_, i) => {
+  return known ||= Array.from({ length: wasm.ft_knobs() }, (_, i) => {
     let s = "";
     for (let j = 0, c; (c = wasm.ft_name(i, j)); j++) s += String.fromCharCode(c);
     return s;
@@ -106,16 +109,16 @@ function take(r, job, n) {
     for (const [zone, two] of [["z1", 0], ["z2", 1]]) {
       const m = job.points[zone];
       wasm.ft_envelope(r, two, m, p);
-      res.envelope[zone] = Float32Array.from(numbers(p, 10 * m));
+      res.envelope[zone] = new Float32Array(numbers(p, 10 * m));
     }
     for (let i = 0; i < 6; i++) {
       wasm.ft_particles(r, i, p);
-      res.particles.push(Float32Array.from(numbers(p, 6 * n)));
+      res.particles.push(new Float32Array(numbers(p, 6 * n)));
     }
     // the side line behind the bending magnet: its screen EYG1
     const q = wasm.ft_alloc(11);
     wasm.ft_side(r, q, p);
-    res.side = { stats: Array.from(numbers(q, 11), (v) => (Number.isFinite(v) ? v : null)), particles: Float32Array.from(numbers(p, 6 * n)) };
+    res.side = { stats: Array.from(numbers(q, 11), (v) => (Number.isFinite(v) ? v : null)), particles: new Float32Array(numbers(p, 6 * n)) };
     wasm.ft_release(q, 11);
     if (job.planes) {
       const m = 96, at = new Float32Array(m), all = new Float32Array(m * 6 * n);

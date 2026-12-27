@@ -4,6 +4,7 @@
 //! all the charge farther out than itself and by that charge's image, and feels nothing of what lies nearer. `Sheet` adds
 //! the difference between this and what the grid makes of the same sheets.
 
+use crate::four::F4;
 use std::f64::consts::PI;
 
 /// How many cells from the cathode electrons are corrected, and how many the charges are taken from
@@ -35,9 +36,9 @@ fn exact(z: f64, s: f64) -> f64 {
     }
 }
 
-/// The same as the grid has it: the sheet shared between the two nodes about it, the potential of each averaged over a
-/// cell, its slope from the nodes' neighbours, and between two nodes in proportion. The first node is at `first` cells
-fn by_grid(z: f64, s: f64, first: f64) -> f64 {
+/// The same as the grid has it at its node `i`: the sheet shared between the two nodes about it, the potential of each
+/// averaged over a cell, its slope from the nodes' neighbours. The first node is at `first` cells
+fn slope(i: f64, s: f64, first: f64) -> f64 {
     // -|d| averaged over a cell about d
     let g = |d: f64| if d.abs() >= 0.5 { -d.abs() } else { -(d * d + 0.25) };
     let j = (s - first).floor();
@@ -46,10 +47,15 @@ fn by_grid(z: f64, s: f64, first: f64) -> f64 {
         let at = first + i;
         [(j, 1.0 - w), (j + 1.0, w)].iter().map(|(n, w)| w * (g(at - first - n) - g(at + first + n))).sum::<f64>()
     };
+    0.5 * (phi(i + 1.0) - phi(i - 1.0))
+}
+
+/// And between two nodes in proportion
+#[cfg(test)]
+fn by_grid(z: f64, s: f64, first: f64) -> f64 {
     let i = (z - first).floor();
     let f = z - first - i;
-    let slope = |i: f64| 0.5 * (phi(i + 1.0) - phi(i - 1.0));
-    (1.0 - f) * slope(i) + f * slope(i + 1.0)
+    (1.0 - f) * slope(i, s, first) + f * slope(i + 1.0, s, first)
 }
 
 fn edge(i: usize) -> f64 {
@@ -76,19 +82,27 @@ impl Sheet {
         }
         let area = 1.0 / (per[0] * per[1]);
         let f = first / cell;
-        // the difference at each edge from each bin's sheet
-        let d: Vec<f64> = (0..=BINS)
-            .flat_map(|i| {
-                (0..BINS).map(move |b| {
-                    let s = 0.5 * (edge(b) + edge(b + 1));
-                    2.0 * PI * (exact(edge(i), s) - by_grid(edge(i), s, f))
-                })
-            })
-            .collect();
-        for c in 0..across * across {
-            let q = &q[c * BINS..(c + 1) * BINS];
+        // the difference at each edge from each bin's sheet, [edge][bin]; the grid's part from its slopes at the nodes
+        let mut d = vec![F4::all(0.0); (BINS + 1) * BINS / 4];
+        let nodes = (FROM - f).max(0.0) as usize + 2;
+        for b in 0..BINS {
+            let s = 0.5 * (edge(b) + edge(b + 1));
+            let slopes: Vec<f64> = (0..nodes).map(|i| slope(i as f64, s, f)).collect();
             for i in 0..=BINS {
-                r.v[c * (BINS + 1) + i] = d[i * BINS..(i + 1) * BINS].iter().zip(q).map(|(d, q)| d * q).sum::<f64>() / area;
+                let t = (edge(i) - f).max(0.0);
+                let (n, w) = (t as usize, t.fract());
+                let grid = (1.0 - w) * slopes[n] + w * slopes[n + 1];
+                let to = &mut d[(i * BINS + b) / 4];
+                let mut v = to.get();
+                v[b % 4] = (2.0 * PI * (exact(edge(i), s) - grid) / area) as f32;
+                *to = F4::new(v);
+            }
+        }
+        for c in 0..across * across {
+            let q: Vec<F4> = q[c * BINS..(c + 1) * BINS].chunks_exact(4).map(|q| F4::new([q[0] as f32, q[1] as f32, q[2] as f32, q[3] as f32])).collect();
+            for i in 0..=BINS {
+                let sum = d[i * BINS / 4..(i + 1) * BINS / 4].iter().zip(&q).fold(F4::all(0.0), |s, (d, q)| s + *d * *q);
+                r.v[c * (BINS + 1) + i] = sum.sum() as f64;
             }
         }
         Some(r)

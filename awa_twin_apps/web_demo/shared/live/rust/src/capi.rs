@@ -193,6 +193,7 @@ pub unsafe extern "C" fn ft_plane(r: *const Run, i: usize, out: *mut f64) {
 /// `r` is `ft_new()`'s, not used again
 #[no_mangle]
 pub unsafe extern "C" fn ft_free(r: *mut Run) {
+    (*r).keep();
     drop(Box::from_raw(r));
 }
 
