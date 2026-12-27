@@ -74,6 +74,7 @@ PAGES = {
     "lab": ("lab", "The laboratory in 3D", "Simulate"),
     "explore": ("explore", "Ride along with the beam", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
+    "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original viewer", "Simulate"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
