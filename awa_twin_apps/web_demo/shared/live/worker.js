@@ -40,6 +40,7 @@ async function track(job, n, rough, from, to) {
   const r = wasm.ft_new(k, n, rough ? 1 : 0);
   wasm.ft_release(k, all.length);
   try {
+    wasm.ft_own_field(r, rough ? 1 : job.grid, job.after ? 1 : 0);
     for (const [e, v] of job.moved) wasm.ft_misalign(r, e, ...v);
     for (let f = 0, told = 0, steps = 20; f < 1;) {
       const t = performance.now();

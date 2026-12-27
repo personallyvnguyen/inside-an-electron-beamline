@@ -32,6 +32,7 @@ const jobs = new Map();
 /** The beam at `state` {knob: value}, the twin's knobs (twin.py's KNOBS); any left out is at the web demo's start state.
  *
  * `options`: particles; rough (coarser steps); preview (a rough answer first, to onProgress); points {z1, z2}, the envelope's;
+ * grid (1: 16 x 16 x 32 nodes for the space charge, 2: twice as fine); spaceChargeAfterYAG4 (the twin leaves it out);
  * misalignments {element: {dx_mm, ...}}; signal, an AbortSignal. `onProgress({progress, preview})`: 0 to 1, and once the rough
  * answer. Returns a promise of the result with a `cancel()`; cancelled, it rejects with an AbortError. */
 export function run(state, options = {}, onProgress = () => {}) {
@@ -50,6 +51,8 @@ export function run(state, options = {}, onProgress = () => {}) {
       particles: Math.min(20000, Math.max(50, Math.round(options.particles || usual()))),
       rough: !!options.rough,
       preview: !!options.preview,
+      grid: options.grid || 1,
+      after: !!options.spaceChargeAfterYAG4,
       points: { z1: 160, z2: 90, ...options.points },
       moved: Object.entries(options.misalignments || {}).map(([n, v]) => {
         if (!(n in MOVED)) throw new RangeError(`not an element that can be moved: ${n}`);

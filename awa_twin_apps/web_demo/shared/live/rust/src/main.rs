@@ -32,6 +32,13 @@ fn main() {
             "solve_most" => steps.solve_most = f(),
             "solve_fixed" => steps.solve_fixed = f(),
             "space_charge" => steps.space_charge = f() != 0.0,
+            "image" => steps.image = f() != 0.0,
+            "first_order" => steps.first_order = f() != 0.0,
+            "after_yag4" => steps.after_yag4 = f() != 0.0,
+            "grid" => {
+                let g: Vec<usize> = v.split('x').map(|x| x.parse().unwrap()).collect();
+                steps.grid = fast_twin::space::Size(g[0], g[1], g[2]);
+            }
             "bunch" => {
                 file = Some(std::fs::read_to_string(v).unwrap().split_whitespace().map(|x| x.parse().unwrap()).collect())
             }
@@ -51,19 +58,29 @@ fn main() {
                     break;
                 }
                 let mut k = base;
-                all[i].split_whitespace().for_each(|a| set(&mut k, a));
+                let mut moved = vec![];
+                for a in all[i].split_whitespace() {
+                    match a.strip_prefix("move=") {
+                        // element,dx,dy,dz,roll,pitch,yaw [mm, mrad]
+                        Some(v) => moved.push(v.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>()),
+                        None => set(&mut k, a),
+                    }
+                }
                 let t = std::time::Instant::now();
                 let mut r = match &file {
                     Some(v) => track::Run::with(&k, Bunch::from_rows(v), steps),
                     None => track::Run::new(&k, n, steps),
                 };
+                for m in &moved {
+                    r.misalign(m[0] as usize, [m[1], m[2], m[3]], [m[4] * 1e-3, m[5] * 1e-3, m[6] * 1e-3]);
+                }
                 while !r.done {
                     r.step();
                 }
                 let num = |v: f64| if v.is_finite() { format!("{v:.6}") } else { "null".into() };
                 let row = |v: &[f64]| format!("[{}]", v.iter().map(|x| num(*x)).collect::<Vec<_>>().join(","));
                 let at: Vec<String> =
-                    line::SCREENS.iter().enumerate().map(|(j, x)| format!("\"{}\":{}", x.0, row(&r.stats(j)))).collect();
+                    line::SCREENS.iter().enumerate().map(|(j, x)| format!("\"{}\":{}", x.0, row(&[&r.stats(j)[..], &r.twiss(j)[..]].concat()))).collect();
                 let env: Vec<String> = r.envelope.iter().map(|v| row(v)).collect();
                 let mut more = String::new();
                 if dump {

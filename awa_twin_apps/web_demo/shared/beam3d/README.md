@@ -42,13 +42,17 @@ if (possible()) {
 | `camera(name or view, seconds)` | `machine`, `gun`, `bunch`, `along`, `screen`, any element's name, or `{x, y, z, az, el, d, fov}` |
 | `play(metres a second)`, `pause()` | the bunch flies down the line, again and again |
 | `screen(name or null)`, `field(name or null, strength)` | the screen in the beam; a part's field lines (`"SolM current"`: the coil's current) |
-| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; real proportions |
+| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; the bunch in its real proportions (the machine keeps its drawn width) |
 | `turn(az, el)`, `nearer(factor)`, `settle(1)` | as by hand; `settle` gives the camera back |
 | `change(beam, ms)`, `apart(name, 1 or 0)` | as `show`, gliding over; a part taken apart |
 | `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
 
-Say once on your page: "Positions and lengths are the machine's, the shapes are drawn. The beam is drawn 8 times wider and the
+Say once on your page: "Positions are the machine's; the shapes are drawn, the solenoids as long as their fields reach, and the hole of the pipe about 6 times too wide. The beam is drawn 8 times wider and the
 bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
 
 For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
+
+`index.json` gives a corrector's and a quadrupole's entrance as `z_m`; the scene adds half the length (`index.elements` of the scene has the
+middles: use those). `show()` takes the bunch's length from `z2.length_ps`, or from `length_mm` beside `z1`, else 0.59 mm (2,000 pC).
+`field(name, strength)`: strength below 0 turns the field round.
