@@ -10,6 +10,18 @@ const el = (tag, text, ...inside) => {
 };
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
 
+// What turns the cloud quickly at a place, so that nobody takes it for a fault of the page
+const TURNS = {
+  gun: "the field at the gun's exit pushes the electrons outwards while they are still slow.",
+  solenoid: "in this coil the whole beam turns round its axis while it is squeezed.",
+  quadrupole: "the magnet pushes each electron harder the further out it is, one way inwards, the other way outwards.",
+  cavity: "the wave squeezes the beam at the cavity's entrance and pushes it out again at the exit. In each of its cells it also shakes the angles to and fro; the graph shows their mean.",
+};
+const turn = (flight, z, kind) => {
+  const part = kind === "x" || kind === "y" ? flight.parts.find((p) => z >= p.from && z <= p.to) : null;
+  return TURNS[part?.kind] ? ` This quick turn is real: ${TURNS[part.kind]}` : "";
+};
+
 export class Reader {
   // `say`: the element of the sentence, `more`: a <details> for the rest
   constructor(say, more) {
@@ -25,7 +37,7 @@ export class Reader {
   show(flight, z, kind, moving) {
     if (!this.readings.has(flight)) this.readings.set(flight, new Reading(flight));
     const read = this.readings.get(flight).read(z, kind), form = read.parts.find((p) => p.id === "form");
-    put(this.say, moving || !form ? read.short : form.text);
+    put(this.say, (moving || !form ? read.short : form.text) + turn(flight, z, kind));
     this.more.classList.toggle("off", moving || !form);
     if (moving || read === this.read) return;
     this.read = read;

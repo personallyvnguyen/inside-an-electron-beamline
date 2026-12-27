@@ -17,8 +17,8 @@
 
 /* the row */
 #sim.large #bar { display: flex; align-items: center; gap: .2rem 1.2rem; padding: .2rem 1rem; border-top: 0; --room: #0b100e; --ink: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; --groove: #39433e; --hover: #26302b; color: var(--ink); }
-.large #keys, .large .moves { display: contents; }
-.large #coming, .large #bar .moves button:not(#play), .large #bar #speeds, .large #bar .extra > button, .large #bar .trim, .large #bar #more-bar, .large #bar #focus { display: none !important; }
+.large #keys, .large .moves, .large #stations { display: contents; }
+.large #coming, .large #stations .station, .large #bar .moves button:not(#play), .large #bar #speeds, .large #bar .extra > button, .large #bar .trim, .large #bar #more-bar, .large #bar #focus { display: none !important; }
 .large #track { flex: 1; order: 2; min-width: 0; }
 .large #at { display: block; order: 3; flex: none; min-width: 9rem; font-size: 1rem; }
 .large #bar .extra { display: flex; order: 4; flex: none; }
