@@ -41,6 +41,24 @@ structure_500pC:
     DQ5_K1: -2.4392
     DQ6_K1: 8.595
     DQ7_K1: -6.0765
+spot7_500pC:
+  status: computed with RF-Track
+  knobs:
+    charge_pC: 500.0
+    laser_sigma_mm: 0.37777
+    laser_length_ps: 8.7122
+    SolBF_current: 608.004
+    Gun_phid: -15.723
+    SolM_current: 444.167
+    L1_phid: -8.4126
+    SolL1_current: 327.824
+    L2_phid: 5.8512
+    SolL2_current: 80.703
+    SolL4_current: 165.8125
+    DQ4_K1: 0.17562
+    DQ5_K1: 2.83728
+    DQ6_K1: -8.3074
+    DQ7_K1: 5.74481
 spotq_500pC:
   status: computed with RF-Track
   knobs:

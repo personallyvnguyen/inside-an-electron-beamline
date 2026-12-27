@@ -176,7 +176,7 @@
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
     "smaller": "Same electrons, denser: they fit a narrow tube, up to a point.",
-    "cases-h": "Twelve settings from RF-Track, one from our own program.",
+    "cases-h": "Thirteen settings from RF-Track, one from our own program.",
     "attack": "With four magnets the spot stays small, unless they drift by 1 percent.",
     "try": ["17", "settings; the simplest needs four magnets"],
     "fights-part": "No setting gives everything at once.",
