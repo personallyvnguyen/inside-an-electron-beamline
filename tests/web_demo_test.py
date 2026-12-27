@@ -32,7 +32,7 @@ def test_export():
     pkunit.pkre('src="runs.js"', p)
     v = n / "original" / "viewer"
     pkunit.pkeq((export.VIEWER / "app.js").read_text(), (v / "app.js").read_text())
-    pkunit.pkre('src="../../runs.js"', (v / "index.html").read_text())
+    pkunit.pkre(r'src="\.\./\.\./runs\.v-\w+\.js"', (v / "index.html").read_text())
     pkunit.pkok(not (v / "data").exists(), "the runs are there twice")
     pkunit.pkre('href="../original/"', (n / "notes" / "index.html").read_text())
     # the page on how it was made counts the settings
