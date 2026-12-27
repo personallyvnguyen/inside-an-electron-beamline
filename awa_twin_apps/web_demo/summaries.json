@@ -135,7 +135,7 @@
     "corrected": "Our reading of the data; the laboratory has not confirmed it.",
     "scan": ["23 mm mrad", "of untidiness is missing in ours"],
     "held": ["12.5 %", "off in height, where the fit never looked"],
-    "rftrack": "The two programs are nearer to each other than to the measurement.",
+    "rftrack": "Both programs give directions that spread far less than the measured ones.",
     "pictures": ["9 %", "largest miss, 16 without the deflector"],
     "unknown": "Where the missing untidiness comes from, and the settings of that day.",
     "sources": "Two open data sets of the laboratory, from 2021 and 2024."
