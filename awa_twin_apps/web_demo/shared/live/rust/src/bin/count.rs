@@ -135,7 +135,7 @@ fn main() {
                 c.kept[(v[0] * 20.0) as usize] += 1;
                 let k = class(v[1], v[0]);
                 for (i, x) in x.iter().enumerate() {
-                    c.knob[(i * ALONG + (*x as f64 * ALONG as f64) as usize) * CLASSES + k] += 1;
+                    c.knob[(i * ALONG + ((*x as f64 * ALONG as f64) as usize).min(ALONG - 1)) * CLASSES + k] += 1;
                 }
                 if k < 7 {
                     let b = [bin(v[1], 1e-3), bin(v[2], 1e-3), bin(v[3], 0.1)];
