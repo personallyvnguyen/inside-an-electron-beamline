@@ -32,7 +32,7 @@ flowchart LR
 | Its beam position is within 0.32 mm and its energy within about 0.02 percent | the same 24 settings | good |
 | Its emittance differs by 2 percent in the middle, 8 percent at worst | the same 24 settings | open: both programs change with the number of macroparticles |
 | 2,000 macroparticles are a quick look only | at small spots they overstate emittance by 30 to 40 percent in our tracker | good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance |
-| Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.05 and 0.98 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
+| Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
 | Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
 | Other settings give a much smaller beam in the simulation | [finding 2](../research/notes/findings.md#2-other-settings-give-a-much-smaller-beam-in-the-simulation), RF-Track with 300 emission steps | confirmed in simulation, unknown on the machine |

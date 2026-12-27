@@ -76,7 +76,7 @@
     "after": "From here each magnet is one formula, so it is fast.",
     "screen": "The spot is all dots together, where they hit the screen.",
     "ways": "We use no neural network, because it can fail without a sign.",
-    "good": ["3 to 4 %", "typical size difference, 6.4 at worst"],
+    "good": ["3 to 4 %", "typical size difference, 6.3 at worst"],
     "out": "A simulated beam is a very good guess, not a measurement.",
     "files": "These links lead to the code of every step."
   },
@@ -96,7 +96,7 @@
     "source": "Ten sizes at one setting tell only two things.",
     "linac-solenoids": "Such a large factor is more likely a mix-up of units.",
     "zero": "A leftover field would make the round beam flat.",
-    "finer": ["9 to 10 %", "finer here than in papers"],
+    "finer": ["10 to 11 %", "finer here than in papers"],
     "push": "For a narrow beam the push matters: 0.95 mm becomes 1.20.",
     "waist": ["420 to 480 A", "best current, 500 to 3,000 pC"]
   },
@@ -141,7 +141,7 @@
     "loop": "Fields, magnets and the electrons' own push act on every electron.",
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
-    "comparison": ["4.4 %", "or less apart in size, usually"],
+    "comparison": ["4.3 %", "or less apart in size, usually"],
     "sec-magnets": ["3.71 to 0.079", "mm spot, with four magnets"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",

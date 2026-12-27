@@ -194,6 +194,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .gun-notes table { width: 100%; border-collapse: collapse; margin-top: 6px; } .gun-notes :is(td, th) { padding: 5px 0; border-top: 1px solid var(--slot); text-align: right; font-weight: 400; } .gun-notes td:first-child { text-align: left; } .gun-notes :is(td, th) + * { padding-left: 14px; }
 .door-presets .btn { white-space: normal; } .tiles.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
 #gun-choice { scroll-margin-top: 150px; }
+.tile-line { display: block; height: 2px; margin: -4px 0 4px; background: var(--ink-2); transform-origin: 0 0; }
 
 /* --- the console below the stage, with the panel open beside it: less room, so the small spot goes and the round window shrinks */
 @media (min-width: 861px) and (max-width: 1899px) { .open { --eye: 280px !important; } .open #end { display: none; } .open #console { grid-template-columns: minmax(180px, 260px) minmax(220px, 1fr); gap: 0 24px; padding-right: calc(var(--eye) + 44px); } }
@@ -254,3 +255,10 @@ body > .head, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
 }
 /* too low for the machine's buttons above the sentence: beside the doors */
 @media (min-width: 861px) and (max-height: 560px) { [data-way="show"] .machine-view { display: flex; align-items: center; left: 340px; top: 56px; bottom: auto; } [data-way="show"].expanded .machine-view { top: 12px; } [data-way="show"].open .machine-view { display: none; } }
+
+/* said once: from which side one looks */
+#aisle { position: absolute; z-index: 4; top: 112px; left: calc((100% + var(--left) - var(--right)) / 2); transform: translateX(-50%); width: max-content; max-width: calc(100% - var(--left) - var(--right) - 24px); padding: 7px 16px; border-radius: 20px; background: var(--panel); font-size: var(--t2); line-height: 1.35; text-align: center; }
+#line #way-of-beam { display: none; position: absolute; right: 0; top: -3px; width: 34px; height: 12px; color: var(--ink); } .tells-way #line #way-of-beam { display: block; }
+[data-way="bench"] #aisle { display: none; }
+@media (max-width: 860px) { #aisle { top: auto; bottom: 502px; } .open #aisle { display: none; } }
+@media (max-width: 860px) { #how:has(#facts:not([hidden])) ~ #end { display: none; } #facts { gap: 6px 16px; } }

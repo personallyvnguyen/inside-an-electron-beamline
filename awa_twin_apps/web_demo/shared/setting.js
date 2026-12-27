@@ -130,7 +130,7 @@ function machine(g) { gun = g && g.id !== "today" ? { id: g.id, start: g.start |
 // What the twin runs with, {knob: value} of the grid's knobs and the changed ones, a kick's two parts added
 function state(of = values) {
   const s = {};
-  for (const k of new Set(Object.keys(of).map((x) => x.replace(".steering", "")))) s[k] = (of[k] ?? start(k)) + (of[steeringOf(k)] ?? 0);
+  for (const k of new Set([...Object.keys(gun?.start || {}), ...Object.keys(of)].map((x) => x.replace(".steering", "")))) s[k] = (of[k] ?? start(k)) + (of[steeringOf(k)] ?? 0);
   return s;
 }
 
