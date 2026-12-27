@@ -1,6 +1,6 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. The visitor chooses
 // between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
-// viewer stands in the aisle in both, as the photographers did: the beam runs from right to left, and the line below with it.
+// beam flies from left to right in both, as along the line below.
 // the 3D is asked for when the stage is opened, so that the panels do not wait for it
 const DRAWS = () => import("../beam3d/beam3d.js");
 import { machineView, over, which } from "../machine-view.js";
@@ -50,7 +50,7 @@ export class Stage {
     progress?.(0);
     const real = this.real && ({ full: "full", light: "light" }[asked.get("detail")] || true);
     // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
-    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, aisle: true, progress, first: this.z || Number(asked.get("at")) || 0.4 });
+    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, progress, first: this.z || Number(asked.get("at")) || 0.4 });
     scene.on("turn", () => { this.free = true; this.moved(true); });
     scene.on("frame", (dt) => { if (scene === this.scene) this._follow(dt); });
     for (const [name, f] of this.heard) scene.on(name, f);
