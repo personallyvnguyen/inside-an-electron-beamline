@@ -317,13 +317,13 @@
     "sources": "Each entry says how much we read and what we took."
   },
   "results": {
-    "top": "In the simulation, 95 of 100 electrons of a 2,000 pC bunch fit through a 30 cm tube with a radius of {{count-tube-reached}} mm. Two programs agree on it; nobody has measured it.",
+    "top": "In simulation, 95 of 100 electrons fit through a tube of {{count-tube-reached}} mm radius.",
     "steps-part": [
       "37,000",
       "settings searched, none tried for real"
     ],
-    "choose": "Choose what you want from the beam and its charge, and see the beam that the best setting we found gives in the simulation.",
-    "cases-h": "For each charge the chart shows the narrowest tube and the smallest spot we found, as RF-Track and our fast program compute them. The table has every case and its numbers.",
+    "choose": "Choose a wish and a charge, and see the beam we found.",
+    "cases-h": "The narrowest beam we found at each charge, computed by two programs.",
     "attack": "The gain survives; its weak point is magnets that drift.",
     "try": [
       "16",
@@ -331,8 +331,8 @@
     ],
     "limits": "Expect the real machine to reach less than this.",
     "fights-part": "No setting gives everything at once.",
-    "found-part": "Two programs agree on the narrow beam and the small spot at 2,000 pC. Why a published study of this gun gets a finer beam than we do is still open.",
-    "look": "Every page of this website that reports something begins with its answer. This table puts them side by side, each with its number and how sure it is."
+    "found-part": "Two programs agree on some findings; others rest on one or are open.",
+    "look": "Every page's question, its answer and how sure it is, side by side."
   },
   "system": {
     "top": "Every piece that the other pages are made of.",

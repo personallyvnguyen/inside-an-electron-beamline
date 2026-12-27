@@ -22,7 +22,7 @@ fetch("data.json").then((r) => r.json()).then((d) => {
   if (d.goals[u.get("goal")]) page.goal = u.get("goal");
   if (d.charges.includes(Number(u.get("charge_pC")))) page.q = Number(u.get("charge_pC"));
   if (!find(page.goal, page.q)) { const c = d.cases.find((x) => x.goal === page.goal) || d.cases[0]; page.goal = c.goal; page.q = c.q; }
-  const tube = find("structure", 2000), at = $("tube-beam"); for (const [x, y] of tube.pts.best) if (Math.hypot(x, y) < .55) at.append(sv("circle", { cx: x, cy: -y, r: .005 }));
+  const tube = find("structure", 2000), at = $("tube-beam"); for (const [x, y] of tube.pts.best) if (Math.hypot(x, y) < .29) at.append(sv("circle", { cx: x, cy: -y, r: .005 }));
   for (const [k, g] of Object.entries(d.goals)) $("goals").append(el("button", { type: "button", textContent: g.want, onclick: () => pick(k, find(k, page.q) ? page.q : (d.cases.find((c) => c.goal === k) || {}).q), disabled: !d.cases.some((c) => c.goal === k) }));
   for (const q of d.charges) $("charges").append(el("button", { type: "button", textContent: pc(q), onclick: () => pick(page.goal, q) }));
   short(); gainsChart(); attack(); tries(); wants(); fights(); trust(); draw(); curves();
@@ -124,7 +124,7 @@ function gainsChart() {
       const L = 78, step = 46, x = (v) => L + v / top * (w - L - 56), bottom = C.length * step + 6, P = [];
       for (let v = 0; v <= top + 1e-9; v += .2) P.push(sv("path", { class: "grid", d: `M${x(v)} 4V${bottom}` }), write(x(v), bottom + 20, v ? v.toFixed(1) : "0 mm", { "text-anchor": "middle" }));
       C.forEach((c, i) => { const y = i * step + 26, end = Math.max(c.rft, c.fast || 0), t = `${pc(c.q)}: ${u(c.rft)} in RF-Track${c.fast ? `, ${u(c.fast)} in our fast program` : ""}`;
-        const g = sv("g", { class: "go", role: "button", tabindex: 0, "aria-label": t }, sv("rect", { class: "hit", x: 0, y: y - 22, width: w, height: step - 2 }), write(0, y + 5, pc(c.q), { class: "name" }), sv("path", { class: "way", d: `M${x(0)} ${y}H${x(c.rft)}` }), sv("circle", { class: "best", cx: x(c.rft), cy: y, r: 7 }), c.fast ? sv("circle", { class: "now", cx: x(c.fast), cy: y, r: 8 }) : "", write(x(end) + 15, y + 5, num(c.rft), { class: "name" }));
+        const g = sv("g", { class: "go", role: "button", tabindex: 0, "aria-label": t }, sv("rect", { class: "hit", x: 0, y: y - 22, width: w, height: step - 2 }), write(0, y + 5, pc(c.q), { class: "name" }), sv("path", { class: "way", d: `M${x(0)} ${y}H${x(c.rft)}` }), sv("circle", { class: "best", cx: x(c.rft), cy: y, r: 7 }), c.fast ? sv("circle", { class: "now", cx: x(c.fast), cy: y, r: 8 }) : "", ...(x(c.fast || 0) - x(c.rft) > 60 ? [write(x(c.rft) + 13, y + 5, num(c.rft), { class: "name" }), write(x(c.fast) + 15, y + 5, num(c.fast))] : [write(x(end) + 15, y + 5, num(c.rft), { class: "name" })]));
         const go = () => { pick(c.goal, c.q); $("choose").scrollIntoView(); }; g.addEventListener("click", go); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); P.push(g); });
       return [bottom + 26, P]; }));
     return f; }));
