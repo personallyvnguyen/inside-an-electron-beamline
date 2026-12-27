@@ -1,0 +1,20 @@
+# The first three metres, after a photograph
+
+`open(canvas, { size: 4096 | 2048 })` from `real.js` draws the stretch from the gun to YAG1 with its bunker; `to(turn, tilt, nearness)`
+moves the view inside its limits (30 degrees to each side), `home()` goes back to the photographer's place. WebGL 2; ask `possible()` first.
+Nothing moves by itself, the horizon is level, `prefers-reduced-motion` turns gliding off.
+
+**A reconstruction after photographs, not a photograph.** Positions along the beam are the machine's (`index.json`). Shapes, colours and room
+follow Fig. 1 and 4 of [LINAC2012 MOPLB11](https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf) (CC BY 3.0) and the other photographs on /parts/.
+Ours, on no photograph: SolM's housing, DT1 and DT2, the pump stack's exact place, what stands under the table, the room beyond the gun.
+
+| File in `make/` | What it does |
+|---|---|
+| `kit.py`, `stretch.py` | the shapes, as numbers in metres (numpy) |
+| `mats.py`, `scene.py` | surfaces and room for Blender; the scans in `tex/` are not kept here: ambientCG PaintedPlaster017, Metal009, Metal012, Metal035, Fingerprints002, SurfaceImperfections003, 014 and 015, Poly Haven concrete_wall_008 and concrete_floor_painted, all CC0 |
+| `vis.py`, `pack.py` | what can be seen from the allowed places, and its place in the texture |
+| `bake.py`, `dn.py` | the light, path-traced in Cycles as seen from the photographer's place, then cleaned |
+| `export.py` | `data/`: shapes, texture in two sizes, a round picture of the room for the reflections |
+
+The light in the texture is right from the photographer's place. From elsewhere only the difference of the reflections is added: small mirrors
+far from that place are not exact.
