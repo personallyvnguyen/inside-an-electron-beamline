@@ -496,16 +496,30 @@ class Beam3D {
     // until the graphics chip has done what it was given
     const done = async () => { const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); for (let i = 0; i < 200 && !g.isContextLost(); i++) { await rest(true); if (g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(f); };
     const shown = (o) => { for (; o; o = o.parent) if (!o.visible && o.parent !== scene) return false; return true; }, all = [], seen = new Set(), wait = [];
-    scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material && shown(o)) all.push([o, o.visible, o.frustumCulled]); });
+    scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material && shown(o)) all.push(o); });
     const target = () => r.setRenderTarget(this.rt); target();
-    for (const [o] of all) { if (o.geometry.attributes.position && !o.geometry.boundingSphere) { await rest(); o.geometry.computeBoundingSphere(); } if (seen.has(o.material)) continue; seen.add(o.material); await rest(); target(); wait.push(r.compileAsync(o, eye, scene)); }
+    for (const o of all) { if (o.geometry.attributes.position && !o.geometry.boundingSphere) { await rest(); o.geometry.computeBoundingSphere(); } if (seen.has(o.material)) continue; seen.add(o.material); await rest(); target(); wait.push(r.compileAsync(o, eye, scene)); }
     for (const m of [this.pDof, this.pDown, this.pUp, this.pEnd]) { this.sheet.material = m; r.setRenderTarget(m === this.pEnd ? null : this.soft); wait.push(r.compileAsync(this.sheet, this.lens)); }
     // the shadows' own, as three.js makes them: with and without a cutting plane
     for (const c of [null, [new T.Plane()]]) { await rest(); target(); const m = new T.MeshDepthMaterial({ side: T.DoubleSide }); m.clippingPlanes = c; m.clipShadows = Boolean(c); const fog = scene.fog; scene.fog = null; wait.push(r.compileAsync(new T.Mesh(this.sheet.geometry, m), eye, scene)); scene.fog = fog; }
     await Promise.all(wait); await rest(true);
-    const hide = () => { for (const [o] of all) o.visible = false; }, back = () => { for (const [o, v, c] of all) { o.visible = v; o.frustumCulled = c; } };
-    for (let i = 0, n = 4; i < all.length;) { hide(); const t0 = performance.now(), some = []; for (let v = 0; i < all.length && some.length < n && v < 15000; i++) { some.push(all[i]); v += all[i][0].geometry.attributes.position?.count || 0; } for (const [o] of some) { o.visible = true; o.frustumCulled = false; } r.shadowMap.needsUpdate = true; target(); r.render(scene, eye); back(); const t1 = performance.now(); await done(); n = clamp(Math.round(n * (t1 - t0 > 8 || performance.now() - t1 > 45 ? 0.5 : 1.6)), 2, 40); }
-    this.ready = true; r.shadowMap.needsUpdate = true; this.render(); await done(); return this;
+    // `some` drawn once with the camera `cam`, and the shadows they throw; the others are out of the picture meanwhile
+    const once = async (list, max, cam, culled) => {
+      for (let i = 0, n = 4; i < list.length;) {
+        const t0 = performance.now(), some = []; for (let v = 0; i < list.length && some.length < n && v < max; i++) { some.push(list[i]); v += list[i].geometry.attributes.position?.count || 0; }
+        const was = every.map((o) => [o.visible, o.frustumCulled]), up = groups.filter((o) => !o.visible); for (const o of every) o.visible = false; for (const o of some) { o.visible = true; o.frustumCulled = culled; } for (const o of up) o.visible = true;
+        r.shadowMap.needsUpdate = true; target(); r.render(scene, cam); every.forEach((o, k) => { [o.visible, o.frustumCulled] = was[k]; }); for (const o of up) o.visible = false;
+        const t1 = performance.now(); await done(); n = clamp(Math.round(n * (t1 - t0 > 8 || performance.now() - t1 > 45 ? 0.5 : 1.6)), 2, 40);
+      }
+    };
+    const every = [], groups = []; scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material) every.push(o); else if (o !== scene && !o.isLight) groups.push(o); });
+    await once(all, 15000, eye, false);
+    // The shadows are those of the whole machine, also of the parts that are taken off for the view (as render() makes them when
+    // it was not warmed): thrown for a camera that looks away, so that nothing but the shadows is drawn
+    const away = new T.PerspectiveCamera(1, 1, 0.01, 0.02); away.position.set(0, 60, 0); away.lookAt(0, 90, 0.1); const now = new Set(all); await once(every.filter((o) => o.castShadow && !now.has(o)), 40000, away, true);
+    const hidden = [], loose = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } if (!o.frustumCulled) { loose.push(o); o.frustumCulled = true; } });
+    r.shadowMap.needsUpdate = true; target(); r.render(scene, away); for (const o of hidden) o.visible = false; for (const o of loose) o.frustumCulled = false; await done();
+    this.ready = true; this.render(); await done(); return this;
   }
 
   render(seconds = 0) {

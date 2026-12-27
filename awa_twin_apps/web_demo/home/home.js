@@ -24,6 +24,8 @@ function soon() {
   const go = () => { if (Hero.asked || !moving) return; clearInterval(watch); F.removeEventListener("pointermove", come); $("hall").removeEventListener("pointerdown", go); enter(); };
   const come = (e) => { if (e.pointerType !== "touch" && !watch) { watch = setInterval(() => { if (whole()) go(); }, 200); setTimeout(go, 15000); } };
   F.addEventListener("pointermove", come); $("hall").addEventListener("pointerdown", go);
+  // where the film does not run (refused, or a telephone that saves its battery), the scene is what moves
+  const alone = () => setTimeout(() => { if (v.paused) go(); }, 1500); if (document.readyState === "complete") alone(); else addEventListener("load", alone, { once: true });
 }
 async function enter() {
   if (Hero.asked) return; Hero.asked = true;
