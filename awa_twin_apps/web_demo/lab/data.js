@@ -70,10 +70,16 @@ export class Way {
   constructor(beam, where) {
     this.beam = beam; const zones = [beam.z1, beam.z2].filter(Boolean), names = Object.keys(beam.screens).filter((n) => beam.screens[n].x.length > 9).sort((a, b) => where[a] - where[b]);
     this.keys = Object.keys(zones[0]).filter((k) => k !== "z" && zones[0][k]?.length); this.line = Object.fromEntries(["z", ...this.keys].map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
+    this.names = names; this.where = where;
+  }
+  // {name, z, full: all that is there, x, y, ...: only those that are at every screen}: made when first asked for
+  get stops() {
+    if (this._stops) return this._stops; const { beam, where, names } = this;
     // only macroparticles that are at every screen can be followed from one to the next
     const sets = names.map((n) => new Set(beam.screens[n].id)), all = Array.from(beam.screens[names[0]]?.id || []).filter((i) => sets.every((s) => s.has(i)));
-    this.stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
+    return this._stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
   }
+  set stops(v) { this._stops = v; }
   numbers(z) {
     const w = this.line, n = w.z.length; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (w.z[m] <= z) a = m; else b = m; }
     const t = clamp((z - w.z[a]) / (w.z[b] - w.z[a] || 1), 0, 1); return Object.fromEntries(this.keys.map((k) => [k, mix(w[k][a], w[k][b], t)]));
@@ -94,7 +100,7 @@ export class Way {
 }
 
 // Between two kept places: a curve with the right place and angle at both ends
-function between({ z: Z, all, n }, z) {
+export function between({ z: Z, all, n }, z) {
   let i = 0; while (i < Z.length - 2 && Z[i + 1] <= z) i++; const a = i * 6 * n, b = a + 6 * n, d = Z[i + 1] - Z[i], t = clamp((z - Z[i]) / d, 0, 1), u = t * t, w = u * t, h = [2 * w - 3 * u + 1, (w - 2 * u + t) * d, 3 * u - 2 * w, (w - u) * d], out = Object.fromEntries(["x", "y", "xp", "yp", "dt", "dk"].map((k) => [k, new Float32Array(n)]));
   for (let j = 0; j < n; j++) { const p = a + 6 * j, q = b + 6 * j; for (const [k, c] of [["x", 0], ["y", 1]]) out[k][j] = h[0] * all[p + c] + h[1] * all[p + c + 2] + h[2] * all[q + c] + h[3] * all[q + c + 2]; out.xp[j] = mix(all[p + 2], all[q + 2], t); out.yp[j] = mix(all[p + 3], all[q + 3], t); out.dt[j] = mix(all[p + 4], all[q + 4], t); out.dk[j] = mix(all[p + 5], all[q + 5], t); }
   return out;

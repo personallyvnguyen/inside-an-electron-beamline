@@ -6,19 +6,39 @@ Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.co
 **[Open the website](https://awa-twin-new.funplannrweb.workers.dev)** · [Turn the magnets](https://awa-twin-new.funplannrweb.workers.dev/simulator/) · [Watch the film](https://awa-twin-new.funplannrweb.workers.dev/story/) ·
 [Original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
+[![The front page: an open electron beamline with a bunch flying through it](../docs/pictures/front.jpg)](https://awa-twin-new.funplannrweb.workers.dev/)
+
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
-make it a bit better, with Claude. Corrections are very welcome in the
-[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
+make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
+an AI, so take what is useful and check it before you rely on it. Corrections are very welcome in the
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues) or by mail to [vnnguyen@utexas.edu](mailto:vnnguyen@utexas.edu).
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
 > that we run the simulation in ways we did not find in the original, and write down what we see.
+
+## What you can do with it
+
+<table>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/"><img src="../docs/pictures/simulator.jpg" alt="Turn the magnets"></a><br><b>Turn the magnets.</b> See the beam at every place of the line, sharp, in phase space and in 3D.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/?compare=solenoid"><img src="../docs/pictures/compare3d.jpg" alt="Compare settings"></a><br><b>Compare settings.</b> Up to seven beams fly side by side.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/explore/"><img src="../docs/pictures/explore.jpg" alt="Ride along with the beam"></a><br><b>Ride along with the beam.</b> Through the open machine, at any speed, with the forces on it.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/wakefield/"><img src="../docs/pictures/wakefield.jpg" alt="Let a second bunch chase the first"></a><br><b>Let a second bunch chase the first.</b> What such a beam is made for.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/compare/"><img src="../docs/pictures/measurement.jpg" alt="Bring your own measurement"></a><br><b>Bring your own measurement.</b> It is compared in your browser and never uploaded.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/parts/"><img src="../docs/pictures/parts.jpg" alt="Take the machine apart"></a><br><b>Take the machine apart.</b> Each magnet and chamber, how it is built and what its field does.</td>
+</tr>
+</table>
 
 ## What is the original, and what is new here
 
 | | Original, by RadiaSoft | Added here |
 |---|---|---|
 | Purpose | A digital twin of the beamline for the people who run it | Explaining it to anyone, and trying new questions on it |
-| Simulation | RF-Track, run by [`twin.py`](../awa_twin_apps/twin.py) | Stored RF-Track runs, and [our own small tracker in Rust](../awa_twin_apps/web_demo/shared/live) that runs in a browser |
+| Simulation | RF-Track, run by [`twin.py`](../awa_twin_apps/twin.py) | Stored RF-Track runs, and [Pocketbeam, our own small tracker in Rust](../awa_twin_apps/web_demo/shared/live) that runs in a browser |
 | Viewer | [Twin viewer](../awa_twin_apps/twin_viewer), needs a server | [A website](../awa_twin_apps/web_demo) that needs none |
 | Written up in | [The original README](../README.md), [`reports/`](../reports) | [Notes for the team](../docs/web_demo_notes.md), [comparison with research](../docs/research.md) |
 
@@ -57,7 +77,7 @@ make it a bit better, with Claude. Corrections are very welcome in the
 | Folder | Whose | What |
 |---|---|---|
 | [`awa_twin_apps/web_demo/`](../awa_twin_apps/web_demo) | new | the whole website, with its stored-run and export scripts |
-| [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | the tracker: Rust source and its WebAssembly build |
+| [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | Pocketbeam, the tracker: Rust source and its WebAssembly build |
 | [`docs/`](../docs) | new | notes for the team, comparison with research |
 | the rest of [`awa_twin_apps/`](../awa_twin_apps), [`lattices/`](../lattices), [`notebooks/`](../notebooks), [`reports/`](../reports), [`utils/`](../utils), [`phoebus/`](../phoebus) | original | the twin, its viewers, fits, lattices and virtual accelerator |
 
@@ -74,7 +94,7 @@ make it a bit better, with Claude. Corrections are very welcome in the
 ## Known limits
 
 - The simulator page varies four knobs, at settings that were run ahead of time. More are being added.
-- Our tracker is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
+- Pocketbeam, our tracker, is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
   at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
   more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
 - We do not have AWA's measurements, so nothing here is compared with the real beam.

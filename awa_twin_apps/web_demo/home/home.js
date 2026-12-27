@@ -4,42 +4,41 @@
 // touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
 // sketch is drawn from the plain law it shows.
 
-const FLIGHT_S = 6.5, REST_S = 1.2;
+// --- 1: the machine. First a still, at once the film of the scene (index.html), and the scene itself (hero.js) when
+// the film can play to its end. Where the scene cannot run, or the machine is weak, the film goes on; who wants less motion
+// or less data has the still until Play is pressed
 
-// --- 1: the machine with its beam, on its stands, with a metre scale
+const Hero = { it: null, asked: false, film: $("reel") };
 
-async function film() {
-  const b = await Runs.beam(Runs.find({})), s = await look({}, "YAG7", 9.5, 640), light = new Light($("hall-light"), false);
-  let line, threads, hit = -1;
-  const a = act($("film"), (t) => {
-    if (!line || a.resized) {
-      line = hall(); for (const e of document.querySelectorAll("#tags span")) e.style.left = `${line.px(Number(e.dataset.z))}px`; threads = line.threads(b, line.small ? 240 : 420);
-      const e = $("last-spot"), n = Math.round(e.clientWidth * Math.min(2, devicePixelRatio || 1)); e.width = e.height = n; e.getContext("2d").drawImage(s.picture, 0, 0, n, n);
-    }
-    const u = calm ? 3 : t % (FLIGHT_S + REST_S), z = u / FLIGHT_S * line.end;
-    light.draw({ points: line.bunch(b, z), threads, each: EACH, z0: z });
-    const v = u >= FLIGHT_S ? 1 - (u - FLIGHT_S) / REST_S : 0, f = Math.round(v * 20) / 20;
-    if (f !== hit) { hit = f; $("last-spot").style.filter = `brightness(${1 + 0.45 * f})`; $("last-spot").style.boxShadow = f ? `0 0 ${Math.round(46 * f)}px rgba(150,240,100,${0.6 * f})` : ""; }
-  });
+function hero() {
+  const c = navigator.connection, gl = document.createElement("canvas").getContext("webgl2"), phone = Math.min(screen.width, screen.height) < 600;
+  if (c?.saveData) moving = false; label();
+  if (!gl) { Hero.asked = true; return; }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  if (/2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { Hero.asked = true; return; }
+  if (moving) soon();
 }
-
-// The machine as an object: closed at both ends, on a rail with legs, a person beside it. Lengths and the person are true to
-// the scale; the pipe is drawn wider than it is
-const FLOOR = () => ($("hall").clientWidth < 700 ? 58 : 92);
-function hall() {
-  const { c, w, h } = size($("hall-machine")), small = w < 700, H = h - FLOOR(), l = new Line(d, w, H, small ? -0.7 : -0.95, small ? 19.9 : 20.1), a = l.px(-0.36), b = l.px(17.98), floor = h - (small ? 22 : 34), m = l.px(1) - l.px(0);
-  // the rail and its legs, behind
-  const rail = H + 3, legs = [0.75, 3.35, 6.45, 9.68, 12.1, 14.9, 17.4];
-  for (const z of legs) { const x = l.px(z), k = small ? 3 : 7; c.fillStyle = shade(c, rail, floor, "#6d757b", "#454b50"); c.fillRect(x - k / 2, rail, k, floor - rail); c.fillStyle = shade(c, floor - 4, floor, "#a9b1b6", "#5a6166"); c.fillRect(x - k * 1.4, floor - (small ? 2 : 4), k * 2.8, small ? 2 : 4); c.fillStyle = "#7d858b"; c.fillRect(x - k * 0.9, H - 2, k * 1.8, 6); }
-  c.fillStyle = shade(c, rail, rail + (small ? 4 : 9), "#cfd6da", "#7c848a", "#474d52"); c.fillRect(a + 4, rail, b - a - 8, small ? 4 : 9);
-  c.save(); c.beginPath(); c.rect(a, 0, b - a, H); c.clip(); l.draw(c); c.restore();
-  for (const x of [a, b]) { const k = small ? 4 : 9, o = small ? 3 : 7; c.fillStyle = shade(c, l.top - l.t - o, H - l.top + l.t + o, "#f4f7f8", "#8b9196", "#6b7176", "#3b3f42"); c.beginPath(); c.roundRect(x - k / 2, l.top - l.t - o, k, l.ph + 2 * l.t + 2 * o, 2); c.fill(); }
-  person(c, l.px(small ? 19 : 18.95), floor, 1.75 * m);
-  // the floor is the scale: a tick a metre
-  const ink = css("--ink-2"); c.fillStyle = css("--edge"); c.fillRect(0, floor, w, 1.5);
-  for (let i = 0; i <= 18; i++) { const x = l.px(i), long = i % 3 === 0; c.fillStyle = ink; c.fillRect(x - 0.75, floor, 1.5, long ? 9 : 5); if (i % (small ? 6 : 3) === 0) text(c, i ? `${i} m` : "0", x, floor + (small ? 20 : 27), { px: small ? 14 : 15, color: ink, align: "center" }); }
-  return l;
+// when nothing else is being loaded any more, the film's rest included
+function soon() {
+  const v = Hero.film, start = () => { v.removeEventListener("canplaythrough", start); window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200); };
+  const loaded = () => { if (v.readyState > 3 || v.paused || v.networkState === 3) start(); else { v.addEventListener("canplaythrough", start); v.addEventListener("error", start, true); setTimeout(start, 15000); } };
+  if (document.readyState === "complete") loaded(); else addEventListener("load", loaded, { once: true });
 }
+async function enter() {
+  if (Hero.asked) return; Hero.asked = true;
+  try {
+    const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
+    const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
+    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live");
+    // while one fades into the other both show the same moment
+    if (!v.paused) it.follow(() => v.currentTime); setTimeout(() => { it.follow(null); if (Hero.it) v.pause(); }, 900);
+  } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
+}
+function leave() { const it = Hero.it, v = Hero.film; if (it) { it.go(false); if (v.currentSrc) v.currentTime = it.t; } Hero.it = null; $("film").classList.remove("live"); if (moving) v.play().catch(() => {}); setTimeout(() => it?.scene.stop(), 900); }
+function motion() {
+  const v = Hero.film; if (Hero.it) Hero.it.go(moving); else if (!moving) v.pause(); else { (v.currentSrc ? v.play() : reel()).catch(() => {}); if (!Hero.asked) soon(); }
+}
+function label() { $("film").classList.toggle("stands", !moving); $("still").textContent = moving ? "Pause" : "Play"; }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
 // turns the swarm at sqrt(k), as a solenoid does
@@ -187,13 +186,8 @@ function parts() {
   tabs.forEach((b, i) => { b.addEventListener("click", () => { free = false; choose(b.dataset.part); }); b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { ev.preventDefault(); free = false; choose(names[(i + s + names.length) % names.length], true); } }); });
   $("bench").addEventListener("pointerenter", () => { over = true; }); $("bench").addEventListener("pointerleave", () => { over = false; });
   const at = shelf(() => a);
-  // the machine at the top, and a line from each name to its part
-  act($("strip"), (t, dt, me) => {
-    if (!me.resized && me.on === on) return; me.on = on;
-    const m = size($("strip-machine")), l = new Line(d, m.w, m.h, -0.3, 18.1, 0.24), e = PARTS[on]; l.draw(m.c);
-    const q = size($("strip-lead")); if (!q.w) return;
-    tabs.forEach((b, i) => { const x = l.px(d.positions[b.dataset.at]), X = (i + 0.5) * q.w / 6, y = b.dataset.part === on, k = i < 1 ? 16 : i === 1 ? 26 : 20; path(q.c, [[x, 2], [x, k], [X, k], [X, q.h - 4]], y ? css(e.color) : css("--edge"), y ? 4 : 1.5); });
-  });
+  // their pictures are fetched when they come near
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $("names").classList.add("near"); o.disconnect(); } }, { rootMargin: "900px" }).observe($("names"));
   const a = act($("bench"), (t, dt) => {
     const p = PARTS[on], k = knobs[on], n = p.xs.length;
     since += dt;
@@ -212,7 +206,7 @@ function parts() {
   choose("gun");
 }
 
-// --- 4: sizes true to scale, the wave, the hundred
+// --- 4: sizes true to scale, the wave
 
 function sizes() {
   const wide = (v) => 22 * (16000 / 22) ** (v / 1000), out = control("out", (v) => { const m = wide(v); return m < 1000 ? `${num(m)} m across` : `${num(m / 1000, 1)} km across`; });
@@ -231,7 +225,7 @@ function sizes() {
     c.globalAlpha = 1;
     // this line: the machine itself, then a line of its length, never thinner than one can see
     const L = 17.8 * k, H = clamp(3.6 * k, 0, 104), near = clamp((90 - m) / 45, 0, 1);
-    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); person(c, X(18.75), base - 14, 1.75 * k); c.globalAlpha = 1; }
+    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); c.globalAlpha = 1; }
     c.fillStyle = light ? "#1c7427" : GLOW; c.fillRect(x0, base - 8, Math.max(4, L), 6); if (L < 12) { c.strokeStyle = light ? "#1c7427" : GLOW; c.lineWidth = 2; c.beginPath(); c.arc(x0 + 2, base - 5, 11, 0, TAU); c.stroke(); }
     say(m < 1500 ? "this beamline, 18 m" : "this beamline", L < 12 ? x0 + 20 : x0, m < 900 ? base + 22 : base - 14);
     c.restore();
@@ -267,8 +261,6 @@ function wake() {
     text(c, `+${num(E)} MeV`, w, y1 + 11, { px: small ? 18 : 22, bold: true, align: "right" });
   });
 }
-
-function hundred() { for (const f of document.querySelectorAll("#hundred figure")) { const n = Number(f.style.getPropertyValue("--n")), e = f.querySelector(".dots"); for (let i = 0; i < n; i++) { const o = document.createElement("i"); if (n === 15 && i === n - 1) o.className = "giant"; e.append(o); } } }
 
 // --- 5: one setting, two machines: above the real one, below it the same line as numbers, place under place
 
@@ -313,15 +305,21 @@ function door() {
   });
 }
 
+// the bar at the top: on the picture, then solid; and the small name once the large one is out of view
+function bar() { const c = document.documentElement.classList; c.toggle("scrolled", scrollY > 8); c.toggle("past", $("film-title").getBoundingClientRect().bottom < 50); }
+
 async function init() {
-  hundred();
-  $("still").addEventListener("click", () => { moving = !moving; $("still").textContent = moving ? "Pause all motion" : "Start the motion"; again(); });
-  if (calm) $("still").textContent = "Start the motion";
+  bar(); addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
+  $("still").addEventListener("click", () => { moving = !moving; motion(); label(); again(); });
+  document.addEventListener("mode", () => { if (Hero.film.currentSrc && !Hero.it) reel().then(() => { if (!moving) Hero.film.pause(); }).catch(() => {}); });
   document.addEventListener("mode", again);
+  // on a slow line the film goes first
+  const v = Hero.film; if (moving && v.currentSrc && v.readyState < 3) await Promise.race([new Promise((ok) => v.addEventListener("playing", ok, { once: true })), new Promise((ok) => setTimeout(ok, 2500))]);
   Runs.root = "./";
   d = await Runs.open();
+  hero();
   if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
-  for (const f of [film, push, parts, sizes, wake, twin, door]) try { await f(); } catch (e) { console.error(f.name, e); }
+  for (const f of [push, parts, sizes, wake, twin, door]) try { await f(); } catch (e) { console.error(f.name, e); }
   requestAnimationFrame(tick);
 }
-init().catch((e) => { const p = document.createElement("p"); p.textContent = `The pictures could not load their stored results. ${e.message}`; $("film").querySelector(".say").append(p); });
+init().catch((e) => { const p = document.createElement("p"); p.textContent = `The pictures could not load their stored results. ${e.message}`; $("push").querySelector(".say").append(p); });

@@ -44,9 +44,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 [data-term] { text-decoration: underline dotted 1.5px var(--edge); text-underline-offset: 4px; cursor: help; }
 [data-term]:hover, [data-term]:focus-visible { text-decoration-color: currentColor; }
 /* its card on a reading page */
-.card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
-.card p { margin: 4px 0 0; } .card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .card .drawing + b { display: block; }
-.card .drawing ~ p { overflow: hidden; }
+.term-card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
+.term-card p { margin: 4px 0 0; } .term-card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .term-card .drawing + b { display: block; }
+.term-card .drawing ~ p { overflow: hidden; }
 svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline: none; } svg [data-term]:focus-visible { text-decoration-style: solid; }
 /* a report's summary for somebody who knows nothing of it: question, answer, how sure */
 .short { margin: 18px 0 20px; max-width: 900px; } .short ul { list-style: none; padding: 0; margin: 14px 0; }
@@ -93,6 +93,11 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 /* the simulator has its play button in the head: where both do not fit, the links are in the sheet */
 @media (min-width: 1121px) and (max-width: 1490px) { body:has(#rig) .head nav a[href$="original/"] { display: none; } }
 @media (min-width: 1121px) and (max-width: 1340px) { body:has(#rig) .head nav a:not(.code) { display: none; } }
+/* a narrow window: the original viewer is in the sheet of all pages */
+@media (min-width: 861px) and (max-width: 1040px) { .head { column-gap: 17px; } .head nav { column-gap: 17px; } .head nav a[href$="original/"] { display: none; } }
 /* the head stays in view on every page that scrolls; a place jumped to stops below it */
 body > .head { position: sticky; top: 0; z-index: 21; background: var(--room); }
 html { scroll-padding-top: 58px; }
+/* who took a photograph */
+.by { display: block; font-size: 15px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.dated { color: var(--ink-2); margin: -4px 0 16px; }

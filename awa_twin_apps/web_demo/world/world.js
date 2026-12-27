@@ -68,13 +68,11 @@ function line(c, x0, y, k) {
   return a;
 }
 function ground(c, w, y) { path(c, [[0, y], [w, y]], css("--edge"), 2); }
-function car(c, x, y, k) { const X = (m) => x + m * k, Y = (m) => y - m * k; c.fillStyle = css("--steel"); c.beginPath(); c.moveTo(X(0), Y(0.3)); c.lineTo(X(0.05), Y(0.85)); c.quadraticCurveTo(X(0.6), Y(0.98), X(1.2), Y(1.0)); c.quadraticCurveTo(X(1.7), Y(1.45), X(2.4), Y(1.46)); c.quadraticCurveTo(X(3.3), Y(1.46), X(3.9), Y(1.02)); c.lineTo(X(4.42), Y(0.92)); c.lineTo(X(4.5), Y(0.3)); c.closePath(); c.fill(); c.fillStyle = css("--room"); c.beginPath(); c.moveTo(X(1.45), Y(1.02)); c.quadraticCurveTo(X(1.85), Y(1.36), X(2.35), Y(1.36)); c.lineTo(X(2.4), Y(1.02)); c.closePath(); c.fill(); c.beginPath(); c.moveTo(X(2.5), Y(1.36)); c.quadraticCurveTo(X(3.1), Y(1.36), X(3.55), Y(1.02)); c.lineTo(X(2.5), Y(1.02)); c.closePath(); c.fill(); for (const m of [0.85, 3.6]) { dot(c, X(m), Y(0.32), 0.34 * k, css("--room")); dot(c, X(m), Y(0.32), 0.28 * k, css("--ink-2")); } }
-function bus(c, x, y, k) { c.fillStyle = css("--steel"); c.beginPath(); c.roundRect(x, y - 3.05 * k, 12 * k, 2.75 * k, 0.18 * k); c.fill(); c.fillStyle = css("--room"); for (let i = 0; i < 7; i++) c.fillRect(x + (0.35 + i * 1.62) * k, y - 2.6 * k, 1.42 * k, 0.95 * k); for (const m of [2.4, 8.7]) { dot(c, x + m * k, y - 0.48 * k, 0.56 * k, css("--room")); dot(c, x + m * k, y - 0.48 * k, 0.48 * k, css("--ink-2")); } }
-
 act($("whole"), () => {
-  if (!d) return; const { c, w, h } = size($("whole")), k = (w - 20) / 19.2, x0 = 10 + 0.5 * k, y1 = 1.85 * k + 4, y2 = h - 30; ground(c, w, y1); line(c, x0, y1, k); person(c, x0 + 18.3 * k, y1, 1.75 * k);
-  ground(c, w, y2); bus(c, x0, y2, k); car(c, x0 + 12.6 * k, y2, k); person(c, x0 + 17.8 * k, y2, 1.75 * k);
-  const o = { color: css("--ink-2"), align: "center" }; text(c, "bus, 12 m", x0 + 6 * k, h - 8, o); text(c, w < 500 ? "car" : "car, 4.5 m", x0 + 14.8 * k, h - 8, o);
+  if (!d) return; const { c, w, h } = size($("whole")), k = (w - 20) / 18.6, x0 = 10 + 0.3 * k, y = 1.85 * k + 4, o = { color: css("--ink-2") }; ground(c, w, y); line(c, x0, y, k);
+  for (let m = 0; m <= 18; m++) { const X = x0 + m * k, long = m % 3 === 0; path(c, [[X, y], [X, y + (long ? 10 : 5)]], css("--ink-2"), 1.5); if (m % (w < 500 ? 6 : 3) === 0) text(c, m ? `${m} m` : "0", X, y + 28, { ...o, align: "center" }); }
+  // known lengths, as lines at the same scale
+  [["the machine", 17.8, css("--copper-lit")], ["a city bus", 12, css("--steel")], ["a car", 4.5, css("--steel")]].forEach(([n, m, col], i) => { const Y = y + 62 + i * 34; c.fillStyle = col; c.fillRect(x0, Y, m * k, 6); text(c, n, x0, Y - 6, { bold: !i }); text(c, `${m} m`, x0 + m * k, Y - 6, { ...o, align: "right" }); });
 });
 let beam = null, spots = null; const walk = $("walk"); let still = calm;
 const near = act($("near"), (t, dt) => {
@@ -84,7 +82,7 @@ const near = act($("near"), (t, dt) => {
   c.save(); const a = line(c, x0, y, k); c.restore();
   // the beam, twice its rms size to both sides, as wide as it is
   c.fillStyle = GLOW; c.beginPath(); const up = [], down = []; for (let q = Math.max(0, z - w / k); q <= Math.min(17.79, z + w / k); q += 0.02) { const v = spots(q); up.push([x0 + q * k, a - (v.x + 2 * v.sx) / 1000 * k]); down.push([x0 + q * k, a - (v.x - 2 * v.sx) / 1000 * k]); } [...up, ...down.reverse()].forEach(([p, q]) => c.lineTo(p, q)); c.fill();
-  person(c, X - (w < 600 ? 0.8 : 0.9) * k, y, 1.75 * k);
+  staff(c, X - (w < 600 ? 0.62 : 0.9) * k, y, k);
   // the magnifying glass: 40 mm across
   const R = Math.min(w * 0.23, (a - 0.34 * k - 44) / 2), gx = w - R - 14, gy = R + 14, mm = R / 20; path(c, [[X, a], [gx - R * 0.72, gy + R * 0.72]], css("--ink"), 2); c.strokeStyle = css("--ink"); c.lineWidth = 2; c.beginPath(); c.arc(X, a, Math.max(4, 0.02 * k), 0, TAU); c.stroke();
   c.save(); c.beginPath(); c.arc(gx, gy, R, 0, TAU); c.clip(); c.fillStyle = "#050706"; c.fillRect(gx - R, gy - R, 2 * R, 2 * R); for (const q of [-1, 1]) { c.fillStyle = "#8b9196"; c.fillRect(gx - R, q < 0 ? gy - PIPE_MM * mm - 7 : gy + PIPE_MM * mm, 2 * R, 7); }
@@ -113,8 +111,7 @@ const sizes = act($("sizes"), (t, dt) => {
     if (q[5] === "ring") { c.beginPath(); c.arc(x0 + L / 2, y - 3 - L / 2, L / 2, 0, TAU); c.stroke(); } else { path(c, [[x0, y], [x0 + L, y]], col, wide); if (q[5] === "both") { const r = 248 / TAU / shown; c.beginPath(); c.arc(x0 + L, y - r, r, 0, TAU); c.stroke(); } }
   }
   const L = across(m) / shown; if (L < w * 1.5) text(c, m[1], m[5] === "ring" ? x0 + L / 2 : x0 + 4, m[5] === "ring" ? y - L / 2 : y - 14, { bold: true, align: m[5] === "ring" ? "center" : "left" });
-  // something known at the same scale, on the right, where it is large enough to see
-  c.restore(); if (1.75 / shown > 12) { person(c, w - 60, y, 1.75 / shown); }
+  c.restore();
   const unit = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].findLast((u) => u / shown < w * 0.32) || 0.5, l = unit / shown; path(c, [[x0, h - 14], [x0 + l, h - 14]], css("--ink-2"), 3); text(c, unit >= 1000 ? `${unit / 1000} km` : `${unit} m`, x0 + l + 10, h - 8, { color: css("--ink-2") });
 });
 function choose(k) {
@@ -122,6 +119,7 @@ function choose(k) {
   const e = (n, s, ...x) => { const o = document.createElement(n); if (s) o.textContent = s; o.append(...x); return o; };
   const src = e("dd"); m[9].forEach(([n, u], i) => { const a = e("a", n); a.href = u; src.append(i ? ", " : "", a); });
   $("about").replaceChildren(e("h3", m[2]), e("p", m[7]), e("dl", "", e("dt", "Where"), e("dd", m[3]), ...Object.entries(m[8]).flatMap(([a, b]) => [e("dt", a), e("dd", b)]), e("dt", "Read at"), src));
+  for (const f of $("views").children) f.hidden = f.dataset.k !== k;
   for (const a of [map, sizes]) a.stale = true;
 }
 for (const m of MACHINES) { const b = document.createElement("button"); b.type = "button"; b.dataset.k = m[0]; b.textContent = m[1]; b.addEventListener("click", () => choose(m[0])); $("names").append(b); }

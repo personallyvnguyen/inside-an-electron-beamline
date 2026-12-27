@@ -58,7 +58,7 @@ class Beam3D {
   }
 
   on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
-  emit(name, x) { for (const f of this.listeners[name] || []) f(x); }
+  emit(name, ...x) { for (const f of this.listeners[name] || []) f(...x); }
 
   // --- what is shown
 
@@ -89,7 +89,7 @@ class Beam3D {
     this.shade(this.by || "place");
     for (const x of this.stops) for (const k of ["x", "y"]) x[`g${k}`] = null;
     const g = this.points.geometry; g.setAttribute("s", new T.BufferAttribute(s, 1)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setDrawRange(0, n);
-    this.step = -1; this._tube(); this._spots(); this.at(this.z); return this;
+    this.exact = null; this.step = -1; this._tube(); this._spots(); this.at(this.z); return this;
   }
 
   // The same, but the bunch changes over into the new one in `ms`
@@ -148,12 +148,15 @@ class Beam3D {
     this.z = z; this.dirty = true; if (!this.steps) return this;
     let i = 0; while (i < this.steps.length - 1 && z > this.steps[i + 1].a.z) i++;
     const s = this.steps[i], g = this.points.geometry, u = this.points.material.uniforms, q = this.numbers(z), t = clamp((z - s.a.z) / (s.b.z - s.a.z), 0, 1);
-    if (i !== this.step) {
+    // where a page knows every electron's own place (`exact(z)`: {x, y} [mm], one for each point, or null), it is drawn there
+    const own = this.exact?.(z);
+    if (own) { this.step = -1; for (const [n, v] of [["ax", own.x], ["ay", own.y], ["bx", own.x], ["by", own.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1)); }
+    else if (i !== this.step) {
       this.step = i;
       for (const [n, v] of [["ax", s.a.x], ["ay", s.a.y], ["bx", s.b.x], ["by", s.b.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1));
     }
     const w = (o) => o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)];
-    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
+    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); if (own) { u.wx.value.set(1, 0); u.wy.value.set(1, 0); u.size.value.set(1, 1); u.mid.value.set(0, 0); } u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
     const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
     this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
     const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.glow.visible = seen; this.born = seen;
@@ -227,6 +230,10 @@ class Beam3D {
   }
   // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
   project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
+  // The same for many places [[x, y, z], ...] at once
+  projects(list) { this._place(); const v = new T.Vector3(); return list.map((p) => { v.set(...p).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }); }
+  // Where a place of the bunch is in the scene: x, y [mm] across, `s` along the bunch (as `along` has it)
+  spot3(x, y, s = 0, z = this.z) { return [z + s * this.length_mm * this.long / 1000, y * this.wide / 1000, -x * this.wide / 1000]; }
   // The part under a place on the canvas [CSS px], or null
   pick(px, py) {
     const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.cssw * 2 - 1, 1 - py / this.cssh * 2), this.eye);
@@ -246,7 +253,7 @@ class Beam3D {
       if (held.size === 1) sliding ? this.slide(dx, dy) : this.turn(-dx * 0.32, dy * 0.26);
       else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap) { this.nearer(gap / g); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = g; mid = m; }
     });
-    const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY)); gap = 0; };
+    const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY), [e.offsetX, e.offsetY]); gap = 0; };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
@@ -344,7 +351,7 @@ class Beam3D {
         gl_PointSize = k * out1; c = vec4(mix(tint(shade), tone, own), min(1.0, w * w / (k * k)) * mix(gain, 1.0, own) * out1); if (out1 < 0.5) gl_Position = vec4(9.0);
       }`, `uniform float own; varying vec4 c; void main() { ${DOT} f *= c.a; if (own > 0.5) { float a = smoothstep(1.0, 0.45, q) * c.a * 0.9; gl_FragColor = vec4(c.rgb * a, a); return; } gl_FragColor = vec4(c.rgb * f * 2.4, min(1.0, f * cover * 1.6)); }`));
     this.points.frustumCulled = false; this.scene.add(this.points);
-    this.back = new T.Mesh(new T.PlaneGeometry(0.34, 0.3), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
+    this.back = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
     // the same light as one spark, for when the bunch is far away and its points are too small to see
     const h = new T.BufferGeometry(); h.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3));
     this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 }, s: { value: 1 } }, "uniform float px, s; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.15 * s * px / -v.z, 7.0 + 16.0 * far); }",

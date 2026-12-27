@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>The beam that chases</title>
+<meta name="description" content="A dense bunch of electrons flies through a narrow tube and leaves a wave. Drag a second bunch behind it: at one place the wave pushes it, half a wave later it brakes it. Computed as you drag.">
+<meta property="og:title" content="The beam that chases">
+<meta property="og:description" content="One bunch leaves a wave, a second one rides it. Drag it and see how much energy it wins.">
+<script src="{{root}}theme.js"></script>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="wakefield.css">
+</head>
+<body>
+{{header}}
+<main>
+<header id="top">
+  <h1>The beam that chases</h1>
+  <p>The simulator makes the first beam. This is what it is for: a dense bunch flies through a narrow tube and leaves a wave behind it. A second bunch rides that wave. Drag it. The numbers follow at once.</p>
+</header>
+
+<section id="ride" aria-label="Two bunches in a tube">
+  <div id="cases" role="group" aria-label="Start from"></div>
+  <p id="case" aria-live="polite"></p>
+  <canvas id="tube" role="img" aria-label="A tube cut open, two bunches in it and the wave between them. The slider under it moves the second bunch."></canvas>
+  <div class="move"><label for="gap">Distance to the second bunch</label><output id="gap-now" for="gap"></output><input type="range" id="gap" min="0" max="1000" step="1">
+    <div class="fly"><button type="button" id="play" aria-pressed="false">Pause</button><label for="speed">Speed of the film</label><input type="range" id="speed" min="0" max="100" value="45"><span id="slower"></span></div></div>
+  <dl id="numbers"></dl>
+  <div id="now"><h2>What is happening here</h2><p id="says" aria-live="polite"></p></div>
+</section>
+
+<section id="settings" aria-label="Change the first bunch and the tube">
+  <div><h2>The first bunch</h2><div class="knobs" id="bunch"></div><button type="button" class="act" id="mine">Take the beam from the simulator</button><p id="from" role="status"></p></div>
+  <div><h2>The tube</h2><div id="walls" role="group" aria-label="What the tube is made of"></div><p id="wall-says"></p><div class="knobs" id="hole"></div><button type="button" class="act" id="fit">Find the wall that gives this bunch the strongest wave</button></div>
+</section>
+
+<section id="ratio">
+  <div class="lead"><h2>One electron can win more than another one loses</h2><p>Not more in all: the second bunch has fewer electrons. But each of them can win up to twice what the most braked electron of the first bunch loses. This number is called the transformer ratio.</p></div>
+  <p>It decides how far one can go. The first bunch is spent when its most braked electrons have no energy left; with a ratio of two, the second bunch has then won at most twice the energy the first one came with. Two is the limit for every first bunch that is the same at its front and its back. A bunch that starts thin and grows slowly to its tail is braked evenly, and then the ratio can be larger.</p>
+</section>
+
+<section id="good">
+  <div class="lead"><h2>How good are these formulas?</h2><p>The same formulas, set to tubes that others have published. Their number is on the left, ours on the right.</p></div>
+  <div id="checks"></div>
+  <h3>What is left out</h3>
+  <ul class="out">
+    <li><b>Sideways waves.</b> A bunch a little off the middle is thrown further off until it hits the wall ("beam breakup"). In a real tube this often sets the limit.</li>
+    <li><b>Sparks.</b> The formulas know no limit. A real tube breaks down or changes at some field.</li>
+    <li><b>Losses and ends.</b> The wall takes some of the wave, and the wave needs a little way to build up.</li>
+    <li><b>The bunches keep their shape.</b> Here they do not spread, slip or change while they fly.</li>
+  </ul>
+</section>
+</main>
+{{footer}}
+<noscript><p>This page computes the wave with JavaScript, which is switched off in this browser.</p></noscript>
+<script src="{{root}}runs.js" defer></script>
+<script src="{{root}}setting.js" defer></script>
+<script type="module" src="wakefield.js"></script>
+</body>
+</html>
