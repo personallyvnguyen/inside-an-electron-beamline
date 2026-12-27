@@ -45,6 +45,29 @@ SolBF is 550 A and all six linac cavities are on; every other knob is as in `lat
 - **The energy with all cavities on** is 62.6 MeV at the crest in the model. We were told about 65 MeV.
 - **How they were found:** in sections, judged at YAG4 and then at YAG7. Judged at YAG1 alone, a 50 nC beam loses 39 to 60 percent of its electrons later ([the search](https://pocketbeam.pages.dev/finding-the-best/#sections)).
 
+## If laser and machine are not perfect
+
+Pocketbeam alone, 10,000 particles, no wakefields, the pipe as assumed above; two settings of ours for 1 nC and 50 nC, not set again for each case. Pictures, all numbers and what they rest on: [the page](https://pocketbeam.pages.dev/not-perfect/); every number with standard deviation and standard error at YAG1, YAG4 and YAG7: [beams.csv](../awa_twin_apps/web_demo/imperfect/beams.csv).
+
+| Emittance at YAG7 against the even spot, mean of 12 draws ± standard deviation, percent | 1 nC | 50 nC |
+|---|---|---|
+| Gaussian spot, as wide (rms) | +471 ± 1 | +99 ± 1, 18 percent lost |
+| Gaussian spot cut at 1 sigma | +7 ± 1 | -1 ± 1 |
+| Ring | +568 ± 0.4 | +381 ± 3, 48 percent lost |
+| Patches, 20 percent uneven | +70 ± 15 | +104 ± 30, 3 percent lost |
+| One side brighter by 25 percent | +54 ± 4 | +92 ± 12, 1 percent lost |
+| Spot 1 mm off centre | +3 ± 1 | +8 ± 1 |
+
+| 100 random machines, every part off by | Bring the beam to YAG7, before / after steering: 1 nC | 50 nC | Emittance before anything is done / after steering, centring and focusing: 1 nC | 50 nC |
+|---|---|---|---|---|
+| 0.1 mm | 100 / 100 | 100 / 100 | +0.1 / +0.1 percent | +0.9 / +0.9 percent |
+| 0.3 mm | 100 / 100 | 97 / 100 | +0.6 / +0.6 percent | +6.8 / +2.0 percent |
+| 1 mm | 91 / 100 | 32 / 97 | +6.9 / +6.3 percent | +24 / +14 percent |
+
+- **An uneven laser spot costs far more than parts that are 0.3 mm off.** RF-Track computed four of the starting beams at 1 nC; its emittances differ from ours by 2 to 8 percent. At 50 nC and for crooked machines the comparison is still running.
+- **A quadrupole scan** of the simulated beam, with errors, finds the emittance within 4 percent on average at 1 nC. At 50 nC neither the textbook formula nor a fit with the push between electrons finds it.
+- **The beam of 2021:** about 23 mm mrad are missing in ours. An uneven laser spot adds 7 to 26 in our simulation of that day. It is a possible cause, not shown.
+
 ## The narrow tube and the smallest spot
 
 With 2,000 pC, about 12 billion electrons in one bunch, 95 of 100 electrons pass a tube with a radius of 0.24 mm in RF-Track. That is the narrowest we found with the magnets DQ4 to DQ7, and it needs the laser, the gun, the solenoids and the phases changed as well. The four magnets alone reach 0.59 mm.

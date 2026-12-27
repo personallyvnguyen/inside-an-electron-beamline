@@ -110,6 +110,14 @@
 <section id="energy"><h2>With all cavities on, the model gives 62.6 MeV, not 65</h2>
 <p>Somebody who works at the machine told us about 65 MeV. That is a spoken number, not a measurement we have seen. Accelerating fields [[n:FieldsUp]] percent higher would explain the difference; the exact field of the gun is not known.</p></section>
 
+<section id="imperfect"><h2>An uneven laser spot costs far more than parts that are 0.3 mm off</h2>
+<p>A laser spot that is 20 percent uneven raises the emittance on the last screen by [[n:PatchOne]] percent at 1 nC and by [[n:PatchFifty]] at 50 nC. With every part 0.3 mm off it is [[n:CrookOne]] and [[n:CrookFifty]] percent. All of this is from Pocketbeam, without wakefields. RF-Track computed four of the beams at 1 nC; the emittances differ by 2 to 8 percent. Pictures of the spots, and a machine to steer yourself: <a href="{{root}}not-perfect/">If laser and machine are not perfect</a>.</p>
+[[table:tab:crooked]]
+<details><summary>Twenty other starting beams, with standard deviation and standard error</summary>[[table:tab:beams]]</details>
+<details><summary>A quadrupole scan of a beam we know: near at 1 nC, not at 50 nC</summary>[[table:tab:scan]]<p>At 50 nC neither fit works. The textbook formula gives no beam; with the push between electrons the emittance comes out at a tenth of the true one.</p></details>
+<p><b>The beam of 2021.</b> About [[n:RealMissing]] mm mrad are missing in our beam. An uneven laser spot adds 7 to 26 in our simulation of that day. So it is a possible cause; it is not shown that it was the cause.</p>
+<details><summary>What each laser spot adds, and what then fits less well</summary>[[table:tab:past]]</details></section>
+
 <section id="errors"><h2>The magnets must hold their strength to a few tenths of a percent</h2>
 <p>This is about the setting with only four magnets changed. We gave each of them a random error, 16 times at each level. At 0.1 percent the spot hardly changes. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
 [[figure:errors]]</section>

@@ -40,6 +40,8 @@ flowchart LR
 | At 50 nC it is about 20 mm mrad, not settled | RF-Track 21.9, Pocketbeam 19.1 mm mrad, 6 ps pulse | open: RF-Track's spot is about 45 percent larger, and a finer grid still changes its result |
 | Without the electrons' push, Impact-T and RF-Track agree within 0.04 percent in size; with it RF-Track's beam is about 3 percent larger at the start settings | [the report](https://pocketbeam.pages.dev/report/#third), the same start electrons in three programs | the difference arises close to the cathode; the reason is still being checked |
 | Judging the first section by YAG1 alone misleads: 39 to 60 percent of a 50 nC beam are lost later | three searches with Pocketbeam ([the search](https://pocketbeam.pages.dev/finding-the-best/#sections)) | our program alone |
+| An uneven laser spot costs far more than parts that are 0.3 mm off: +70 against +0.6 percent emittance at 1 nC, +104 against +7 at 50 nC (spot 20 percent uneven) | [the page](https://pocketbeam.pages.dev/not-perfect/): 12 draws of each starting beam, 100 random machines | our program alone, no wakefields; RF-Track agrees within 2 to 8 percent for four starting beams at 1 nC |
+| An uneven laser spot could explain the 23 mm mrad that are missing beside the beam of 2021 | it adds 7 to 26 mm mrad in our simulation of that day | a possible cause, not shown; the heights then fit less well |
 | With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; we have not tried it on the machine |
 | The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
 
@@ -62,11 +64,13 @@ More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 4. **50 nC:** RF-Track with more macroparticles and finer grids until nothing changes, and a search with RF-Track itself.
 5. **Energy:** with all cavities on the model gives 62.6 MeV, and we were told about 65. An energy measured at YAG1 would tell whether the gun's field or the linacs' is too low.
 6. **Wakefields** are not in the model. They matter most at 50 nC.
-7. The pipe's true radii, and how the settings hold when parts are misaligned.
-8. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
+7. The pipe's true radii. 100 random crooked machines are computed in Pocketbeam; the same in RF-Track is still running.
+8. **A picture of the real laser spot** at the cathode. The largest losses in emittance we found come from uneven spots, and one could explain the beam of 2021.
+9. **A quadrupole scan at 50 nC** that can be fitted: both our fits fail there.
+10. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
    ([hints.yaml](../awa_twin_apps/hints.yaml), and [our notes](web_demo_notes.md)). Answered since: no field is left when the magnets are set to zero.
-9. What does space charge after YAG4 change once a second code has checked it?
-10. The tracker's open findings in [REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md).
+11. What does space charge after YAG4 change once a second code has checked it?
+12. The tracker's open findings in [REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md).
 
 More, with what each needs and where to start: [open questions](../research/notes/open-questions.md).
 

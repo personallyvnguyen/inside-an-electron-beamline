@@ -153,7 +153,7 @@
   "report": {
     "top": ["3 %", "apart in size, 1 in emittance, both computed finely"],
     "an-electron-beamline-in-the-browser-simulation-c": "We built a faster model and asked how far to trust it.",
-    "sec-check": ["3 of 14", "checks are done"],
+    "sec-check": ["3 of 17", "checks are done"],
     "machine": ["44.6 MeV", "with four of six cavities on"],
     "loop": "Fields, magnets and the electrons' own push act on every electron.",
     "formulas": ["4 %", "too weak a push, usual grid"],
@@ -165,6 +165,7 @@
     "charges": ["1.4 mm mrad", "at 1 nC; 50 nC is not settled"],
     "sections": ["39 to 60 %", "lost at 50 nC if YAG1 alone judges"],
     "energy": ["62.6 MeV", "in the model; about 65 told"],
+    "imperfect": ["+70 %", "emittance at 1 nC, laser spot 20 percent uneven"],
     "errors": "With four magnets, errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",
     "knobs": "Few knobs matter much, says our fast program alone.",

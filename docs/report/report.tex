@@ -5,9 +5,9 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
 \usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.2)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.3)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
 \input{numbers}
-\newcommand{\version}{0.2}\newcommand{\rdate}{27 December 2026}
+\newcommand{\version}{0.3}\newcommand{\rdate}{27 December 2026}
 \newcommand{\site}{https://pocketbeam.pages.dev/}
 \newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
 \newcommand{\mmmrad}{mm\,mrad}
@@ -27,7 +27,7 @@
 \noindent\fcolorbox{ink}{ink!5}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\vspace{2pt}
 \textbf{Summary in plain words.} At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.
 
-\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and, when both compute finely, on its size to about \nCmpSizeMed\ percent in the usual case, ours being the smaller one. On how finely the beam can be focused they are then \nCmpEmitMed\ percent apart in the usual case. When both compute coarsely and many settings change at once, it is up to \nCmpOffEmitWorst\ percent. The reference itself also changes by several percent when it is computed more finely. In the simulation, setting four magnets gives a spot of about 0.08 millimetres (rms) on the last screen, with 2\,nC. With the laser, the gun phase, the solenoids and the cavity phases changed as well, three programs give a spot of about 0.02 millimetres. The machine runs mostly at 1\,nC and 50\,nC. At 1\,nC our best setting has an emittance of \nChOneSixRf\,\mmmrad\ on the last screen. At 50\,nC the programs do not agree yet.
+\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and, when both compute finely, on its size to about \nCmpSizeMed\ percent in the usual case, ours being the smaller one. On how finely the beam can be focused they are then \nCmpEmitMed\ percent apart in the usual case. When both compute coarsely and many settings change at once, it is up to \nCmpOffEmitWorst\ percent. The reference itself also changes by several percent when it is computed more finely. In the simulation, setting four magnets gives a spot of about 0.08 millimetres (rms) on the last screen, with 2\,nC. With the laser, the gun phase, the solenoids and the cavity phases changed as well, three programs give a spot of about 0.02 millimetres. The machine runs mostly at 1\,nC and 50\,nC. At 1\,nC our best setting has an emittance of \nChOneSixRf\,\mmmrad\ on the last screen. At 50\,nC the programs do not agree yet. An uneven laser spot costs far more than parts that are 0.3 millimetres off.
 
 \textbf{What this is not.} We have not measured any of these settings on the machine. Beside measurements of 2021, made with the older gun, our simulated beam heights are \nRealHeld\ percent off at settings the fit had not seen. The real beam's directions spread more than in either program: an emittance of about \nRealMissing\,\mmmrad\ is missing. The table in Section~\ref{sec:check} lists what has to be checked before anyone relies on it.\vspace{3pt}\end{minipage}}
 \vspace{9pt}
@@ -47,7 +47,10 @@ Which program is right near the cathode & RF-Track stands apart from the other t
 The settings at 50\,nC & Two programs differ by about 45\,\% in the spot, and a finer grid still changes RF-Track's result. & Us & \state{open} & More macroparticles and finer grids in RF-Track until nothing changes.\\[2pt]
 The energy with all cavities on & The model gives \nAllOn\,MeV. Somebody who works at the machine told us about 65. & The laboratory & \state{open} & Measure the energy at YAG1. It tells whether the gun's field or the linacs' is too low in the model.\\[2pt]
 Wakefields & The fields that a bunch leaves behind in the pipe and the cavities are not in the model. They matter most at 50\,nC. & Us & \state{open} & Add them to the tracker, or compute one case in a program that has them.\\[2pt]
-Pipe and misalignments & The pipe's radii are assumed, and the machine is taken as straight. & The laboratory, us & \state{open} & Tell us the radii; repeat the settings of Section~\ref{sec:charges} with parts moved by known amounts.\\[2pt]
+The pipe & Its radii are assumed. How many crooked machines lose their beam depends on them. & The laboratory & \state{open} & Tell us the radii.\\[2pt]
+Parts off their places & A real machine is never straight. & Us & \state{in part} & 100 random machines for each error in Pocketbeam (Section~\ref{sec:imperfect}). The same machines in RF-Track are still being computed; without charge the two programs agree within 0.011\,mm.\\[2pt]
+The laser spot as it really is & An uneven spot costs more than anything else in Section~\ref{sec:imperfect}, and could explain the beam of 2021. & The laboratory & \state{open} & A picture of the laser spot at the cathode. We compute its beam.\\[2pt]
+A quadrupole scan at 50\,nC & Neither of our two fits finds the beam in our own simulated scan at this charge. & Us & \state{open} & Other magnets and screens; a fit with the tracker itself.\\[2pt]
 Strict RF-Track runs at other charges & One charge says little about the others. & Us & \state{done} & The four magnets, set again for each charge, give 0.101, 0.205, 0.084 and 0.087\,mm at 0.1, 0.5, 1 and 3\,nC.\\[2pt]
 More particles in the strict run & It has 10,000 macroparticles. The spot is a few hundredths of a millimetre wide. & Us & \state{open} & The four magnets with 50,000 and with another random start. For the smallest spot (Section~\ref{sec:smallest}) the run with 50,000 is done.\\[2pt]
 Losses and time step at the cathode & How finely the emission is computed can decide how many electrons survive a small laser spot. With 300 steps instead of ten, the two settings of the four magnets hardly change (Section~\ref{sec:magnets}). & Us, RF-Track's author & \state{open} & Repeat the other runs with 300 emission steps; compare with a direct sum over all pairs of electrons.\\[2pt]
@@ -228,6 +231,29 @@ We let methods of the optimization program \href{https://github.com/xopt-org/Xop
 \subsection{All cavities on: 62.6\,MeV, not 65}
 With all six cavities on at their crest, both programs give \nAllOn\,MeV at YAG4. Somebody who works at the machine told us about 65\,MeV. That is a spoken number, not a measurement we have seen. Accelerating fields \nFieldsUp\,\% higher would explain the difference; the exact field of the gun is not known.
 
+\section{If laser and machine are not perfect}\label{sec:imperfect}
+So far the laser spot was round and even and the machine straight. Here neither is. All numbers of this section are from Pocketbeam: 10,000 macroparticles, grid $32\times32\times64$, no wakefields, the pipe of Section~\ref{sec:charges}. The two settings are again ours, for 1\,nC and 50\,nC, with laser pulses of 12 and 14\,ps and SolM at 480 and 489\,A, above the 440\,A of its field map. \textbf{An uneven laser spot costs far more than parts that are 0.3\,mm off.}
+
+\begin{table*}[tp]\small\centering\caption{Other starting beams: emittance at YAG7 in \mmmrad, 12 random draws each, with the standard deviation (s.d.) and the standard error of the mean (s.e.). The settings were found for the even spot and not set again. Gaussian, cut Gaussian and ring are as wide as the even spot (rms); the uneven spots have its edge. Lost electrons are not in the emittance; at 1\,nC less than 0.01\,\% are lost.}\label{tab:beams}\resizebox{\textwidth}{!}{\input{tables/beams}}\end{table*}
+
+\subsection{Other starting beams}
+Table~\ref{tab:beams} has 20 other beams. A Gaussian spot and a ring cost most. Patches of 20\,\% raise the emittance by \nPatchOne\,\% at 1\,nC and \nPatchFifty\,\% at 50\,nC. How widely the electrons leave the cathode, and a spot up to 1\,mm off centre, matter little. Setting the machine again for each beam would win some of it back; we have not done that. Twiss parameters, size, energy and loss at three screens are in a \href{\site not-perfect/}{file on the website}. RF-Track computed four of the beams at 1\,nC from the same electrons; the emittances differ by 2 to 8\,\%.
+
+\subsection{A crooked machine}
+We built 100 machines by lot for each row of Table~\ref{tab:crooked}. Every cavity, solenoid and quadrupole, the laser spot and every screen are off by a random amount and tilted by 0.1\,mrad rms, or 0.5\,mrad in the rows with 1\,mm. A program then worked as an operator does, seeing one spot on one screen at a time: it steered the beam to the end, centred it in the magnets, and focused with DQ4 to DQ7. At 50\,nC and 1\,mm, 32 machines bring the beam to the end before steering and 97 after it. Wakefields would make a crooked machine worse than shown, above all at 50\,nC.
+
+\begin{table}[t]\small\centering\caption{100 random machines a row. How many bring 99\,\% of the beam to YAG7, before and after steering. Emittance: of the middle machine of those, against a straight machine, before anything is done and after all three steps. Last columns: looks at a screen, for steering and for all three steps.}\label{tab:crooked}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/crooked}}\end{table}
+
+\subsection{A quadrupole scan of a beam we know}
+People measure emittance and Twiss parameters by changing one quadrupole and watching the spot on a screen behind it. We did this in the simulation with errors of 2\,\% in a size and in the screen's scale, 1\,\% in the magnet and 0.5\,\% in energy, and fitted it with the push between electrons and without (Table~\ref{tab:scan}). At 1\,nC both fits come within 4\,\% in emittance on average. The fit's own error bar says 1\,\%, which is too little. At 0.1\,nC a single scan is about 20\,\% off. \textbf{At 50\,nC neither fit works:} the textbook formula gives no beam, and with the push the emittance comes out at a tenth of the true one.
+
+\begin{table}[t]\small\centering\caption{Quadrupole scans: how far the fitted beam is from the true one, in percent, mean of 60 draws and of both planes. Last column: scatter of the emittance from scan to scan.}\label{tab:scan}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/scan}}\end{table}
+
+\subsection{The beam of 2021}
+Beside the measurements of 2021 an emittance of about \nRealMissing\,\mmmrad\ is missing in our beam. An uneven laser spot adds 7 to 26\,\mmmrad\ in our simulation of that day (Table~\ref{tab:past}). \textbf{So it is a possible cause; it is not shown that it was the cause.} The spots that add most bring the spread of directions near the measured one, but then the beam's heights fit less well than with an even spot. Nothing was fitted again. A picture of that day's laser spot could tell.
+
+\begin{table}[t]\small\centering\caption{About 5\,nC, the older gun, 12 of the 51 settings, seen through the slits as in 2021. Added in quadrature to the even spot's emittance. Last column: spread of directions against the measured one.}\label{tab:past}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/past}}\end{table}
+
 \section{What a beam size can and cannot tell}
 \subsection{Finding the gun's phase with a steering magnet}
 The twin's authors found that the beam's sizes alone put the gun 21.2$^\circ$ before its energy crest, while the laboratory's rule puts it 1.5$^\circ$ past it, and they note that the phase trades with the gun's field. In simulation, a steering magnet separates the two (Fig.~\ref{fig:phase}). With L1 and L2 off, a fixed kick from DT1 moves the beam least when its energy is highest. For 0.1\,T\,mm the shift at YAG1 is \nDeflCrest\,mm at the crest and \nDeflFar\,mm at $-20^\circ$. The minimum stays near the crest when the gun's field changes, while the size does not behave so.
@@ -265,9 +291,11 @@ A kick finds the energy crest & RF-Track, five disturbed cases\\\midrule
 Laser, gun, solenoids, phases and four magnets give a spot of about 0.02\,mm at 2\,nC & three programs: 0.0147, 0.0181 and 0.0193\,mm\\
 The setting for 1\,nC gives about 1.4\,\mmmrad & RF-Track and Pocketbeam\\
 The ranking of the knobs & Pocketbeam only\\
+An uneven laser spot costs more than parts 0.3\,mm off & Pocketbeam; RF-Track for four beams at 1\,nC\\
 Sizes at one setting cannot separate four source values & RF-Track, usual numerics\\\midrule
 \multicolumn{2}{@{}l}{\textbf{Not settled on \rdate}}\\
 The settings for 50\,nC & two programs that do not agree\\
+An uneven laser spot as the cause of what is missing in 2021 & possible, not shown\\
 Which program is right close to the cathode; cathode materials & no result given\\
 \bottomrule\end{tabularx}\end{table}
 
@@ -287,6 +315,7 @@ Table~\ref{tab:sure} sorts the statements of this report. The limits, in short:
 \item \textbf{Try the four magnets.} Take one picture at YAG7 with the magnets off and one with Table~\ref{tab:magnets}. If the spot does not come down to a few tenths of a millimetre, the model lacks something important, which would be worth knowing.
 \item \textbf{Scan the gun's phase with DT1.} Ten settings: five phases, both signs of the kick, L1 and L2 off, about 0.3\,nC. It fails if the kick changes during the scan or the screen cuts the beam.
 \item \textbf{Try the setting for 1\,nC} of Table~\ref{tab:chargeknobs}, with a scan of one quadrupole and the screen behind it to measure the emittance.
+\item \textbf{Photograph the laser spot} at the cathode and compare its beam with an even spot's. Section~\ref{sec:imperfect} says this matters more than parts that are 0.3\,mm off.
 \item \textbf{Settle 50\,nC:} finer runs in RF-Track, and a search with RF-Track itself.
 \item \textbf{Settle the difference close to the cathode} between the three programs.
 \item \textbf{Repeat the ranking of the knobs} at a few points in strict RF-Track.
@@ -345,6 +374,7 @@ All in \texttt{docs/report/data}; each begins with a line that says how it was m
 \item[\texttt{knobs\_alone}] Fig.~\ref{fig:knobs}.
 \item[\texttt{three\_programs}] Table~\ref{tab:third}.
 \item[\texttt{charges}, \texttt{searches}] Tables~\ref{tab:charges}, \ref{tab:chargeknobs}, \ref{tab:sections} and \ref{tab:race}.
+\item[\texttt{imperfect}] Tables~\ref{tab:beams}, \ref{tab:crooked}, \ref{tab:scan} and \ref{tab:past}.
 \item[\texttt{literature}, \texttt{hand}] Values typed by hand, from papers and from the work log.
 \end{description}
 
@@ -353,6 +383,7 @@ The model of the beamline, its field maps and its calibration are the work of Ra
 
 \section*{Changes}
 \begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.3] \rdate. If laser and machine are not perfect (Section~\ref{sec:imperfect}): other starting beams, crooked machines, a quadrupole scan, and a possible cause of what is missing beside the beam of 2021; the list of checks brought up to date.
 \item[0.2] \rdate. Best settings at 1\,nC and 50\,nC, the search in sections and the race of programs (Section~\ref{sec:charges}); Impact-T as a third program (Section~\ref{sec:third}); the smallest spot given as about 0.02\,mm, from three programs; the list of checks brought up to date.
 \item[0.1.9] \rdate. Section~\ref{sec:smallest}: the smallest spot computed with 50,000 macroparticles, 0.0147\,mm.
 \item[0.1.8] \rdate. Section~\ref{sec:smallest}: the smallest spot we found, 0.0159\,mm, with laser, gun phase, solenoids and cavity phases changed too.
