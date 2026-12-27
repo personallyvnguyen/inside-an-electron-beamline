@@ -110,8 +110,13 @@ impl Run {
         let p = o.places[i - 1].clone();
         self.is.fill(2);
         self.screens.clone_from(&o.screens);
-        let planes = self.planes.len();
-        self.planes.clone_from_slice(&o.planes[..planes]);
+        // the planes it has come to; the others are empty
+        let there = p.flock.z + p.flock.hi;
+        for (j, (to, from)) in self.planes.iter_mut().zip(&o.planes).enumerate() {
+            if plane(j) <= there {
+                to.0.copy_from_slice(&from.0);
+            }
+        }
         // what each has not come to yet is still open
         for (i, z) in p.flock.each() {
             self.is[i] = 1;
@@ -122,10 +127,12 @@ impl Run {
             }
             self.plane[i] = 0;
             for j in 0..self.planes.len() {
-                if z < plane(j) {
+                if z >= plane(j) {
+                    self.plane[i] = j + 1;
+                } else if plane(j) <= there {
                     self.planes[j].0[i] = [f64::NAN; 6];
                 } else {
-                    self.plane[i] = j + 1;
+                    break;
                 }
             }
         }
@@ -164,7 +171,7 @@ impl Run {
         });
     }
 
-    /// Keeps the run's places for those after it; once, at its end or when it is given up
+    /// Keeps the run's places, screens and planes for those after it, which it then has no more: when it is done with
     pub fn keep(&mut self) {
         let n = self.is.len();
         if self.places.is_empty() || n * (1 + self.planes.len() / 16) > MOST / 2 {
@@ -185,9 +192,9 @@ impl Run {
             steps: self.steps,
             fields: self.fields.clone(),
             trims: self.trims.clone(),
-            screens: self.screens.clone(),
-            planes: self.planes.clone(),
-            envelope: self.envelope.clone(),
+            screens: std::mem::take(&mut self.screens),
+            planes: std::mem::take(&mut self.planes),
+            envelope: std::mem::take(&mut self.envelope),
             places,
         });
     }

@@ -151,16 +151,36 @@ pub unsafe extern "C" fn ft_side(r: *const Run, stats: *mut f64, out: *mut f64) 
     rows(&(*r).side.0, out);
 }
 
-unsafe fn rows(s: &[[f64; 6]], out: *mut f64) {
+/// `ft_particles`'s numbers, in single or double precision
+unsafe fn rows<T: Rounded>(s: &[[f64; 6]], out: *mut T) {
     let o = std::slice::from_raw_parts_mut(out, 6 * s.len());
-    let there: Vec<_> = s.iter().filter(|v| v[0].is_finite()).collect();
-    let n = there.len().max(1) as f64;
     let energy = |v: &[f64; 6]| ((1.0 + v[2] * v[2] + v[3] * v[3] + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
-    let t = there.iter().map(|v| v[5]).sum::<f64>() / n;
-    let m = there.iter().map(|v| energy(v)).sum::<f64>() / n;
+    let (mut n, mut t, mut m) = (0.0, 0.0, 0.0);
+    for v in s.iter().filter(|v| v[0].is_finite()) {
+        n += 1.0;
+        t += v[5];
+        m += energy(v);
+    }
+    let (t, m) = (t / f64::max(n, 1.0), m / f64::max(n, 1.0));
     for (o, v) in o.chunks_exact_mut(6).zip(s) {
-        let e = energy(v);
-        o.copy_from_slice(&[v[0], v[1], v[2] / v[4] * 1e3, v[3] / v[4] * 1e3, (v[5] - t) / C_MM_PS, (e - m) * 1e3]);
+        let (e, u) = (energy(v), 1e3 / v[4]);
+        for (o, v) in o.iter_mut().zip([v[0], v[1], v[2] * u, v[3] * u, (v[5] - t) / C_MM_PS, (e - m) * 1e3]) {
+            *o = T::of(v);
+        }
+    }
+}
+
+trait Rounded {
+    fn of(v: f64) -> Self;
+}
+impl Rounded for f64 {
+    fn of(v: f64) -> f64 {
+        v
+    }
+}
+impl Rounded for f32 {
+    fn of(v: f64) -> f32 {
+        v as f32
     }
 }
 
@@ -187,6 +207,19 @@ pub extern "C" fn ft_plane_at(i: usize) -> f64 {
 #[no_mangle]
 pub unsafe extern "C" fn ft_plane(r: *const Run, i: usize, out: *mut f64) {
     rows(&(&(*r).planes)[i].0, out);
+}
+
+/// Every plane as `ft_particles`, one after another, in single precision
+///
+/// # Safety
+/// `r` is `ft_new()`'s of n macroparticles after `ft_keep_planes()`, `out` has 96 times 6 n numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_planes(r: *const Run, out: *mut f32) {
+    let mut o = out;
+    for s in &(*r).planes {
+        rows(&s.0, o);
+        o = o.add(6 * s.0.len());
+    }
 }
 
 /// # Safety

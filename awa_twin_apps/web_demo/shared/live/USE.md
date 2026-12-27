@@ -51,6 +51,10 @@ How long it takes, 2,000 macroparticles on a Mac mini (M5 Pro): about 0.1 s. A r
 for a quadrupole after YAG4; the numbers are those of a whole run. For this, move one setting at a time and keep to one
 `worker`, `particles`, `grid` and `planes`. The laser, the charge, the gun, SolBF and SolM always take a whole run.
 
+A finer grid needs more macroparticles. Largest error at nine settings and four screens, against 50,000 on 64 x 64 x 128: with
+2,000 on the default grid size 8 and emittance 24 percent, with 2,000 on 32 x 32 x 32 it is 17 and 55 percent (a fine grid shows
+the push of single macroparticles); 20,000 on 32 x 32 x 32 give 1.4 and 4.9 percent. So keep `grid` 1 with 2,000.
+
 The promise has a `cancel()`; a cancelled run rejects with an `AbortError`. For a slider, cancel the run before and start
 the next. `stop()` ends the worker.
 

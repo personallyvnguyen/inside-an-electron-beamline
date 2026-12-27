@@ -415,7 +415,6 @@ impl Run {
         if f.n == 0 || f.out == f.n && f.z + f.lo >= there || self.time > there + 1000.0 {
             self.zone2();
             self.done = true;
-            self.keep();
         }
         self.flock = Some(f);
     }
