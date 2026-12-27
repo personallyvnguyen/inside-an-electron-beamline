@@ -58,13 +58,13 @@ export function draw(canvas, v, { paint = null, small = false, box, ring = null,
     g.strokeStyle = "rgba(200,225,210,.34)"; g.beginPath(); if (x0 < 0 && x1 > 0) { const p = Math.round(px(0)) + 0.5; g.moveTo(p, Y); g.lineTo(p, Y + h); } if (y0 < 0 && y1 > 0) { const p = Math.round(py(0)) + 0.5; g.moveTo(X, p); g.lineTo(X + w, p); } g.stroke();
   }
   g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip();
-  const [a, b] = v.lists, n = a.length;
+  const [a, b] = v.lists, n = a.length, fat = small ? 1 : clamp(Math.round(m / 115) / 2, 1, 2.5); // points grow with the picture
   if (paint) { // opaque points, the middle of the scale first, so that both ends can be seen
-    const r = small ? 1.1 : 2.3, [lo, hi] = paint.range; for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; const q = color((c - lo) / (hi - lo), paint.signed); g.fillStyle = `rgb(${q.map((x) => Math.round(x * 255))})`; g.beginPath(); g.arc(px(a[i]), py(b[i]), r, 0, 7); g.fill(); }
+    const r = small ? 1.1 : 2.3 * Math.sqrt(fat), [lo, hi] = paint.range; for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; const q = color((c - lo) / (hi - lo), paint.signed); g.fillStyle = `rgb(${q.map((x) => Math.round(x * 255))})`; g.beginPath(); g.arc(px(a[i]), py(b[i]), r, 0, 7); g.fill(); }
   } else {
     // as bright as they are crowded: a dense middle comes near white, a thin edge stays single points of light
     g.globalCompositeOperation = "lighter"; // the first ones stand for all: they come from a quasi-random sequence, of which every second one would not
-    const m1 = small ? Math.min(n, 650) : n, r = small ? 1.7 : 2.6, area = blot(a, b, px, py, r * 2), crowd = m1 * r * r * 4 / area, k1 = clamp(1.5 / crowd, 0.022, 0.9), k2 = clamp(3.2 / crowd, 0.05, 1), wide = sprite("26,150,48", r * 2.8), core = sprite("120,235,84", r);
+    const m1 = small ? Math.min(n, 650) : n, r = small ? 1.7 : 2.6 * fat, area = blot(a, b, px, py, r * 2), crowd = m1 * r * r * 4 / area, k1 = clamp(1.5 / crowd, 0.022, 0.9), k2 = clamp(3.2 / crowd, 0.05, 1), wide = sprite("26,150,48", r * 2.8), core = sprite("120,235,84", r);
     g.globalAlpha = k1; for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(wide, px(a[i]) - r * 2.8, py(b[i]) - r * 2.8); g.globalAlpha = k2; for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(core, px(a[i]) - r, py(b[i]) - r); g.globalAlpha = 1;
   }
   g.globalCompositeOperation = "source-over"; if (ring) { g.strokeStyle = "#fff"; g.lineWidth = small ? 1 : 1.5; g.beginPath(); ring.forEach(([x, y], i) => i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y))); g.stroke(); }

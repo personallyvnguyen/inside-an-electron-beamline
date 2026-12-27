@@ -8,8 +8,12 @@ export const CLOSED = 0, HALF = 1 / 3, OPEN = 2 / 3, BEAM = 1;
 
 export async function hall(canvas, index, options = {}) {
   const s = await open(canvas, { index, mode: "light", hands: false, ...options }); s.blur = false;
-  cover(s); free(s, options); return s;
+  cover(s); free(s, options); steady(s); return s;
 }
+
+// A picture whose size changes is drawn again before the browser shows it: no empty frame while the divider is dragged.
+// `s.framed()`, when set, fits the camera to the new shape first
+function steady(s) { const size = s.size.bind(s); s.size = (force) => { const w = s.cssw, h = s.cssh; size(force); if (w === s.cssw && h === s.cssh) return; s.framed?.(); if (s.running) s.render(performance.now() / 1000); }; }
 
 // The scene's own cut(), and after it the machine fading away; x-ray
 function cover(s) {
