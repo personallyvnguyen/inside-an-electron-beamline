@@ -40,6 +40,7 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 | `spaceChargeAfterYAG4` | `true`: the bunch's own field goes on to YAG7. The twin leaves it out, so the default is `false` |
 | `rough` | coarser steps throughout |
 | `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids, linacs and quads |
+| `worker` | a number, 0 by default: runs in different workers go on side by side, such as a quick one and a full one. One bunch stays in one worker, because its own field needs all of it |
 | `planes` | true: every macroparticle at 96 places before YAG4 as well, as the result's `planes` (`z` [m], `all`: `PARTICLE`'s six for each of `n` at each place, NaN where it did not come) |
 | `points` | the envelope's points, `{z1: 160, z2: 90}` |
 | `signal` | an `AbortSignal` |
@@ -62,6 +63,12 @@ same numbers each time.
 
 The branch to EYG1; the gun's 3D field map; everything the twin leaves out too. Do not use it for a result to publish: run
 the twin.
+
+## When the laser spot is too small for the charge
+
+The bunch's own field and its image then hold electrons back at the cathode, and some fall back: `stats.YAG1` has less charge
+than was asked for. A page should say so when it is under 99 percent. The tracker takes this from flat sheets near the cathode
+(`rust/src/sheet.rs`) and keeps the short-pulse limit, eps0 E0 an area, within 6 percent (a test).
 
 ## Building
 

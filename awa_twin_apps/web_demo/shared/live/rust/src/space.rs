@@ -127,6 +127,8 @@ pub struct Solver {
 
 impl Solver {
     pub fn new(n: Size) -> Self {
+        // the transform is for these only; another grid would give wrong fields without a word
+        assert!([n.0, n.1, n.2].iter().all(|n| n.is_power_of_two() && *n >= 4), "a grid of powers of two only");
         let Size(nx, ny, nz) = n;
         let (fx, fy, fz, kx) = (2 * nx, 2 * ny, 2 * nz, nx + 1);
         let b = kx * fy * fz;

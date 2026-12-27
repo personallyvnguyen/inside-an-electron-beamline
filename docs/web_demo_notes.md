@@ -18,9 +18,11 @@ What only you can answer. The first four are ours, the others you have written d
 
 ### Which settings would you want to turn on a page like this?
 
-The simulator varies four of the twin's 63 knobs: the bunch charge, SolM, DQ4 and DT8. They were picked because they moved the simulated beam most in a quick scan, not because an operator would reach for them first.
+The simulator has stored runs of your twin for four of its 63 knobs: the bunch charge, SolM, DQ4 and DT8. They were picked because they moved the simulated beam most in a quick scan, not because an operator would reach for them first. On the page [Every setting, and the data](https://pocketbeam.pages.dev/data/) 62 of the 63 can be set to any value, and a small tracker of our own computes the beam in the browser. The 63rd, the first dipole of the EEX branch, only acts on EYG1, which the site does not show.
 
-**Why it matters.** Every further knob multiplies the number of runs. Three or four well chosen ones are worth more than ten.
+**Why it matters.** Every knob can be turned now, but a visitor cannot tell which of the 62 matter. A few well chosen ones at the front are worth more than a long table.
+
+**What we are doing about it.** We are ranking all of them by how much each moves the simulated beam on each screen, within a range an operator could set. Your word on those ranges, and on the knobs you reach for first, counts for more than our ranking.
 
 ### Is anything on the site wrong, or something you would rather not have public?
 
@@ -88,7 +90,7 @@ The twin uses 60 mm everywhere, on purpose wider than the machine, so that it ne
 
 ## What was built, and why
 
-The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-new.funplannrweb.workers.dev/original/). How each piece is made: [what changed](https://awa-twin-new.funplannrweb.workers.dev/changes/).
+The new [simulator](https://pocketbeam.pages.dev/simulator/) beside [your viewer](https://pocketbeam.pages.dev/original/). How each piece is made: [what changed](https://pocketbeam.pages.dev/changes/).
 
 ### The twin runs ahead of time, and the page shows the stored runs.
 
@@ -98,11 +100,11 @@ The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) be
 
 **Why.** Anyone with the link can use it, and nothing has to be kept running.
 
-**The price.** Only settings that were run can be shown. The controls stop at those; nothing in between is made up.
+**The price.** Your twin's own result exists only at the settings that were run. Any other value is computed by our small tracker, and the page says so.
 
 ### Your viewer is online too, with its script and style unchanged.
 
-It is [the original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) with the stored runs behind it. Its measured side is empty and says why.
+It is [the original viewer](https://pocketbeam.pages.dev/original/) with the stored runs behind it. Its measured side is empty and says why.
 
 **Why.** So that the two can be compared, and because yours shows things the new page does not.
 
@@ -132,7 +134,7 @@ It is [the original viewer](https://awa-twin-new.funplannrweb.workers.dev/origin
 | Measured image and profiles beside the twin's | yes | no |
 | Which steps are trusted for calibration | yes | no |
 | Calibrations applied (trims, offsets, launch) | yes | no, the nominal machine |
-| Settings you can change | 63 knobs, any value | 4 knobs, 875 combinations |
+| Settings you can change | 63 knobs, any value | 4 knobs from stored runs, 62 computed in the browser |
 | Quality of the twin | quick, standard, slow | standard, 2000 macroparticles |
 | A curve against the setting | position, as steps are run | position or size, at each control |
 | Beam size and energy along the whole line | no | yes |
@@ -202,9 +204,9 @@ Open: the same run twice on one computer, on a second computer, and with another
 
 That is from your own [comparison report](https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/lattice/report.html), made at an earlier gun phase. RF-Track and Impact-T stay within 1 percent of each other up to YAG4.
 
-### Only the 3D page computes a beam in your browser.
+### Settings that were not stored are computed in your browser by another program.
 
-Its colours and phase space come from a small tracker of our own, not from RF-Track, and it says so. Every other beam is a stored run of your twin.
+It is a small tracker of our own, not RF-Track, and the page says so wherever its beam is shown. The simulator and the page with every setting use it wherever there is no stored run, and the 3D page's colours and phase space come from it.
 
 ## Ideas for your code
 

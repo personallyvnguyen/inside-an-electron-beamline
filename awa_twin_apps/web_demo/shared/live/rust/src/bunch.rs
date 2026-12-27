@@ -28,7 +28,20 @@ impl Bunch {
 
     /// `n` macroparticles at the cathode with the settings `k`
     pub fn at_cathode(k: &[f64], n: usize) -> Self {
+        Self::drawn(k, n, 0, false)
+    }
+
+    /// The same as another draw (`seed`, 0 the usual one), or with the directions in which RF-Track 2.7.3's `fd_300` sends
+    /// the electrons off (`as_reference`): cos of the angle to the axis as 5 c^2 - 10/3 c^4 at every energy, found from
+    /// 50,000 of its electrons. Its intrinsic emittance is 2.4 % under the published (hv - work function) / 3 (Dowell and
+    /// Schmerge, PRST-AB 12, 074201), which the usual ones have
+    pub fn drawn(k: &[f64], n: usize, seed: u32, as_reference: bool) -> Self {
         let mut b = Bunch::default();
+        // every other draw is the same sequence turned round by a number of its own in each direction
+        let halton = |i: u32, b: u32| {
+            let turn = if seed == 0 { 0.0 } else { (seed as f64 * 0.754877666 + b as f64 * 0.569840291 * seed as f64).fract() };
+            (halton(i, b) + turn).fract()
+        };
         // the disk's radius is twice its rms
         let radius = 2.0 * k[LASER_SIGMA];
         let excess = (PHOTON_EV - k[WORK_FUNCTION]).max(0.0) / MASS_EV;
@@ -38,6 +51,7 @@ impl Bunch {
             let (r, a) = (radius * halton(i, 2).sqrt(), 2.0 * std::f64::consts::PI * halton(i, 3));
             let (s, f) = (halton(i, 7).sqrt(), halton(i, 11));
             // the energies across and along the surface
+            let f = if as_reference { 1.0 - reference_cos(f).powi(2) } else { f };
             let (e, l) = (excess * s * f, excess * s * (1.0 - f));
             let (p, q) = ((e * (e + 2.0)).sqrt(), 2.0 * std::f64::consts::PI * halton(i, 13));
             b.x.push(r * a.cos());
@@ -113,16 +127,30 @@ fn halton(mut i: u32, b: u32) -> f64 {
     r
 }
 
-/// The inverse of the distribution in time [ps] of a plateau `length` long with edges of `rise`, from 0:
-/// (1 + exp(2 (2 |t| - length) / rise))^-2
+/// The inverse of 5/3 c^3 - 2/3 c^5
+fn reference_cos(u: f64) -> f64 {
+    let (mut a, mut b) = (0.0, 1.0);
+    for _ in 0..40 {
+        let c: f64 = 0.5 * (a + b);
+        if (5.0 - 2.0 * c * c) * c * c * c < 3.0 * u {
+            a = c;
+        } else {
+            b = c;
+        }
+    }
+    0.5 * (a + b)
+}
+
+/// The inverse of the distribution in time [ps] of a plateau with edges of `rise`, half as high at `length` / 2 from its
+/// middle, 0: 1 / (1 + exp(2 (2 |t| - length) / rise)), as RF-Track's
 fn plateau(length: f64, rise: f64) -> impl Fn(f64) -> f64 {
     let rise = rise.max(1e-4);
-    let e = length / 2.0 + 2.0 * rise;
+    let e = length / 2.0 + 3.0 * rise;
     const N: usize = 4000;
     let mut c = vec![0.0; N + 1];
     for i in 0..N {
         let t = -e + 2.0 * e * (i as f64 + 0.5) / N as f64;
-        c[i + 1] = c[i] + (1.0 + (2.0 / rise * (2.0 * t.abs() - length)).exp()).powi(-2);
+        c[i + 1] = c[i] + (1.0 + (2.0 / rise * (2.0 * t.abs() - length)).exp()).recip();
     }
     move |u| {
         let u = u * c[N];
@@ -139,5 +167,21 @@ mod tests {
     fn plateau_is_about_zero() {
         let f = plateau(6.0, 0.3);
         assert!(f(0.5).abs() < 0.01 && (f(0.25) + 1.5).abs() < 0.05 && (f(0.75) - 1.5).abs() < 0.05);
+        // the quantiles of 50,000 of RF-Track's own
+        for (u, t) in [(0.01, -2.98492), (0.02, -2.89706), (0.05, -2.70149), (0.1, -2.40015)] {
+            assert!((f(u) - t).abs() < 0.002, "{u} {}", f(u));
+        }
+    }
+
+    /// The rms momenta across: the published formula, and RF-Track's own for the same settings
+    #[test]
+    fn intrinsic_emittance() {
+        for (reference, want) in [(false, (1.23 / MASS_EV / 3.0).sqrt()), (true, 0.87413e-3)] {
+            for seed in [0, 1, 2] {
+                let b = Bunch::drawn(&START, 20000, seed, reference);
+                let s = (b.ux.iter().map(|u| u * u).sum::<f64>() / 20000.0).sqrt();
+                assert!((s / want - 1.0).abs() < 0.003, "{reference} {seed} {s} {want}");
+            }
+        }
     }
 }

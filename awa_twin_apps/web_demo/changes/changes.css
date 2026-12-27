@@ -4,7 +4,7 @@ h2 { margin-bottom: 12px; }
 article { padding: 15px 0 20px; }
 article h3 { padding-right: 64px; }
 article p { max-width: 66ch; }
-.marks { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 2px 0 8px; font-size: 16px; color: var(--ink-2); }
+.marks { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 2px 0 8px; font-size: var(--t2); color: var(--ink-2); }
 article summary { display: inline-block; margin: 8px 0 0; padding: 4px 0 4px 24px; font-weight: 600; }
 article summary::before { left: 2px; top: 13px; }
 article summary:hover { text-decoration: underline; text-underline-offset: 4px; }

@@ -16,10 +16,13 @@ Usage: awa-web-demo-export RUNS OUT
 
 from __future__ import annotations
 
+import subprocess
+import datetime
 import argparse
 import gzip
 import hashlib
 import html
+import html.parser
 import json
 import os
 import pathlib
@@ -59,7 +62,7 @@ _NAMED = re.compile(
     + r"""))(?=["'`)])"""
 )
 # Where the new site is, for the old one's way to it
-SITE = "https://awa-twin-new.funplannrweb.workers.dev/"
+SITE = "https://pocketbeam.pages.dev/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
@@ -67,44 +70,156 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("new", "Simulator", "Play"),
-    "data": ("table", "Every setting, and the data", "Play"),
-    "explore": ("explore", "In 3D", "Play"),
-    "lab": ("lab", "The laboratory", "Play"),
-    "learn": ("learn", "Learn by playing", "Play"),
-    "original": ("original", "Original viewer", "Play"),
-    "accelerators": ("world", "What an accelerator is", "Understand"),
-    "parts": ("parts", "Piece by piece", "Understand"),
-    "how-it-computes": ("computes", "How it computes", "Understand"),
-    "argonne": ("argonne", "Argonne", "Understand"),
-    "words": ("words", "Words", "Understand"),
-    "results": ("results", "What is it for, and the best beam", "Results"),
+    "simulator": ("flight", "Simulator", "Simulate"),
+    "room": ("real", "The real room, rebuilt in 3D", "Simulate"),
+    "data": ("table", "Every setting, and the data", "Simulate"),
+    "compare": ("compare", "Compare with your measurement", "Simulate"),
+    "wakefield": ("wakefield", "The beam that chases", "Simulate"),
+    "original": ("original", "Original simulator", "Simulate"),
+    "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "research": ("research", "Other research", "Results"),
-    "notes": ("notes", "Notes", "For the team"),
-    "changes": ("changes", "What changed", "For the team"),
-    "how-it-was-made": ("made", "How it was made", "For the team"),
+    "better-machine": ("better", "A better machine", "Results"),
+    "real-beam": ("measured", "The real beam beside ours", "Analysis"),
+    "research": ("research", "Compared with other research", "Analysis"),
+    "model": ("model", "The trained model", "Analysis"),
+    "tried": ("tried", "Three methods we tried", "Analysis"),
+    "next": ("next", "What to investigate next", "Analysis"),
+    "report": ("report", "The report", "Report"),
+    "learn": ("learn", "Lessons and riddles", "Learn"),
+    "play": ("play", "Try each part", "Learn"),
+    "accelerators": ("world", "What an accelerator is", "Learn"),
+    "parts": ("parts", "Piece by piece", "Learn"),
+    "how-it-computes": ("computes", "How it computes", "Learn"),
+    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
+    "argonne": ("argonne", "Argonne", "Learn"),
+    "words": ("words", "Words", "Learn"),
+    "notes": ("notes", "Notes for the team", "Resources"),
+    "continue": ("continue", "Continue this work", "Resources"),
+    "changes": ("changes", "What changed", "Resources"),
+    "how-it-was-made": ("made", "How it was made", "Resources"),
+    "photographs": ("photographs", "Photographs", "Resources"),
 }
-# The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
+# Pages with an address and no place in the menu, the search, or next and back
+HIDDEN = {
+    # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
+    "ride": ("explore", "Forces, slices, one electron", "Simulate"),
+    "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
+    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
+    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    "system": ("system", "How this website looks", "Resources"),
+}
+# Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
+# files are here, for the scripts others take from there, the page it leads to)}
+MOVED = {
+    "lab": ("lab", "simulator"),
+    "explore": ("explore", "simulator"),
+}
+# The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
     "parts",
     "how-it-computes",
+    "from-pictures-to-twin",
     "argonne",
     "words",
+    "next",
     "results",
     "best-settings",
     "findings",
+    "real-beam",
     "research",
+    "better-machine",
+    "notes",
+    "changes",
+    "continue",
+    "how-it-was-made",
+    "photographs",
+    "tried",
+    "report",
+    "system",
+)
+# How long reading takes: words in a minute, and seconds for a look at a figure or a listing
+_WORDS_A_MINUTE = 220
+_LOOK = 10
+# The boxes of a page that its script fills with the texts of its data.json: {address: {box's id: key there}}
+_FILLED = {
+    "results": {
+        "lead": "lead",
+        "reason": "reason",
+        "honest": "honest",
+        "results-table": "found",
+        "steps": "steps",
+        "tries": "tries",
+        "wants": "wants",
+        "fights": "fights",
+        "trust": "trust",
+        "attack": "attack",
+        "curves": "fronts",
+    },
+}
+# The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
+ANSWERS = (
+    "results",
+    "better-machine",
+    "report",
+    "real-beam",
+    "research",
+    "next",
+    "tried",
+    "argonne",
+    "wakefield",
+    "compare",
+    "how-it-computes",
     "notes",
     "changes",
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
-# The pages where terms.js finds the words itself and explains them in a card; the others have a place of their own for it
-CARDS = READING
+# The reports, which say when they were written
+DATED = (
+    "next",
+    "real-beam",
+    "research",
+    "notes",
+    "changes",
+    "continue",
+    "argonne",
+    "results",
+    "better-machine",
+    "report",
+)
+WHOLE = (
+    "ride",
+    "laboratory",
+    "story",
+    "simulator",
+    "simulator-before",
+    "data",
+    "explore",
+    "original",
+    "lab",
+    "compare",
+)
+# The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
+OWN_PLACE = (
+    "laboratory",
+    "simulator",
+    "simulator-before",
+    "data",
+    "original",
+    "lab",
+    "words",
+)
+# The page of words: terms.json's groups, in this order
+WORDS = {
+    "units": "Units",
+    "beam": "The beam",
+    "graphs": "The graphs of the beam",
+    "machine": "The machine",
+    "computing": "Computing and code",
+    "names": "Laboratories and programs",
+}
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -268,40 +383,193 @@ def _pages(out, index):
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
     found, counts = [], _counts(here, index)
-    for k, (n, name, _) in here.items():
+    counts.update(_best(STATIC / "results" / "data.json"))
+    answers = _answers(here, counts)
+    for k, (n, name, _) in {**here, **HIDDEN}.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
         p = (out / k / "index.html").read_text()
-        found += _headings(k, name, p)
+        if k in here:
+            found += _headings(k, name, p)
         for x, t in (
             ("header", (s / "header.html").read_text()),
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
-            ("beside", " data-beside open" if k in READING else ""),
+            ("beside", ""),
+            ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
+        # {{answers}} is the table of all, {{answers:PAGE,PAGE}} of some
+        p = re.sub(
+            r"\{\{answers:?([\w,-]*)\}\}",
+            lambda m: _table(answers, m[1].split(",") if m[1] else ANSWERS, k, root),
+            p,
+        )
+        p = _photographs(p, s, root)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
-            lambda m: f"<a{m[2]}" if m[1] in here else "",
+            lambda m: f"<a{m[2]}" if m[1] in here or m[1] in MOVED else "",
             p,
             flags=re.DOTALL,
         )
-        if k in CARDS:
+        p = p.replace('<html lang="en">', f'<html lang="en" data-kind="{_kind(k)}">', 1)
+        p = p.replace(
+            "</head>", f'<link rel="stylesheet" href="{root}system.css">\n</head>', 1
+        )
+        if k in DATED:
+            # under the conclusion, or under the title of a page without one
+            a = p.find('<section class="answer"')
+            end = "</section>" if a >= 0 else "</h1>"
+            i = p.index(end, max(a, 0)) + len(end)
+            p = p[:i] + _dates(STATIC / n) + p[i:]
+        if k in READING:
+            p = _reading_aid(p, root, _filled(k, STATIC / n))
+        if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
                 f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
                 1,
             )
         (out / k / "index.html").write_text(p)
+    for k, (n, to) in MOVED.items():
+        shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
+        (out / k / "index.html").write_text(_FORWARD.replace("simulator/", f"../{to}/"))
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _best(data) -> dict:
+    """The numbers of a narrow tube at 2,000 pC when only the four magnets change, out of the results page's own data."""
+    if not data.is_file():
+        return {}
+    c = next(
+        x
+        for x in json.loads(data.read_text())["cases"]
+        if x["goal"] == "structure" and x["q"] == 2000
+    )
+    now, best = c["now"]["r95"], c["quads"] or c["best"]["r95"]
+    return {
+        "tube-now": f"{now:.1f}",
+        "tube-best": f"{best:.1f}",
+        "tube-times": f"{now / best:.0f}",
+        "tube-state": "is-sure" if c["fine"] else "is-again",
+        "tube-sure": "Confirmed" if c["fine"] else "Being checked again",
+    }
+
+
+def _answer(page: str) -> dict:
+    """The conclusion that a page begins with, `<section class="answer" data-number="...">`: what is asked, the answer
+    in short, its number, and how sure it is: a class (is-sure, is-again or is-open) and its words. Nothing without one.
+    """
+    m = re.search(
+        r'<section class="answer"[^>]*data-number="([^"]*)"[^>]*>(.*?)</section>',
+        page,
+        re.DOTALL,
+    )
+    if not m:
+        return {}
+    ask = re.search(r"<h[12][^>]*>(.*?)</h", m[2], re.DOTALL)[1]
+    say = re.search(r'<p class="answer-say">(.*?)</p>', m[2], re.DOTALL)[1]
+    state, words = re.search(
+        r'<p class="answer-sure is-(\w+)"><b>(.*?)\.?</b>', m[2], re.DOTALL
+    ).groups()
+    return {"ask": ask, "say": say, "number": m[1], "state": state, "words": words}
+
+
+def _answers(here: dict, counts: dict) -> dict:
+    """{address: its page's `_answer()`} for all of `ANSWERS` that have one."""
+    res = {}
+    for k in ANSWERS:
+        if k in here:
+            p = (STATIC / here[k][0] / "index.html").read_text()
+            for a, b in counts.items():
+                p = p.replace("{{count-" + a + "}}", b)
+            if a := _answer(p):
+                res[k] = a
+    return res
+
+
+def _table(answers: dict, pages, at: str, root: str) -> str:
+    """The table of the `answers` of `pages`, for the page `at`: each question leads to its page."""
+    rows = "".join(
+        f'<tr><td class="asked"><a href="{"#answer" if k == at else root + k + "/"}">{a["ask"]}</a></td>'
+        f'<td class="in-short">{a["say"]}</td><td class="number">{a["number"]}</td>'
+        f'<td class="state"><span class="sure-dot is-{a["state"]}">{a["words"]}</span></td></tr>\n'
+        for k in pages
+        if (a := answers.get(k))
+    )
+    head = "".join(
+        f"<th scope=col>{x}</th>" for x in ("Question", "Answer", "Number", "How sure")
+    )
+    return f'<table class="all-answers"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>'
+
+
+def _kind(address: str) -> str:
+    """How a page stands on the window (shared/system.css): one that is read, a table, or a stage."""
+    if address in READING:
+        return "read"
+    return "table" if address == "data" else "stage"
+
+
+def _photographs(page: str, shared, root: str) -> str:
+    """`page` with its photographs: `{{photo:NAME}}` is the picture in three sizes, `{{by:NAME}}` the line that says who
+    took it, and `{{credits}}` the list of all, out of `shared/photos/credits.json`.
+    """
+    c = json.loads((shared / "photos" / "credits.json").read_text())
+    e = html.escape
+
+    def picture(m):
+        p, f = c[m[1]], f"{root}photos/{m[1]}"
+        return (
+            f'<picture><source media="(max-width: 860px)" srcset="{f}-small.webp">'
+            f'<source media="(min-width: 1800px), (min-resolution: 1.5dppx)" srcset="{f}-large.webp">'
+            f'<img src="{f}.webp" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy" decoding="async" '
+            f'alt="{e(p["alt"])}"></picture>'
+        )
+
+    def by(p):
+        n = e(p["licence"])
+        n = f'<a href="{e(p["licence_url"])}">{n}</a>' if p["licence_url"] else n
+        return f'Photo: <a href="{e(p["page"])}">{e(p["author"])}</a>, {n}, {e(p["changes"])}'
+
+    def row(k, p):
+        return (
+            f'<li id="{k}"><img src="{root}photos/{k}-small.webp" width="{p["size"][0]}" height="{p["size"][1]}" '
+            f'loading="lazy" alt=""><div><h2>{e(p["what"])}</h2><p>&ldquo;{e(p["title"])}&rdquo;</p><p>{by(p)}</p></div></li>'
+        )
+
+    page = re.sub(r"\{\{photo:([\w-]+)\}\}", picture, page)
+    page = re.sub(
+        r"\{\{by:([\w-]+)\}\}",
+        lambda m: f'<small class="by">{by(c[m[1]])}</small>',
+        page,
+    )
+    return page.replace("{{credits}}", "\n".join(row(k, p) for k, p in c.items()))
+
+
+def _dates(page) -> str:
+    """When the page in the directory `page` first came and last changed, from git; nothing without git's history."""
+    t = subprocess.run(
+        ["git", "log", "--format=%cI", "--", "."],
+        cwd=page,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    if not t:
+        return ""
+    d = [datetime.datetime.fromisoformat(x) for x in (t[-1], t[0])]
+    a, b = (
+        f'<time datetime="{x.isoformat()}">{x.day} {x:%B %Y}, {x:%H:%M}</time>'
+        for x in d
+    )
+    return f'<p class="dated">First written {a}. Last changed {b} (Pacific time). Research by Claude, an AI, not peer reviewed.</p>'
 
 
 def _fixed(out):
@@ -504,7 +772,7 @@ def _groups(page: str, here: dict) -> str:
     for k, (_, _, g) in here.items():
         first.setdefault(g, k)
     return "\n".join(
-        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == here[page][2] else ""}>{g}</a>'
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if page in here and g == here[page][2] else ""}>{g}</a>'
         for g, k in first.items()
         if g != "Start"
     )
@@ -535,7 +803,7 @@ def _headings(address: str, name: str, page: str) -> list:
 
 def _next(page: str, here: dict) -> str:
     """The way back and on at the end of `page`, in the order of `PAGES`."""
-    if page in WHOLE:
+    if page in WHOLE or page not in here:
         return ""
     o = list(here)
     i = o.index(page)
@@ -560,6 +828,239 @@ def _terms(shared, page: bool) -> list:
         ]
         for k, v in json.loads(f.read_text()).items()
     ]
+
+
+class _Reader(html.parser.HTMLParser):
+    """Reads a page as a visitor does: `sections` are its beginning and every `h2` in the open text, each a dict of its
+    `name`, its address `id`, the `seconds` it takes and those of its closed `details`; `answer` are the seconds of the
+    conclusion. `filled` are the words that a script puts in, {box's id: how many}. A section whose heading has no address gets one, and `named` has the place in the page where it goes.
+    """
+
+    VOID = {"area", "br", "col", "hr", "img", "input", "link", "meta", "source", "wbr"}
+    # what is not read, and what is looked at
+    NOT = {"script", "style", "template", "nav", "button", "select", "dialog", "head"}
+    LOOKED = {"figure", "svg", "canvas", "video", "pre", "img"}
+
+    def __init__(self, page: str, filled: dict = {}):
+        super().__init__()
+        self.open, self.named, self.answer, self.filled = [], [], 0, filled
+        self.ids = set(re.findall(r'\bid="([^"]+)"', page))
+        # the addresses that a section has already, or the beginning
+        self.taken = set()
+        self.lines = [0, *(m.end() for m in re.finditer("\n", page))]
+        self.sections = [{"name": "", "id": "top", "seconds": 0, "details": 0}]
+        self.heading, self.coming = None, 0
+        self.feed(page)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in self.LOOKED and not self.among(*self.LOOKED) and not self.unread():
+            # a small drawing beside a word is not a figure
+            if not self.among("drawing"):
+                self.spend(_LOOK)
+        if tag in self.VOID:
+            return
+        kinds = {tag, *(a.get("class") or "").split()}
+        filled = a.get("id") in self.filled
+        # a hidden box that is filled is shown then
+        if tag in self.NOT or ("hidden" in a and not filled) or "dated" in kinds:
+            kinds.add("unread")
+        if tag == "details" and "open" not in a:
+            kinds.add("closed")
+        self.open.append((tag, kinds, a.get("id")))
+        if filled:
+            n = self.filled[a["id"]] * 60 / _WORDS_A_MINUTE
+            # a whole section's belong to the heading that is still to come
+            if tag == "section":
+                self.coming = n
+            else:
+                self.spend(n)
+        if tag in ("h1", "h2") and not self.unread() and not self.among("closed"):
+            self.heading = {"tag": tag, "text": "", "id": a.get("id"), "at": self.at()}
+
+    def handle_endtag(self, tag):
+        if tag not in (x[0] for x in self.open):
+            return
+        if self.heading and tag == self.heading["tag"]:
+            self.begin()
+        while self.open.pop()[0] != tag:
+            pass
+
+    def handle_data(self, data):
+        if self.unread() or not data.strip():
+            return
+        if self.heading:
+            # of "Quadrupole <span>four-pole magnet</span>" the name, of "<span>1</span>Is it?" all
+            if self.open[-1][0] not in ("span", "small"):
+                self.heading["text"] += data
+            elif data.strip().isdigit():
+                self.heading["text"] += data.strip() + ". "
+        if self.among(*self.LOOKED):
+            return
+        words = data.split()
+        if self.among("table"):
+            # nobody reads every number of a table
+            words = [x for x in words if re.search("[A-Za-z]{2}", x)]
+        self.spend(len(words) * 60 / _WORDS_A_MINUTE)
+
+    def among(self, *kinds) -> bool:
+        return any(not x[1].isdisjoint(kinds) for x in self.open)
+
+    def at(self) -> int:
+        n, column = self.getpos()
+        return self.lines[n - 1] + column
+
+    def begin(self):
+        """The heading that has just ended begins a section; the page's `h1` names its beginning."""
+        h, self.heading = self.heading, None
+        name = " ".join(h["text"].split())
+        if not name:
+            return
+        if h["tag"] == "h1":
+            first = self.among("answer")
+            self.sections[0]["name"] = "The short answer" if first else name
+            self.taken.update(x[2] for x in self.open)
+            return
+        # the address of the box it opens, if no other heading has that already
+        box = next(
+            (
+                x[2]
+                for x in reversed(self.open[:-1])
+                if x[2] and x[0] in ("section", "article", "li", "div")
+            ),
+            None,
+        )
+        i = box if box and box not in self.taken else h["id"]
+        if not i:
+            i = base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
+            n = 1
+            while i in self.ids:
+                n += 1
+                i = f"{base}-{n}"
+            self.ids.add(i)
+            self.named.append((h["at"] + len("<h2"), i))
+        self.taken.add(i)
+        self.sections.append(
+            {"name": name, "id": i, "seconds": self.coming, "details": 0}
+        )
+        self.coming = 0
+
+    def spend(self, seconds: float):
+        # a closed one's own line can be read
+        closed = self.among("closed") and not self.among("summary")
+        self.sections[-1]["details" if closed else "seconds"] += seconds
+        if self.among("answer") and not closed:
+            self.answer += seconds
+
+    def unread(self) -> bool:
+        return self.among("unread")
+
+
+def _filled(address: str, page) -> dict:
+    """How many words the script of the page in the directory `page` puts into each of its boxes (`_FILLED`)."""
+
+    def words(x):
+        if isinstance(x, str):
+            return len(re.sub(r"<[^>]+>", "", x).split())
+        if isinstance(x, dict):
+            # of a setting to try what its closed line says, of a table its lead and its rows
+            x = [x.get(k, "") for k in ("name", "goal", "ease", "lead", "rows")]
+        return sum(words(y) for y in x) if isinstance(x, list) else 0
+
+    if address not in _FILLED:
+        return {}
+    d = json.loads((page / "data.json").read_text())
+    return {k: words(d[v]) for k, v in _FILLED[address].items() if d.get(v)}
+
+
+def _reading_aid(page: str, root: str, filled: dict) -> str:
+    """`page` with the time it takes to read beside its date and, from three sections on, what shared/reading-aid.js needs
+    to show how far one is and to lead to a section."""
+    start = page.index("</dialog>")
+    end = page.find('<nav class="onward"', start)
+    end = page.index("<footer", start) if end < 0 else end
+    text = page[start:end]
+    r = _Reader(text, filled)
+    for i, name in reversed(r.named):
+        text = f'{text[:i]} id="{name}"{text[i:]}'
+    text = _beside_date(text, _reading_time(r))
+    page = page[:start] + text + page[end:]
+    if len(r.sections) < 3:
+        return page
+    # a page's own list of links (`.jump`) may have a shorter name for a section
+    short = {
+        m[1]: html.unescape(m[2])
+        for x in re.findall(r'<p class="jump">.*?</p>', text, re.DOTALL)
+        for m in re.finditer(r'<a href="#([^"]+)">([^<]+)</a>', x)
+    }
+    s = [
+        [x["id"], short.get(x["id"], x["name"]), round(x["seconds"])]
+        for x in r.sections
+    ]
+    page = page.replace(
+        f'<link rel="stylesheet" href="{root}system.css">',
+        f'<link rel="stylesheet" href="{root}reading-aid.css">\n'
+        f'<link rel="stylesheet" href="{root}system.css">',
+        1,
+    )
+    data = json.dumps(s, ensure_ascii=False).replace("<", "\\u003c")
+    return page.replace(
+        "</body>",
+        f'<script type="application/json" id="reading-sections">{data}</script>\n'
+        f'<script src="{root}reading-aid.js" defer></script>\n</body>',
+        1,
+    )
+
+
+def _reading_time(reader) -> str:
+    """The sentence about the time: "6 minutes to read, 14 with all details; the short answer takes 20 seconds"."""
+
+    def minutes(seconds):
+        return max(1, round(seconds / 60))
+
+    n = sum(x["seconds"] for x in reader.sections)
+    a, b = minutes(n), minutes(n + sum(x["details"] for x in reader.sections))
+    res = f"{a} minute{'s' if a > 1 else ''} to read"
+    if b > a:
+        res += f", {b} with all details"
+    if reader.answer:
+        res += (
+            f"; the short answer takes {max(10, round(reader.answer, -1)):.0f} seconds"
+        )
+    return res
+
+
+def _beside_date(text: str, time: str) -> str:
+    """`text` with the reading `time` before its date, or, without one, under its conclusion or its title."""
+    line = f'<span class="reading-time">{time}.</span> '
+    if '<p class="dated">' in text:
+        return text.replace('<p class="dated">', f'<p class="dated">{line}', 1)
+    a = text.find('<section class="answer"')
+    end = "</section>" if a >= 0 else "</h1>"
+    i = text.index(end, max(a, 0)) + len(end)
+    return f'{text[:i]}<p class="dated">{line.strip()}</p>{text[i:]}'
+
+
+def _words(shared, here: dict) -> str:
+    """The lists of the page of words: terms.json by `WORDS`, each word at an address of its own."""
+    t = json.loads((shared / "terms.json").read_text())
+    res = ""
+    for g, name in WORDS.items():
+        res += f'<section id="{g}"><h2>{name}</h2>\n<dl>\n'
+        for k, v in sorted(
+            (x for x in t.items() if x[1].get("group") == g),
+            key=lambda x: x[1]["term"].lower(),
+        ):
+            d = f'<span class="drawing">{v["drawing"]}</span>' if v["drawing"] else ""
+            a = (
+                f' <a href="{{{{root}}}}learn/#deeper-{v["lesson"]}">Open the lesson about it</a>'
+                if v["lesson"] and "learn" in here
+                else ""
+            )
+            e = [html.escape(v[x]) for x in ("term", "plain", "text")]
+            res += f'<div id="{k}">{d}<dt>{e[0]}<span>{e[1]}</span></dt><dd>{e[2]}{a}</dd></div>\n'
+        res += "</dl></section>\n"
+    return res
 
 
 def _way(page: str, here: dict) -> str:

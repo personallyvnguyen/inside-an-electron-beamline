@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Checks our part of the repository (awa_twin_apps/web_demo, its tests, docs, tools), and says what it finds.
+
+    tools/check                      everything that can run on this computer
+    tools/check syntax links         only these: syntax, links, rust, tests, format
+    tools/check --fix                format the files that you changed since the last commit
+
+What a check needs and is not there (node, pykern, black, cargo) is said and left out. The result is 1 if syntax, links
+or tests found a mistake. Format is only counted: the files were written before there was a formatter, and are to be
+formatted all at once (docs/ARCHITECTURE.md, "What is planned").
+"""
+
+import argparse
+import html.parser
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+
+if sys.version_info < (3, 10):
+    sys.exit("tools/check needs Python 3.10 or newer")
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+WEB = "awa_twin_apps/web_demo"
+RUST = f"{WEB}/shared/live/rust"
+PRETTIER = "prettier@3.4.2"
+# as .github/workflows/format.yml has it
+BLACK = "24.10.0"
+# not written here
+FOREIGN = ("three.js",)
+# enough of a stored run's index for the export
+INDEX = {"elements": [], "positions": {}, "stats2": [[0, 0]]}
+
+
+class Skip(Exception):
+    """what the check needs is not on this computer"""
+
+
+def format_(files):
+    """how many files the formatters would change"""
+    bad, missing = [], []
+    for name, command, names in _formatters(files):
+        if not command:
+            missing.append(name)
+        elif names:
+            bad += _unformatted(name, command, names)
+    if len(missing) == 3:
+        raise Skip("no " + ", no ".join(missing))
+    print(f"  {len(bad)} files are not formatted yet" + (f"; not looked at: {', '.join(missing)}" if missing else ""))
+    return []
+
+
+def links(files):
+    """every address in a page, a style and a document leads to a file (and in a document to a heading)"""
+    bad = []
+    for f in (f for f in files if f.endswith(".md")):
+        bad += _document(ROOT / f)
+    sys.path.insert(0, str(ROOT))
+    from awa_twin_apps.web_demo import export
+
+    with tempfile.TemporaryDirectory() as d:
+        runs = pathlib.Path(d) / "runs"
+        runs.mkdir()
+        (runs / "index.json").write_text(json.dumps(INDEX))
+        site = export.export(runs, pathlib.Path(d) / "site")[1].resolve()
+        for page in sorted(site.rglob("*.html")):
+            bad += _page(site, page)
+    return bad
+
+
+def rust(files):
+    """the tracker's own tests, 1 to 3 minutes"""
+    if not shutil.which("cargo"):
+        raise Skip("no cargo: https://rustup.rs")
+    # the library as well, which web_demo_live_test.py calls from Python
+    for c in ("test", "build"):
+        r = _run(["cargo", c, "--release", "--quiet"], cwd=ROOT / RUST)
+        if r.returncode:
+            return [r.stdout[-3000:] + r.stderr[-3000:]]
+    return []
+
+
+def syntax(files):
+    """Python and JavaScript can be read"""
+    bad = []
+    for f in files:
+        if _is_python(f):
+            try:
+                compile((ROOT / f).read_text(), f, "exec")
+            except SyntaxError as e:
+                bad.append(f"{f}:{e.lineno}: {e.msg}")
+        elif f.endswith(".json"):
+            try:
+                json.loads((ROOT / f).read_text())
+            except ValueError as e:
+                bad.append(f"{f}: {e}")
+    if not shutil.which("node"):
+        print("  JavaScript was not looked at: no node (https://nodejs.org)")
+        return bad
+    for f in files:
+        if f.endswith((".js", ".mjs")):
+            text = (ROOT / f).read_text()
+            module = f.endswith(".mjs") or re.search(r"^\s*(import\b[^(]|export\b)", text, re.MULTILINE)
+            r = _run(["node", f"--input-type={'module' if module else 'commonjs'}", "--check", "-"], input=text)
+            if r.returncode:
+                bad.append(f"{f}: " + " ".join(r.stderr.split("\n")[:5]))
+    return bad
+
+
+def tests(files):
+    """the website's unit tests, and the lessons solved on the stored runs where those are"""
+    bad = []
+    runs = ROOT / "build/runs/index.json"
+    if shutil.which("node") and runs.is_file():
+        r = _run(["node", "tests/web_demo_missions.mjs", str(runs)])
+        if r.returncode:
+            bad.append("tests/web_demo_missions.mjs\n" + (r.stdout + r.stderr)[-2000:])
+    else:
+        print("  tests/web_demo_missions.mjs: left out, needs node and the stored runs (tools/site)")
+    if _run([sys.executable, "-c", "import pykern, pytest"]).returncode:
+        if bad:
+            return bad
+        raise Skip("no pykern: python3 -m venv .venv && .venv/bin/pip install pykern numpy pyyaml")
+    for f in files:
+        if re.fullmatch(r"tests/web_demo\w*_test\.py", f):
+            r = _run([sys.executable, "-m", "pytest", "-q", "-rs", f], env={**os.environ, "PYTHONPATH": str(ROOT)})
+            for x in r.stdout.strip().split("\n"):
+                if x.startswith("SKIPPED") or re.match(r"\d+ (passed|failed|skipped)", x):
+                    print(f"  {f}: {x}")
+            if r.returncode:
+                bad.append(f + "\n" + (r.stdout + r.stderr)[-3000:])
+    return bad
+
+
+CHECKS = {"syntax": syntax, "links": links, "rust": rust, "tests": tests, "format": format_}
+
+
+def fix():
+    changed = _run(["git", "diff", "--name-only", "--diff-filter=d", "HEAD"]).stdout.split("\n")
+    new = _run(["git", "ls-files", "--others", "--exclude-standard"]).stdout.split("\n")
+    ours = set(_files())
+    for name, command, names in _formatters([f for f in changed + new if f in ours]):
+        if names and command:
+            r = _run([*command, *(["--write"] if name == "prettier" else []), *names])
+            print(f"{name}: {' '.join(names)}" + (f"\n{r.stderr}" if r.returncode else ""))
+        elif names:
+            print(f"no {name}: left {' '.join(names)}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("checks", nargs="*", metavar="CHECK", help="; ".join(f"{k}: {v.__doc__}" for k, v in CHECKS.items()))
+    p.add_argument("--fix", action="store_true", help="format what was changed since the last commit")
+    a = p.parse_args()
+    if unknown := set(a.checks) - set(CHECKS):
+        p.error(f"no check {', '.join(sorted(unknown))}; there are {', '.join(CHECKS)}")
+    if a.fix:
+        fix()
+        return 0
+    files, found = _files(), 0
+    for name in a.checks or CHECKS:
+        print(f"{name}: {CHECKS[name].__doc__}", flush=True)
+        try:
+            bad = CHECKS[name](files)
+        except Skip as e:
+            print(f"  left out, {e}")
+            continue
+        found += len(bad)
+        for b in bad:
+            print("  WRONG " + b)
+        if not bad and name != "format":
+            print("  good")
+    print(f"{found} mistakes" if found else "no mistakes")
+    return int(found > 0)
+
+
+def _document(path):
+    """the relative links of a Markdown file that lead nowhere"""
+    text = re.sub(r"```.*?```|`[^`\n]*`", "", path.read_text(), flags=re.DOTALL)
+    for link in re.findall(r"\]\(([^)\s]+)\)", text):
+        u = urllib.parse.urlsplit(link)
+        if u.scheme or u.netloc:
+            continue
+        to = (path.parent / urllib.parse.unquote(u.path)).resolve() if u.path else path
+        if not to.exists():
+            yield f"{path.relative_to(ROOT)}: {link}"
+        elif u.fragment and to.suffix == ".md" and u.fragment not in _headings(to):
+            yield f"{path.relative_to(ROOT)}: {link}: no such heading"
+
+
+def _files():
+    """our files: known to git, or new and not ignored"""
+    r = _run(["git", "ls-files", "-co", "--exclude-standard", WEB, "tests/web_demo*", "docs", "tools", ".github", "*.md"])
+    if r.returncode:
+        sys.exit("tools/check needs a git clone: " + r.stderr)
+    return sorted(
+        f
+        for f in set(r.stdout.split("\n"))
+        if f and (ROOT / f).is_file() and pathlib.Path(f).name not in FOREIGN and _ours(f)
+    )
+
+
+def _formatters(files):
+    """(name, its command or None where it is not there, its files)"""
+    black = [sys.executable, "-m", "black"]
+    if _run([*black, "--version"]).returncode:
+        black = ["black"] if shutil.which("black") else None
+    return (
+        (f"black {BLACK}", black and [*black, "-q"], [f for f in files if _is_python(f)]),
+        (
+            "prettier",
+            ["npx", "--yes", PRETTIER] if shutil.which("npx") else None,
+            [f for f in files if f.endswith((".js", ".mjs", ".css", ".html"))],
+        ),
+        (
+            "rustfmt",
+            ["rustfmt", "--edition", "2021"] if shutil.which("rustfmt") else None,
+            [f for f in files if f.endswith(".rs")],
+        ),
+    )
+
+
+def _headings(path):
+    """the anchors that GitHub gives a document's headings"""
+    res = set()
+    for h in re.findall(r"^#+ +(.+?) *#*$", path.read_text(), re.MULTILINE):
+        h = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", h)
+        a = n = re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
+        i = 0
+        while a in res:
+            i += 1
+            a = f"{n}-{i}"
+        res.add(a)
+    return res
+
+
+def _is_python(f):
+    return f.endswith(".py") or f in ("tools/site", "tools/check")
+
+
+def _ours(f):
+    """The documents beside the code are the original project's, except these; their links are theirs."""
+    return not f.endswith(".md") or f.startswith((WEB, "docs/", "tools/", ".github/")) or f in ("CONTRIBUTING.md",)
+
+
+def _page(site, page):
+    """the local addresses of a built page that lead nowhere"""
+    found = _Addresses()
+    found.feed(page.read_text())
+    for a in found.res:
+        u = urllib.parse.urlsplit(a)
+        # an address that a script fills in, or that needs the stored runs
+        if u.scheme or u.netloc or not u.path or "$" in a or "/data/" in f"/{u.path}" or "/data2/" in f"/{u.path}":
+            continue
+        to = (page.parent / urllib.parse.unquote(u.path)).resolve()
+        if not (to / "index.html" if to.is_dir() else to).is_file():
+            yield f"/{page.relative_to(site)}: {a}"
+
+
+def _run(command, **kwargs):
+    return subprocess.run(command, capture_output=True, text=True, **{"cwd": ROOT, **kwargs})
+
+
+def _unformatted(name, command, files):
+    if name == "prettier":
+        return _run([*command, "--list-different", *files]).stdout.split()
+    return [f for f in files if _run([*command, "--check", f]).returncode]
+
+
+class _Addresses(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.res = []
+
+    def handle_starttag(self, tag, attrs):
+        self.res += [v for k, v in attrs if k in ("href", "src", "poster") and v]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

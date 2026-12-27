@@ -52,7 +52,7 @@ export class Data {
       for (const s of d.screens[zone]) {
         const c = {}; for (const k of Object.keys(d.particle)) { c[k] = v.subarray(o, o + d.counts[k]); o += d.counts[k]; }
         const id = []; for (let i = 0; i < c.x_mm.length; i++) if (c.x_mm[i] !== d.lost) id.push(i);
-        screens[s] = { id: Float32Array.from(id) }; for (const [k, u] of Object.entries(d.particle)) screens[s][SHORT[k]] = Float32Array.from(id, (i) => i < c[k].length ? c[k][i] * u : NaN);
+        screens[s] = { id: Float32Array.from(id) }; for (const [k, u] of Object.entries(d.particle)) { const from = c[k], to = screens[s][SHORT[k]] = new Float32Array(id.length); for (let i = 0; i < id.length; i++) to[i] = id[i] < from.length ? from[id[i]] * u : NaN; }
       }
       return { envelope, screens };
     });
@@ -70,10 +70,18 @@ export class Way {
   constructor(beam, where) {
     this.beam = beam; const zones = [beam.z1, beam.z2].filter(Boolean), names = Object.keys(beam.screens).filter((n) => beam.screens[n].x.length > 9).sort((a, b) => where[a] - where[b]);
     this.keys = Object.keys(zones[0]).filter((k) => k !== "z" && zones[0][k]?.length); this.line = Object.fromEntries(["z", ...this.keys].map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
-    // only macroparticles that are at every screen can be followed from one to the next
-    const sets = names.map((n) => new Set(beam.screens[n].id)), all = Array.from(beam.screens[names[0]]?.id || []).filter((i) => sets.every((s) => s.has(i)));
-    this.stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
+    this.names = names; this.where = where;
   }
+  // {name, z, full: all that is there, x, y, ...: only those that are at every screen}: made when first asked for
+  get stops() {
+    if (this._stops) return this._stops; const { beam, where, names } = this;
+    // only macroparticles that are at every screen can be followed from one to the next
+    // (a table for each screen: where the macroparticle of a number is; numbers are whole and from 0)
+    const first = beam.screens[names[0]]?.id || []; let most = 0; for (const n of names) for (const i of beam.screens[n].id) if (i > most) most = i;
+    const tables = names.map((n) => { const t = new Int32Array(most + 1).fill(-1), id = beam.screens[n].id; for (let i = 0; i < id.length; i++) t[id[i]] = i; return t; }), all = []; for (const i of first) if (tables.every((t) => t[i] >= 0)) all.push(i);
+    return this._stops = names.map((name, j) => { const s = beam.screens[name], t = tables[j], out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) { const o = out[k] = new Float32Array(all.length), v = s[k]; for (let i = 0; i < o.length; i++) o[i] = v[t[all[i]]]; } return out; });
+  }
+  set stops(v) { this._stops = v; }
   numbers(z) {
     const w = this.line, n = w.z.length; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (w.z[m] <= z) a = m; else b = m; }
     const t = clamp((z - w.z[a]) / (w.z[b] - w.z[a] || 1), 0, 1); return Object.fromEntries(this.keys.map((k) => [k, mix(w[k][a], w[k][b], t)]));
@@ -94,7 +102,7 @@ export class Way {
 }
 
 // Between two kept places: a curve with the right place and angle at both ends
-function between({ z: Z, all, n }, z) {
+export function between({ z: Z, all, n }, z) {
   let i = 0; while (i < Z.length - 2 && Z[i + 1] <= z) i++; const a = i * 6 * n, b = a + 6 * n, d = Z[i + 1] - Z[i], t = clamp((z - Z[i]) / d, 0, 1), u = t * t, w = u * t, h = [2 * w - 3 * u + 1, (w - 2 * u + t) * d, 3 * u - 2 * w, (w - u) * d], out = Object.fromEntries(["x", "y", "xp", "yp", "dt", "dk"].map((k) => [k, new Float32Array(n)]));
   for (let j = 0; j < n; j++) { const p = a + 6 * j, q = b + 6 * j; for (const [k, c] of [["x", 0], ["y", 1]]) out[k][j] = h[0] * all[p + c] + h[1] * all[p + c + 2] + h[2] * all[q + c] + h[3] * all[q + c + 2]; out.xp[j] = mix(all[p + 2], all[q + 2], t); out.yp[j] = mix(all[p + 3], all[q + 3], t); out.dt[j] = mix(all[p + 4], all[q + 4], t); out.dk[j] = mix(all[p + 5], all[q + 5], t); }
   return out;

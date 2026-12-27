@@ -1,0 +1,47 @@
+// The switch between the ways of looking at the simulated machine: the same on each of their pages, with the setting taken
+// along. The visitor's last choice is remembered; key V goes to the next one.
+//
+//   import { views, chosen } from "../views.js";
+//   views(box, { here: "watch", place: () => 0.5, stay: (id) => false });  // place: of the bunch [m], or null; stay: true
+//                                                                         // when the page shows that view by itself
+// A new view is a line in VIEWS; `off` keeps it from the visitors until its page is there.
+const VIEWS = [
+  { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
+  { id: "bench", name: "Workbench", page: "simulator-before/", place: "z" },
+  { id: "room", name: "The room", page: "room/", place: "at", off: true },
+  { id: "side", name: "Side by side", page: "simulator-before/", place: "z", more: { compare: "solenoid", full: "1" }, off: true },
+];
+const KEPT = "simulator-view", ROOT = new URL(".", import.meta.url);
+
+export const chosen = () => { try { return localStorage.getItem(KEPT); } catch { return null; } };
+const keep = (id) => { try { localStorage.setItem(KEPT, id); } catch { /* a browser that keeps nothing */ } };
+
+// The address of a view with the present setting (../setting.js) and place
+export function address(id, z) {
+  const v = VIEWS.find((x) => x.id === id), q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode");
+  if (z !== null && z !== undefined) q.set(v.place, z.toFixed(2));
+  if (mode) q.set("mode", mode);
+  for (const [k, x] of Object.entries(v.more || {})) q.set(k, x);
+  return new URL(`${v.page}?${q}`, ROOT).href;
+}
+
+export function views(box, { here, place = () => null, stay = () => false }) {
+  const shown = VIEWS.filter((v) => !v.off);
+  box.classList.add("tabs", "views");
+  box.setAttribute("aria-label", "Ways to look at the machine");
+  const buttons = shown.map((v) => Object.assign(document.createElement("button"), { type: "button", textContent: v.name, title: "Key V: the next view" }));
+  const mark = (id) => buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(shown[i].id === id)));
+  const go = (id) => {
+    if (id === here) return;
+    keep(id);
+    if (stay(id)) { here = id; mark(id); } else location.href = address(id, place());
+  };
+  buttons.forEach((b, i) => b.addEventListener("click", () => go(shown[i].id)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "v" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input:not([type=range]), textarea, select, dialog")) return;
+    go(shown[(shown.findIndex((v) => v.id === here) + 1) % shown.length].id);
+  });
+  box.replaceChildren(...buttons);
+  mark(here);
+  return { mark(id) { here = id; mark(id); } };
+}

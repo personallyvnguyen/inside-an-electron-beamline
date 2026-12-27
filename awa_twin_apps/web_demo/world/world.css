@@ -1,29 +1,31 @@
 /* What an accelerator is: drawings first, a sentence or two under each */
 html { scroll-padding-top: 60px; }
-main { flex: 1; width: 100%; max-width: calc(1000px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: 18px; line-height: 1.45; }
-h1 { font-size: 40px; line-height: 1.1; margin-bottom: 14px; }
-.first { font-size: 21px; line-height: 1.42; max-width: 36em; }
-section { margin-top: 58px; } h2 { font-size: 28px; line-height: 1.2; margin-bottom: 10px; }
+main { flex: 1; width: 100%; max-width: calc(1000px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: var(--t3); line-height: 1.45; }
+h1 { font-size: var(--t6); line-height: 1.1; margin-bottom: 14px; }
+.first { font-size: var(--t4); line-height: 1.42; max-width: 36em; }
+section { margin-top: 58px; } h2 { font-size: var(--t5); line-height: 1.2; margin-bottom: 10px; }
 p { max-width: 68ch; } canvas { display: block; width: 100%; } figure { min-width: 0; }
-.small { font-size: 16px; color: var(--ink-2); margin-top: 14px; }
+.small { font-size: var(--t2); color: var(--ink-2); margin-top: 14px; }
 #toy { height: 230px; margin-top: 14px; }
-.steps { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; font-size: 16px; line-height: 1.4; } .steps b { font-size: 18px; display: block; }
+.steps { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; font-size: var(--t2); line-height: 1.4; } .steps b { font-size: var(--t3); display: block; }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: max-content; max-width: 100%; } details { margin-top: 14px; } details[open] { padding-left: 16px; border-left: 4px solid var(--raised); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 14px; } .pair canvas { height: 260px; } figcaption { margin-top: 10px; font-size: 17px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 14px; } .pair canvas { height: 260px; } figcaption { margin-top: 10px; font-size: var(--t3); }
 .scale { list-style: none; padding: 0; margin-top: 18px; }
 .scale li { display: grid; grid-template-columns: 270px minmax(0, 1fr) 130px; gap: 16px; align-items: center; height: 36px; } .scale span:last-child { text-align: right; }
 .scale i { position: relative; height: 100%; background: repeating-linear-gradient(90deg, var(--raised) 0 1px, transparent 1px calc(100% / 13)); }
 .scale i::before { content: ""; position: absolute; left: 0; width: var(--at); top: 14px; height: 8px; background: var(--steel); } .scale .here i::before { background: var(--glow); } .scale .here { font-weight: 600; }
-#whole { height: 310px; margin-top: 12px; } .walk { margin-top: 20px; } #near { height: 500px; margin-top: 10px; }
+#whole { height: 290px; margin-top: 12px; } .walk { margin-top: 20px; } #near { height: 500px; margin-top: 10px; }
 .turn { max-width: none; }
-#names { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; } #names button { min-height: 44px; padding: 6px 13px; box-shadow: inset 0 0 0 1px var(--edge); font-size: 17px; } #names button:hover { background: var(--hover); } #names [aria-pressed="true"] { background: var(--ink); color: var(--room); }
-.atlas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; } #map { aspect-ratio: 360 / 135; align-self: center; }
-#about h3 { font-size: 21px; line-height: 1.25; } #about > p { margin-top: 5px; } #about dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin-top: 9px; font-size: 17px; line-height: 1.35; } #about dt { color: var(--ink-2); } #about dd { margin: 0; }
+#names { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; } #names button { min-height: 44px; padding: 6px 13px; box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--t3); } #names button:hover { background: var(--hover); } #names [aria-pressed="true"] { background: var(--ink); color: var(--room); }
+.atlas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; } #map { aspect-ratio: 360 / 135; grid-row: 2; } #about { grid-area: 1 / 2 / 3 / 3; }
+main img { display: block; width: 100%; height: auto; } #views figure[hidden] { display: none; } #views img { aspect-ratio: 3 / 2; object-fit: cover; } .by { margin-top: 4px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 26px; } .three img { aspect-ratio: 4 / 3; object-fit: cover; }
+#about h3 { font-size: var(--t4); line-height: 1.25; } #about > p { margin-top: 5px; } #about dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin-top: 9px; font-size: var(--t3); line-height: 1.35; } #about dt { color: var(--ink-2); } #about dd { margin: 0; }
 #sizes { height: 300px; margin: 10px 0 18px; }
 @media (max-width: 860px) {
-  main { font-size: 17px; padding-top: 18px; } h1 { font-size: 32px; } h2 { font-size: 25px; } .first { font-size: 19px; } section { margin-top: 46px; }
-  #toy { height: 130px; } .steps { grid-template-columns: 1fr; gap: 10px; font-size: 17px; } .steps b { display: inline; font-size: inherit; }
-  .pair, .atlas { grid-template-columns: 1fr; gap: 20px; } .pair canvas { height: 210px; }
+  main { font-size: var(--t3); padding-top: 18px; } h1 { font-size: var(--t5); } h2 { font-size: var(--t4); } .first { font-size: var(--t3); } section { margin-top: 46px; }
+  #toy { height: 130px; } .steps { grid-template-columns: 1fr; gap: 10px; font-size: var(--t3); } .steps b { display: inline; font-size: inherit; }
+  #map, #about { grid-area: auto; } .three { grid-template-columns: 1fr; } .pair, .atlas { grid-template-columns: 1fr; gap: 20px; } .pair canvas { height: 210px; }
   .scale li { grid-template-columns: minmax(0, 1fr) max-content; gap: 0 12px; height: auto; margin-bottom: 9px; } .scale i { grid-column: 1 / -1; grid-row: 2; height: 14px; } .scale i::before { top: 3px; }
-  #whole { height: 170px; } #near { height: 390px; } #sizes { height: 230px; } #about { min-height: 330px; }
+  #whole { height: 215px; } #near { height: 390px; } #sizes { height: 230px; } #about { min-height: 330px; }
 }

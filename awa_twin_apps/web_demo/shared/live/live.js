@@ -26,7 +26,9 @@ const RULES = [
   [/^work_function_eV$/, (v) => v < 4.73, "less than the photons' 4.73 eV"],
 ];
 
-let worker = null, count = 0;
+// By its number: runs in one worker follow one another, runs in two go on side by side
+const workers = new Map();
+let count = 0;
 const jobs = new Map();
 
 /** The beam at `state` {knob: value}, the twin's knobs (twin.py's KNOBS); any left out is at the web demo's start state.
@@ -35,15 +37,15 @@ const jobs = new Map();
  * grid (1: 16 x 16 x 32 nodes for the space charge, 2: twice as fine); spaceChargeAfterYAG4 (the twin leaves it out);
  * planes: every macroparticle at 96 places of zone 1 as well, as the result's `planes` {z [m], all: 6 columns of PARTICLE for each
  * of n macroparticles at each place, NaN where it did not come, n};
- * misalignments {element: {dx_mm, ...}}; signal, an AbortSignal. `onProgress({progress, preview})`: 0 to 1, and once the rough
+ * misalignments {element: {dx_mm, ...}}; worker, a number: runs in different workers go on side by side; signal, an AbortSignal. `onProgress({progress, preview})`: 0 to 1, and once the rough
  * answer. Returns a promise of the result with a `cancel()`; cancelled, it rejects with an AbortError. */
 export function run(state, options = {}, onProgress = () => {}) {
-  const id = ++count;
+  const id = ++count, at = options.worker || 0;
   let settle;
   const p = new Promise((resolve, reject) => { settle = { resolve, reject }; });
   p.cancel = () => {
     if (!jobs.delete(id)) return;
-    worker.postMessage({ cancel: id });
+    if (workers.has(at)) workers.get(at).postMessage({ cancel: id });
     settle.reject(new DOMException("the run was cancelled", "AbortError"));
   };
   try {
@@ -62,8 +64,8 @@ export function run(state, options = {}, onProgress = () => {}) {
         return [MOVED[n], MISALIGNMENT.map((k) => v[k] || 0)];
       }),
     };
-    jobs.set(id, { ...settle, job, onProgress });
-    started().postMessage(job);
+    jobs.set(id, { ...settle, job, onProgress, at });
+    started(at).postMessage(job);
     if (options.signal) {
       if (options.signal.aborted) p.cancel();
       else options.signal.addEventListener("abort", p.cancel, { once: true });
@@ -75,10 +77,10 @@ export function run(state, options = {}, onProgress = () => {}) {
   return p;
 }
 
-/** Ends the worker; the next run starts another. Runs under way are cancelled. */
+/** Ends the workers; the next run starts another. Runs under way are cancelled. */
 export function stop() {
-  if (worker) worker.terminate();
-  worker = null;
+  for (const w of workers.values()) w.terminate();
+  workers.clear();
   for (const j of jobs.values()) j.reject(new DOMException("the run was cancelled", "AbortError"));
   jobs.clear();
 }
@@ -99,9 +101,10 @@ function checked(state) {
   return res;
 }
 
-function started() {
-  if (worker) return worker;
-  worker = new Worker(new URL("worker.js", import.meta.url));
+function started(at) {
+  if (workers.has(at)) return workers.get(at);
+  const worker = new Worker(new URL("worker.js", import.meta.url));
+  workers.set(at, worker);
   worker.onmessage = ({ data }) => {
     const j = jobs.get(data.id);
     if (!j) return;
@@ -113,10 +116,10 @@ function started() {
     }
   };
   worker.onerror = (e) => {
-    const all = [...jobs.values()];
-    jobs.clear();
-    worker = null;
-    all.forEach((j) => j.reject(new Error(`the tracker stopped: ${e.message || "it did not load"}`)));
+    const all = [...jobs].filter(([, j]) => j.at === at);
+    workers.delete(at);
+    all.forEach(([id]) => jobs.delete(id));
+    all.forEach(([, j]) => j.reject(new Error(`the tracker stopped: ${e.message || "it did not load"}`)));
   };
   return worker;
 }
@@ -129,9 +132,10 @@ function shaped(r, job, seconds) {
     res[zone] = { z: Float32Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1)) };
     ENVELOPE.forEach((k, i) => { res[zone][k] = r.envelope[zone].subarray(i * n, (i + 1) * n); });
   }
-  SCREENS.forEach((s, i) => {
-    res.stats[s] = Object.fromEntries(STATS.map((k, j) => [k, r.stats[i][j]]));
-    const p = r.particles[i], id = [];
+  // EYG1 is not on the straight line: it is at the end of the side line behind the bending magnet EEX_D1
+  [...SCREENS, "EYG1"].forEach((s, i) => {
+    const [stats, p] = i < 6 ? [r.stats[i], r.particles[i]] : [r.side.stats, r.side.particles], id = [];
+    res.stats[s] = Object.fromEntries(STATS.map((k, j) => [k, stats[j]]));
     for (let j = 0; j < p.length / 6; j++) if (Number.isFinite(p[6 * j])) id.push(j);
     const c = { id: Uint32Array.from(id) };
     PARTICLE.forEach((k, a) => { c[k] = Float32Array.from(id, (j) => p[6 * j + a]); });
@@ -141,7 +145,7 @@ function shaped(r, job, seconds) {
   return res;
 }
 
-/** The knobs a state may have, the twin's. EEX_D1_P_MeV does nothing: its branch is left out */
+/** The knobs a state may have, the twin's; EEX_D1_P_MeV is the momentum the bending magnet sends to the middle of EYG1 */
 export const KNOBS = new Set([
   "charge_pC", "laser_sigma_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "laser_x_mm",
   "laser_y_mm", "laser_length_ps", "laser_rise_ps", "work_function_eV", "SolBF_current", "Gun_P_actual", "Gun_phid",

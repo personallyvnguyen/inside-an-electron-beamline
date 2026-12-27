@@ -69,6 +69,30 @@ def test_way():
     )
 
 
+def test_reading_aid():
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    w = "word " * 220
+    p = (
+        '<head><link rel="stylesheet" href="../system.css"></head><body><dialog></dialog><main>'
+        f'<section class="answer" id="answer"><h1>Is it?</h1><p>{"yes " * 55}</p></section>'
+        f'<section id="a"><h2>A <span>b</span></h2><p>{w}</p><details><summary>More</summary>{w}</details></section>'
+        "<h2>C &amp; D</h2><table><tr><td>1.5</td></tr></table><h2></h2>"
+        "</main><footer></footer></body>"
+    )
+    r = export._reading_aid(p, "../", {})
+    pkunit.pkre(
+        "1 minute to read, 2 with all details; the short answer takes 20 seconds", r
+    )
+    pkunit.pkok('<h2 id="c-d">C &amp; D' in r, "no address: {}", r)
+    pkunit.pkre(r'\["a", "A", 6\d\], \["c-d", "C & D", 0\]\]', r)
+    # two sections are not worth a list
+    r = export._reading_aid(p.replace("<h2>C &amp; D</h2>", ""), "../", {})
+    pkunit.pkok("reading-aid.js" not in r and "minute to read" in r, "{}", r)
+
+
 def test_fixed():
     import pathlib
 
@@ -215,3 +239,62 @@ def test_middles():
         pkunit.pkeq({x["name"]: x["z_m"] for x in e}[n], r["positions"][n])
     # not twice
     pkunit.pkeq(r, export.middles(r))
+
+
+def test_tried():
+    """A bunch written by the page What others use is read back the same, and by h5py as openPMD"""
+    import pathlib
+    import shutil
+    import subprocess
+
+    import h5py
+    from pykern import pkunit
+
+    if not shutil.which("node"):
+        return
+    d = pathlib.Path(__file__).parent.parent / "awa_twin_apps/web_demo/tried/openpmd.js"
+    with pkunit.save_chdir_work() as w:
+        subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                f"""
+import {{ bunchFile, readBunch }} from "file://{d}";
+import {{ writeFileSync }} from "node:fs";
+const a = (s) => Float64Array.from({{ length: 50 }}, (_, i) => s * Math.sin(1 + 7 * i * s));
+const b = {{ x: a(1), y: a(2), xp: a(0.1), yp: a(0.2), t_ps: a(3), k_kev: a(9).map((v) => 44000 + v) }};
+const u = bunchFile(b, {{ charge_pC: 1000, z_m: 11.37285, name: "YAG4" }}), r = readBunch(u.buffer);
+if (r.x.some((v, i) => Math.abs(1000 * v - b.x[i]) > 1e-12) || Math.abs(r.charge - 1e-9) > 1e-20) throw new Error("not the same");
+writeFileSync("b.h5", u);
+""",
+            ],
+            check=True,
+            cwd=str(w),
+        )
+        with h5py.File(str(w.join("b.h5"))) as f:
+            pkunit.pkeq(b"2.0.0", f.attrs["openPMD"])
+            g = f["data/1/electron"]
+            pkunit.pkeq(50, int(g.attrs["numParticles"]))
+            pkunit.pkeq((50,), g["momentum/z"].shape)
+            pkunit.pkeq(11.37285, float(g["position/z"].attrs["value"]))
+
+
+def test_control():
+    """The table for the control room turns `pv_map`'s conversions round, and its file is up to date"""
+    import json
+
+    from pykern import pkunit
+
+    from awa_twin_apps import pv_map
+    from awa_twin_apps.web_demo import control
+
+    t = control.table()
+    pkunit.pkeq(json.loads(control.OUT.read_text()), json.loads(json.dumps(t)))
+    k = t["knobs"]
+    pkunit.pkeq(
+        pv_map.solenoid_current("SolM", 392.0), 392.0 * k["SolM_current"]["per_unit"]
+    )
+    pkunit.pkeq(pv_map.quad_k1("QDZ2002", 0.5), 0.5 * k["DQ2_K1"]["per_unit"])
+    # a trim by the plane it moves the beam in, not by its name
+    pkunit.pkeq("YCZ1001", k["DT1_strength_x"]["device"])

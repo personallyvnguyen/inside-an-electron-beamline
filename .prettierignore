@@ -1,0 +1,9 @@
+# Only the website is formatted with prettier: the rest is the original project's, and Markdown is written by hand
+*
+!*/
+!/awa_twin_apps/web_demo/**
+!/tests/web_demo*
+*.md
+*.json
+# not written here
+three.js

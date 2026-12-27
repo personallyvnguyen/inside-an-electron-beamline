@@ -20,8 +20,12 @@ const LOOKS = {
   light: { room: 0xe3e7ea, floor: 0xb9c0bb, wall: 0xeceae4, key: 2.3, fill: 1.15, env: 0.95, exposure: 0.82, bloom: 0.35, cover: 0.75, mark: "#39424a" },
 };
 
+let can; // asked once: a drawing context costs time
 export function possible() {
-  try { const g = document.createElement("canvas").getContext("webgl2"); return Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); } catch { return false; }
+  if (can !== undefined) return can;
+  try {
+    const g = document.createElement("canvas").getContext("webgl2"); can = Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); g?.getExtension("WEBGL_lose_context")?.loseContext(); return can;
+  } catch { return false; }
 }
 
 // The index gives of a corrector and a quadrupole the place where it begins (the lattice's `elemedge`), of every other
@@ -31,34 +35,49 @@ function middles(index) {
   return { ...index, elements: index.elements.map((e) => e.kind === "corrector" || e.kind === "quadrupole" ? { ...e, z_m: e.z_m + e.width_m / 2 } : e) };
 }
 
+// Work in small pieces, so that the page answers while the scene is made: `await rest()` pauses when `ms` are used up.
+// `quiet` does one piece after each picture of the page, for a scene nobody waits for yet
+function pace(quiet, ms = quiet ? 6 : 12) {
+  let t0 = performance.now(); const line = new MessageChannel(), waiting = []; line.port1.onmessage = () => waiting.shift()();
+  const pause = quiet ? () => new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 150); }) : () => new Promise((ok) => { waiting.push(ok); line.port2.postMessage(0); });
+  let now = null; return (must) => { if (!must && !now && performance.now() - t0 < ms) return; return now ||= pause().then(() => { t0 = performance.now(); now = null; }); };
+}
+
 // The runs' index and the shapes' field lines are loaded once for a page
 export async function open(canvas, options = {}) {
-  if (!possible()) throw new Error("this browser has no WebGL 2");
+  const draws = () => new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+  // a drawing context takes the page some 20 ms: the scene nobody waits for asks its own whether it can draw, not one more
+  let r = null; if (options.quiet && can === undefined) { r = draws(); can = r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float"); }
+  if (!possible()) { r?.dispose(); throw new Error("this browser has no WebGL 2"); }
   // the shapes are asked for beside the field lines, not after them
-  const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M)]);
-  return new Beam3D(canvas, index, fields, options, M, m);
+  const rest = pace(options.quiet); await rest(true); const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M, rest)]);
+  await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
 
 class Beam3D {
-  constructor(canvas, index, fields, options, M, m) {
+  constructor(canvas, index, fields, options, M, m, rest, r) {
     Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }, opened: 1, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
-    const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+    this.renderer = r;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
-    this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all);
+    this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
     this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = OUT; this.home[n] = OUT; }
-    this._hall(); this._beam(); this._lines(); this._post();
+    this.rest = rest;
+  }
+  async _make(rest) {
+    const { canvas, options } = this;
+    await rest(true); await this._hall(); await rest(); this._beam(); await this._lines(); this._post(); await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
-    this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size();
+    this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size(); this.sight = new IntersectionObserver((es) => { this.away = !es[es.length - 1].isIntersecting; if (!this.away) this.dirty = true; }, { rootMargin: "60px" }); this.sight.observe(canvas);
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.emit("lost"); });
   }
 
   on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
-  emit(name, x) { for (const f of this.listeners[name] || []) f(x); }
+  emit(name, ...x) { for (const f of this.listeners[name] || []) f(...x); }
 
   // --- what is shown
 
@@ -71,12 +90,12 @@ class Beam3D {
     this.way = Object.fromEntries(keys.map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
     const where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])), got = Object.entries(beam.screens).filter(([n, s]) => where[n] !== undefined && s.x.length > 9).sort((a, b) => where[a[0]] - where[b[0]]);
     // a macroparticle keeps its number (id) where the run gives one: only those that are at every screen are drawn
-    if (got[0][1].id) {
+    if (got[0][1].id && got.some(([, s]) => s.id.length !== got[0][1].id.length || s.id.some((v, i) => v !== got[0][1].id[i]))) {
       const last = got.map(([, s]) => new Set(s.id)), all = Array.from(got[0][1].id).filter((k) => last.every((q) => q.has(k)));
       if (all.length > 49) for (const g of got) { const at = new Map(Array.from(g[1].id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)); g[1] = Object.fromEntries(Object.entries(g[1]).map(([k, v]) => [k, Float32Array.from(pick, (i) => v[i])])); }
     }
     const n = this.count = Math.min(...got.map(([, s]) => s.x.length)); this.full = Boolean(got[0][1].k_kev);
-    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; return Float32Array.from({ length: n }, (_, i) => (a[i] - m) / q); };
+    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (a[i] - m) / q; return o; };
     this.stops = got.map(([name, s]) => ({ name, z: where[name], raw: s, x: unit(s.x), y: unit(s.y) }));
     this.steps = this.stops.slice(1).map((b, i) => {
       const a = this.stops[i], angle = (u, v) => { let c = 0; for (let k = 0; k < n; k++) c += u[k] * v[k] / n; return Math.min(Math.acos(clamp(c, -1, 1)), 0.94 * Math.PI); };
@@ -89,7 +108,7 @@ class Beam3D {
     this.shade(this.by || "place");
     for (const x of this.stops) for (const k of ["x", "y"]) x[`g${k}`] = null;
     const g = this.points.geometry; g.setAttribute("s", new T.BufferAttribute(s, 1)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setDrawRange(0, n);
-    this.step = -1; this._tube(); this._spots(); this.at(this.z); return this;
+    this.exact = null; this.step = -1; this._tube(); this._spots(); this.at(this.z); return this;
   }
 
   // The same, but the bunch changes over into the new one in `ms`
@@ -98,7 +117,7 @@ class Beam3D {
     this.beam = beam; const m = this.morph = { from: old.now || old, to: beam, t0: performance.now(), ms }; void m; return this;
   }
   _blend(k) {
-    const { from, to } = this.morph, arr = (a, b) => b && (a && a.length === b.length ? Float32Array.from(b, (v, i) => mix(a[i], v, k)) : b), all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
+    const { from, to } = this.morph, arr = (a, b) => { if (!b || !a || a === b || a.length !== b.length) return b; const o = new Float32Array(b.length); for (let i = 0; i < o.length; i++) o[i] = a[i] + (b[i] - a[i]) * k; return o; }, all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
     return { length_mm: to.length_mm, z1: all(from.z1, to.z1), z2: all(from.z2, to.z2), screens: Object.fromEntries(Object.entries(to.screens).map(([n, s]) => [n, all(from.screens[n], s)])) };
   }
   // The run's own columns at the screen the bunch passed last (before the first: the first)
@@ -148,15 +167,18 @@ class Beam3D {
     this.z = z; this.dirty = true; if (!this.steps) return this;
     let i = 0; while (i < this.steps.length - 1 && z > this.steps[i + 1].a.z) i++;
     const s = this.steps[i], g = this.points.geometry, u = this.points.material.uniforms, q = this.numbers(z), t = clamp((z - s.a.z) / (s.b.z - s.a.z), 0, 1);
-    if (i !== this.step) {
+    // where a page knows every electron's own place (`exact(z)`: {x, y} [mm], one for each point, or null), it is drawn there
+    const own = this.exact?.(z);
+    if (own) { this.step = -1; for (const [n, v] of [["ax", own.x], ["ay", own.y], ["bx", own.x], ["by", own.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1)); }
+    else if (i !== this.step) {
       this.step = i;
       for (const [n, v] of [["ax", s.a.x], ["ay", s.a.y], ["bx", s.b.x], ["by", s.b.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1));
     }
     const w = (o) => o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)];
-    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
+    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); if (own) { u.wx.value.set(1, 0); u.wy.value.set(1, 0); u.size.value.set(1, 1); u.mid.value.set(0, 0); } u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
     const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
     this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
-    const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.glow.visible = seen; this.born = seen;
+    const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.born = seen; // the light stays, at nothing: with one light fewer three.js would make every shader anew
     return this;
   }
 
@@ -227,6 +249,10 @@ class Beam3D {
   }
   // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
   project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
+  // The same for many places [[x, y, z], ...] at once
+  projects(list) { this._place(); const v = new T.Vector3(); return list.map((p) => { v.set(...p).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }); }
+  // Where a place of the bunch is in the scene: x, y [mm] across, `s` along the bunch (as `along` has it)
+  spot3(x, y, s = 0, z = this.z) { return [z + s * this.length_mm * this.long / 1000, y * this.wide / 1000, -x * this.wide / 1000]; }
   // The part under a place on the canvas [CSS px], or null
   pick(px, py) {
     const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.cssw * 2 - 1, 1 - py / this.cssh * 2), this.eye);
@@ -235,7 +261,7 @@ class Beam3D {
 
   _hands() {
     const c = this.canvas, held = new Map(); let gap = 0, mid = null, sliding = false;
-    c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return;
+    c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return; // the page has its own (home/hold.js, lab/)
     const start = () => { this.fly = null; this.emit("turn"); };
     c.addEventListener("contextmenu", (e) => e.preventDefault());
     c.addEventListener("pointerdown", (e) => { if (e.button === 1) e.preventDefault(); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; sliding = e.button > 0 || e.shiftKey; c.setPointerCapture(e.pointerId); this.moved = 0; });
@@ -246,7 +272,7 @@ class Beam3D {
       if (held.size === 1) sliding ? this.slide(dx, dy) : this.turn(-dx * 0.32, dy * 0.26);
       else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap) { this.nearer(gap / g); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = g; mid = m; }
     });
-    const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY)); gap = 0; };
+    const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY), [e.offsetX, e.offsetY]); gap = 0; };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
@@ -279,26 +305,55 @@ class Beam3D {
     if (this.morph) { const m = this.morph, k = clamp((now - m.t0) / m.ms, 0, 1), b = this._blend(ease(k)); this.show(b); m.to.now = k < 1 ? b : null; if (k >= 1) this.morph = null; }
     for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.apart && c !== g.userData.plate) c.position.set(...c.userData.apart.map((v) => v * g.userData.is * 1.15)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     for (const g of this.machine.parts.values()) { const p = g.userData.plate; if (p && p.userData.to !== undefined && Math.abs(p.position.y - p.userData.to) > 1e-4) { p.position.y = mix(p.position.y, p.userData.to, 1 - Math.exp(-dt * 7)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
-    if (this.dirty) { this.render(now / 1000); this._pace(dt); }
+    if (this.away) return; // drawn when it comes into view again
+    if (this.dirty) { if (this.rested) { this.rested = false; this.size(true); } this.changed = now; this.render(now / 1000); this._pace(dt); }
+    else if (!this.rested && now - this.changed > 350) { this.rested = true; if (this._best() > this.ratio * 1.05) { this.size(true); this.render(now / 1000); } }
   }
+  // Once it stands still: one picture with all the display's points, as far as the memory for it is no burden
+  _best() { return this.options.ratio || Math.max(this.ratio, Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / (this.cssw * this.cssh)))); }
   // Fewer pixels where the machine is slow, and no depth of field
   _pace(dt) {
     if (this.options.ratio) return;
     this.took = mix(this.took ?? 0.016, dt, 0.06); this.frames = (this.frames || 0) + 1;
     if (this.frames < 45) return;
-    if (this.took > 0.027 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.034) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true); }
+    if (this.took > 0.0205 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.027) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true, true); }
   }
 
-  size(force) {
+  // `drawn`: only the picture drawn gets another size; the canvas keeps its own, a change of which would halt the page
+  size(force, drawn) {
     const b = (this.canvas.parentElement || this.canvas).getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
     if (!w || !h || (!force && w === this.cssw && h === this.cssh)) return;
-    this.cssw = w; this.cssh = h; this.w = Math.round(w * this.ratio); this.h = Math.round(h * this.ratio); this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); this.eye.aspect = w / h;
+    this.cssw = w; this.cssh = h; const k = this.fine = this.rested ? this._best() : this.ratio; this.w = Math.round(w * k); this.h = Math.round(h * k); if (!drawn) { this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); } this.eye.aspect = w / h;
     this.rt.setSize(this.w, this.h); this.soft.setSize(this.w, this.h); this.mips.forEach((m, i) => m.setSize(Math.max(2, this.w >> (i + 1)), Math.max(2, this.h >> (i + 1)))); this.dirty = true;
   }
 
   // --- how it is made
 
-  _hall() {
+  // The machine has ten equal quadrupoles, eight equal steering magnets and so on, of a dozen pieces each. The parts stay
+  // as they are for everything that moves, hides or picks them, but out of the scene; what is drawn are their equal
+  // pieces together, one drawing for each shape and material. Made again when the machine changed: whoever changes it
+  // asks for a new shadow, too
+  _together() { const { all, parts } = this.machine; this.store = new T.Group(); for (const g of parts.values()) this.store.add(g); this.equal = new T.Group(); this.equal.name = "equal"; this.batches = new Map(); this.twins = new Map(); all.add(this.equal); }
+  // Everything made ready to be drawn, also what is taken off for the view; gives what puts that away again
+  _all() { const off = []; this.store.traverse((o) => { if (!o.visible) { off.push(o); o.visible = true; } }); this._gather(); return () => { for (const o of off) o.visible = false; this._gather(); }; }
+  _gather() {
+    const got = new Map(); let plain = false; this.store.updateMatrixWorld();
+    const walk = (o) => { if (!o.visible) return; if (o.isMesh) { const m = o.material; if (!m.isMeshStandardMaterial && !m.isMeshBasicMaterial) plain = true; const k = `${o.geometry.id} ${m.id} ${o.castShadow} ${o.receiveShadow}`, l = got.get(k); l ? l.push(o) : got.set(k, [o]); } for (const c of o.children) walk(c); }; walk(this.store);
+    // materials that know nothing of this (the x-ray of ../lab/hall.js): the parts themselves
+    const all = this.machine.all; this.equal.visible = !plain; if (plain) { if (!this.store.parent) all.add(this.store); return; } if (this.store.parent) all.remove(this.store);
+    for (const b of this.batches.values()) b.visible = false;
+    for (const [k, l] of got) {
+      let b = this.batches.get(k); if (!b || b.room < l.length) {
+        // a material that the pipe has as well gets a twin, or its program would change to and fro in each picture
+        const o = l[0]; let m = o.material; if (Object.values(this.M).includes(m)) { if (!this.twins.has(m)) this.twins.set(m, m.clone()); m = this.twins.get(m); }
+        if (b) { this.equal.remove(b); b.dispatchEvent({ type: "dispose" }); } b = new T.Mesh(o.geometry, m); b.castShadow = o.castShadow; b.receiveShadow = o.receiveShadow; b.frustumCulled = false; b.matrixAutoUpdate = false; b.room = l.length;
+        const at = new T.BufferAttribute(new Float32Array(16 * l.length), 16); at.isInstancedBufferAttribute = true; at.meshPerAttribute = 1; Object.assign(b, { isInstancedMesh: true, instanceMatrix: at, instanceColor: null, morphTexture: null }); this.batches.set(k, b); this.equal.add(b);
+      }
+      b.visible = true; b.count = l.length; l.forEach((o, i) => o.matrixWorld.toArray(b.instanceMatrix.array, 16 * i)); b.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  async _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
     this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
     this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72);
@@ -313,7 +368,12 @@ class Beam3D {
     lamp(0, 0, 0, 1, 1, 1, 0); e.children[0].visible = false;
     const box = new T.Mesh(new T.BoxGeometry(24, 12, 24), new T.MeshBasicMaterial({ color: new T.Color(0.11, 0.105, 0.1), side: T.BackSide })); e.add(box);
     lamp(0, 5.6, 2.5, 22, 0.2, 0.9, 9); lamp(0, 5.6, -3, 22, 0.2, 0.7, 7); lamp(-10, 1, 6, 0.3, 5, 3, 3.5); lamp(10, 2, 7, 0.3, 4, 2, 4); lamp(0, 0.2, 11.6, 16, 0.5, 0.2, 3); lamp(0, -5.8, 3, 20, 0.2, 8, 0.35);
-    const p = new T.PMREMGenerator(this.renderer); s.environment = p.fromScene(e, 0.02).texture; p.dispose(); this.renderer.shadowMap.needsUpdate = true;
+    // its programs are made ahead, side by side with the page (_setSize and the others are three.js' own, of the version in three.js)
+    const p = new T.PMREMGenerator(this.renderer); if (p._allocateTargets) { p._setSize(256); p._allocateTargets().dispose(); const o = [p._blurMaterial, p._ggxMaterial].filter(Boolean).map((m) => new T.Mesh(box.geometry, m)); const wait = []; for (const x of [...o, ...e.children]) { await this.rest(); wait.push(this.renderer.compileAsync(x, this.eye)); } await Promise.all(wait); await this.rest(true);
+      // what fromScene() does, one step after the other
+      const to = p._allocateTargets(), next = () => this.rest(true); to.depthBuffer = true; p._sceneToCubeUV(e, 0.1, 100, to, new T.Vector3()); await next(); p._blur(to, 0, 0, 0.02); await next(); p._applyPMREM(to); this.renderer.setRenderTarget(null); to.scissorTest = false; to.viewport.set(0, 0, to.width, to.height); to.scissor.set(0, 0, to.width, to.height); s.environment = to.texture; await next();
+    } else s.environment = p.fromScene(e, 0.02).texture;
+    p.dispose(); this.renderer.shadowMap.needsUpdate = true;
   }
 
   // Metres, written on the floor
@@ -344,7 +404,7 @@ class Beam3D {
         gl_PointSize = k * out1; c = vec4(mix(tint(shade), tone, own), min(1.0, w * w / (k * k)) * mix(gain, 1.0, own) * out1); if (out1 < 0.5) gl_Position = vec4(9.0);
       }`, `uniform float own; varying vec4 c; void main() { ${DOT} f *= c.a; if (own > 0.5) { float a = smoothstep(1.0, 0.45, q) * c.a * 0.9; gl_FragColor = vec4(c.rgb * a, a); return; } gl_FragColor = vec4(c.rgb * f * 2.4, min(1.0, f * cover * 1.6)); }`));
     this.points.frustumCulled = false; this.scene.add(this.points);
-    this.back = new T.Mesh(new T.PlaneGeometry(0.34, 0.3), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
+    this.back = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
     // the same light as one spark, for when the bunch is far away and its points are too small to see
     const h = new T.BufferGeometry(); h.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3));
     this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 }, s: { value: 1 } }, "uniform float px, s; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.15 * s * px / -v.z, 7.0 + 16.0 * far); }",
@@ -367,13 +427,11 @@ class Beam3D {
     const g = this.spots.geometry; g.setAttribute("a", new T.BufferAttribute(a, 2)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute("s", new T.BufferAttribute(this.along, 1)); this.spots.material.uniforms.end.value = s.z + 0.0016; this.spots.renderOrder = 6;
   }
   _tube() {
-    const w = this.way, n = w.z.length, m = 36, p = new Float32Array(n * (m + 1) * 3), q = new Float32Array(p.length), i = []; let o = 0;
-    for (let k = 0; k < n; k++) for (let j = 0; j <= m; j++) {
-      const a = j / m * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), rx = 2 * w.rms_x_mm[k] * this.wide / 1000, ry = 2 * w.rms_y_mm[k] * this.wide / 1000, l = Math.hypot(c * rx, s * ry) || 1;
-      p.set([w.z[k], w.y_mm[k] * this.wide / 1000 + ry * c, -w.x_mm[k] * this.wide / 1000 + rx * s], o); q.set([0, c * rx / l, s * ry / l], o); o += 3;
-      if (k < n - 1 && j < m) { const u = k * (m + 1) + j; i.push(u, u + 1, u + m + 1, u + 1, u + m + 2, u + m + 1); }
-    }
-    const g = this.tube.geometry; g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("normal", new T.BufferAttribute(q, 3)); g.setIndex(i);
+    const w = this.way, n = w.z.length, m = 36, g = this.tube.geometry, size = n * (m + 1) * 3, W = this.wide / 1000, round = this.round ||= Array.from({ length: m + 1 }, (_, j) => [Math.cos(j / m * 2 * Math.PI), Math.sin(j / m * 2 * Math.PI)]);
+    if (g.attributes.position?.array.length !== size) { const i = []; for (let k = 0; k < n - 1; k++) for (let j = 0; j < m; j++) { const u = k * (m + 1) + j; i.push(u, u + 1, u + m + 1, u + 1, u + m + 2, u + m + 1); } g.setAttribute("position", new T.BufferAttribute(new Float32Array(size), 3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(size), 3)); g.setIndex(i); }
+    const p = g.attributes.position.array, q = g.attributes.normal.array; let o = 0;
+    for (let k = 0; k < n; k++) { const rx = 2 * w.rms_x_mm[k] * W, ry = 2 * w.rms_y_mm[k] * W, x = w.z[k], y = w.y_mm[k] * W, z = -w.x_mm[k] * W; for (let j = 0; j <= m; j++) { const [c, s] = round[j], a = c * rx, b = s * ry, l = Math.sqrt(a * a + b * b) || 1; p[o] = x; q[o++] = 0; p[o] = y + ry * c; q[o++] = a / l; p[o] = z + rx * s; q[o++] = b / l; } }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
   }
 
   // Ribbons of light from lines [[x, y, z, ...], sign], as wide on the canvas everywhere
@@ -394,11 +452,11 @@ class Beam3D {
       `uniform float on, phase, flow, dash, wave, way; uniform vec3 color; varying vec4 v; void main() { float a = mix(way, phase * v.z, wave), run = fract((v.y - flow * sign(a)) / dash), w = on * abs(a) * (1.0 - v.x * v.x) * (0.34 + 1.5 * smoothstep(0.55, 0.98, run)) * smoothstep(0.0, 0.06, v.w) * smoothstep(1.0, 0.94, v.w); gl_FragColor = vec4(color * w, min(1.0, w * cover)); }`, { side: T.DoubleSide });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; this.scene.add(o); return o;
   }
-  _lines() {
+  async _lines() {
     this.lines = new Map(); const F = this.fields, R = 1;
     const round = (l, z, a) => { const o = []; for (let k = 0; k < l.length; k += 2) o.push(z + l[k], l[k + 1] * R * Math.cos(a), l[k + 1] * R * Math.sin(a)); return o; };
     for (const e of this.index.elements) {
-      const z = e.z_m, out = [];
+      await this.rest(); const z = e.z_m, out = [];
       if (e.kind === "solenoid") {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
@@ -457,6 +515,39 @@ class Beam3D {
   }
   _pass(m, to) { this.sheet.material = m; this.renderer.setRenderTarget(to); this.renderer.render(this.flat, this.lens); }
 
+  // Everything the first picture needs, made ahead in pieces: the shaders all at once beside the page, then each part drawn
+  // once where nobody sees it. Call it when all is in the scene, before the first render()
+  async warm() {
+    const r = this.renderer, g = r.getContext(), rest = this.rest, eye = this.eye, scene = this.scene; this.size(); if (!this.w) return this; this._place(); this._all()();
+    // until the graphics chip has done what it was given
+    const done = async () => { const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); for (let i = 0; i < 200 && !g.isContextLost(); i++) { await rest(true); if (g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) break; } g.deleteSync(f); };
+    const shown = (o) => { for (; o; o = o.parent) if (!o.visible && o.parent !== scene) return false; return true; }, all = [], seen = new Set(), wait = [];
+    scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material && shown(o)) all.push(o); });
+    const target = () => r.setRenderTarget(this.rt); target();
+    for (const o of all) { if (o.geometry.attributes.position && !o.geometry.boundingSphere) { await rest(); o.geometry.computeBoundingSphere(); } if (seen.has(o.material)) continue; seen.add(o.material); await rest(); target(); wait.push(r.compileAsync(o, eye, scene)); }
+    for (const m of [this.pDof, this.pDown, this.pUp, this.pEnd]) { this.sheet.material = m; r.setRenderTarget(m === this.pEnd ? null : this.soft); wait.push(r.compileAsync(this.sheet, this.lens)); }
+    // the shadows' own, as three.js makes them: with and without a cutting plane
+    for (const c of [null, [new T.Plane()]]) { await rest(); target(); const m = new T.MeshDepthMaterial({ side: T.DoubleSide }); m.clippingPlanes = c; m.clipShadows = Boolean(c); const fog = scene.fog; scene.fog = null; wait.push(r.compileAsync(new T.Mesh(this.sheet.geometry, m), eye, scene)); scene.fog = fog; }
+    await Promise.all(wait); await rest(true);
+    // `some` drawn once with the camera `cam`, and the shadows they throw; the others are out of the picture meanwhile
+    const once = async (list, max, cam, culled) => {
+      for (let i = 0, n = 4; i < list.length;) {
+        const t0 = performance.now(), some = []; for (let v = 0; i < list.length && some.length < n && v < max; i++) { some.push(list[i]); v += list[i].geometry.attributes.position?.count || 0; }
+        const was = every.map((o) => [o.visible, o.frustumCulled]), up = groups.filter((o) => !o.visible); for (const o of every) o.visible = false; for (const o of some) { o.visible = true; o.frustumCulled = culled; } for (const o of up) o.visible = true;
+        r.shadowMap.needsUpdate = true; target(); r.render(scene, cam); every.forEach((o, k) => { [o.visible, o.frustumCulled] = was[k]; }); for (const o of up) o.visible = false;
+        const t1 = performance.now(); await done(); n = clamp(Math.round(n * (t1 - t0 > 8 || performance.now() - t1 > 45 ? 0.5 : 1.6)), 2, 40);
+      }
+    };
+    const every = [], groups = []; scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.material) every.push(o); else if (o !== scene && !o.isLight) groups.push(o); });
+    await once(all, 15000, eye, false);
+    // The shadows are those of the whole machine, also of the parts that are taken off for the view (as render() makes them when
+    // it was not warmed): thrown for a camera that looks away, so that nothing but the shadows is drawn
+    const away = new T.PerspectiveCamera(1, 1, 0.01, 0.02); away.position.set(0, 60, 0); away.lookAt(0, 90, 0.1); const now = new Set(all); await once(every.filter((o) => o.castShadow && !now.has(o)), 40000, away, true);
+    const back = this._all(), hidden = [], loose = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } if (!o.frustumCulled) { loose.push(o); o.frustumCulled = true; } });
+    r.shadowMap.needsUpdate = true; target(); r.render(scene, away); for (const o of hidden) o.visible = false; for (const o of loose) o.frustumCulled = false; back(); await done();
+    this.ready = true; this.render(); await done(); return this;
+  }
+
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
@@ -464,13 +555,13 @@ class Beam3D {
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
-    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = 0.05 * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
+    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = (this.born ? 0.05 : 0) * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
-    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
+    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.fine) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each
-      this.ready = true; const hidden = []; this.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); r.setRenderTarget(this.rt); r.compile(this.scene, this.eye); r.render(this.scene, this.eye); for (const o of hidden) o.visible = false;
+      this.ready = true; const hidden = [], show = (o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }; this.store.traverse(show); this._gather(); this.scene.traverse(show); r.setRenderTarget(this.rt); r.compile(this.scene, this.eye); r.render(this.scene, this.eye); for (const o of hidden) o.visible = false; this._gather();
     }
-    r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
+    if (r.shadowMap.needsUpdate) this._gather(); r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
     let from = this.rt;
     if (this.blur) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
     let src = from.texture, w = this.w, h = this.h;
@@ -480,5 +571,5 @@ class Beam3D {
     r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = l.bloom * 0.5; q.expo.value = l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
     this._pass(this.pEnd, null);
   }
-  end() { this.stop(); this.watch.disconnect(); this.renderer.dispose(); }
+  end() { this.stop(); this.watch.disconnect(); this.sight.disconnect(); this.renderer.dispose(); }
 }

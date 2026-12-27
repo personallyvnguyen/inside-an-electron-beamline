@@ -1,22 +1,21 @@
-/* A dark accelerator hall. Green is the beam and nothing else; the other colours are the magnets' own, and a control
-   has the colour of the magnet its cable goes to. */
+/* A dark accelerator hall. Green is the beam and nothing else; the other colours are the magnets' own. */
 @font-face { font-family: Barlow; font-weight: 400; src: url(barlow-400.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Barlow; font-weight: 600 700; src: url(barlow-600.woff2) format("woff2"); font-display: swap; }
 :root {
-  --room: #141210; --raised: #25221e; --vacuum: #040605; --slot: #000;
-  --ink: #f6f2ea; --ink-2: #c3bcb0; --edge: #6d665b;
-  --glow: #a2ec68; --pale: #e9e4d8; --copper: #cf7b43; --copper-lit: #f0ab77; --solenoid: #4a86ec; --quadrupole: #e0503f; --corrector: #ecba2a; --steel: #8b9196;
+  --room: #222a28; --raised: #303a37; --panel: #29322f; --vacuum: #050807; --slot: #424e49;
+  --ink: #e9ede8; --ink-2: #bac4bd; --edge: #6a7871;
+  --glow: #9cff6c; --pale: #dfe6e0; --copper: #cf7b43; --copper-lit: #f0ab77; --solenoid: #5b93f0; --quadrupole: #e5604f; --corrector: #ecba2a; --steel: #8b9891;
   --side: 28px;
-  --hover: #3a352e; --veil: rgba(20, 18, 16, .5); --dusk: rgba(10, 8, 6, .5); --ghost: rgba(255, 255, 255, .55); --case: rgba(0, 0, 0, .5);
+  --hover: #2b3531; --veil: rgba(11, 15, 14, .5); --dusk: rgba(5, 8, 7, .6); --ghost: rgba(255, 255, 255, .55); --case: rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
-/* a bright laboratory: grey metal, dark print, the same colours a little deeper. The pipe and the screens stay dark
-   inside: that is what they are */
+/* the laboratory with its lamps on: the walls' pale grey green, dark print. The pipe and the screens stay dark inside:
+   that is what they are */
 :root[data-mode="light"] {
-  --room: #e3e7ea; --raised: #d1d7dc; --slot: #aab2b9;
-  --ink: #15191c; --ink-2: #434b52; --edge: #7b858d;
-  --glow: #1c7427; --pale: #3d444a; --copper: #a65a26; --copper-lit: #944410; --solenoid: #1f5cc4; --quadrupole: #bd3324; --corrector: #9a6b00;
-  --hover: #bfc7cd; --veil: rgba(227, 231, 234, .5); --dusk: rgba(20, 30, 40, .22); --ghost: rgba(21, 25, 28, .7); --case: rgba(255, 255, 255, .85);
+  --room: #f2f5f2; --raised: #e1e7e2; --panel: #ffffff; --slot: #c3cdc6;
+  --ink: #121816; --ink-2: #4c5852; --edge: #a3afa8;
+  --glow: #1c7427; --pale: #3d4742; --copper: #a65a26; --copper-lit: #944410; --solenoid: #1f5cc4; --quadrupole: #bd3324; --corrector: #8a6000;
+  --hover: #d2dad4; --veil: rgba(242, 245, 242, .5); --dusk: rgba(18, 24, 22, .3); --ghost: rgba(18, 24, 22, .7); --case: rgba(255, 255, 255, .85);
   color-scheme: light;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -32,9 +31,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 /* the same head and foot on every page: put in by export.py from header.html and footer.html */
 .head { display: flex; align-items: center; gap: 4px 26px; padding: 9px var(--side) 4px; }
-.head .site { font-size: 22px; font-weight: 600; line-height: 28px; white-space: nowrap; text-decoration: none; }
+.head .site { font-size: var(--t3); font-weight: 600; line-height: 28px; white-space: nowrap; text-decoration: none; }
 .head nav { display: flex; align-items: center; gap: 4px 24px; flex: 1; white-space: nowrap; }
-.head nav a[aria-current] { font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.head nav a { text-decoration: none; } .head nav a:hover { text-decoration: underline; }
+.head nav a[aria-current] { font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
 .head .code { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 #mode { width: 32px; height: 32px; display: grid; place-items: center; }
 #mode .moon, [data-mode="light"] #mode .sun { display: none; } [data-mode="light"] #mode .moon { display: inline; }
@@ -44,10 +44,39 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 [data-term] { text-decoration: underline dotted 1.5px var(--edge); text-underline-offset: 4px; cursor: help; }
 [data-term]:hover, [data-term]:focus-visible { text-decoration-color: currentColor; }
 /* its card on a reading page */
-.card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
-.card p { margin: 4px 0 0; } .card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .card .drawing + b { display: block; }
-.card .drawing ~ p { overflow: hidden; }
+.term-card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: var(--t2); line-height: 1.4; }
+.term-card p { margin: 4px 0 0; } .term-card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .term-card .drawing + b { display: block; }
+.term-card .drawing ~ p { overflow: hidden; }
 svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline: none; } svg [data-term]:focus-visible { text-decoration-style: solid; }
+/* every reporting page begins with its conclusion (shared/README.md): the question, the answer, a picture, how sure */
+.answer { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 56px; align-content: start; width: 100%; max-width: none; margin: 0 0 26px; }
+.answer > * { grid-column: 1; } .answer > .answer-picture { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; }
+.answer > h1, .answer > h2 { max-width: none; margin: 0 0 6px; font-size: var(--t4); line-height: 1.25; font-weight: 600; color: var(--ink-2); }
+.answer > .answer-say { max-width: 17em; margin: 0 0 20px; font-size: var(--t6); line-height: 1.1; font-weight: 600; text-wrap: balance; }
+.answer > .answer-lines { list-style: none; margin: 0; padding: 0; } .answer > .answer-lines li { padding: 9px 0; border-top: 1px solid var(--edge); font-size: var(--t3); line-height: 1.35; }
+.answer > .answer-sure { max-width: none; margin: 0; padding: 9px 0 0; border-top: 1px solid var(--edge); font-size: var(--t3); line-height: 1.35; }
+.answer figcaption { margin: 0 0 10px; font-size: var(--t2); line-height: 1.35; color: var(--ink-2); }
+.answer-bars { list-style: none; margin: 0; padding: 0; } .answer-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; padding: 0 0 12px; font-size: var(--t3); line-height: 1.3; }
+.answer-bars i { grid-column: 1 / -1; height: 20px; background: linear-gradient(var(--steel) 0 0) 0 0 / var(--long) 100% no-repeat; } .answer-bars .ours i { background-image: linear-gradient(var(--solenoid) 0 0); }
+/* without a picture the answer may be wide: the page's own drawing or tool follows at once */
+.answer:not(:has(> .answer-picture)) { display: block; } .answer:not(:has(> .answer-picture)) > .answer-say { max-width: 24em; }
+.answer { scroll-margin-top: 70px; } .answer li, .answer-more li { max-width: none; } .answer + .dated, .answer ~ .dated { font-size: var(--t2); line-height: 1.35; max-width: none; }
+.answer-more { margin: 0 0 18px; } .answer-more summary { cursor: pointer; padding: 8px 0; font-weight: 600; } .page .answer-more summary { padding-left: 26px; } .answer-more summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.answer-bars.dots i { display: none; } .answer-bars.dots li { padding: 11px 0; border-top: 1px solid var(--edge); }
+/* how sure: a full, a half or an empty dot, always with its words */
+.answer-sure b, .sure-dot { white-space: nowrap; } .answer-sure b::before, .sure-dot::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 8px; border: 2px solid var(--ink); border-radius: 50%; }
+.answer-sure.is-sure b::before, .sure-dot.is-sure::before { background: var(--ink); } .answer-sure.is-again b::before, .sure-dot.is-again::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+/* all pages' answers in one table (export.py) */
+.all-answers { width: 100%; border-collapse: collapse; font-size: var(--t3); line-height: 1.3; } .all-answers th { text-align: left; font-size: var(--t2); color: var(--ink-2); }
+.all-answers :is(td, th) { padding: 9px 22px 9px 0; border: 0; border-bottom: 1px solid var(--edge); vertical-align: baseline; } .all-answers :is(td, th):last-child { padding-right: 0; }
+.all-answers .in-short { font-weight: 600; } .all-answers .number { white-space: nowrap; }
+@media (max-width: 860px) {
+  .answer { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; } .answer > .answer-picture { grid-column: 1; grid-row: auto; margin: 0 0 12px; }
+  .answer > h1, .answer > h2 { font-size: var(--t3); margin-bottom: 4px; } .answer > .answer-say { margin-bottom: 14px; font-size: var(--t5); }
+  .answer > .answer-lines li, .answer > .answer-sure { padding: 7px 0; font-size: var(--t2); } .answer-bars li { padding-bottom: 7px; font-size: var(--t2); } .answer-bars i { height: 14px; } .answer figcaption { margin-bottom: 7px; font-size: var(--t2); }
+  .all-answers thead { display: none; } .all-answers, .all-answers tbody { display: block; } .all-answers tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 6px 0 7px; border-bottom: 1px solid var(--edge); }
+  .all-answers td { padding: 0; border: 0; font-size: var(--t2); line-height: 1.3; } .all-answers .in-short { grid-column: 1 / -1; grid-row: 2; font-size: var(--t2); } .all-answers .number { grid-column: 1; grid-row: 3; } .all-answers .state { grid-column: 2; grid-row: 3; } .all-answers .asked { grid-column: 1 / -1; }
+}
 /* a report's summary for somebody who knows nothing of it: question, answer, how sure */
 .short { margin: 18px 0 20px; max-width: 900px; } .short ul { list-style: none; padding: 0; margin: 14px 0; }
 .short li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 4fr); gap: 2px 26px; padding: 11px 0; border-top: 1px solid var(--edge); } .short li:last-child { border-bottom: 1px solid var(--edge); }
@@ -59,27 +88,27 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 @media (max-width: 860px) {
   :root { --side: 16px; }
   .head { gap: 12px; padding: 5px var(--side) 3px; } .head nav, #way-open span { display: none; }
-  .head .site { flex: 1; font-size: 20px; }
+  .head .site { flex: 1; font-size: var(--t4); }
   #way-open { width: 44px; height: 44px; margin: 0 -6px 0 -12px; justify-content: center; } #mode { width: 44px; height: 44px; margin-right: -12px; }
 }
 
 /* the way through all the pages (way.js): beside the text of a reading page, a sheet elsewhere and on a phone */
 #way-open { display: flex; align-items: center; gap: 9px; line-height: 28px; } #way-open:hover span { text-decoration: underline; text-underline-offset: 3px; }
-#way { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(320px, 100vw); height: 100%; max-height: none; margin: 0; padding: 14px 20px 28px var(--side); border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--room); color: var(--ink); font-size: 17px; }
+#way { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(320px, 100vw); height: 100%; max-height: none; margin: 0; padding: 14px 20px 28px var(--side); border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--room); color: var(--ink); font-size: var(--t3); }
 #way::backdrop { background: var(--dusk); }
 #way:modal { border-right: 2px solid var(--edge); }
 #way form { display: flex; gap: 12px; align-items: center; }
 #way form { margin: 0; padding: 0; } #find { flex: 1; min-width: 0; margin: 0; height: 40px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 0; background: none; appearance: none; -webkit-appearance: none; }
 #find::placeholder { color: var(--ink-2); opacity: 1; }
 #way-close { min-height: 40px; }
-#way h2 { margin: 20px 0 3px; font-size: 16px; line-height: 22px; color: var(--ink-2); }
+#way h2 { margin: 20px 0 3px; font-size: var(--t2); line-height: 22px; color: var(--ink-2); }
 #way ul { list-style: none; padding: 0; }
 #way li a { display: block; padding: 5px 0; line-height: 22px; text-decoration: none; } #way li a:hover { text-decoration: underline; }
 #way a[aria-current="page"] { font-weight: 600; }
-#way .own { margin: 1px 0 7px; border-left: 2px solid var(--raised); } #way .own a { margin-left: -2px; padding: 4px 0 4px 14px; border-left: 2px solid transparent; font-size: 16px; line-height: 20px; color: var(--ink-2); }
+#way .own { margin: 1px 0 7px; border-left: 2px solid var(--raised); } #way .own a { margin-left: -2px; padding: 4px 0 4px 14px; border-left: 2px solid transparent; font-size: var(--t2); line-height: 20px; color: var(--ink-2); }
 #way .own a[aria-current] { color: var(--ink); border-color: var(--ink); }
 #found { margin-top: 14px; } #found li { padding: 7px 0; border-top: 1px solid var(--raised); line-height: 21px; } #found li a { padding: 0; font-weight: 600; } #found span { color: var(--ink-2); }
-.onward { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 20px var(--side); font-size: 19px; }
+.onward { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 20px var(--side); font-size: var(--t3); }
 .onward a { font-weight: 600; } .onward span { font-weight: 400; color: var(--ink-2); } .onward .next { margin-left: auto; }
 @media (min-width: 1100px) {
   body:has(#way[data-beside]) { --way: 272px; }
@@ -93,6 +122,31 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 /* the simulator has its play button in the head: where both do not fit, the links are in the sheet */
 @media (min-width: 1121px) and (max-width: 1490px) { body:has(#rig) .head nav a[href$="original/"] { display: none; } }
 @media (min-width: 1121px) and (max-width: 1340px) { body:has(#rig) .head nav a:not(.code) { display: none; } }
+/* a narrow window: the original viewer is in the sheet of all pages */
+@media (min-width: 861px) and (max-width: 1040px) { .head { column-gap: 17px; } .head nav { column-gap: 17px; } .head nav a[href$="original/"] { display: none; } }
 /* the head stays in view on every page that scrolls; a place jumped to stops below it */
 body > .head { position: sticky; top: 0; z-index: 21; background: var(--room); }
 html { scroll-padding-top: 58px; }
+/* who took a photograph */
+.by { display: block; font-size: var(--t2); line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.dated { color: var(--ink-2); margin: -4px 0 16px; }
+/* a view that was moved (recenter.js), and a graph one can take hold of (pan.js) */
+.recenter { position: absolute; z-index: 2; right: 20px; top: calc(var(--above, 0px) + 16px); padding: 5px 10px; background: #f0f4f0; color: #0b100e; font-weight: 600; white-space: nowrap; }
+.pan { cursor: grab; touch-action: pan-y; }
+.pan:active { cursor: grabbing; }
+.pan:focus { touch-action: none; }
+.electron { position: absolute; width: 0; height: 0; pointer-events: none; white-space: nowrap; }
+.electron b { position: absolute; left: 12px; bottom: 6px; padding: 1px 7px; background: #f0f4f0; color: #0b100e; font-weight: 400; }
+.electron.before b { left: auto; right: 12px; }
+.electron::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; }
+/* the bar begins and ends at the same place on every page, whatever the margins of the page are */
+@media (min-width: 861px) {
+  body > .head { padding-left: 28px; padding-right: 28px; }
+}
+
+/* The bar uses the whole window on every page. Pages with a stage (the simulator, the 3D pages, the front page) do too; a
+   page that is read stands as one column in the middle, with lines short enough to follow. */
+html body { max-width: none; }
+html body > main > p,
+html body > main li,
+html body .short p { max-width: 70ch; }

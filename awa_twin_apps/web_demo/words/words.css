@@ -1,0 +1,22 @@
+/* All the words: a search, then five lists that need no script */
+main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 28px var(--side) 72px; font-size: var(--t3); line-height: 1.5; }
+h1 { font-size: var(--t6); line-height: 1.1; margin-bottom: 14px; }
+h2 { font-size: var(--t5); line-height: 1.2; margin-bottom: 10px; }
+main p { max-width: 68ch; }
+main form { margin-top: 20px; } main label { display: block; font-weight: 600; margin-bottom: 5px; }
+#word { width: min(420px, 100%); height: 46px; padding: 0 12px; font: inherit; color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: 0; appearance: none; -webkit-appearance: none; }
+#word::placeholder { color: var(--ink-2); opacity: 1; }
+#count { min-height: 1.5em; margin-top: 8px; color: var(--ink-2); }
+section { margin-top: 36px; }
+#count + section { margin-top: 12px; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 42px minmax(0, 5fr) minmax(0, 9fr); gap: 2px 20px; padding: 12px 0; border-top: 1px solid var(--edge); scroll-margin-top: 58px; }
+dl div:target { background: var(--raised); }
+dt { grid-column: 2; font-weight: 600; } dt span { display: block; font-weight: 400; color: var(--ink-2); }
+dd { grid-column: 3; margin: 0; } dd a { white-space: nowrap; }
+dl .drawing { float: none; grid-column: 1; grid-row: 1; margin: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  main { font-size: var(--t3); padding-top: 18px; } h1 { font-size: var(--t5); } h2 { font-size: var(--t4); }
+  dl div { grid-template-columns: 38px minmax(0, 1fr); gap: 2px 14px; } dd { grid-column: 2; }
+}
