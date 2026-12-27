@@ -63,7 +63,7 @@ export function race(box, data, machine, goal) {
   svg.append(el("text", { x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle" }, small ? "runs of the slower simulation" : "runs of the slower simulation, each step twice as many"));
   const words = { ladder: "with the ladder", cma: "evolution strategy", gp: "Gaussian process", random: "at random" }, last = [];
   for (const [m, r] of Object.entries(M)) {
-    const path = b => `M${b.map((v, i) => `${x(n[i])} ${y(v)}`).join("L")}`, mid = n.map((_, i) => r.map(a => a[i]).sort((a, b) => a - b)[r.length >> 1]);
+    const path = b => `M${b.map((v, i) => `${x(n[i])} ${y(v)}`).join("L")}`, mid = n.map((_, i) => { const s = r.map(a => a[i]).sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; });
     for (const a of r) svg.append(el("path", { class: `line thin ${m}`, d: path(a) }));
     svg.append(el("path", { class: `line ${m}`, d: path(mid) }));
     last.push([small ? y(mid[2]) - 10 : y(mid.at(-1)) + 5, words[m] ?? m]);
