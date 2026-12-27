@@ -1,50 +1,62 @@
-// The front page's first picture: the machine in its hall, in 3D (beam3d/). The camera glides a few metres along the line and comes back,
-// bunch after bunch flies through. It begins with just the picture that hall-wide-*.webp or hall-phone-*.webp shows, so
-// that it can take that one's place unseen (home.css has the pictures).
+// The front page's first picture: the machine in its hall, in 3D (beam3d/). All of it follows from the time alone and
+// begins again after LOOP seconds: bunch after bunch flies from the gun to a screen and lights up what it passes, while the
+// camera travels along the open machine and back. hall-*.webp is its picture at 0 s, hall-*.webm and .mp4 are one round of
+// it as a film: the page shows these first, and the scene takes over at the film's own time.
+import * as T from "./beam3d/three.js";
 import { open, possible } from "./beam3d/beam3d.js";
 
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k);
-// Two framings, each cropped at its sides by a narrower window, as `background-size: cover` crops its picture. From x to
-// `far` and back in twice `half` seconds; z0: the first bunch's place
-const WIDE = { x: 4, far: 7, y: -0.4, az: 35, el: 14, d: 5.5, fov: 42, shift: 0.2, z0: 4.8, half: 45, ahead: 4.4 };
-const PHONE = { x: 3.4, far: 6.2, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18, z0: 2.5, half: 45, ahead: 3 };
-const SPEED = 2.3;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k), near = (q, a, b) => 1 - soft(clamp((q - a) / (b - a), 0, 1));
+export const LOOP = 16;
+// Two framings, each cropped at its sides by a narrower window, as `background-size: cover` crops its picture. The camera
+// goes `way` metres to each side of x
+const WIDE = { x: 5.1, way: 1.1, y: -0.4, az: 35, el: 14, d: 4.8, fov: 42, shift: 0.2 }, PHONE = { x: 4.9, way: 0.7, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18 };
+// A bunch each PASS seconds; it needs FLIGHT to the screen AIM. At 0 s one is under way
+const PASS = 4, FLIGHT = 2.7, FIRST = 1.75, AIM = "YAG2";
 
 export { possible };
 
 export async function hero(canvas, Runs) {
   const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true }), beam = await Runs.beam(Runs.find({}));
-  let t = 0, z, age = 9, on = false, held = false, idle = 0, f, slow = 0;
   // as home.css chooses its picture
-  const narrow = matchMedia("(max-aspect-ratio: 9/10)"), end = Math.max(...s.index.elements.map((e) => e.z_m));
-  s.show(beam); s.screen("YAG7"); const u = s.tube.material.uniforms; u.k.value = 0.6;
+  const narrow = matchMedia("(max-aspect-ratio: 9/10)"), aim = s.index.elements.find((e) => e.name === AIM).z_m;
+  let t = 0, on = false, held = false, idle = 0, slow = 0;
+  s.show(beam); s.screen(AIM); for (const g of s.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
+  const lamp = new T.PointLight(0x9cff60, 0, 3, 1.3); lamp.position.set(aim - 0.12, 0.06, 0.3); s.scene.add(lamp); s.sweep.distance = 2.4;
 
-  function place() {
-    const a = s.cssw / s.cssh, n = narrow.matches ? PHONE : WIDE, k = (1 - Math.cos(Math.PI * t / n.half)) / 2;
-    if (n !== f) { f = n; if (!t) z = f.z0; }
+  // the bunch's glow and the streak behind it, seen from far: light added to what the scene draws near by
+  const glow = (w, h, more) => { const g = new T.Mesh(new T.PlaneGeometry(w, h), s._glowing({ k: { value: 1 } }, "varying vec2 p; void main() { p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", `uniform float k; varying vec2 p; void main() { ${more} gl_FragColor = vec4(vec3(0.42, 1.0, 0.2) * f * 1.5 + vec3(0.9) * f * f * f, min(1.0, f * cover)); }`, { side: T.DoubleSide })); g.frustumCulled = false; g.renderOrder = 7; s.scene.add(g); return g; };
+  const flare = glow(1, 1, "float q = dot(p, p), f = k * (0.55 * exp(-q * 26.0) + 0.9 * exp(-q * 160.0) + 0.16 * exp(-q * 6.0)) * smoothstep(1.0, 0.6, q);"), streak = glow(1.5, 0.12, "float f = k * pow(max(0.0, p.x * 0.5 + 0.5), 2.4) * exp(-p.y * p.y * 7.0) * smoothstep(1.0, 0.98, p.x);");
+
+  function state(t) {
+    const f = narrow.matches ? PHONE : WIDE, back = mix(1, clamp(1.25 / (s.cssw / s.cssh), 1, 1.9), 0.62);
     s.shift = f.shift;
     // the scene steps back in a narrow window; here the window crops
-    const back = mix(1, clamp(1.25 / a, 1, 1.9), 0.62);
-    s.look({ x: mix(f.x, f.far, k), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
-    s.light = clamp(age / 0.7, 0, 1); s.at(z); s.flow = t * 0.09; s.field(null);
-    for (const e of s.index.elements) if (e.kind === "cavity" || e.kind === "solenoid") { const q = Math.abs(z - e.z_m); if (q < 1) s.field(e.name, 0.18 * s.light * (1 - soft(clamp((q - 0.35) / 0.65, 0, 1)))); }
+    s.look({ x: f.x - f.way * Math.cos(2 * Math.PI * t / LOOP + 0.8), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
+    const u = (t + FIRST) % PASS, q = u - FLIGHT, hit = q > 0 ? Math.exp(-q * 3.4) : 0, z = Math.min(aim + 0.012, -0.1 + (aim + 0.1) * u / FLIGHT);
+    s.light = q > 0 ? 3.6 * hit : 1.9; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 1.7 * hit : 1.7;
+    const born = clamp(u / 0.15, 0, 1), side = f.az * Math.PI / 180, size = q > 0 ? 1 + 1.5 * Math.sqrt(hit) : 0.72; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = q > 0 ? 1.15 * hit : born;
+    streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, 0.03); streak.material.uniforms.k.value = q > 0 ? 0.8 * hit : 0.8 * born; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
+    lamp.intensity = 2.8 * hit; s.flash.intensity = 0.3 * Math.exp(-u * 5);
+    // a whole number of dashes of every kind of line goes by in one round
+    s.flow = 4.95 * t / LOOP; s.field(null); let warm = 0; const dim = q > 0 ? hit : 1;
+    for (const e of s.index.elements) if (e.kind === "cavity" || e.kind === "solenoid") {
+      const k = dim * near(Math.abs(z - e.z_m), 0.3, 1); if (!k) continue;
+      s.field(e.name, (e.kind === "cavity" ? 0.6 : 1) * k); if (e.kind === "cavity") warm = Math.max(warm, dim * near(Math.abs(z - e.z_m), 0.2, 0.75)); else s.field(`${e.name} current`, 0.9 * k);
+    }
+    s.sweep.position.set(z, 0.28, 0.6); s.sweep.intensity = 3.6 * warm;
   }
   // by hand the camera stays on the open side of the machine, in front of the wall
   s.on("turn", () => { const v = s.view.az, w = s.turned; w.az = clamp(w.az, -72 - v, 78 - v); w.el = Math.max(w.el, -6 - s.view.el); });
   s.on("frame", (dt) => {
-    if (on) {
-      t += dt; z += dt * SPEED; age += dt;
-      if (z > Math.min(end + 1.6, s.view.x + f.ahead)) { z = Math.max(-0.1, s.view.x - 9); age = 0; }
-      if (held) idle = 0; else if ((idle += dt) > 3.5) s.settle(1 - Math.exp(-dt * 1.1));
-      place();
-      slow = s.took > 0.055 && s.ratio <= 0.8 ? slow + dt : 0; if (slow > 2.5) { slow = 0; s.emit("weak"); }
-    }
+    if (!on) return;
+    t = (t + dt) % LOOP; if (held) idle = 0; else if ((idle += dt) > 3.5) s.settle(1 - Math.exp(-dt * 1.1));
+    state(t);
+    slow = s.took > 0.055 && s.ratio <= 0.8 ? slow + dt : 0; if (slow > 2.5) { slow = 0; s.emit("weak"); }
   });
   canvas.addEventListener("pointerdown", () => { held = true; }); for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () => { held = false; idle = 0; });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
-  new ResizeObserver(() => { s.size(); place(); if (!s.running) s.render(); }).observe(canvas.parentElement);
+  new ResizeObserver(() => { s.size(); state(t); if (!s.running) s.render(); }).observe(canvas.parentElement);
   let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? s.start() : s.stop(); }).observe(canvas);
-  s.size(); place(); for (const g of s.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
-  s.render(); if (seen) s.start();
-  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, seek(x, bunch = z) { t = x; z = bunch; age = 9; place(); s.render(); } };
+  s.size(); state(0); s.render(); if (seen) s.start();
+  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
 }

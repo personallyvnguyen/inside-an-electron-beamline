@@ -28,6 +28,17 @@
 
 <!-- the first picture: a still of the 3D scene, whose place the scene takes when it is there (hero.js) -->
 <section id="film" aria-labelledby="film-title">
+  <video id="reel" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
+  <script>
+    // one round of the scene as a film moves at once, long before the scene itself is here
+    function reel() {
+      const v = document.getElementById("reel"), n = `hall-${matchMedia("(max-aspect-ratio: 9/10)").matches ? "phone" : "wide"}-${document.documentElement.dataset.mode}`, at = v.currentTime || 0;
+      v.muted = true; v.replaceChildren(...[["webm", 'video/webm; codecs="av01.0.08M.08"'], ["mp4", "video/mp4"]].map(([x, type]) => Object.assign(document.createElement("source"), { src: `${n}.${x}`, type })));
+      v.load(); v.currentTime = at; return v.play();
+    }
+    document.getElementById("reel").addEventListener("playing", (e) => e.target.classList.add("on"));
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) reel().catch(() => {});
+  </script>
   <canvas id="hall" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table with a scale in metres on the floor, and a green bunch of electrons flying through"></canvas>
   <div class="say">
     <h1 id="film-title">Inside an Electron Beamline</h1>

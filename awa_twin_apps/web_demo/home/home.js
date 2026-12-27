@@ -4,29 +4,39 @@
 // touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
 // sketch is drawn from the plain law it shows.
 
-// --- 1: the machine in 3D (hero.js), after everything else, in the place of its own first picture. Where it cannot run or
-// is not wanted (motion, data, a weak phone) the picture stays, and the button asks for it
+// --- 1: the machine. First a still, at once the film of the scene (index.html), and the scene itself (hero.js) when
+// the film can play to its end. Where the scene cannot run, or the machine is weak, the film goes on; who wants less motion
+// or less data has the still until Play is pressed
 
-const Hero = { it: null, asked: false };
+const Hero = { it: null, asked: false, film: $("reel") };
 
 function hero() {
   const c = navigator.connection, gl = document.createElement("canvas").getContext("webgl2"), phone = Math.min(screen.width, screen.height) < 600;
-  if (!gl) { Hero.asked = true; label(); return; }
+  if (c?.saveData) moving = false; label();
+  if (!gl) { Hero.asked = true; return; }
   gl.getExtension("WEBGL_lose_context")?.loseContext();
-  if (calm || c?.saveData || /2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { label(); return; }
-  const start = () => (window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200));
-  if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  if (/2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { Hero.asked = true; return; }
+  if (moving) soon();
+}
+// when nothing else is being loaded any more, the film's rest included
+function soon() {
+  const v = Hero.film, start = () => { v.removeEventListener("canplaythrough", start); window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200); };
+  const loaded = () => { if (v.readyState > 3 || v.paused) start(); else { v.addEventListener("canplaythrough", start); v.addEventListener("error", start, true); setTimeout(start, 15000); } };
+  if (document.readyState === "complete") loaded(); else addEventListener("load", loaded, { once: true });
 }
 async function enter() {
-  if (Hero.asked) return; Hero.asked = true; label();
+  if (Hero.asked) return; Hero.asked = true;
   try {
     const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
-    const it = Hero.it = await hero($("hall"), Runs); it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
-    $("film").classList.add("live"); label(); setTimeout(() => it.go(moving), calm ? 0 : 900);
+    const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
+    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live"); setTimeout(() => { if (Hero.it) v.pause(); }, 900);
   } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
-function leave() { Hero.it?.go(false); Hero.it?.scene.stop(); Hero.it = null; $("film").classList.remove("live"); label(); }
-function label() { $("film").classList.toggle("stands", !moving); $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? "Pause" : "Play"; }
+function leave() { const it = Hero.it, v = Hero.film; if (it) { it.go(false); if (v.currentSrc) v.currentTime = it.t; } Hero.it = null; $("film").classList.remove("live"); if (moving) v.play().catch(() => {}); setTimeout(() => it?.scene.stop(), 900); }
+function motion() {
+  const v = Hero.film; if (Hero.it) Hero.it.go(moving); else if (!moving) v.pause(); else { (v.currentSrc ? v.play() : reel()).catch(() => {}); if (!Hero.asked) soon(); }
+}
+function label() { $("film").classList.toggle("stands", !moving); $("still").textContent = moving ? "Pause" : "Play"; }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
 // turns the swarm at sqrt(k), as a solenoid does
@@ -301,7 +311,8 @@ function bar() { const c = document.documentElement.classList; c.toggle("scrolle
 async function init() {
   bar(); addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
   hundred();
-  $("still").addEventListener("click", () => { if ($("still").textContent === "Show it in 3D") { enter(); return; } moving = !moving; Hero.it?.go(moving); label(); again(); });
+  $("still").addEventListener("click", () => { moving = !moving; motion(); label(); again(); });
+  document.addEventListener("mode", () => { if (Hero.film.currentSrc && !Hero.it) reel().then(() => { if (!moving) Hero.film.pause(); }).catch(() => {}); });
   document.addEventListener("mode", again);
   Runs.root = "./";
   d = await Runs.open();
