@@ -2,8 +2,8 @@
 @font-face { font-family: Barlow; font-weight: 400; src: url(barlow-400.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Barlow; font-weight: 600 700; src: url(barlow-600.woff2) format("woff2"); font-display: swap; }
 :root {
-  --room: #0b0f0e; --raised: #1b2320; --panel: #0f1513; --vacuum: #050807; --slot: #2b3531;
-  --ink: #f2f5f1; --ink-2: #a9b4ad; --edge: #4d5a54;
+  --room: #222a28; --raised: #303a37; --panel: #29322f; --vacuum: #050807; --slot: #424e49;
+  --ink: #e9ede8; --ink-2: #bac4bd; --edge: #6a7871;
   --glow: #9cff6c; --pale: #dfe6e0; --copper: #cf7b43; --copper-lit: #f0ab77; --solenoid: #5b93f0; --quadrupole: #e5604f; --corrector: #ecba2a; --steel: #8b9891;
   --side: 28px;
   --hover: #2b3531; --veil: rgba(11, 15, 14, .5); --dusk: rgba(5, 8, 7, .6); --ghost: rgba(255, 255, 255, .55); --case: rgba(0, 0, 0, .5);
