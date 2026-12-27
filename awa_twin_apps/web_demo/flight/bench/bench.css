@@ -139,3 +139,10 @@
   .wb input[type="checkbox"] { width: 22px; height: 22px; } .wb .menu { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } .wb .large { position: fixed; z-index: 7; padding: 8px 16px; } .wb .large header { flex-wrap: wrap; } .wb .large .tabs { order: 5; width: 100%; } .wb .large .btn { width: 44px; min-height: 44px; }
   .wb .about { height: 104px; } .wb .about .slider { height: 44px; }
 }
+
+/* the results scroll as one page in a window that is too low for them; the settings stay beside them */
+@media (min-width: 861px) {
+  #bench { overflow: hidden auto; }
+  .wb { height: auto; min-height: 100%; grid-template-rows: auto minmax(max-content, 1fr); }
+  .wb .settings { position: sticky; top: 0; align-self: start; height: calc(100dvh - 50px); }
+}
