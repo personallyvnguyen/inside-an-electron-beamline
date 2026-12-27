@@ -174,13 +174,8 @@ function parts() {
   tabs.forEach((b, i) => { b.addEventListener("click", () => { free = false; choose(b.dataset.part); }); b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { ev.preventDefault(); free = false; choose(names[(i + s + names.length) % names.length], true); } }); });
   $("bench").addEventListener("pointerenter", () => { over = true; }); $("bench").addEventListener("pointerleave", () => { over = false; });
   const at = shelf(() => a);
-  // the machine at the top, and a line from each name to its part
-  act($("strip"), (t, dt, me) => {
-    if (!me.resized && me.on === on) return; me.on = on;
-    const m = size($("strip-machine")), l = new Line(d, m.w, m.h, -0.3, 18.1, 0.24), e = PARTS[on]; l.draw(m.c);
-    const q = size($("strip-lead")); if (!q.w) return;
-    tabs.forEach((b, i) => { const x = l.px(d.positions[b.dataset.at]), X = (i + 0.5) * q.w / 6, y = b.dataset.part === on, k = i < 1 ? 16 : i === 1 ? 26 : 20; path(q.c, [[x, 2], [x, k], [X, k], [X, q.h - 4]], y ? css(e.color) : css("--edge"), y ? 4 : 1.5); });
-  });
+  // their pictures are fetched when they come near
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $("names").classList.add("near"); o.disconnect(); } }, { rootMargin: "900px" }).observe($("names"));
   const a = act($("bench"), (t, dt) => {
     const p = PARTS[on], k = knobs[on], n = p.xs.length;
     since += dt;
