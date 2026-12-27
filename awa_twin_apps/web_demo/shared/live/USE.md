@@ -36,6 +36,8 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 |---|---|
 | `particles` | 50 to 20000; 2000, or 800 on a phone |
 | `preview` | a rough answer first, once, as `onProgress`'s `preview` |
+| `grid` | the space charge's grid: 1 for 16 x 16 x 32 (default), 2 for 32 x 32 x 64, about 3 times as slow; use 2 with 10000 or more particles for emittance |
+| `spaceChargeAfterYAG4` | `true`: the bunch's own field goes on to YAG7. The twin leaves it out, so the default is `false` |
 | `rough` | coarser steps throughout |
 | `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids, linacs and quads |
 | `points` | the envelope's points, `{z1: 160, z2: 90}` |

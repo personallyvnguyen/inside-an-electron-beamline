@@ -5,6 +5,9 @@
 // `curve()` and `datasets()`). There are no measurements in the repository, so every measured value is empty, and the
 // page says so where the measured image would be. A setting that was not run is refused, with the ones that were.
 
+// The runs are beside runs.js, which the website shares between its pages
+Runs.root = document.querySelector("script[src$='runs.js']").getAttribute("src").slice(0, -"runs.js".length);
+
 const OldViewer = {
   // The square the images show [mm], and its cells: a YAG's 50 mm, no camera's
   SIDE_MM: 50,
@@ -127,7 +130,11 @@ const OldViewer = {
       this.all = this.all || this.scans();
       const [name, query] = path.slice("/api/".length).split("?"), q = new URLSearchParams(query);
       if (name === "datasets") return this.json(this.datasets());
-      if (name === "step") return this.json(await this.step(q));
+      if (name === "step") {
+        const r = await this.step(q);
+        Framed.say(r);
+        return this.json(r);
+      }
       if (name === "curve") return this.json(this.curve(q));
       return this.json({ running: false });
     } catch (e) {

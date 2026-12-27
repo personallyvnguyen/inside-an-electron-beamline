@@ -12,6 +12,7 @@
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="style.css">
+{{run}}
 </head>
 <body>
 {{header}}
@@ -55,6 +56,8 @@
     <section id="right" aria-label="Controls after the cavities"></section>
     <p id="hint" aria-live="polite"></p>
     <div id="acts">
+      <a id="all" href="../data/">Every setting</a>
+      <button type="button" id="share">Share</button>
       <button type="button" id="open">All the numbers</button>
       <button type="button" id="reset">Back to the start</button>
     </div>
@@ -70,13 +73,11 @@
     <button type="button" id="close">Close</button>
     <div id="tabs" role="tablist" aria-label="What to show">
       <button type="button" role="tab" id="tab-screens" aria-controls="sheet-body">Screens</button>
-      <button type="button" role="tab" id="tab-settings" aria-controls="sheet-body">Settings</button>
       <button type="button" role="tab" id="tab-parts" aria-controls="sheet-body">Parts</button>
       <button type="button" role="tab" id="tab-about" aria-controls="sheet-body">About</button>
     </div>
     <div id="filter">
       <label>Find <input type="search" id="sheet-find" autocomplete="off" spellcheck="false"></label>
-      <label id="used-label"><input type="checkbox" id="used"> Hide the ones at zero</label>
       <span id="count" role="status"></span>
     </div>
   </div>
@@ -85,6 +86,8 @@
 </dialog>
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
+<script src="{{root}}glow.js"></script>
 <script src="light.js"></script>
 <script src="{{root}}terms.js"></script>
 <script src="words.js"></script>

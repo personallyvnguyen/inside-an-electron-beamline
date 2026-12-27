@@ -40,6 +40,7 @@ import yaml
 from awa_twin_apps import fit, hints, pv_map
 from awa_twin_apps import twin as awa_twin
 from awa_twin_apps.codes import rftrack, state as code_state
+from awa_twin_apps.web_demo import export
 
 # The rows of a file's envelope: the rms sizes and the centroid [mm], and the mean kinetic energy [MeV]
 ENVELOPE = ("rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev")
@@ -83,7 +84,7 @@ def compute(out, jobs: int, threads: int, particles: int) -> pathlib.Path:
             r[k] = v
             print(f"run {k}: {len(r)} of {len(a)}, {v['seconds']:.0f} s", flush=True)
     f = out / "index.json"
-    f.write_text(json.dumps(_index(r, threads, particles), separators=(",", ":")))
+    f.write_text(json.dumps(export.middles(_index(r, threads, particles)), separators=(",", ":")))
     return f
 
 

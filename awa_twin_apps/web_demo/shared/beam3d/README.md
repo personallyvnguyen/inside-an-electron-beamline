@@ -53,6 +53,6 @@ bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus t
 
 For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
 
-`index.json` gives a corrector's and a quadrupole's entrance as `z_m`; the scene adds half the length (`index.elements` of the scene has the
+`index.json` marked `"z_is": "middle"` has every part's middle as `z_m`; in an older one a corrector's and a quadrupole's is its entrance, and the scene adds half the length (`index.elements` of the scene has the
 middles: use those). `show()` takes the bunch's length from `z2.length_ps`, or from `length_mm` beside `z1`, else 0.59 mm (2,000 pC).
 `field(name, strength)`: strength below 0 turns the field round.
