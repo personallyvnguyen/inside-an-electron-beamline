@@ -36,12 +36,14 @@ function cover(s) {
   const xray = (m) => { const key = (Array.isArray(m) ? m[0] : m).color?.getHexString() || "x"; if (!glass.has(key)) glass.set(key, new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(`#${key}`) }, k: ghost, dark }, vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }",
     fragmentShader: "uniform vec3 c; uniform float k, dark; varying vec3 n, v; void main() { float f = 1.0 - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(mix(c * 0.55, c * 1.6 + 0.12, dark), min(1.0, (0.05 + 0.5 * f * f) * k)); }", transparent: true, depthWrite: false, side: T.FrontSide })); return glass.get(key); };
   for (const g of all) g.traverse((o) => { if (o.isMesh) seen.push([o, o.material, o.castShadow]); });
-  s.opened = null; s.rayed = false;
+  const things = s.machine.all.children.find((c) => c.name === "hall"); s.opened = null; s.rayed = false;
   // `k`: 0 closed, 1/3 half open, 2/3 cut open, 1 only the beam
   s.unveil = (k, ray = s.rayed) => {
     k = clamp(k, 0, 1); s.opened = k; const t = clamp(k / OPEN, 0, 1), a = (mix(CUT[0], CUT[1], t) + 90) * RAD, was = s.ghosted, thin = clamp((k - OPEN) / (BEAM - OPEN), 0, 1); s.rayed = ray; s.ghosted = ray || thin > 0.01;
-    plane.normal.set(0, Math.cos(a), Math.sin(a)); for (const o of outer) o.visible = t < 0.995; for (const o of inner) o.visible = t > 0.005; ghost.value = (ray ? 1 : 1.5) * mix(1, 0.1, thin); dark.value = s.mode === "dark" ? 1 : 0;
-    if (was !== s.ghosted) for (const [o, m, c] of seen) { o.material = s.ghosted ? xray(m) : m; o.castShadow = s.ghosted ? false : c; } s.tube.material.uniforms.k.value = mix(0.5, 1, Math.max(thin, ray ? 0.5 : 0)); s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
+    plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = t > 0.005 ? 0 : 9; for (const o of outer) o.visible = t < 0.995; for (const o of inner) o.visible = t > 0.005; ghost.value = 2.2 * mix(1, 0.14, thin); if (things) things.visible = !s.bare && thin < 0.5; dark.value = s.mode === "dark" ? 1 : 0;
+    if (was !== s.ghosted) for (const [o, m, c] of seen) { o.material = s.ghosted ? xray(m) : m; o.castShadow = s.ghosted ? false : c; } s.tube.material.uniforms.k.value = mix(0.5, 2.6, Math.max(thin, ray ? 0.4 : 0)); s.tube.material.uniforms.all.value = Math.max(thin, ray ? 0.5 : 0);
+    // the lamps go down with the machine, so that the beam's own light is seen
+    s.lamps ??= s.tone; s.tone = { ...s.lamps, exposure: s.lamps.exposure * mix(1, 0.34, thin) }; s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
   };
   s.unveil(OPEN);
 }
@@ -51,7 +53,8 @@ function free(s, options) {
   const c = s.canvas, held = new Map(); s.grip = "move"; let gap = 0, mid = null, moved = 0, turning = false;
   const fold = () => { const v = s.view, t = s.turned; s.view = { ...v, az: v.az + t.az, el: clamp(v.el + t.el, -20, 89), d: v.d * t.d }; s.turned = { az: 0, el: 0, d: 1 }; s.fly = null; s.dirty = true; return s.view; };
   s.now = () => { const v = s.fly ? s.fly.to : s.view, t = s.turned; return { ...v, az: v.az + t.az, el: v.el + t.el, d: v.d * t.d }; };
-  s.pan = (dx, dy) => { const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD; v.x = clamp(v.x - dx * k * Math.cos(a) - dy * k * Math.sin(a) * Math.sin(e), -0.8, 18.8); v.z = clamp(v.z + dx * k * Math.sin(a) - dy * k * Math.cos(a) * Math.sin(e), -1.1, 2.2); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
+// across: along the line, so that the machine cannot be lost; up and down: higher and lower, or nearer when seen from above
+  s.pan = (dx, dy) => { const v = fold(), k = 2 * v.d * Math.tan(v.fov * RAD / 2) / s.cssh * clamp(1.25 / s.eye.aspect, 1, 1.5), a = v.az * RAD, e = v.el * RAD, c = Math.cos(a); v.x = clamp(v.x - dx * k * (c < 0 ? -1 : 1) / Math.max(0.5, Math.abs(c)), -0.8, 18.8); v.z = clamp(v.z - dy * k * c * Math.sin(e), -1.1, 1.6); v.y = clamp(v.y + dy * k * Math.cos(e), -1, 0.9); s.emit("turn"); };
   s.spin = (az, el) => { const v = fold(); v.az += az; v.el = clamp(v.el + el, -14, 88); s.emit("turn"); };
   s.zoom = (f) => { const v = fold(); v.d = clamp(v.d * f, 0.16, 32); s.emit("turn"); };
   c.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -70,6 +73,6 @@ function free(s, options) {
 
 // The room: "hall" as it is, or a plain ground of one colour without it
 export function room(s, look) {
-  const at = (n) => s.machine.all.children.find((c) => c.name === n), plain = Boolean(look?.plain); if (at("hall")) at("hall").visible = !plain; if (s.machine.roof) s.machine.roof.traverse((o) => { if (o.isMesh) o.visible = !plain; }); if (at("tables")) at("tables").visible = !look?.floating; s.wall.visible = !plain; s.rule.visible = !look?.floating && !plain;
-  if (look?.tone) { s.tone = { ...s.tone, ...look.tone }; s.floor.material.color.setHex(s.tone.floor, T.SRGBColorSpace); s.wall.material.color.setHex(s.tone.wall, T.SRGBColorSpace); s.scene.fog.color.setHex(s.tone.room, T.SRGBColorSpace); if (look.floating) s.floor.visible = false; } s.dirty = true;
+  const at = (n) => s.machine.all.children.find((c) => c.name === n), plain = Boolean(look?.plain); s.bare = plain; if (at("hall")) at("hall").visible = !plain; if (s.machine.roof) s.machine.roof.traverse((o) => { if (o.isMesh) o.visible = !plain; }); if (at("tables")) at("tables").visible = !look?.floating; s.wall.visible = !plain; s.rule.visible = !look?.floating && !plain;
+  if (look?.tone) { s.tone = s.lamps = { ...s.tone, ...look.tone }; s.floor.material.color.setHex(s.tone.floor, T.SRGBColorSpace); s.wall.material.color.setHex(s.tone.wall, T.SRGBColorSpace); s.scene.fog.color.setHex(s.tone.room, T.SRGBColorSpace); if (look.floating) s.floor.visible = false; } s.dirty = true;
 }

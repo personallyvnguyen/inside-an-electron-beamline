@@ -4,14 +4,14 @@ import { color, density, ellipse, range, ticks, twiss } from "../beam3d/properti
 
 // {axis: [sign, unit, plain words, its values]}
 export const AXES = {
-  x: ["x", "mm", "left or right"], xp: ["x'", "mrad", "heading left or right"], y: ["y", "mm", "down or up"], yp: ["y'", "mrad", "heading down or up"],
-  dt: ["t", "ps", "early or late"], dk: ["ΔE", "keV", "less or more energy"],
+  x: ["x", "mm", "sideways"], xp: ["x'", "mrad", "heading"], y: ["y", "mm", "height"], yp: ["y'", "mrad", "heading"],
+  dt: ["t", "ps", "arrival"], dk: ["ΔE", "keV", "energy"],
 };
 export const LOOKS = {
-  shape: ["Shape", "as on a screen", ["x", "y"]], x: ["Phase space x", "x, x'", ["x", "xp"]], y: ["Phase space y", "y, y'", ["y", "yp"]], energy: ["Energy against time", "chirp", ["dt", "dk"]], own: ["Own axes", "press an axis' name", ["x", "dk"]],
+  shape: ["Shape", "as on a screen", ["x", "y"]], x: ["Phase space x", "x, x'", ["x", "xp"]], y: ["Phase space y", "y, y'", ["y", "yp"]], energy: ["Energy, time", "chirp: ΔE, t", ["dt", "dk"]], own: ["Own axes", "press an axis", ["x", "dk"]],
 };
 // {colour: [name, sign and unit, 1: from below to above zero]}
-export const COLOURS = { glow: ["Glow", "as on the screen", 0], dk: ["Energy", "ΔE, keV", 1], dt: ["Arrival", "t, ps", 1], xp: ["Heading x", "x', mrad", 1], yp: ["Heading y", "y', mrad", 1], density: ["Density", "pC/mm³", 0] };
+export const COLOURS = { glow: ["Glow", "as it looks", 0], dk: ["Energy", "ΔE, keV", 1], dt: ["Arrival", "t, ps", 1], xp: ["Heading x", "x', mrad", 1], yp: ["Heading y", "y', mrad", 1], density: ["Density", "pC/mm³", 0] };
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), STEPS = [2, 3, 5, 7.5, 10, 15, 20, 30, 40, 60], sprites = new Map();
 function sprite(css, r) {
@@ -42,7 +42,7 @@ export function draw(canvas, v, { paint = null, small = false, box, ring = null,
   const m = Math.min(w, h), px = (x) => v.shape ? X + w / 2 + x / v.half * m / 2 : X + (x - x0) / (x1 - x0) * w, py = (y) => v.shape ? Y + h / 2 - y / v.half * m / 2 : Y + h - (y - y0) / (y1 - y0) * h;
   if (!small) {
     g.strokeStyle = "rgba(190,215,200,.13)"; g.lineWidth = 1; g.fillStyle = ink; g.font = "14px Barlow, sans-serif"; const spanx = v.shape ? [-v.half * w / m, v.half * w / m] : v.ranges[0], spany = v.shape ? [-v.half * h / m, v.half * h / m] : v.ranges[1];
-    g.beginPath(); for (const [x, t] of ticks(spanx, Math.max(3, Math.round(w / 90)))) { const p = Math.round(px(x)) + 0.5; g.moveTo(p, Y); g.lineTo(p, Y + h); g.textAlign = "center"; if (p > X + 8 && p < X + w - 8) g.fillText(t, p, Y + h + 18); } for (const [y, t] of ticks(spany, Math.max(3, Math.round(h / 80)))) { const p = Math.round(py(y)) + 0.5; g.moveTo(X, p); g.lineTo(X + w, p); g.textAlign = "right"; if (p > Y + 6 && p < Y + h - 4) g.fillText(t, X - 8, p + 5); } g.stroke();
+    g.beginPath(); for (const [x, t] of ticks(spanx, Math.max(3, Math.round(w / 62)))) { const p = Math.round(px(x)) + 0.5; g.moveTo(p, Y); g.lineTo(p, Y + h); g.textAlign = "center"; if (p > X + 8 && p < X + w - 8) g.fillText(t, p, Y + h + 18); } for (const [y, t] of ticks(spany, Math.max(3, Math.round(h / 52)))) { const p = Math.round(py(y)) + 0.5; g.moveTo(X, p); g.lineTo(X + w, p); g.textAlign = "right"; if (p > Y + 6 && p < Y + h - 4) g.fillText(t, X - 8, p + 5); } g.stroke();
     g.strokeStyle = "rgba(200,225,210,.34)"; g.beginPath(); if (x0 < 0 && x1 > 0) { const p = Math.round(px(0)) + 0.5; g.moveTo(p, Y); g.lineTo(p, Y + h); } if (y0 < 0 && y1 > 0) { const p = Math.round(py(0)) + 0.5; g.moveTo(X, p); g.lineTo(X + w, p); } g.stroke();
   }
   g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip();
@@ -51,8 +51,9 @@ export function draw(canvas, v, { paint = null, small = false, box, ring = null,
     const r = small ? 1.1 : 2.3, [lo, hi] = paint.range; for (let i = 0; i < n; i++) { const c = paint.v[i]; if (c !== c || a[i] !== a[i]) continue; const q = color((c - lo) / (hi - lo), paint.signed); g.fillStyle = `rgb(${q.map((x) => Math.round(x * 255))})`; g.beginPath(); g.arc(px(a[i]), py(b[i]), r, 0, 7); g.fill(); }
   } else {
     // as bright as they are crowded: a dense middle comes near white, a thin edge stays single points of light
-    g.globalCompositeOperation = "lighter"; const step = small ? Math.max(1, Math.floor(n / 650)) : 1, r = small ? 1.7 : 2.6, area = blot(a, b, px, py, r * 2), crowd = n / step * r * r * 4 / area, k1 = clamp(1.5 / crowd, 0.022, 0.9), k2 = clamp(3.2 / crowd, 0.05, 1), wide = sprite("26,150,48", r * 2.8), core = sprite("120,235,84", r);
-    g.globalAlpha = k1; for (let i = 0; i < n; i += step) if (a[i] === a[i]) g.drawImage(wide, px(a[i]) - r * 2.8, py(b[i]) - r * 2.8); g.globalAlpha = k2; for (let i = 0; i < n; i += step) if (a[i] === a[i]) g.drawImage(core, px(a[i]) - r, py(b[i]) - r); g.globalAlpha = 1;
+    g.globalCompositeOperation = "lighter"; // the first ones stand for all: they come from a quasi-random sequence, of which every second one would not
+    const m1 = small ? Math.min(n, 650) : n, r = small ? 1.7 : 2.6, area = blot(a, b, px, py, r * 2), crowd = m1 * r * r * 4 / area, k1 = clamp(1.5 / crowd, 0.022, 0.9), k2 = clamp(3.2 / crowd, 0.05, 1), wide = sprite("26,150,48", r * 2.8), core = sprite("120,235,84", r);
+    g.globalAlpha = k1; for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(wide, px(a[i]) - r * 2.8, py(b[i]) - r * 2.8); g.globalAlpha = k2; for (let i = 0; i < m1; i++) if (a[i] === a[i]) g.drawImage(core, px(a[i]) - r, py(b[i]) - r); g.globalAlpha = 1;
   }
   g.globalCompositeOperation = "source-over"; if (ring) { g.strokeStyle = "#fff"; g.lineWidth = small ? 1 : 1.5; g.beginPath(); ring.forEach(([x, y], i) => i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y))); g.stroke(); }
   if (spot) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(px(spot.x_mm), py(spot.y_mm), Math.abs(px(spot.rms_x_mm) - px(0)), Math.abs(py(spot.rms_y_mm) - py(0)), 0, 0, 7); g.stroke(); }

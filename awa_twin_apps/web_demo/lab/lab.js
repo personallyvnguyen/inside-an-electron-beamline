@@ -50,13 +50,13 @@ function picture(now) {
   if (!way) return; const at = way.at(page.z), n = way.numbers(page.z), charge = Setting.get("charge_pC"), big = $("big").firstElementChild, W = big.clientWidth, H = big.clientHeight, target = view(at, "shape").half; if (!W) return;
   page.half = !page.half || Math.abs(page.half - target) < 0.01 ? target : page.half + (target - page.half) * 0.16; const easing = page.look === "shape" && page.half !== target;
   const v = view(at, page.look, page.own, page.half), paint = colouring(at, page.by, charge), plane = page.look === "x" || page.look === "y" ? page.look : null, t = plane && orderly(at, plane, at.exact ? page.beam.stats[at.exact].energy_mev : way.numbers(at.from.z).energy_mev), stat = page.beam.stats?.[at.from.name];
-  draw(big, v, { box: [48, 34, W - 62, H - 70], paint, spot: v.shape ? n : null, ring: t?.ring });
+  draw(big, v, { box: [48, 34, W - 62, H - 78], paint, spot: v.shape ? n : null, ring: t?.ring });
   const [ax, ay] = v.keys; $("across").textContent = `${AXES[ax][0]}, ${AXES[ax][1]}`; $("upward").textContent = `${AXES[ay][0]}, ${AXES[ay][1]}`;
   $("caption").textContent = t ? `ε ${few(stat?.[`emit_${plane}_um`] ?? t.emit_um)} mm mrad   β ${few(t.beta)} m   α ${few(t.alpha)}` : v.shape ? at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m` : ""; if (!v.shape && !at.exact) $("caption").textContent += `${t ? "   " : "Values "}at ${at.from.name}`;
-  for (const b of $("colours").querySelectorAll("[data-by]")) { const on = b.dataset.by === page.by, m = b.querySelector("small"); if (on && paint) m.textContent = `${few(paint.range[0])} to ${few(paint.range[1])} ${COLOURS[page.by][1].split(", ").pop()}`; else m.textContent = COLOURS[b.dataset.by][1]; }
+  for (const b of $("colours").querySelectorAll("[data-by]")) { const on = b.dataset.by === page.by, m = b.querySelector("small"); if (on && paint) m.textContent = `${paint.signed ? "\u00b1" : `${few(paint.range[0])} to `}${few(paint.range[1])} ${page.by === "density" ? "" : COLOURS[page.by][1].split(", ").pop()}`; else m.textContent = COLOURS[b.dataset.by][1]; }
   const q = [["rms x, width", n.rms_x_mm, "mm", "rms"], ["rms y, height", n.rms_y_mm, "mm", "rms"], ["centre x", n.x_mm, "mm", "centroid"], ["emittance εx", n.emit_x_um, "mm mrad", "emittance"], ["emittance εy", n.emit_y_um, "mm mrad", "emittance"], ["mean energy", n.energy_mev, "MeV", "energy"], ["length, rms", n.length_ps, "ps", "length"]];
   if ($("numbers").children.length !== q.length) $("numbers").replaceChildren(...q.map(([a, , u, term]) => el("div", {}, el("dt", {}, el("span", { "data-term": term, tabIndex: 0, textContent: a })), el("dd", {}, el("b"), ` ${u}`)))); q.forEach(([, x], i) => { $("numbers").children[i].querySelector("b").textContent = few(Math.abs(x) < 0.005 ? 0 : x); });
-  $("place").firstChild.textContent = `${page.z.toFixed(2)} m`; $("place").lastChild.textContent = whereabouts(); if (document.activeElement !== $("z") || page.flying) $("z").value = page.z; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${whereabouts()}`);
+  $("place").firstChild.textContent = `${page.z.toFixed(2)} m`; $("place").lastChild.textContent = `${whereabouts()}, ${few(n.energy_mev)} MeV`; if (document.activeElement !== $("z") || page.flying) $("z").value = page.z; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${whereabouts()}`);
   if (now - thumbs > (page.flying ? 160 : 60)) { thumbs = now; for (const b of $("looks").children) { const k = b.dataset.look, w = view(at, k, page.own); draw(b.firstChild, w, { small: true, paint: colouring(at, page.by, charge), ring: k === "x" || k === "y" ? orderly(at, k, n.energy_mev).ring : null }); } if (page.part) around(); stale = false; }
   if (easing) stale = true;
 }
@@ -76,20 +76,23 @@ function knob(k, title, label, color, small) {
   back.addEventListener("click", () => { Setting.set(k, first); });
   const name = el("h2", {}, el("span", { textContent: title }), el("small", { textContent: label })); if (!small) { name.tabIndex = 0; name.setAttribute("role", "button"); name.title = "Show this part"; const show = () => choose(data.index.elements.find((e) => e.name === MAIN.find((m) => m[0] === k)[3])); name.addEventListener("click", show); name.addEventListener("keydown", (e) => e.key === "Enter" && show()); }
   box.append(name, el("p", { className: "value" }, Setting.field(k, { ariaLabel: `${title}, exact value` }), el("span", { textContent: a.unit.replace("W", "") }), Setting.stepper(k, -1), Setting.stepper(k, 1)), el("div", { className: "slide" }, slide, marks), back);
-  box.show = () => { const v = Setting.get(k); slide.value = v; slide.style.setProperty("--p", clamp((v - lo) / (hi - lo), 0, 1)); slide.setAttribute("aria-valuetext", `${Setting.typed(v)} ${a.unit}`); const f = box.querySelector(".exact"); if (document.activeElement !== f || !f.matches(":focus-visible") || f.value !== Setting.typed(v)) f.value = Setting.typed(v); back.hidden = !Setting.edited(k); }; box.show(); return box;
+  const wide = () => { const f = box.querySelector(".exact"); f.style.width = `${Math.max(1.4, f.value.replace(/[.\u2212-]/g, "").length * 0.64 + (f.value.length - f.value.replace(/[.\u2212-]/g, "").length) * 0.4 + 0.1)}em`; }; { const f = box.querySelector(".exact"); f.addEventListener("input", wide); f.addEventListener("focus", () => { f.value = Setting.typed(Setting.get(k)); wide(); f.select(); }); f.addEventListener("blur", () => setTimeout(() => box.show())); }
+  box.show = () => { const v = Setting.get(k); slide.value = v; slide.style.setProperty("--p", clamp((v - lo) / (hi - lo), 0, 1)); slide.setAttribute("aria-valuetext", `${Setting.typed(v)} ${a.unit}`); const f = box.querySelector(".exact"); if (document.activeElement !== f || !f.matches(":focus-visible") || Math.abs(Number(f.value) - v) > Math.abs(v) * 1e-4) f.value = short(v); wide(); back.hidden = !Setting.edited(k); }; box.show(); return box;
 }
-const knobsOf = (e) => Object.keys(data.index.knobs).filter((k) => e.name === "Gun" ? /^(charge|Gun_|gun_|laser_|work_)/.test(k) : k.startsWith(`${e.name}_`));
+const short = (v) => String(Number(v.toPrecision(4)));
+const FIRST = ["charge_pC", "Gun_phid", "Gun_P_actual", "laser_sigma_mm", "laser_length_ps", "laser_x_mm", "laser_y_mm"], turn = (k) => FIRST.includes(k) ? FIRST.indexOf(k) : 99;
+const knobsOf = (e) => Object.keys(data.index.knobs).filter((k) => e.name === "Gun" ? /^(charge|Gun_|gun_|laser_|work_)/.test(k) : k.startsWith(`${e.name}_`)).sort((a, b) => turn(a) - turn(b));
 function changed() { for (const b of document.querySelectorAll(".knob")) b.show(); later(); }
 
 // --- a part: the camera flies there, its label with the controls opens beside it
 
 function choose(e, jump) {
-  page.part = e || null; page.flown = !!e; $("part").hidden = $("lead").toggleAttribute("hidden", !e); $("part").hidden = !e; for (const b of $("parts").children) press(b, b.dataset.name === e?.name); if (e) { card(true); if (s && !page.flat) { s.side = innerWidth > 860 ? 0.12 : 0; s.camera({ x: e.z_m, y: 0.02, z: 0, az: 24, el: 15, d: clamp(e.width_m * 2.6, 0.95, 2.3), fov: 34 }, jump ? 0 : 1.1); page.follow = false; press($("follow"), false); } if (e.kind === "screen") go(e.z_m); } else if (s) { s.side = 0; s.dirty = true; } stale = true; later();
+  page.part = e || null; page.flown = !!e; $("part").hidden = $("lead").toggleAttribute("hidden", !e); $("part").hidden = !e; for (const b of $("parts").children) press(b, b.dataset.name === e?.name); if (e) { card(true); if (s && !page.flat) { s.side = innerWidth > 860 ? knobsOf(e).length > 4 ? 0.25 : 0.12 : 0; s.shift = PHONE() ? 0.17 : 0; s.camera({ x: e.z_m, y: 0.02, z: 0, az: 24, el: 15, d: clamp(e.width_m * 2.6, 0.95, 2.3), fov: 34 }, jump ? 0 : 1.1); page.follow = false; press($("follow"), false); } if (e.kind === "screen") go(e.z_m); } else if (s) { s.side = 0; s.shift = 0; s.dirty = true; } stale = true; later();
 }
 function card(fresh) {
   const e = page.part, c = $("part"); if (!fresh && c.dataset.name === e.name) return; c.dataset.name = e.name; const [plain, term, text] = PARTS[e.name] || PARTS[e.kind], mine = knobsOf(e), color = COLOR[e.kind], shut = el("button", { type: "button", className: "shut", textContent: "Close" }); shut.addEventListener("click", () => choose(null)); c.style.setProperty("--c", `var(--${color})`); c.className = mine.length > 4 ? "many" : "";
   c.replaceChildren(el("header", {}, el("h2", { textContent: plain }, el("small", { textContent: `${e.name}, ${term}, at ${e.z_m.toFixed(2)} m` })), shut), el("p", { textContent: text }));
-  if (mine.length) c.append(el("div", { className: "set" }, ...mine.map((k) => { const a = Setting.about(k); return knob(k, a.plain || a.name.replace(`${e.name} `, "").replace(/^./, (x) => x.toUpperCase()), a.plain ? a.name : k, color, true); })));
+  if (mine.length) c.append(el("div", { className: "set" }, ...mine.map((k) => { const a = Setting.about(k); return knob(k, a.name.replace(`${e.name} `, "").replace(/^./, (x) => x.toUpperCase()), a.plain && a.plain !== "Electrons in the bunch" ? a.plain : k, color, true); })));
   if (e.kind !== "screen" && e.name !== "Gun") c.append(el("div", { className: "around" }, el("figure", {}, el("canvas"), el("figcaption", { textContent: "before it" })), el("figure", {}, el("canvas"), el("figcaption", { textContent: "1 m after it" })))); around();
 }
 function around() { const f = $("part").querySelectorAll(".around canvas"), e = page.part; if (!f.length || !way) return; const a = way.at(Math.max(0.02, e.z_m - e.width_m / 2)), b = way.at(Math.min(data.end, e.z_m + e.width_m / 2 + 1)), half = Math.max(view(a, "shape").half, view(b, "shape").half); [a, b].forEach((q, i) => draw(f[i], view(q, "shape", null, half), { small: true, paint: colouring(q, page.by, Setting.get("charge_pC")) })); }
@@ -99,7 +102,9 @@ function lead() {
 
 // --- the stage
 
-const WHOLE = () => innerWidth > 860 ? { x: 6.4, y: -0.05, z: 0, az: -40, el: 15, d: 8.2, fov: 36 } : { x: 8.2, y: -0.2, z: 0, az: -58, el: 16, d: 7.6, fov: 44 };
+const PHONE = () => innerWidth <= 860, WHOLE = () => PHONE() ? { x: 8.6, y: -0.15, z: 0, az: -52, el: 15, d: 9.2, fov: 40 } : { x: 9.7, y: -0.1, z: 0, az: -20, el: 13, d: 12, fov: 32 };
+// the first view: along the hall from the gun, as in the photograph of 2013
+const HALL = () => PHONE() ? { x: 2.2, y: -0.12, z: 0, az: -52, el: 13, d: 2.9, fov: 44 } : { x: 3.0, y: -0.1, z: 0, az: -40, el: 13, d: 3.9, fov: 38 };
 function veil(v, now) { page.open = v; $("veil").value = v; $("veil").style.setProperty("--p", v / 100); const at = STOPS.reduce((a, x) => Math.abs(x[0] - v) < Math.abs(a[0] - v) ? x : a); for (const b of $("stops").children) press(b, Number(b.dataset.v) === at[0] && Math.abs(at[0] - v) < 3); $("veil").setAttribute("aria-valuetext", at[1]); if (s) s.unveil(v === 33 ? 1 / 3 : v === 67 ? 2 / 3 : v / 100, page.ray); if (!now) later(); }
 function slideTo(v) { const from = page.open, t0 = performance.now(), f = (n) => { const k = clamp((n - t0) / 650, 0, 1); veil(k < 1 ? from + (v - from) * k * k * (3 - 2 * k) : v, k < 1); if (k < 1) requestAnimationFrame(f); }; matchMedia("(prefers-reduced-motion: reduce)").matches ? veil(v) : requestAnimationFrame(f); }
 function calm(yes) { page.flat = yes; press($("calm"), yes); $("flat").hidden = !yes; $("scene").hidden = yes; document.body.classList.toggle("calm", yes); if (s) yes ? s.stop() : (s.start(), s.dirty = true); stale = true; later(); }
@@ -144,7 +149,7 @@ async function begin() {
   if (q.get("view") === "drawing") calm(true);
   try {
     const h = await import("./hall.js"); room = h.room; const scene = await h.hall($("scene"), data.index, { mode: document.documentElement.dataset.mode }); while (!way) await new Promise((k) => setTimeout(k, 20));
-    s = page.scene = scene; feed(0); tone(); go(page.z); s.camera(WHOLE(), 0); if (first) choose(first, true); s.on("press", (e) => { if (e) choose(e); else if (page.part) choose(null); }).on("turn", () => { page.held = true; if (page.follow) { page.follow = false; press($("follow"), false); } }).on("lost", () => { s = null; calm(true); $("calm").disabled = true; }); if (!page.flat) s.start(); document.body.classList.add("ready");
+    s = page.scene = scene; feed(0); tone(); go(page.z); s.camera(HALL(), 0); if (first) choose(first, true); s.on("press", (e) => { if (e) choose(e); else if (page.part) choose(null); }).on("turn", () => { page.held = true; if (page.follow) { page.follow = false; press($("follow"), false); } }).on("lost", () => { s = null; calm(true); $("calm").disabled = true; }); if (!page.flat) s.start(); document.body.classList.add("ready");
   } catch (e) { console.error(e); calm(true); $("calm").disabled = true; }
   page.ready = true;
 }
