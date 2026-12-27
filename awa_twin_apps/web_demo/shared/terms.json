@@ -83,6 +83,13 @@
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g style=\"stroke:var(--glow)\"><path d=\"M4 9h14m-3-3 3 3-3 3M4 20h14m-3-3 3 3-3 3\"/></g><g><path d=\"m30 13 13-8m-4 0 4 0-2 4M30 18l13 5m-2-4 2 4-4 1\"/></g><path style=\"stroke:var(--edge)\" d=\"M4 32h40\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"8\" cy=\"40\" r=\"2\"/><circle cx=\"14\" cy=\"40\" r=\"2\"/><circle cx=\"20\" cy=\"40\" r=\"2\"/></g><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"30\" cy=\"37\" r=\"2\"/><circle cx=\"37\" cy=\"43\" r=\"2\"/><circle cx=\"42\" cy=\"36\" r=\"2\"/></g></svg>",
   "lesson": "numbers"
  },
+ "twiss": {
+  "term": "Twiss parameters",
+  "plain": "the shape of the beam in phase space",
+  "text": "Beta, times the emittance, is the size squared. Alpha says whether the beam is getting narrower (plus) or wider (minus). Gamma, times the emittance, is the spread of directions squared.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--edge)\" d=\"M24 4v40M4 24h40\"/><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"17\" ry=\"5\" transform=\"rotate(-35 24 24)\"/></svg>",
+  "lesson": "numbers"
+ },
  "spread": {
   "term": "energy spread",
   "plain": "how equal the electrons are",
