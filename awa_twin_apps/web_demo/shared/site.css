@@ -105,6 +105,7 @@ html[data-machine="real"] .for-simple, html[data-machine="simple"] .for-real { d
 #machine-set { margin: 12px 0 2px; } #machine-set b { display: block; margin-bottom: 4px; font-size: var(--t2); line-height: 22px; font-weight: 600; color: var(--ink-2); } #machine-set div { display: flex; width: fit-content; border: 1px solid var(--edge); }
 #machine-set button { min-height: 38px; padding: 0 13px; white-space: nowrap; } #machine-set button:hover { text-decoration: underline; text-underline-offset: 3px; } #machine-set button[aria-pressed="true"] { background: var(--ink); color: var(--room); text-decoration: none; } #machine-set p { margin-top: 6px; font-size: var(--t2); line-height: 20px; color: var(--ink-2); } #machine-set p[hidden] { display: none; }
 #way h2 { margin: 20px 0 3px; font-size: var(--t2); line-height: 22px; color: var(--ink-2); }
+#way h3 { margin: 8px 0 1px; font-size: var(--t2); line-height: 22px; font-weight: 400; color: var(--ink-2); }
 #way ul { list-style: none; padding: 0; }
 #way li a { display: block; padding: 5px 0; line-height: 22px; text-decoration: none; } #way li a:hover { text-decoration: underline; }
 #way a[aria-current="page"] { font-weight: 600; }

@@ -68,14 +68,16 @@
     "use": "The table is for reading only; an operator must check it."
   },
   "how-it-computes": {
-    "top": "Count, push apart, steer, move, many thousand times.",
+    "top": "One beam, five ways to compute it, half a millisecond to three minutes.",
+    "beside": "Move the solenoid and compare the answers.",
+    "off": "How far each quick answer is from a slow one.",
+    "fast": ["2.29 to 0.10 s", "a run of Pocketbeam, before and after"],
     "loop": "Every small step repeats the same four phases.",
     "start": ["2,000", "dots stand for 12 billion electrons"],
     "machine": "A table for each part says how strong its field is.",
     "push": ["8,192", "boxes replace 2 million pairs"],
     "after": "From here each magnet is one formula, so it is fast.",
     "screen": "The spot is all dots together, where they hit the screen.",
-    "ways": "We use no neural network, because it can fail without a sign.",
     "good": ["3 to 4 %", "typical size difference, 6.3 at worst"],
     "out": "A simulated beam is not a measurement; sizes were 17 to 34 percent off.",
     "files": "These links lead to the code of every step."

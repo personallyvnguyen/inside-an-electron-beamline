@@ -29,6 +29,7 @@ import os
 import pathlib
 import re
 import shutil
+import textwrap
 
 from awa_twin_apps import twin_viewer
 
@@ -67,6 +68,8 @@ _NAMED = re.compile(
 )
 # Where the new site is, for the old one's way to it
 SITE = "https://pocketbeam.pages.dev/"
+# Where this directory is on GitHub
+CODE = "https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
@@ -86,7 +89,6 @@ PAGES = {
     "better-machine": ("better", "Possible changes", "Results"),
     "real-beam": ("measured", "The real beam beside ours", "Analysis"),
     "research": ("research", "Compared with other research", "Analysis"),
-    "model": ("model", "The trained model", "Analysis"),
     "tried": ("tried", "Three methods we tried", "Analysis"),
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
@@ -94,16 +96,19 @@ PAGES = {
     "play": ("play", "Try each part", "Learn"),
     "accelerators": ("world", "What an accelerator is", "Learn"),
     "parts": ("parts", "Piece by piece", "Learn"),
-    "how-it-computes": ("computes", "How it computes", "Learn"),
-    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
     "argonne": ("argonne", "Argonne", "Learn"),
     "words": ("words", "Words", "Learn"),
+    "how-it-computes": ("computes", "Inside the simulators", "Learn"),
+    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
+    "model": ("model", "The trained model", "Learn"),
     "notes": ("notes", "Notes for the team", "Resources"),
     "continue": ("continue", "Continue this work", "Resources"),
     "changes": ("changes", "What changed", "Resources"),
     "how-it-was-made": ("made", "How it was made", "Resources"),
     "photographs": ("photographs", "Photographs", "Resources"),
 }
+# A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
+PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
 # Pages with an address and no place in the menu, the search, or next and back
 HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
@@ -417,6 +422,9 @@ def _pages(out, index):
                     "build.sh",
                     "make",
                     "*.md",
+                    "*.rs",
+                    "Cargo.*",
+                    ".gitignore",
                 ),
             )
         elif f.suffix != ".html":
@@ -451,7 +459,7 @@ def _pages(out, index):
             lambda m: _table(answers, m[1].split(",") if m[1] else ANSWERS, k, root),
             p,
         )
-        p = _photographs(p, s, root)
+        p = _code(_photographs(p, s, root))
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
@@ -812,6 +820,30 @@ def _counts(here: dict, index: dict) -> dict:
     }
 
 
+def _code(page: str) -> str:
+    """`page` with real lines of our code where it has {{code:FILE|FIRST|LAST}}: of FILE (from this directory) those from
+    the first line with the words FIRST to the next with LAST, and under them the way to them on GitHub. So a page never
+    shows code that has changed since. Lines that are not there any more leave only the way to the file.
+    """
+
+    def lines(m):
+        f, first, last = (html.unescape(x) for x in m[1].split("|", 1)[:1] + m[1].split("|", 1)[1].rsplit("|", 1))
+        t = (STATIC / f).read_text().splitlines()
+        a = next((i for i, x in enumerate(t) if first in x), None)
+        b = None if a is None else next((i for i in range(a, len(t)) if last in t[i]), None)
+        u, name = f"{CODE}{f}", f.rsplit("/", 1)[-1]
+        if b is None:
+            print(f"{f} has no lines from {first!r} to {last!r} any more: the page shows none")
+            return f'<a class="code-at" href="{u}">Open {name} on GitHub</a>'
+        c = html.escape(textwrap.dedent("\n".join(t[a : b + 1])), quote=False)
+        return (
+            f'<pre class="code" tabindex="0"><code>{c}</code></pre>'
+            f'<a class="code-at" href="{u}#L{a + 1}-L{b + 1}">Open these lines of {name} on GitHub</a>'
+        )
+
+    return re.sub(r"\{\{code:(.+?)\}\}", lines, page)
+
+
 def _groups(page: str, here: dict) -> str:
     """The head's links: each group's first page, the group of `page` marked. Start is the site's name."""
     first = {}
@@ -1160,6 +1192,8 @@ def _way(page: str, here: dict) -> str:
         if g != now:
             res.append(("</ul>" if now else "") + f"<h2>{g}</h2><ul>")
             now = g
+        if k in PARTS:
+            res.append(f"</ul><h3>{PARTS[k]}</h3><ul>")
         u = k + "/" if k else ""
         c = " aria-current=page" if k == page else ""
         res.append(f'<li><a href="{{{{root}}}}{u}"{c}>{name}</a></li>')
