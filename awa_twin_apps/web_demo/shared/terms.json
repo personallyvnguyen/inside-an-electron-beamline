@@ -272,7 +272,7 @@
  "live": {
   "term": "Live",
   "plain": "computed in your browser just now",
-  "text": "By a small tracker of our own, not by RF-Track. Compared at 24 settings with up to 46 knobs changed: width and height within 3.6 % in half of the cases, 12 % at worst; position within 0.32 mm; energy within 0.03 %. Both with 2,000 particles.",
+  "text": "By a small tracker of our own, not by RF-Track. Compared at 24 settings with up to 46 knobs changed: width and height within 3.4 % in half of the cases, 11.2 % at worst; position within 0.3 mm; energy within 0.03 %. Both with 2,000 particles.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--edge)\" cx=\"24\" cy=\"24\" r=\"19\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"27\" cy=\"16\" r=\"2\"/><circle cx=\"31\" cy=\"25\" r=\"2\"/><circle cx=\"23\" cy=\"27\" r=\"2\"/><circle cx=\"16\" cy=\"29\" r=\"2\"/><circle cx=\"28\" cy=\"34\" r=\"2\"/></g></svg>",
   "lesson": "",
   "group": "computing"

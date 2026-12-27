@@ -1,41 +1,96 @@
-// The machine over the whole window with the beam flying through it, and the camera that goes along. REAL is the one switch
-// between the drawn machine and the photorealistic one (../beam3d/hall.js); until it is the standard, ?machine=photo has it.
-import { open, possible } from "../beam3d/beam3d.js";
+// The machine over the whole window with the beam flying through it, and the camera that goes along. The visitor chooses
+// between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
+// viewer of the real one stands in the aisle, as the photographers did: the beam runs from right to left there, and the
+// line below with it.
+// the 3D is asked for when the stage is opened, so that the panels do not wait for it
+const DRAWS = () => import("../beam3d/beam3d.js");
+import { machineView, over, which } from "../machine-view.js";
 
-export const REAL = new URLSearchParams(location.search).get("machine") === "photo";
+const asked = new URLSearchParams(location.search);
 // How the camera stands at a phase: metres away, degrees round and above
 const VIEWS = {
   Gun: { d: 1.35, az: 14, el: 10 }, solenoid: { d: 1.4, az: 12, el: 9 }, cavity: { d: 1.95, az: 10, el: 9 },
   quadrupole: { d: 1.05, az: 24, el: 12 }, corrector: { d: 0.95, az: 22, el: 12 }, screen: { d: 1.0, az: 26, el: 10 }, free: { d: 1.7, az: 18, el: 9 },
 };
+const LAST = { d: 0.78, az: 30, el: 8, x: -0.13 };
+// So many metres along the beam should be in the picture
+const LONG = { cavity: 1.2, solenoid: 0.7, Gun: 0.7 };
 // The ride: behind the bunch, and in the pipe with it
 const RIDES = { behind: { x: 0, az: -66, el: 9, d: 0.8, fov: 44 }, inside: { x: 0.12, az: -90, el: 0.5, d: 0.3, fov: 66 } };
 const smooth = (seconds, dt) => 1 - Math.exp(-dt / seconds);
 const mix = (a, b, k) => a + (b - a) * k;
 
 export class Stage {
-  static possible = possible;
-  constructor(machine) { this.machine = machine; this.z = 0; this.free = false; this.moved = () => {}; }
+  static possible = () => typeof WebGL2RenderingContext !== "undefined";
+  // its programs, while the page still reads the runs
+  static ahead() { DRAWS().catch(() => {}); if (which() === "real") import("../beam3d/hall.js").catch(() => {}); }
+  constructor(machine) { this.machine = machine; this.z = 0; this.free = false; this.moved = () => {}; this.heard = []; }
 
   async open(canvas, mode) {
-    this.scene = await open(canvas, { index: Runs.index, mode, real: REAL });
-    this.scene.on("turn", () => { this.free = true; this.moved(true); });
-    this.scene.on("frame", (dt) => this._follow(dt));
-    this.layout();
-    this.beam();
+    this.mode = mode;
+    this.real = which() === "real";
+    const box = canvas.parentElement, line = this._waits(box);
+    try { await this._scene(canvas, line.at); } finally { line.end(); }
+    box.classList.add("stands");
     this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
+    this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
+    this.layout();
     return this;
   }
-  on(name, f) { this.scene.on(name, f); return this; }
-  theme(mode) { this.scene.theme(mode); }
+  // The picture of the stage stands there at once (flight/still-*.webp); a thin line says how far the machine is
+  _waits(box) {
+    const e = box.querySelector(".stage-load");
+    const at = (k) => { const n = Math.round(100 * k); e.firstChild.textContent = `Loading the machine, ${n} %`; e.querySelector("b").style.width = `${n}%`; };
+    at(0);
+    return { at: (k) => at(0.1 + 0.85 * k), end: () => e.remove() };
+  }
+  async _scene(canvas, progress) {
+    if (this.real) import("../beam3d/hall.js");
+    const { open } = await DRAWS();
+    progress?.(0);
+    const real = this.real && ({ full: "full", light: "light" }[asked.get("detail")] || true);
+    // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
+    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, progress, first: this.z || Number(asked.get("at")) || 0.4 });
+    scene.on("turn", () => { this.free = true; this.moved(true); });
+    scene.on("frame", (dt) => { if (scene === this.scene) this._follow(dt); });
+    for (const [name, f] of this.heard) scene.on(name, f);
+    scene.theme(this.mode);
+    this.scene = scene;
+    this.layout();
+    this.beam();
+  }
+  // The other machine at the same place, seen from the same angle
+  async _change(box, real) {
+    const was = this.scene, before = this.real;
+    this.real = real;
+    try { await over(box.querySelector("canvas"), (c) => this._scene(c)); } catch (e) { this.scene = was; this.real = before; throw e; }
+    const s = this.scene;
+    Object.assign(s, { view: { ...was.view }, turned: { ...was.turned }, side: this.aside });
+    s.cut(was.opened);
+    if (this.phase) { this.go(this.z, this.phase); this.shine(this.phase); }
+    s.start();
+    was.end();
+    was.renderer.forceContextLoss();
+  }
+  on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
+  theme(mode) { this.mode = mode; this.scene.theme(mode); }
 
-  // Where the beam stands in the picture: above the console, a little left of the middle
+  // The stage is the free part of the window, beside an open door and the console (flight.css). The beam stands in the middle
+  // of what the head leaves of it, a little left where the round window reaches into the picture
   layout() {
-    const wide = innerWidth > 860, box = this.scene.canvas.parentElement, low = document.getElementById("console").offsetHeight;
-    this.scene.shift = 0.5 * low / box.clientHeight * (wide ? 0.95 : 1);
-    // with a door open the picture moves out from under it
-    this.scene.side = !wide ? 0 : document.getElementById("panel").hidden ? 0.07 : -0.09;
+    const box = this.scene.canvas.parentElement.getBoundingClientRect(), eye = document.getElementById("here").getBoundingClientRect(), wide = innerWidth > 860;
+    // in the way "Show" the foot of the picture has the sentence
+    const foot = document.getElementById("flight").dataset.way === "show" ? Math.min(190, box.height * 0.3) : 0;
+    this.free_w = box.width / Math.max(1, box.height);
+    this.scene.shift = (foot - (wide ? document.querySelector("body > .head")?.offsetHeight || 0 : 0)) / 2 / Math.max(1, box.height);
+    this.aside = wide && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
+    if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
+    const style = this.scene.canvas.parentElement.style;
+    style.setProperty("--mv-left", `${wide ? 20 : 8}px`);
+    // in "Show" above the sentence, on a phone above the round inset too
+    const say = foot ? document.querySelector("#say b") : null;
+    style.setProperty("--mv-bottom", say ? `${wide ? 64 + 26 + 46 + 2.24 * parseFloat(getComputedStyle(say).fontSize) : 60 + 178 + 172}px` : "12px");
   }
 
   // The electrons of the machine's beam, each at its own place all along the line
@@ -67,13 +122,20 @@ export class Stage {
   }
   _follow(dt) {
     const s = this.scene, p = this.phase;
+    // so slow for five seconds, although the scene already draws as little as it can: the simple drawing
+    this.slow = this.real && s.took > 0.11 && !document.hidden ? (this.slow || 0) + Math.min(dt, 0.3) : 0;
+    if (this.slow > 5) { this.slow = 0; this.view?.weak(); }
     if (!p) return;
+    if (Math.abs(s.side - this.aside) > 1e-4) { s.side = mix(s.side, this.aside, smooth(0.18, dt)); s.dirty = true; }
     if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
-    const to = VIEWS[p.kind], k = smooth(0.55, dt), narrow = innerWidth <= 860 ? 1.12 : 1;
+    // behind the last screen there is only the wall: there the camera comes nearer and looks at the machine before it
+    const last = this.real && p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
+    // a part that is longer than the free part of the window is seen from further away
+    const narrow = innerWidth <= 860 ? 1.12 : Math.min(1.5, Math.max(1, (LONG[p.kind] || 0.5) / (2 * Math.tan(17 * Math.PI / 180) * to.d * this.free_w)));
     // near a part the camera rests on it, between parts it goes with the bunch
     const x = p.kind === "free" ? this.z : mix(this.z, p.z, this.z > p.to + 0.25 ? 0 : 0.55);
     const v = s.view, was = v.x + v.d + v.az;
-    v.x = mix(v.x, x + 0.05, k);
+    v.x = mix(v.x, x + (to.x ?? 0.05), k);
     v.fov = mix(v.fov, 34, k);
     v.d = mix(v.d, to.d * narrow, k);
     v.az = mix(v.az, to.az, k * 0.6);
@@ -81,7 +143,7 @@ export class Stage {
     if (Math.abs(v.x + v.d + v.az - was) > 1e-5) s.dirty = true;
   }
   // In the pipe the machine is closed, else it is cut open
-  look(view) { this.ride = view; this.scene.cut(view === "inside" ? 0 : 1); this.back(); }
+  look(view) { this.ride = view; this.scene.cut(view === "inside" ? 0 : 1); this.view?.opened(this.scene.opened); this.back(); }
   // Never from behind the plate the electrons start from
   _ride(to, dt) {
     const s = this.scene, v = s.view, k = smooth(0.3, dt), inside = this.ride === "inside";

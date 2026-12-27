@@ -5,9 +5,9 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
 \usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.3)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.5)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
 \input{numbers}
-\newcommand{\version}{0.1.4}\newcommand{\rdate}{27 December 2026}
+\newcommand{\version}{0.1.5}\newcommand{\rdate}{27 December 2026}
 \newcommand{\site}{https://pocketbeam.pages.dev/}
 \newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
 \newcommand{\mmmrad}{mm\,mrad}
@@ -26,7 +26,7 @@
 \noindent\fcolorbox{ink}{ink!5}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\vspace{2pt}
 \textbf{Summary in plain words.} At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.
 
-\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and on its size to about \nCmpSizeMed\ percent in the usual case. They agree less well on how finely the beam can be focused: \nCmpEmitMed\ percent apart in the usual case and up to \nCmpOffEmitWorst\ percent when many settings change at once. Part of that is the reference itself, which changes by several percent when it is computed more finely. In the simulation, setting four magnets that are off in the start settings shrinks the spot on the last screen from \nTodaySeven\ to about 0.08 millimetres.
+\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and on its size to about \nCmpSizeMed\ percent in the usual case, ours being the smaller one. On how finely the beam can be focused they are \nCmpEmitMed\ percent apart in the usual case and up to \nCmpOffEmitWorst\ percent when many settings change at once. The reference itself also changes by several percent when it is computed more finely. In the simulation, setting four magnets that are off in the start settings shrinks the spot on the last screen from \nTodaySeven\ to about 0.08 millimetres.
 
 \textbf{What this is not.} Nobody has tried any of this on the machine. The table in Section~\ref{sec:check} lists what has to be checked before anyone relies on it.\vspace{3pt}\end{minipage}}
 \vspace{9pt}
@@ -125,12 +125,12 @@ To take the luck of the draw out, we started Pocketbeam with RF-Track's own 50,0
 Pocketbeam's own numerics do not explain the size: a $64\times64\times128$ grid changes it by \nOwnGridSize\,\%, finer steps by \nOwnStepSize\,\%, the solenoids' next order by \nOwnOrderSize\,\%. The emittance moves by \nOwnGridEmit, \nOwnStepEmit\ and \nOwnOrderEmit\,\%. The cause of the difference in size is being examined; we do not assign it to either program in this version. Without space charge the two agree from the same 2,000 electrons: \nNoscPocket\ and \nNoscTight\,\mmmrad.
 
 \subsection{Pocketbeam against RF-Track, 155 settings}
-We ran both programs at 131 settings that change one knob and at 24 that change many (Table~\ref{tab:cmp}, Fig.~\ref{fig:cmp}). Energies agree within \nCmpEnergyWorst\,\% and beam positions within \nCmpPosWorst\,mm everywhere. The reference had 2,000 macroparticles, the coarse grid and the usual tolerance, so by Table~\ref{tab:conv} it carries errors of several percent itself. \emph{These differences are therefore not Pocketbeam's error}; they are what a user of both programs would see. Changing one setting at a time (131 runs), Pocketbeam with 10,000 macroparticles on the finer grid gives beam sizes within 1.5\,\% of RF-Track's at the last screen in 95 of 100 runs and 3.0\,\% apart at worst; emittances are up to 17\,\% apart. With 2,000 macroparticles, as the pages compute, sizes come out about 4\,\% smaller than RF-Track's (within 4.8\,\% in 95 of 100 runs, 5.5 at worst). RF-Track ran as the project's twin runs it, with 2,000 macroparticles, which is too few, so we do not yet know how exact either program is. These numbers are for the tracker of 27 December, which the website uses; the table and the figures are of commit df713e0, the version before it.
+We ran both programs at 131 settings that change one knob and at 24 that change many (Table~\ref{tab:cmp}, Fig.~\ref{fig:cmp}). Energies agree within \nCmpEnergyWorst\,\% and beam positions within \nCmpPosWorst\,mm everywhere. Both had 2,000 macroparticles and the coarse grid, and RF-Track the usual tolerance, so by Table~\ref{tab:conv} it carries errors of several percent itself. \emph{These differences are therefore not Pocketbeam's error}; they are what a user of both programs would see. Changing one setting at a time (130 runs), Pocketbeam with 2,000 macroparticles, as the pages compute, gives beam sizes at the last screen about 4\,\% smaller than RF-Track's (within 4.4\,\% in 95 of 100 runs, 5.0 at worst) and emittances up to 8\,\% apart. RF-Track used 2,000 as well, which is too few. In the 55 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3\,\% smaller (4.0 at worst) and emittances are within 2.6\,\%. Why the sizes differ is still being checked, so we do not yet know how exact either program is. Table~\ref{tab:cmp} and Fig.~\ref{fig:cmp} are for the tracker of 27 December, which the website uses; the other tables and figures are of commit df713e0, an earlier version.
 
 \begin{table}[t]\small\caption{Where the largest difference in emittance comes from. One thing is changed in each row; \% is the change against the row above. Start settings with SolM at 440\,A, 2\,nC, at YAG4; mm\,mrad and mm; 50,000 macroparticles except in the first row. RF-Track with ten emission steps.}\label{tab:parts}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/parts}}\end{table}
 
-\begin{table}[t]\small\caption{Difference between Pocketbeam (10,000 macroparticles, $32\times32\times64$) and RF-Track as the twin usually runs it (2,000, $16\times16\times32$). Median, the value 95\,\% stay below, and the worst.}\label{tab:cmp}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/comparison}}\end{table}
-\begin{figure}[t]\includegraphics[width=\columnwidth]{figures/comparison}\caption{Size agrees much better than emittance. Share of the settings whose difference at YAG4 is below the value on the axis; solid, one knob changed; dashed, many.}\label{fig:cmp}\end{figure}
+\begin{table}[t]\small\caption{Difference between Pocketbeam and RF-Track as the twin usually runs it, both with 2,000 macroparticles on $16\times16\times32$. Horizontal and vertical counted apart. Median, the value 95\,\% stay below, and the worst.}\label{tab:cmp}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/comparison}}\end{table}
+\begin{figure}[t]\includegraphics[width=\columnwidth]{figures/comparison}\caption{Share of the settings whose difference at YAG4 is below the value on the axis; solid, one knob changed; dashed, many.}\label{fig:cmp}\end{figure}
 
 A published comparison of OPAL, GPT and Impact-T on this same beamline found emittances that agree within \mbox{30\,\%} in a space-charge-dominated case, and 12\,\% and 0.3\,\% between pairs of codes with a larger laser spot \cite{kim22}. The authors name the calculation near the cathode as the likely reason. Codes that disagree by some percent are thus normal here.
 
@@ -289,6 +289,7 @@ The model of the beamline, its field maps and its calibration are the work of Ra
 
 \section*{Changes}
 \begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.1.5] \rdate. Table~\ref{tab:cmp} and Fig.~\ref{fig:cmp} computed again with the faster tracker the website uses now, 2,000 macroparticles in both programs.
 \item[0.1.4] \rdate. How far the tracker of 27 December, which the website uses, is from RF-Track.
 \item[0.1.3] \rdate. Contact through GitHub.
 \item[0.1.2] \rdate. Where the largest difference between the programs comes from (Table~\ref{tab:parts}); every ``electrons kept'' and best setting marked as being repeated with more emission steps.

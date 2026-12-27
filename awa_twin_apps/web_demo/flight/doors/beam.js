@@ -9,11 +9,11 @@ const VIEWS = {
   y: ["Phase space y", "y", "yp", "y, mm", "y\u2032, mrad"],
   energy: ["Energy", "dt", "dk", "arrival, ps", "energy, keV"],
 };
-const NUMBERS = [
+export const NUMBERS = [
   ["Width, rms", (n) => n.rms_x_mm, "mm"], ["Height, rms", (n) => n.rms_y_mm, "mm"], ["Emittance x", (n) => n.emit_x_um, "mm mrad"], ["Emittance y", (n) => n.emit_y_um, "mm mrad"],
   ["Length, rms", (n) => n.length_ps, "ps"], ["Energy", (n) => n.energy_mev, "MeV"], ["Energy spread", (n) => n.spread_kev, "keV"], ["Charge", (n) => n.charge_pc, "pC"],
 ];
-const few = (v) => (v === undefined || v !== v ? "\u2013" : (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace("-", "\u2212"));
+export const few = (v) => (v === undefined || v !== v ? "\u2013" : (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace("-", "\u2212"));
 const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
 const spark = (() => { let c; return () => { if (c) return c; c = make("canvas", { width: 6, height: 6 }); const p = c.getContext("2d"), g = p.createRadialGradient(3, 3, 0, 3, 3, 3); g.addColorStop(0, "rgba(190,255,150,.9)"); g.addColorStop(1, "rgba(120,240,70,0)"); p.fillStyle = g; p.fillRect(0, 0, 6, 6); return c; }; })();
 
@@ -61,7 +61,8 @@ export class BeamDoor {
     NUMBERS.forEach(([, of], i) => { const t = few(of(n)); if (this.values[i].textContent !== t) this.values[i].textContent = t; });
     if (calm || now - (this.read || 0) > 1500) { this.read = now; this.says.textContent = this.machine.flight.reads(z, this.kind).replace("What a screen here would show. The orange ring is one rms, the width and the height below.", this.machine.flight.shape(z)); }
     const b = this.machine.beam;
-    this.source.textContent = b.live ? "Computed in your browser by Pocketbeam, our own small tracker, not by RF-Track. Simulated, not measured." : b.mixed ? "Between two stored runs of RF-Track." : "The numbers: a stored run of RF-Track with 6,000 particles. The dots: Pocketbeam, our own small tracker, fitted to them. Simulated, not measured.";
+    const gun = this.machine.gun;
+    this.source.textContent = `${gun.name}${gun.rebuilt ? `: ${gun.rebuilt}` : ""}. ${b.live ? "Computed in your browser by Pocketbeam, our own small tracker, not by RF-Track. Simulated, not measured." : b.mixed ? "Between two stored runs of RF-Track." : "The numbers: a stored run of RF-Track with 6,000 particles. The dots: Pocketbeam, our own small tracker, fitted to them. Simulated, not measured."}`;
     const q = Setting.write(new URLSearchParams());
     if (this.link !== `${q}`) {
       this.link = `${q}`;
@@ -76,8 +77,8 @@ export class BeamDoor {
     p.setTransform(k, 0, 0, k, 0, 0);
     p.fillStyle = "#050807";
     p.fillRect(0, 0, W, H);
-    const [hx, hy] = this._reach(at, ax, ay), left = 46, low = 34, w = W - left - 12, h = H - low - 14, box = this.kind === "shape" ? Math.min(w, h) : 0, bw = box || w, bh = box || h, x0 = left + (w - bw) / 2, y0 = 14, X = (v) => x0 + (v / hx + 1) / 2 * bw, Y = (v) => y0 + (1 - v / hy) / 2 * bh;
-    p.strokeStyle = "rgba(255,255,255,.16)"; p.fillStyle = "#a9b4ad"; p.font = "14px Barlow, sans-serif"; p.lineWidth = 1;
+    const [hx, hy] = this._reach(at, ax, ay), left = 50, low = 36, w = W - left - 12, h = H - low - 14, box = this.kind === "shape" ? Math.min(w, h) : 0, bw = box || w, bh = box || h, x0 = left + (w - bw) / 2, y0 = 14, X = (v) => x0 + (v / hx + 1) / 2 * bw, Y = (v) => y0 + (1 - v / hy) / 2 * bh;
+    p.strokeStyle = "rgba(255,255,255,.16)"; p.fillStyle = "#a9b4ad"; p.font = "15px Barlow, sans-serif"; p.lineWidth = 1;
     p.beginPath(); for (const f of [-1, 0, 1]) { p.moveTo(X(f * hx), y0); p.lineTo(X(f * hx), y0 + bh); p.moveTo(x0, Y(f * hy)); p.lineTo(x0 + bw, Y(f * hy)); } p.stroke();
     p.textBaseline = "top"; p.textAlign = "left"; p.fillText(few(-hx), X(-hx), y0 + bh + 8); p.textAlign = "right"; p.fillText(few(hx), X(hx), y0 + bh + 8); p.textAlign = "center"; p.fillText(across, X(0), y0 + bh + 8);
     p.textAlign = "right"; p.fillText(few(hy), x0 - 8, y0); p.textBaseline = "bottom"; p.fillText(few(-hy), x0 - 8, y0 + bh);

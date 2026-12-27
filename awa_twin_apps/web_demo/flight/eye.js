@@ -42,7 +42,7 @@ export class Eye {
   draw(now, { before, half = 12, marks = true } = {}) {
     const { side, k } = this._size(), p = this.pen, m = side / 2;
     if (!side) return;
-    const edge = m - (marks ? 22 * k : 2 * k), mm = edge / half;
+    const edge = m - (marks ? 27 * k : 2 * k), mm = edge / half;
     p.setTransform(1, 0, 0, 1, 0, 0);
     p.globalCompositeOperation = "source-over";
     p.clearRect(0, 0, side, side);
@@ -97,7 +97,7 @@ export class Eye {
     p.strokeStyle = p.fillStyle = getComputedStyle(this.canvas).color;
     p.lineWidth = k;
     p.beginPath(); p.arc(m, m, edge + 0.5 * k, 0, TAU); p.stroke();
-    p.font = `${12 * k}px Barlow, sans-serif`;
+    p.font = `${15 * k}px Barlow, sans-serif`;
     p.textAlign = "center"; p.textBaseline = "middle";
     // the marks stand on the circle, at the angle where a line straight down from each mm meets it
     for (let v = 0; v <= half * 0.8; v += step) for (const s of v ? [-1, 1] : [1]) {
@@ -105,7 +105,7 @@ export class Eye {
       p.beginPath();
       p.moveTo(m + edge * c, m + edge * t); p.lineTo(m + (edge + 6 * k) * c, m + (edge + 6 * k) * t);
       p.stroke();
-      p.fillText(String(Number(v.toPrecision(2))), m + (edge + 14 * k) * c, m + (edge + 14 * k) * t);
+      p.fillText(String(Number(v.toPrecision(2))), m + (edge + 16 * k) * c, m + (edge + 16 * k) * t);
     }
   }
 }

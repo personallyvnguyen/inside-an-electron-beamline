@@ -2,6 +2,7 @@
 // the photograph of 2012 to lay over it from the place where it was taken.
 import { open, possible } from "../beam3d/beam3d.js";
 import { ride } from "../beam3d/ride.js";
+import { views } from "../views.js";
 const $ = (id) => document.getElementById(id), stage = $("stage"), ASPECT = 1549 / 1155, RAD = Math.PI / 180, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, q = new URLSearchParams(location.search);
 const KIND = { cavity: ["Accelerating cavity", "Copper cells full of radio waves push the bunch on."], solenoid: ["Focusing coil", "Current runs round and round in it and draws the electrons together."], corrector: ["Steering magnet", "It pushes the whole bunch aside. No photograph shows it: its shape is ours."], quadrupole: ["Four-pole magnet", "It presses the bunch narrow one way and stretches it the other way."], screen: ["Glowing screen", "A crystal plate that is lowered into the beam and glows where electrons hit it."] };
 let s, trip, part = null, comparing = false, followed = false;
@@ -22,7 +23,7 @@ function fly(yes, riding) { flying = yes; $("play").textContent = yes ? "Stop th
 
 function line(v) { const w = Math.min(s?.cssw || stage.clientWidth, stage.clientHeight * ASPECT), x = (stage.clientWidth - w) / 2 + w * v / 1000; stage.style.setProperty("--at", `${v / 10}%`); stage.style.setProperty("--line", `${x - 1}px`); }
 function compare(yes) {
-  comparing = yes; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; if (!yes) { say(""); return; }
+  comparing = yes; $("place").disabled = yes; $("where").classList.toggle("off", yes); $("where").title = yes ? "The photograph was taken from one place only. End the comparison to stand elsewhere." : ""; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; if (!yes) { say(""); return; }
   const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
   say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
@@ -33,17 +34,28 @@ function choose(p) {
   h.textContent = `${name} ${p.name === "Gun" ? "" : p.name}, at ${p.z_m.toFixed(2)} m`; t.textContent = text; $("part").replaceChildren(h, t); details(true);
 }
 
+// how far the machine is, while the still picture stands there
+function far(k) { const n = Math.round(10 + 85 * k); say(`Loading the machine, ${n} %`); $("load").firstElementChild.style.width = `${n}%`; }
+
 async function begin() {
   stage.style.setProperty("--h", `${stage.clientHeight}px`);
-  if (!possible()) { say("This browser cannot draw in 3D, so you see a still picture of the room."); $("bar").hidden = true; return; }
-  Runs.root = "../"; await Runs.open(); const want = q.get("detail");
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: 1.5 }), Runs.beam(Runs.find({}))]);
+  if (!possible()) { $("load").hidden = true; say("This browser cannot draw in 3D, so you see a still picture of the room."); $("bar").hidden = true; return; }
+  Runs.root = "../"; await Runs.open(); const want = q.get("detail"), z = q.has("z") && Number.isFinite(Number(q.get("z"))) ? Math.min(17.79, Math.max(0, Number(q.get("z")))) : null;
+  // the setting that the visitor brought from another view, and its stored run, if there is one
+  Setting.open({}); Setting.read(q); views($("ways"), { here: "room", place: () => (s ? Math.min(17.79, Math.max(0, s.z)) : z) }); const mine = Setting.stored(), changed = Setting.changes().length > 0;
+  $("whose").textContent = !changed ? "The bunch: the start setting, a stored run of RF-Track." : mine ? "The bunch: your setting, a stored run of RF-Track." : "The bunch: the stored start setting. Yours has not been computed for this room.";
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5, progress: far }), Runs.beam(mine || Runs.find({}))]);
   s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
   if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
-  const first = q.get("at"); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); s.start(); window.room = { stand, compare, details, choose }; if (q.has("compare")) compare(true);
+  if (z !== null) { PLACES.brought = { x: z, y: 0, z: 0, az: 44, el: 13, d: 1.7, fov: 44 }; $("place").add(new Option(`at the place you came from, ${z.toFixed(2)} m`, "brought"), 0); }
+  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); $("load").hidden = true; if ($("state").textContent.startsWith("Loading")) say(""); s.start(); window.room = { stand, compare, details, choose }; if (q.has("compare")) compare(true);
   new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
   s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
+  // moved by hand: one press leads back to the chosen place
+  const moved = () => { if (!comparing) $("recenter").hidden = false; }, back = () => { if ($("recenter").hidden) return; $("recenter").hidden = true; stand($("place").value); };
+  $("scene").addEventListener("wheel", moved, { passive: true }); $("scene").addEventListener("keydown", (e) => { if (/^(Arrow|[+-])/.test(e.key)) moved(); }); s.on("turn", moved);
+  $("recenter").addEventListener("click", back); $("place").addEventListener("change", () => { $("recenter").hidden = true; }); document.addEventListener("keydown", (e) => { if (e.key === "0" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) back(); });
   $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); });
   $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
   $("details").addEventListener("click", () => details($("more").hidden)); $("less").addEventListener("click", () => details(false));
@@ -52,4 +64,4 @@ async function begin() {
   $("size").value = want || "auto"; $("size").addEventListener("change", () => { const v = $("size").value; v === "auto" ? q.delete("detail") : q.set("detail", v); location.search = q; });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else return; e.preventDefault(); s.start(); });
 }
-begin().catch((e) => { console.error(e); say("The 3D room did not load, so you see a still picture of it."); });
+begin().catch((e) => { console.error(e); $("load").hidden = true; say("The 3D room did not load, so you see a still picture of it."); });

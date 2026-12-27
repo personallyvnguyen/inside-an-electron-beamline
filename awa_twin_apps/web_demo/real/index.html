@@ -13,15 +13,18 @@
 </head>
 <body>
 {{header}}
+<nav id="ways"></nav>
 <main id="real">
   <h1 class="unseen">The real room, rebuilt in 3D after photographs</h1>
   <div id="stage">
     <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in its bunker, in 3D. Arrow keys turn it, with Shift they move it, plus and minus go nearer and away"></canvas>
-    <img id="still" src="data/still.jpg" alt="The beamline in its bunker: steel pipe with round windows, a bright blue magnet, a tank under an aluminium sheet and turquoise magnets at the far end, on an aluminium table">
+    <img id="still" src="data/still.webp" alt="The beamline in its bunker: steel pipe with round windows, a bright blue magnet, a tank under an aluminium sheet and turquoise magnets at the far end, on an aluminium table">
     <div id="photo" hidden><img alt="The same place on a photograph of 2012"></div>
     <input id="split" type="range" min="0" max="1000" value="500" aria-label="How much of the photograph is shown" hidden>
     <span id="left" class="tag" hidden>Photograph, 2012</span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
-    <p id="state" role="status"></p>
+    <p id="state" role="status">Loading the machine</p>
+    <i id="load"><b></b></i>
+    <p id="whose"></p>
     <section id="more" hidden aria-label="Details">
       <button type="button" id="less" aria-label="Close the details">Close</button>
       <div id="part"><h2>Press a part of the machine</h2><p>Its name appears here, and its cables can be followed to their supply.</p></div>
@@ -42,6 +45,7 @@
     <button type="button" id="play">Stop the bunch</button>
     <label id="opener"><span>Closed</span><input type="range" id="open" min="0" max="1" step="0.01" value="1" aria-label="The machine, from closed to cut open"><span>Cut open</span></label>
     <label id="where">Stand <select id="place"><option value="photo">where the photographer stood</option><option value="gun">at the electron gun</option><option value="tank">at a copper tank</option><option value="quads">at the four-pole magnets</option><option value="end">at the far end</option><option value="ride">beside the flying bunch</option></select></label>
+    <button type="button" id="recenter" title="Key 0" hidden>Back to the view</button>
     <button type="button" id="compare" aria-pressed="false">Compare with the photograph</button>
     <button type="button" id="details" aria-expanded="false" aria-controls="more">Details</button>
   </div>
@@ -49,6 +53,7 @@
 {{footer}}
 <noscript><p>The 3D room needs JavaScript.</p></noscript>
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
 <script type="module" src="page.js"></script>
 </body>
 </html>

@@ -41,6 +41,9 @@ HEADERS = {
         for p in ("/*.v-:hash", "/packed/*")
     ),
 }
+# How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
+# Measured on an Apple M5 Pro (2.6 to 3.0 s, 27 Dec 2026); to be measured again when shared/live gets faster
+SECONDS = "0.5"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -105,13 +108,14 @@ HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
     "ride": ("explore", "Forces, slices, one electron", "Simulate"),
     "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
-    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
-    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    # several settings fly beside each other in 3D, with all graphs
+    "side-by-side": ("simulator", "Side by side in 3D", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
 }
 # Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
 # files are here, for the scripts others take from there, the page it leads to)}
 MOVED = {
+    "simulator-before": ("simulator", "side-by-side"),
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
@@ -141,6 +145,8 @@ READING = (
 # How long reading takes: words in a minute, and seconds for a look at a figure or a listing
 _WORDS_A_MINUTE = 220
 _LOOK = 10
+# The most words that the summary of a section may have
+_SUMMARY = 14
 # The boxes of a page that its script fills with the texts of its data.json: {address: {box's id: key there}}
 _FILLED = {
     "results": {
@@ -194,7 +200,7 @@ WHOLE = (
     "laboratory",
     "story",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "explore",
     "original",
@@ -205,7 +211,7 @@ WHOLE = (
 OWN_PLACE = (
     "laboratory",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "original",
     "lab",
@@ -403,6 +409,7 @@ def _pages(out, index):
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
+            ("seconds", SECONDS),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
@@ -970,13 +977,26 @@ class _Reader(html.parser.HTMLParser):
 
 
 def _summaries(address: str, counts: dict) -> dict:
-    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one or two
-    sentences}, with the `counts` put in."""
+    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one short
+    sentence, or [a number, a few words beside it]}, with the `counts` put in.
+
+    Raises:
+        ValueError: one is longer than `_SUMMARY` words
+    """
     d = json.loads((STATIC / "summaries.json").read_text()).get(address, {})
-    return {
-        k: re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), v)
-        for k, v in d.items()
-    }
+    res = {}
+    for k, v in d.items():
+        v = [
+            re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), x)
+            for x in (["", v] if isinstance(v, str) else v)
+        ]
+        n = len(" ".join(v).split())
+        if n > _SUMMARY:
+            raise ValueError(
+                f"summaries.json: {address}/#{k} has {n} words, at most {_SUMMARY}"
+            )
+        res[k] = v
+    return res
 
 
 def _filled(address: str, page) -> dict:
@@ -1034,7 +1054,7 @@ def _reading_aid(
             x["id"],
             short.get(x["id"], x["name"]),
             round(x["seconds"]),
-            said.get(x["id"], ""),
+            *said.get(x["id"], ("", "")),
         ]
         for x in r.sections
     ]

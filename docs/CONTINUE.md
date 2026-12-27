@@ -1,7 +1,7 @@
 # Continue this work: a guide for researchers
 
 As of 27 December 2026. For a physicist who has never seen this repository. Everything is **simulated, not measured**.
-[README.md](README.md) is the index of all documents, data and programs.
+[README.md](README.md) is the index of all documents, data and programs; [research/](../research/README.md) holds the data, the 3D models and the notes.
 
 ## The question
 
@@ -19,7 +19,7 @@ flowchart LR
   S[Settings: 63 knobs] --> R["RF-Track twin<br>(RadiaSoft): the reference<br>1 to 4 minutes a setting"]
   S --> F["Our small tracker (Rust)<br>about 1 second a setting,<br>also in a browser"]
   R -->|checks| F
-  F -->|thousands of runs| M["Quick copy, a trained model<br>(planned)"]
+  F -->|thousands of runs| M["Emulator, a trained model<br>(first version)"]
   R -->|corrects| M
   M --> A[Answer at once, then<br>replaced by the computed one]
 ```
@@ -28,23 +28,26 @@ flowchart LR
 
 | Statement | Evidence | How sure |
 |---|---|---|
-| The small tracker's beam sizes are about 3.5 percent from RF-Track's in the middle, 12 percent at worst; with 10,000 macroparticles 1.4 and 15 | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both unless said | good for size; the reference itself is not converged |
+| The small tracker's beam sizes are about 3 percent from RF-Track's in the middle, 11 percent at worst | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both | good for size; the reference itself is not converged |
 | Its beam position is within 0.32 mm and its energy within about 0.02 percent | the same 24 settings | good |
 | Its emittance differs by 2 percent in the middle, 8 percent at worst | the same 24 settings | open: both programs change with the number of macroparticles |
 | 2,000 macroparticles are a quick look only | at small spots they overstate emittance by 30 to 40 percent in our tracker | good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance |
-| Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.05 and 1.00 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
+| Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.05 and 0.98 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
-| Which knobs matter most | being computed | not published yet |
-| Best settings | being confirmed | not published yet |
+| Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
+| Other settings give a much smaller beam in the simulation | [finding 2](../research/notes/findings.md#2-other-settings-give-a-much-smaller-beam-in-the-simulation), RF-Track with 300 emission steps | confirmed in simulation, unknown on the machine |
+| The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
 
 ## What was tried and did not work
 
 - **Building RF-Track for the browser.** Only compiled packages are public and its licence does not allow it. Hence Pocketbeam, our own tracker.
 - **Few RF-Track runs as training data.** About 200 runs over six settings gave typical errors of 10 to 20 percent on runs
-  the model had not seen. Many cheap runs with a correction from few expensive ones is the next try.
+  the model had not seen. Many cheap runs of the small tracker work better; a correction from few expensive ones is the next step.
 - **A step of 2 mm through the gun's field map.** The map has a sharp feature near 99 mm from the cathode, and emittance jumped
   by several percent with the number of macroparticles until the kick was taken from the field's difference over the step.
 - **Trusting signs.** Vertical steering had the wrong sign until every knob was compared with RF-Track one at a time. Do that after every change.
+
+More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 
 ## Open questions, the most useful first
 
@@ -55,6 +58,18 @@ flowchart LR
    ([hints.yaml](../awa_twin_apps/hints.yaml), and [our notes](web_demo_notes.md)).
 5. What does space charge after YAG4 change once a second code has checked it?
 6. The tracker's open findings in [REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md).
+
+More, with what each needs and where to start: [open questions](../research/notes/open-questions.md).
+
+## Data and 3D models
+
+| What | Where |
+|---|---|
+| About 55,000 runs as tables: settings, sizes, emittances at every screen | [research/data](../research/data/README.md) |
+| Each figure and table again with one command | [make.py](../research/scripts/make.py) |
+| The programs behind them: search, sampling, emulator, RF-Track | [research/programs](../research/programs/README.md) |
+| The machine and its pieces in 3D, how to open and rebuild them | [research/3d](../research/3d/README.md) |
+| Which numerics an RF-Track run needs | [the recipe](../research/notes/reference-recipe.md) |
 
 ## Set it up
 

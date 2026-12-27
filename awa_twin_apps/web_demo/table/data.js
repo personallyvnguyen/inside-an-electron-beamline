@@ -22,12 +22,12 @@ const SPACES = [["x", "xp_mrad", ["x, mm", "x', mrad"], "Horizontal phase space"
 // the worst. Sizes, emittance, length and spread: 24 settings with up to 46 knobs changed at once; Twiss parameters (alpha as
 // a part of sqrt(1 + alpha^2)): 131 settings with one knob changed. Both with 2,000 macroparticles
 const ERROR = {
-  YAG1: { size: [7.5, 11.9], emit: [6.1, 7.9], length: [2.5, 3.5], spread: [4, 4.6], beta: [10.9, 13.7], alpha: [13.1, 19.9], gamma: [14.6, 23.7] },
-  YAG2: { size: [7.8, 12], emit: [5, 6.6], length: [2.5, 3.4], spread: [3, 4.5], beta: [10.2, 12.3], alpha: [14.7, 20.5], gamma: [16.2, 21.1] },
-  YAG3: { size: [6.8, 8.5], emit: [4.7, 5.5], length: [2.5, 3.4], spread: [2.7, 4.5], beta: [10.2, 12.1], alpha: [12.4, 21.7], gamma: [13.6, 19.2] },
-  YAG4: { size: [6.8, 7.6], emit: [4.7, 5.5], length: [2.5, 3.4], spread: [2.7, 4.3], beta: [10.2, 13], alpha: [12.6, 20.5], gamma: [12.2, 18.1] },
-  YAG5: { size: [6.9, 9.4], emit: [4.8, 5.7], length: [2.5, 3.4], spread: [2.7, 4.3], beta: [11.1, 13.6], alpha: [12.5, 20.4], gamma: [12.2, 18.1] },
-  YAG7: { size: [7.8, 7.9], emit: [4.8, 5.7], length: [2.5, 3.3], spread: [2.7, 4.3], beta: [11, 13.5], alpha: [12.4, 20.4], gamma: [12.2, 18.1] },
+  YAG1: { size: [7.2, 11.2], emit: [6.1, 7.9], length: [2.5, 3.5], spread: [3.9, 4.5], beta: [10.7, 13.2], alpha: [12.7, 19], gamma: [13.9, 21.4] },
+  YAG2: { size: [7.4, 11], emit: [5.2, 6.7], length: [2.5, 3.4], spread: [3.1, 5], beta: [9.9, 12.1], alpha: [13.6, 18.6], gamma: [14.7, 19.9] },
+  YAG3: { size: [6.1, 6.7], emit: [4.9, 5.7], length: [2.5, 3.4], spread: [2.8, 4.9], beta: [9.7, 11.8], alpha: [10.9, 19.9], gamma: [12.1, 18.1] },
+  YAG4: { size: [4.9, 7], emit: [4.9, 5.7], length: [2.5, 3.4], spread: [2.9, 4.8], beta: [9.7, 12], alpha: [11, 18.9], gamma: [10.9, 17.1] },
+  YAG5: { size: [5.6, 8.6], emit: [5, 5.8], length: [2.5, 3.4], spread: [2.9, 4.8], beta: [10.5, 12.8], alpha: [11.2, 18.8], gamma: [10.9, 17.1] },
+  YAG7: { size: [6.1, 8.3], emit: [5, 5.8], length: [2.4, 3.3], spread: [2.9, 4.8], beta: [10.3, 13], alpha: [11, 18.8], gamma: [10.9, 17.1] },
 };
 
 // `beam` is what the pictures show; `full` the live beam of the same setting, which has directions and energies too: the
@@ -35,12 +35,12 @@ const ERROR = {
 // The same of the fuller run, 10,000 macroparticles on a grid twice as fine, against the same runs of RF-Track with 2,000 on
 // the usual grid. Sizes are nearer to them, emittance farther: the reference is coarse, so this is no measure of the truth
 const ERROR_MANY = {
-  YAG1: { size: [4.4, 9], emit: [6.8, 14.3], length: [3.2, 4.4], spread: [3.7, 4.1], beta: [6.7, 9.6], alpha: [7, 9.8], gamma: [7.5, 10.2] },
-  YAG2: { size: [3.8, 4.6], emit: [11.3, 16.6], length: [3.1, 4.3], spread: [3.1, 3.5], beta: [4.3, 9.2], alpha: [4, 8.9], gamma: [3.9, 9.9] },
-  YAG3: { size: [3.5, 4.3], emit: [14.1, 15], length: [3.1, 4.2], spread: [3.3, 5], beta: [5, 14.8], alpha: [7.5, 11.8], gamma: [5.2, 11.7] },
-  YAG4: { size: [3.5, 6.2], emit: [14.5, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [5.7, 18.4], alpha: [8.5, 12], gamma: [7.3, 11.1] },
-  YAG5: { size: [9.8, 11.7], emit: [14.6, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [6.2, 19.5], alpha: [8.6, 12.2], gamma: [7.3, 11.1] },
-  YAG7: { size: [8.4, 14.8], emit: [14.6, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [6.3, 19.6], alpha: [8.6, 12.6], gamma: [7.3, 11.1] },
+  YAG1: { size: [3.9, 8.4], emit: [7, 14.3], length: [3.2, 4.4], spread: [3.5, 3.7], beta: [6.6, 9.3], alpha: [6.6, 9.4], gamma: [6.9, 9.6] },
+  YAG2: { size: [3.2, 4.4], emit: [11.8, 16.6], length: [3.1, 4.3], spread: [2.9, 3], beta: [4.2, 9.5], alpha: [3.7, 9.8], gamma: [4.6, 9.2] },
+  YAG3: { size: [2.8, 4], emit: [13.9, 15.5], length: [3.1, 4.2], spread: [3.1, 4.1], beta: [5.3, 15.7], alpha: [8.7, 13.6], gamma: [7, 10.3] },
+  YAG4: { size: [3.2, 6.5], emit: [15.2, 20], length: [3.1, 4.2], spread: [3.7, 3.8], beta: [6.1, 19.7], alpha: [10, 13.6], gamma: [8.3, 12.8] },
+  YAG5: { size: [11.1, 13.1], emit: [15.4, 20], length: [3.1, 4.2], spread: [3.7, 3.8], beta: [7.3, 21.1], alpha: [10.2, 13.8], gamma: [8.2, 12.8] },
+  YAG7: { size: [9.8, 15.9], emit: [15.4, 20], length: [3.1, 4.2], spread: [3.7, 3.8], beta: [7, 21.3], alpha: [10.2, 13.8], gamma: [8.2, 12.8] },
 };
 const errorOf = (k) => (page.full && page.full.at.many ? ERROR_MANY : ERROR)[page.screen][k];
 

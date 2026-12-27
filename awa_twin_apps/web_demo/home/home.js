@@ -102,7 +102,23 @@ function push() {
 // the bar at the top: on the picture, then solid; and the small name once the large one is out of view
 function bar() { const c = document.documentElement.classList; c.toggle("scrolled", scrollY > 8); c.toggle("past", $("film-title").getBoundingClientRect().bottom < 50); }
 
+// Who points at "Try the simulator" most likely presses it: its files are fetched ahead
+function ahead() {
+  const pipe = document.querySelector("#film .pipe"); if (!pipe || navigator.connection?.saveData) return;
+  const fetched = (href) => document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href }));
+  const go = async () => {
+    for (const n of EV) pipe.removeEventListener(n, go);
+    import("./beam3d/beam3d.js").then(() => import("./beam3d/hall.js")).catch(() => {});
+    for (const f of ["line.json", "0.bin.gz", "0-1024.webp", "0-room.webp"]) fetched(new URL(f, new URL("real/line/", location.href)).href);
+    // what the page itself names, by the names it has now
+    const at = new URL("simulator/", location.href), page = new DOMParser().parseFromString(await (await fetch(at)).text(), "text/html");
+    for (const l of page.querySelectorAll('link[rel~="modulepreload"], link[rel~="stylesheet"], link[rel~="preload"]')) fetched(new URL(l.getAttribute("href"), at).href);
+  };
+  const EV = ["pointerenter", "focus", "touchstart"]; for (const n of EV) pipe.addEventListener(n, go, { passive: true });
+}
+
 async function init() {
+  ahead();
   bar(); addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
   $("still").addEventListener("click", () => { moving = !moving; motion(); label(); again(); });
   document.addEventListener("mode", () => { if (Hero.film.currentSrc && !Hero.it) reel().then(() => { if (!moving) Hero.film.pause(); }).catch(() => {}); });

@@ -20,6 +20,10 @@
 //   Setting.set("SolM_current", 412.5);                    // the same with a third argument true while dragging
 //   someElement.append(Setting.field("SolM_current"));      // a field: typed, arrows for fine steps, Shift for ten
 //
+// Another electron gun: Setting.machine({id, start}) of live/machines/machines.json, before read(); null is the gun of today.
+// Its start values are then the start, its runs are always live, and an address has `gun`. A page that can do it says so,
+// Setting.open({guns: true}); on any other page read() puts a line under the head that the gun of today computes there.
+//
 // `Setting.live.where(b)` says in words where a beam comes from; show it beside every beam.
 
 const Setting = (() => {
@@ -102,7 +106,7 @@ const PLAINLY = {
   Gun_P_actual: "Radio power in the gun", Gun_phid: "Moment of the flash on the radio wave", gun_pitch_mrad: "Gun tilted up or down", gun_yaw_mrad: "Gun turned sideways", charge_pC: "Electrons in the bunch",
 };
 
-let on = { many: 0, changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
+let gun = null, other = "", on = { many: 0, changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
 const values = {}, d = () => Runs.index;
 
 // Knobs the tracker does not have right, a pattern of their names: shown, but not to be changed. None now
@@ -114,13 +118,14 @@ const waits = (k) => Boolean(WAITING && WAITING.test(k.replace(".steering", ""))
 const isKick = (k) => /_strength_[xy]$/.test(k);
 const steeringOf = (k) => `${k}.steering`;
 const known = (k) => !waits(k) && ((k in RANGE && !(k in DEAD)) || (k.endsWith(".steering") && isKick(k.slice(0, -9))));
-const start = (k) => (k.endsWith(".steering") ? 0 : k in Runs.axes() ? Runs.start()[k] : d().base[k]);
+const start = (k) => (k.endsWith(".steering") ? 0 : gun && k in gun.start ? gun.start[k] : k in Runs.axes() ? Runs.start()[k] : d().base[k]);
 const get = (k) => values[k] ?? start(k);
 const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 const edited = (k) => !same(get(k), start(k));
 // `values` has the knobs of the stored grid always, any other only when it was changed
 const changes = () => Object.keys(values).filter(edited);
-function reset() { for (const k of Object.keys(values)) delete values[k]; Object.assign(values, Runs.start()); }
+function reset() { for (const k of Object.keys(values)) delete values[k]; Object.assign(values, Runs.start(), gun?.start); }
+function machine(g) { gun = g && g.id !== "today" ? { id: g.id, start: g.start || {} } : null; reset(); }
 
 // What the twin runs with, {knob: value} of the grid's knobs and the changed ones, a kick's two parts added
 function state(of = values) {
@@ -131,7 +136,7 @@ function state(of = values) {
 
 // The place in the stored grid of the values `of`, or null: then the beam is computed live
 function stored(of = values) {
-  if (live.push) return null;
+  if (live.push || gun) return null;
   const s = state(of), axes = Runs.axes();
   return Object.entries(s).every(([k, v]) => k in axes || same(v, d().base[k])) ? Runs.find(Object.fromEntries(Object.keys(axes).filter((k) => k in s).map((k) => [k, s[k]]))) : null;
 }
@@ -143,7 +148,11 @@ function nearest() {
 }
 
 const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)), q = v / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
-const range = (k) => RANGE[k.replace(".steering", "")].slice(0, 2);
+const range = (k) => {
+  const [lo, hi] = RANGE[k.replace(".steering", "")], s = gun?.start[k];
+  // wide enough for the start value of another gun, with room on both sides
+  return s > 0 ? [lo > 0 ? Math.min(lo, s / 2) : lo, Math.max(hi, s * 1.5)] : [lo, hi];
+};
 // A knob's fine step
 const step = (k) => { const [lo, hi] = range(k); return hi > lo ? nice((hi - lo) / 200) : 1; };
 // A sum of steps without the computer's rounding dust, and a value as it is typed
@@ -185,8 +194,18 @@ async function go(moving) {
 }
 
 // The setting in an address: only what is changed
-function write(q) { for (const k of changes()) q.set(k, clean(values[k])); if (live.push) q.set("push", "all"); if (!stored()) q.set("tracker", TRACKER); return q; }
-function read(q) { reset(); live.push = q.get("push") === "all"; for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); read.older = q.has("tracker") && q.get("tracker") !== TRACKER; }
+function write(q) { for (const k of changes()) q.set(k, clean(values[k])); if (live.push) q.set("push", "all"); if (!stored()) q.set("tracker", TRACKER); if (gun || other) q.set("gun", gun?.id || other); return q; }
+function read(q) { reset(); live.push = q.get("push") === "all"; for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); read.older = q.has("tracker") && q.get("tracker") !== TRACKER; const g = q.get("gun") || ""; other = !on.guns && g !== "today" && /^[\w-]{1,40}$/.test(g) ? g : ""; if (other) today(); }
+// The line of a page that has only the gun of today, when somebody comes with another
+function today() {
+  if (document.getElementById("gun-of-today")) return;
+  const q = write(new URLSearchParams()), p = make("p", { id: "gun-of-today" }, "This page computes with the gun of today. ", make("a", { href: new URL(`simulator/?${q}`, HERE).href, textContent: "Go back to the gun you chose, in Watch" }));
+  p.style.cssText = "flex: none; position: relative; z-index: 6; margin: 0; max-width: none; padding: 10px var(--side, 20px); background: var(--raised, #333); color: var(--ink); font-size: 16px; line-height: 1.35;";
+  // on a phone the switch between the views lies over the top of the page
+  const ways = document.getElementById("ways");
+  if (ways && getComputedStyle(ways).position === "absolute") p.style.paddingTop = "60px";
+  (ways || document.querySelector("header.head") || document.body.firstElementChild).after(p);
+}
 
 // `button` copies a link that opens this page as it is; on a phone it opens the phone's own sheet
 function share(button) {
@@ -291,7 +310,7 @@ const live = {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
       const fuller = this.fuller(s, turn);
-      this.side = this.mod.run(s, { particles: this.mod.PARTICLES, spaceChargeAfterYAG4: this.push });
+      this.side = this.mod.run(s, { particles: this.mod.PARTICLES, spaceChargeAfterYAG4: this.push, machine: gun?.id });
       const r = await this.side;
       if (turn !== this.turn) return;
       this.side = null; got(this.beam(r, s, false)); fuller(got);
@@ -306,7 +325,7 @@ const live = {
   fuller(state, turn) {
     if (!on.many || (navigator.hardwareConcurrency || 4) < 4) return () => {};
     this.more = 0;
-    const p = this.full = this.mod.run(state, { particles: on.many, grid: 2, worker: 1, spaceChargeAfterYAG4: this.push }, ({ progress }) => { if (turn === this.turn) { this.more = progress; on.working(); } });
+    const p = this.full = this.mod.run(state, { particles: on.many, grid: 2, worker: 1, spaceChargeAfterYAG4: this.push, machine: gun?.id }, ({ progress }) => { if (turn === this.turn) { this.more = progress; on.working(); } });
     p.catch(() => {});
     return async (got) => {
       let r = null;
@@ -329,7 +348,7 @@ const live = {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
       if (!moving) fuller = this.fuller(state, turn);
-      this.job = this.mod.run(state, { ...(moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }), spaceChargeAfterYAG4: this.push }, ({ progress, preview }) => {
+      this.job = this.mod.run(state, { ...(moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }), spaceChargeAfterYAG4: this.push, machine: gun?.id }, ({ progress, preview }) => {
         if (turn !== this.turn) return;
         this.part = progress; on.working();
         if (preview) on.beam(this.beam(preview, state, true), true);
@@ -367,5 +386,5 @@ const HERE = document.currentScript.src;
 
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-return { REPOSITORY, LINES, source, RANGE, DEAD, values, start, get, set, go, reset, state, stored, nearest, changes, edited, isKick, steeringOf, known, refused, range, step, clean, typed, read, write, share, about, field, stepper, movable, live, open(to) { Object.assign(on, to); reset(); } };
+return { get gun() { return gun?.id || "today"; }, machine, REPOSITORY, LINES, source, RANGE, DEAD, values, start, get, set, go, reset, state, stored, nearest, changes, edited, isKick, steeringOf, known, refused, range, step, clean, typed, read, write, share, about, field, stepper, movable, live, open(to) { Object.assign(on, to); reset(); } };
 })();

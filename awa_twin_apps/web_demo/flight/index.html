@@ -12,28 +12,31 @@
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="flight.css">
+<link rel="stylesheet" href="bench/bench.css">
 </head>
 <body>
 {{header}}
 <main id="flight">
-  <div id="stage"><canvas aria-label="The machine, cut open, with the beam flying through it"></canvas></div>
+  <div id="stage"><canvas aria-label="The machine, cut open, with the beam flying through it"></canvas><div class="stage-load" role="status"><span>Loading the machine</span><i><b></b></i></div></div>
   <nav id="doors" class="tabs" aria-label="More of the simulator"><button type="button" aria-controls="panel">Settings</button><button type="button" aria-controls="panel">Beam</button><button type="button" aria-controls="panel">Compare</button></nav>
   <nav id="ways"></nav>
   <aside id="panel" hidden><div id="settings" hidden></div><div id="beam" hidden></div><div id="compare" hidden></div></aside>
   <div id="corner"></div>
+  <p id="say"><span></span><b></b></p>
   <p id="task" hidden><b id="task-text"></b></p>
   <p id="work" role="status" hidden></p>
 
   <section id="console" aria-label="The part the beam is in">
     <div id="what">
       <div id="sign"></div>
-      <div><h1 id="title">Electron gun</h1><span id="expert"></span></div>
+      <div><h1 id="title">Electron gun</h1><span id="expert"></span><button type="button" id="which-gun" title="Choose the electron gun"></button></div>
       <p id="does"></p><p id="now"></p>
     </div>
     <div id="how">
       <div id="value"><label><input id="typed" type="text" inputmode="decimal" autocomplete="off"><span id="unit"></span></label><b id="verdict"></b><button type="button" class="btn plain" id="back-to-start" hidden>Put back</button></div>
       <div id="knobs" class="tabs" role="group" aria-label="Settings of this part" hidden></div>
       <div id="gauge"></div>
+      <dl id="facts" hidden></dl>
       <button type="button" class="btn" id="seek" hidden>Find the right strength</button>
       <p id="invite" hidden>Turn it and watch the spot at the end.</p>
     </div>
@@ -48,6 +51,10 @@
 <script src="{{root}}runs.js"></script>
 <script src="{{root}}setting.js"></script>
 <script src="{{root}}settings.js"></script>
+<script src="{{root}}glow.js"></script>
+<script src="{{root}}spot.js"></script>
+<script src="{{root}}files.js"></script>
+<script src="{{root}}control.js"></script>
 <script type="module" src="flight.js"></script>
 </body>
 </html>
