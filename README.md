@@ -12,6 +12,7 @@ console script; they share one install.
 | Image viewer | `awa-image-viewer DATA` | the camera frames step by step, how the beam is found, its flags and trust | [README](awa_twin_apps/image_viewer/README.md) |
 | Data viewer | `awa-data-viewer DATA` | the frames and every logged value, step by step, with a beamline drawing and charts | [README](awa_twin_apps/data_viewer/README.md) |
 | Twin viewer | `awa-twin-viewer DATA` | the twin at each recorded step's settings, beside the measurement | [README](awa_twin_apps/twin_viewer/README.md) |
+| Web demo | `awa-web-demo-runs RUNS`, `awa-web-demo-export RUNS SITES` | two pages of the twin for a static web host, without a server or AWA's data: the twin viewer on stored runs, and a new page for a wider audience | [README](awa_twin_apps/web_demo/README.md) |
 | Calibration | `awa-calibrate-trims DATA OUT.json` | the trims' kicks per ampere, the beamline's steady steering, the screens' offsets, each run's laser offset and the gun's tilt, fitted to the beam's centroids | [README](awa_twin_apps/fitting/README.md), [the calibrations](awa_twin_apps/fits/README.md) |
 | Size fit | `awa-calibrate-sizes DATA OUT.json` | the cathode bunch, the gun and the linacs fitted to the beam's sizes | [README](awa_twin_apps/fitting/README.md#the-size-fit) |
 | Lattice codes | `awa-lattice-report OUT` | the same lattice in RF-Track (the twin), RF-Track handing its beam to Cheetah at 0.55 m (the hybrid), OPAL and Impact-T, from one state and one cathode bunch, compared in an HTML report | [README](awa_twin_apps/codes/README.md) |

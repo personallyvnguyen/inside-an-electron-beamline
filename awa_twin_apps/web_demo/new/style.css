@@ -1,0 +1,105 @@
+/* The colors are the things': a camera's dark frame and the yellow-green a YAG screen glows, copper for the cavities,
+   painted steel for the magnets, on the light grey-green of the page. */
+:root {
+  color-scheme: light;
+  --page: #e9edeb;
+  --ink: #14201c;
+  --ink-2: #44534d;
+  --rule: #b9c4bf;
+  --dark: #0d1512;
+  --glow: #c9ef55;
+  --beam: #4c6a00;
+  --copper: #b5622f;
+  --solenoid: #28559a;
+  --quadrupole: #7a3f9a;
+  --corrector: #66736e;
+  --edge: 28px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+header, main, footer { max-width: 1520px; margin: 0 auto; padding: 0 var(--edge); }
+h1 { font-size: clamp(28px, 3.1vw, 44px); line-height: 1.08; letter-spacing: -0.022em; font-weight: 700; margin: 26px 0 8px; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
+p { margin: 0; max-width: 72ch; }
+#lede { color: var(--ink-2); max-width: none; }
+a { color: var(--solenoid); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--solenoid); outline-offset: 3px; }
+.aside { color: var(--ink-2); font-size: 15px; }
+
+/* the line: the pipe runs the width of the window */
+#line { margin: 14px calc(-1 * var(--edge)) 0; position: relative; }
+.line-bar { position: relative; z-index: 1; margin-bottom: -20px; display: flex; justify-content: space-between; gap: 12px; padding: 0 var(--edge) 6px; }
+button { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+button:hover { text-decoration-color: var(--ink); }
+.views { display: flex; gap: 20px; }
+.views [aria-pressed="true"] { font-weight: 700; text-decoration-color: var(--ink); }
+#tunnel { display: block; width: 100%; height: 298px; touch-action: pan-y; }
+#element { padding: 4px var(--edge) 0; min-height: 30px; max-width: none; font-size: 15px; color: var(--ink-2); }
+#element b { color: var(--ink); }
+
+/* the settings: no boxes, a rule above each */
+#controls { display: grid; grid-template-rows: auto auto auto; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 36px; margin-top: 10px; }
+.dial { border-top: 2px solid var(--ink); padding: 10px 0 14px; display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; }
+.dial label { font-weight: 700; }
+.dial output { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.dial .does { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.dial code { font: inherit; color: var(--ink); }
+input[type="range"] { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track, var(--rule)); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track, var(--rule)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--ink); border: 0; }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); border: 0; }
+#result { font-size: 20px; line-height: 1.4; margin: 4px 0 0; min-height: 1.6em; max-width: none; }
+#result button { font-size: 17px; padding: 0 4px; min-height: 32px; }
+
+/* the screens */
+#screens { margin-top: 22px; }
+#discs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.disc { display: block; padding: 0; text-align: left; text-decoration: none; min-height: 0; line-height: 1.35; font-size: 15px; font-variant-numeric: tabular-nums; }
+.disc canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--dark); margin-bottom: 8px; }
+.disc b { display: block; font-size: 17px; }
+.disc span { display: block; color: var(--ink-2); }
+.disc[aria-pressed="true"] canvas { box-shadow: 0 0 0 4px var(--page), 0 0 0 7px var(--ink); }
+#discs-note { margin-top: 12px; }
+
+section + section, details { margin-top: 38px; }
+#line + #controls { margin-top: 10px; }
+#rig + #result + #screens { margin-top: 18px; }
+.closer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; align-items: start; }
+#big { display: block; width: 100%; aspect-ratio: 1; background: var(--dark); }
+#profiles, #along { display: block; width: 100%; height: auto; margin-top: 18px; }
+svg text { font-size: 13px; fill: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { color: var(--ink-2); font-weight: 400; }
+tbody th { font-weight: 400; }
+#numbers td:nth-child(2) { font-weight: 700; }
+.wide { overflow-x: auto; margin-top: 10px; }
+details { border-top: 1px solid var(--rule); }
+details + details { margin-top: 0; }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { padding: 12px 0; min-height: 48px; cursor: pointer; font-weight: 700; }
+details[open] { padding-bottom: 20px; }
+footer { padding-top: 40px; padding-bottom: 48px; }
+footer p + p { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  :root { --edge: 16px; }
+  body { font-size: 16px; }
+  h1 { margin-top: 16px; }
+  #lede { font-size: 15px; line-height: 1.4; }
+  /* the beam stays in view while the sliders pass under it */
+  #line { margin-top: 4px; position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--rule); }
+  .line-bar { padding-bottom: 0; margin-bottom: -14px; }
+  #tunnel { height: 222px; }
+  #element { font-size: 14px; line-height: 1.35; min-height: 44px; }
+  #controls { margin-top: 0; }
+  #result { min-height: 5.6em; }
+  #result { font-size: 17px; }
+  #discs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+  .disc { font-size: 13px; }
+  .closer { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  th, td { padding-right: 10px; }
+  #all-elements td, #all-settings td { font-size: 14px; }
+}

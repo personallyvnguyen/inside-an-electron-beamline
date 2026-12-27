@@ -74,12 +74,14 @@ awa-lattice-report = "awa_twin_apps.codes.report:main"
 awa-preprocess = "awa_twin_apps.preprocess:main"
 awa-twin-viewer = "awa_twin_apps.twin_viewer.server:main"
 awa-virtual-accelerator = "awa_twin_apps.va.ioc:main"
+awa-web-demo-export = "awa_twin_apps.web_demo.export:main"
+awa-web-demo-runs = "awa_twin_apps.web_demo.runs:main"
 
 [project.urls]
 Homepage = "https://github.com/radiasoft/awa-twin-apps"
 
 [tool.setuptools.package-data]
-awa_twin_apps = ["*/static/**", "fits/*.json", "hints.yaml", "va/*.yaml", "va/yaml/*.yaml"]
+awa_twin_apps = ["*/static/**", "fits/*.json", "hints.yaml", "va/*.yaml", "va/yaml/*.yaml", "web_demo/*/*"]
 
 [tool.setuptools.packages.find]
 include = ["awa_twin_apps*"]

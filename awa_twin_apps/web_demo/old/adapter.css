@@ -1,0 +1,8 @@
+/* What the stored-results page adds to the twin viewer's: the note above it, the words where the measured image would
+   be, and the credit. */
+.demo-note { max-width: 1400px; margin: 0 auto; padding: 10px 16px 0; color: var(--text-secondary); }
+.demo-note p { margin: 0; max-width: 90ch; }
+.demo-measured { position: relative; }
+.demo-measured > p { position: absolute; z-index: 1; inset: 40% 14% auto; margin: 0; text-align: center; color: var(--text-secondary); }
+.demo-credit { max-width: 1400px; margin: 0 auto; padding: 4px 16px 24px; color: var(--text-secondary); font-size: 13px; }
+.demo-credit a { color: var(--accent); }

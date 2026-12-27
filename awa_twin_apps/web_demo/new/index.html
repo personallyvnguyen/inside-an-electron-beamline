@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9edeb">
+<title>Steer an electron beam: a working model of a real beamline</title>
+<meta name="description" content="Turn a magnet and see what it does to the electron beam of a real accelerator, from stored results of its simulation.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230d1512'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23c9ef55'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Turn a magnet, watch the electron beam change</h1>
+  <p id="lede">Electrons leave the gun on the left and fly right at almost the speed of light. Magnets squeeze them, and glowing screens show the shape they arrive in.</p>
+</header>
+
+<main>
+  <div id="rig">
+  <section id="line" aria-label="The beamline">
+    <div class="line-bar">
+      <div class="views" role="group" aria-label="Direction you look from">
+        <button type="button" data-plane="x" aria-pressed="true">From above</button>
+        <button type="button" data-plane="y" aria-pressed="false">From the side</button>
+      </div>
+      <button type="button" id="play" aria-pressed="true">Pause the flight</button>
+    </div>
+    <canvas id="tunnel" role="img" aria-label="The beam in the pipe, from the gun to the last screen"></canvas>
+    <p id="element" aria-live="polite"></p>
+  </section>
+
+  <section id="controls" aria-label="Settings you can turn"></section>
+  </div>
+
+  <p id="result" role="status"></p>
+
+  <section id="screens" aria-label="The beam on each screen">
+    <h2>What the six screens see</h2>
+    <div id="discs"></div>
+    <p class="aside" id="discs-note"></p>
+  </section>
+
+  <section id="closer" aria-label="One screen in detail">
+    <h2 id="closer-title"></h2>
+    <div class="closer">
+      <canvas id="big" role="img"></canvas>
+      <div>
+        <table id="numbers"><thead><tr><th scope="col">At this screen</th><th scope="col">Now</th><th scope="col">At the start</th></tr></thead><tbody></tbody></table>
+        <svg id="profiles" role="img" aria-label="Horizontal and vertical profile of the beam at this screen"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="The beam along the line">
+    <h2>Beam size and energy along the line</h2>
+    <svg id="along" role="img" aria-label="rms beam size and mean energy against the distance from the cathode"></svg>
+    <p class="aside" id="along-read"></p>
+  </section>
+
+  <details id="all-screens"><summary>Every screen in numbers</summary><div class="wide"><table><thead></thead><tbody></tbody></table></div></details>
+  <details id="all-settings"><summary>Every setting the simulation ran with</summary>
+    <p class="aside">Only the settings you can turn above were varied. The rest stayed at these values in every run.</p>
+    <div class="wide"><table><thead><tr><th scope="col">Setting</th><th scope="col">Name in the twin</th><th scope="col">Value</th><th scope="col">Note</th></tr></thead><tbody></tbody></table></div></details>
+  <details id="all-elements"><summary>Every element of the beamline</summary>
+    <div class="wide"><table><thead><tr><th scope="col">Element</th><th scope="col">Kind</th><th scope="col">From the cathode</th><th scope="col">Length drawn</th></tr></thead><tbody></tbody></table></div></details>
+</main>
+
+<footer>
+  <h2>What you are looking at</h2>
+  <p id="about"></p>
+  <p>These are simulated beams. The laboratory's own measurements are not public, so none are shown here.</p>
+  <p>Made from <a href="https://github.com/radiasoft/awa-twin-apps">awa-twin-apps by RadiaSoft</a>, used under the <a href="LICENSE.txt">Apache License 2.0</a>. This page is a new viewer for its results. It is an unofficial demo, not run by RadiaSoft or Argonne.</p>
+</footer>
+<noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
+<script src="runs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
