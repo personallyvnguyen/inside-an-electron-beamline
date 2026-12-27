@@ -1,4 +1,4 @@
-//! find goal=spot|tube|emittance|fourth [starts=N] [most=N] [threads=N] [pipe=MM] [KNOB=LOW:HIGH ...] [KNOB=VALUE ...] [machine=FILE] [maps=FILE]
+//! find goal=spot|tube|emittance|fourth [starts=N] [most=N] [threads=N] [pipe=MM] [crowd=PART] [KNOB=LOW:HIGH ...] [KNOB=VALUE ...] [machine=FILE] [maps=FILE]
 //!
 //! From many starts down the slopes of the quickest calculation. One line a start, the best first: cost, the goal's number, the
 //! free knobs' values. Of `starts` places only the best quarter goes down.
@@ -9,7 +9,7 @@ use fast_twin::{knobs, line};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn main() {
-    let (mut goal, mut starts, mut most, mut threads) = (Goal { what: What::Spot, pipe: 15.0 }, 64, 80, 1);
+    let (mut goal, mut starts, mut most, mut threads) = (Goal { what: What::Spot, pipe: 15.0, crowd: 0.3 }, 64, 80, 1);
     let mut from = 0;
     let (mut base, mut free) = (knobs::START.to_vec(), vec![]);
     for a in std::env::args().skip(1) {
@@ -21,6 +21,7 @@ fn main() {
             "from" => from = f() as usize,
             "most" => most = f() as usize,
             "threads" => threads = f() as usize,
+            "crowd" => goal.crowd = f(),
             "pipe" => goal.pipe = f(),
             "machine" => line::use_machine(&std::fs::read_to_string(v).unwrap()).unwrap(),
             "maps" => line::use_maps(std::fs::read(v).unwrap()),

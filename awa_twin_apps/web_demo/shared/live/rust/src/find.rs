@@ -25,6 +25,8 @@ pub struct Goal {
     pub what: What,
     /// the pipe's radius [mm]
     pub pipe: f64,
+    /// the most of `crowding()`: up to 0.3 RF-Track and the tracker keep 98 percent of the electrons
+    pub crowd: f64,
 }
 
 /// A knob that may be turned: which, and from where to where
@@ -72,7 +74,7 @@ pub fn cost<T: Num>(k: &[T], goal: &Goal) -> T {
             }
         }
     }
-    let over = crowding(k) * (1.0 / 0.3) - 1.0;
+    let over = crowding(k) * (1.0 / goal.crowd) - 1.0;
     if over.v() > 0.0 {
         c += over * over * 30.0 + over * 3.0;
     }
