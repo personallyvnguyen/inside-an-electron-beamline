@@ -4,6 +4,7 @@
 export const READY = true; // the switch "Workbench" opens this page; false: the older simulator
 
 import { SCREENS } from "./beam.js";
+import { Card } from "./card.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
 import { KINDS, Line } from "./line.js";
@@ -14,7 +15,8 @@ import { RunList } from "./runs.js";
 import { Spaces } from "./space.js";
 import { Table } from "./table.js";
 import { today } from "./today.js";
-import { NUMBERS, brief, make, nameOf, put, withUnit } from "./words.js";
+import { told } from "./told.js";
+import { NUMBERS, make, nameOf, put, withUnit } from "./words.js";
 import "../../cloud.js"; // Spot draws its dots with it
 
 const FRAME = `
@@ -24,10 +26,10 @@ const FRAME = `
     <div class="tools two"><span class="holds"><button type="button" class="begin">Begin with</button></span><button type="button" class="only" aria-pressed="false">Only changed</button><button type="button" class="home">Back to today</button></div>
     <div class="columns" aria-hidden="true"><span>Setting</span><span>Value</span><span></span><span>Today</span></div>
     <div class="table"></div>
-    <div class="about"></div>
+    <div class="hand"><p><b></b><output></output></p><input type="range" class="slider"></div>
   </aside>
   <section class="results" aria-label="Results">
-    <div class="tools"><p class="sure" role="status"><i></i><i></i><i></i><i></i><span></span></p><label class="push" title="The digital twin leaves this push out behind YAG4. With it every change is computed anew."><input type="checkbox"> Push between electrons after YAG4</label><button type="button" class="fit" aria-pressed="false" title="Each picture at its own scale, or all at one">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
+    <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
     <div class="six"></div>
     <div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
@@ -46,8 +48,12 @@ export function mount(box, shared) {
   const values = () => Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)]));
   let start = null; // today's beam: {stats, shape, line}
 
+  const slider = $(".hand .slider"), card = new Card(wb, $(".settings"), (key) => told(key, { level: page.beam?.level, unsure: page.beam?.unsure, steer }));
+  slider.addEventListener("input", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), true));
+  slider.addEventListener("change", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), false));
+
   // --- the views
-  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { const r = Files.read(text); many(r.values, `Loaded from ${r.from}`); } catch (e) { say(e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
+  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { const r = Files.read(text); many(r.values, `Loaded from ${r.from}`); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
   const pictures = new Pictures($(".six"), { pick, large: (s) => { pick(s); large.show("beam"); } });
   const line = new Line($(".along"), { on: { part: (n) => { side("settings"); table.go({ Gun: "Gun_P_actual" }[n] || Object.keys(Runs.index.knobs).find((k) => k.startsWith(`${n}_`))); } }, ties: () => { const left = $(".along").getBoundingClientRect().left; return innerWidth < 861 ? [] : pictures.all.map((p) => { const r = p.figure.getBoundingClientRect(); return r.width ? r.left + r.width / 2 - left : undefined; }); } });
   const spaces = new Spaces($(".spaces"), { large: (i) => large.show(i) });
@@ -56,7 +62,7 @@ export function mount(box, shared) {
   const list = new RunList($(".list"), { go: back, over: paint, link });
   list.open();
   const kinds = $(".kinds");
-  KINDS.forEach(([name, , unit], i) => { const b = make("button", { type: "button", textContent: name, title: unit }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
+  KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
 
   // --- the engine
   const engine = new Engine();
@@ -69,12 +75,13 @@ export function mount(box, shared) {
     sure();
   };
   engine.work = (part) => { page.part = part; sure(); };
-  engine.fail = (e) => say(`This setting could not be computed: ${e.message}`);
+  engine.fail = (e) => card.wrong("This setting could not be computed", e.message);
 
   // Every change goes through here. `moving`: while a number is scrubbed; "steps": the arrow keys, one line for all of them
   function turn(k, v, moving) {
     const no = Setting.known(k) ? Setting.refused(k, v) : "There is no such setting.";
-    if (no) { say(`${nameOf(k)}: ${no}`); return false; }
+    if (no) { card.wrong(nameOf(k), no); return false; }
+    card.rest();
     page.wished = performance.now();
     machine.turn(k, v, true);
     clearTimeout(page.late);
@@ -151,7 +158,7 @@ export function mount(box, shared) {
     const before = page.how?.moving ? list.now : list.runs.find((r) => r.id === list.now?.before);
     numbers.show(beam, { picked: page.picked, today: start.stats, before: before?.stats });
     large.take(beam, page.picked, outlines);
-    put($(".hint"), over.length ? `${over.length === 1 ? "The ticked run is" : "The ticked runs are"} drawn over the present one as ${over.length === 1 ? "a coloured line" : "coloured lines"}.` : "Press a run to return to it. Tick runs to lay them over each other.");
+    put($(".hint"), "Press to return. Tick to compare.");
     if (soft) glide();
   }
   function glide() { if (page.glides) return; const f = (now) => { const more = [pictures.tick(now), line.tick(), spaces.tick(now)].some(Boolean); page.glides = more ? requestAnimationFrame(f) : 0; }; page.glides = requestAnimationFrame(f); }
@@ -159,8 +166,7 @@ export function mount(box, shared) {
     const { beam } = page, e = $(".sure");
     if (!beam) return;
     [...e.querySelectorAll("i")].forEach((x, i) => { x.classList.toggle("on", i < beam.level); x.style.setProperty("--part", !page.how?.moving && page.part && i === beam.level ? page.part : 0); });
-    put(e.querySelector("span"), LEVELS[beam.level].name + (beam.level > 1 && beam.seconds ? `, ${beam.seconds.toFixed(1)} s` : ""));
-    e.title = beam.level === 1 ? `A small trained model's estimate of the change${beam.unsure ? ", and it is unsure here" : ""}. The computed answer follows.` : "Computed in your browser by Pocketbeam, our own small tracker, not measured. Before 27 December's version it stayed within 6 % of RF-Track in size and 7 % in emittance in 95 of 100 comparisons with 2,000 particles; the new version is being compared.";
+    put(e.querySelector("span"), LEVELS[beam.level].name);
   }
   const thumb = make("canvas", { width: 48, height: 48 });
   // The beam on the last screen, all runs at one scale, 20 mm across
@@ -174,34 +180,33 @@ export function mount(box, shared) {
   }
 
   // --- words and buttons
+  // The slider at the foot of the list is for the setting in hand; its place and size never change
   function tell(k) {
-    const n = k.replace(".steering", ""), a = Setting.about(n), s = Settings.list[n], e = $(".about");
+    const n = k.replace(".steering", ""), a = Setting.about(n), e = $(".hand");
     if (e.dataset.of === n) return;
-    e.dataset.of = n;
-    const steer = Setting.isKick(n) && make("label", {}, "Steering part ", make("input", { type: "text", inputMode: "decimal", value: Setting.typed(Setting.get(Setting.steeringOf(n))) }), ` ${a.unit}, added to it`);
-    if (steer) steer.querySelector("input").addEventListener("change", (ev) => { const v = Number(ev.target.value.replace(",", ".")); if (Number.isFinite(v)) turn(Setting.steeringOf(n), v, false); });
-    // one slider, for the setting in hand: everything at the right follows while it moves
-    page.slider = make("input", { type: "range", className: "slider", min: a.lo, max: a.hi, step: Setting.step(n) / 5 });
-    page.slider.setAttribute("aria-label", nameOf(n));
-    page.slider.addEventListener("input", (ev) => turn(n, Setting.clean(Number(ev.target.value)), true));
-    page.slider.addEventListener("change", (ev) => turn(n, Setting.clean(Number(ev.target.value)), false));
-    e.replaceChildren(make("p", { className: "hand" }, make("b", { textContent: nameOf(n) }), make("output")), page.slider, make("p", { textContent: s.plain }), steer || make("p", { className: "usual" }, `Usual: ${brief(a.lo)} to ${withUnit(n, a.hi)}. An arrow key changes it by ${brief(Setting.step(n))}.`, ...(a.part ? [" ", make("a", { href: Setting.source(a.part), textContent: "In the lattice" })] : [])));
+    e.dataset.of = e.dataset.card = n;
+    Object.assign(slider, { min: a.lo, max: a.hi, step: Setting.step(n) / 5 });
+    slider.setAttribute("aria-label", nameOf(n));
+    put(e.querySelector("b"), nameOf(n));
     slide();
   }
   function slide() {
-    const n = $(".about").dataset.of, e = page.slider;
-    if (!n || !e) return;
-    const v = Setting.get(n);
-    if (Number(e.value) !== v) e.value = v;
-    put($(".about output"), withUnit(n, v));
+    const n = $(".hand").dataset.of;
+    if (!n) return;
+    slider.value = Setting.get(n);
+    put($(".hand output"), withUnit(n, Setting.get(n)));
   }
-  function say(text) { const e = $(".about"); delete e.dataset.of; e.replaceChildren(make("p", { className: "no", role: "alert", textContent: text })); }
+  // A kick's second part, added to it
+  function steer(n) {
+    const k = Setting.steeringOf(n), field = make("input", { type: "text", inputMode: "decimal", value: Setting.typed(Setting.get(k)) });
+    field.addEventListener("change", () => { const v = Number(field.value.replace(",", ".").replace("\u2212", "-")); if (Number.isFinite(v)) turn(k, v, false); });
+    return make("label", {}, "Steering part ", field, ` ${Setting.about(n).unit}, added to it`);
+  }
   function buttons() {
     const n = Setting.changes().length;
     $(".undo").disabled = page.at < 1;
     $(".redo").disabled = page.at >= page.trail.length - 1;
     $(".home").disabled = !n && !page.push;
-    put($(".home"), n ? `Back to today (${n})` : "Back to today");
   }
   function side(name) { wb.dataset.side = name; for (const b of $(".sides").children) b.setAttribute("aria-pressed", String(b.dataset.side === name)); if (name === "results") { pictures.again(); line.paint(); spaces.again(); } }
   async function link(run, button) {
@@ -260,7 +265,7 @@ export function mount(box, shared) {
     paint(); sure(); buttons(); list.show();
     page.ready = true;
     if (Setting.changes().length || page.push) { page.wished = performance.now(); settle(); }
-  })().catch((e) => { console.error(e); say(`The workbench did not start: ${e.message}`); });
+  })().catch((e) => { console.error(e); card.wrong("The workbench did not start", e.message); });
 
   return {
     begin,
