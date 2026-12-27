@@ -31,7 +31,7 @@ const Terms = {
     const b = document.createElement("b"), d = document.createElement("span");
     b.textContent = `${t.term}, ${t.plain}. `; d.className = "drawing"; d.innerHTML = t.drawing;
     p.replaceChildren(d, b, `${t.text} `);
-    if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}how-it-works/#${t.lesson}`; a.textContent = "Learn more"; p.append(a); }
+    if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#${t.lesson}`; a.textContent = "Learn more"; p.append(a); }
   },
 
   back() { if (this.before) { const [p, was] = this.before; this.before = null; p.replaceChildren(...was); } },
