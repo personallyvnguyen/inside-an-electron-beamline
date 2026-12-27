@@ -14,7 +14,7 @@ quads:
     DQ6_K1: 1.4817
     DQ7_K1: 2.9115
 tube:
-  name: "The best setting for the narrow tube"
+  name: "Everything changed at once, for the narrow tube"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
