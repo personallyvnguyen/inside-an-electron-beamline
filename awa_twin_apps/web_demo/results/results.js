@@ -30,7 +30,7 @@ function draw() {
   [...$("charges").children].forEach((b, i) => { b.setAttribute("aria-pressed", D.charges[i] === page.q); b.disabled = !find(page.goal, D.charges[i]); });
   $("verdict").textContent = `${g.what} is ${num(c.best[g.key])} ${g.unit} with the best setting found, and ${num(c.now[g.key])} ${g.unit} with today's.`;
   $("status").textContent = c.status === "confirmed"
-    ? `That is ${times(c.now[g.key], c.best[g.key])}. RF-Track confirmed it with ${c.n.toLocaleString("en-US")} particles, ${c.tight ? "computed 1,000 times more exactly than the project's twin does and on a finer grid" : "at the exactness of the project's twin; the more exact run is still to come"}. ${pct(c.kept)} of the electrons arrive, and ${pct(c.nowkept)} with today's setting.${c.dropped ? ` Another setting gave ${num(c.dropped)} ${g.unit}, but it lost more than 3 percent of the electrons at the start, so it does not count.` : ""}`
+    ? `That is ${times(c.now[g.key], c.best[g.key])}. ${c.fine ? `RF-Track confirmed it with ${c.n.toLocaleString("en-US")} particles, 1,000 times more exactly than the project's twin, on a finer grid and with 300 instead of 10 steps at the cathode.` : `RF-Track gave this with ${c.n.toLocaleString("en-US")} particles, but the run is being repeated: with only 10 steps at the cathode it may count lost electrons wrongly. So this is not yet the best setting for certain.`} ${pct(c.kept)} of the electrons arrive, and ${pct(c.nowkept)} with today's setting.${c.dropped ? ` Another setting gave ${num(c.dropped)} ${g.unit}, but it lost more than 3 percent of the electrons at the start${c.fine ? ", so it does not count" : ". That may come from the calculation alone, and it is being repeated"}.` : ""}`
     : `That is ${times(c.now[g.key], c.best[g.key])}. Our fast program found it; RF-Track has not confirmed it yet.`;
   if (c.quads) $("status").textContent += ` Switching on only the four-pole magnets, with the rest as today, gives ${num(c.quads)} ${g.unit}${c.quadsok ? "" : " in our fast program, which RF-Track has not confirmed yet"}.${c.quads < c.best[g.key] * 1.05 ? " So the simpler change may be just as good." : ""}`;
   $("gains").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "At this setting" }), ...["Today", "Best", ""].map((t, i) => el("th", { textContent: t, className: i < 2 ? "n" : "" })))),
@@ -42,7 +42,7 @@ function draw() {
   picture(); table();
 }
 function link(c) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(c.k)) p.set(k, +v.toFixed(3)); p.set("screen", D.goals[c.goal].screen); p.set("push", "all"); return `../data/?${p}`; }
-function text(c) { return `# ${D.goals[c.goal].want}, ${c.q} pC. Simulated, not measured. ${c.status === "confirmed" ? "Confirmed in RF-Track" : "Not yet confirmed in RF-Track"}\n# Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml\n` + Object.entries(c.k).map(([k, v]) => `${k}: ${+v.toFixed(3)}  # ${D.knobs[k].unit || "pC"}, today ${k === "charge_pC" ? 2000 : +D.knobs[k].today.toFixed(3)}`).join("\n") + "\n"; }
+function text(c) { return `# ${D.goals[c.goal].want}, ${c.q} pC. Simulated, not measured. ${c.status === "confirmed" ? "Run in RF-Track" + (c.fine ? "" : ", being repeated more exactly") : "Not yet confirmed in RF-Track"}\n# Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml\n` + Object.entries(c.k).map(([k, v]) => `${k}: ${+v.toFixed(3)}  # ${D.knobs[k].unit || "pC"}, today ${k === "charge_pC" ? 2000 : +D.knobs[k].today.toFixed(3)}`).join("\n") + "\n"; }
 
 function picture() {
   const c = find(page.goal, page.q), g = D.goals[page.goal], v = $("picture"), w = v.clientWidth, h = v.clientHeight, r = devicePixelRatio || 1;
@@ -65,13 +65,13 @@ function picture() {
   $("scale").textContent = g.scale; v.setAttribute("aria-label", `The electrons with today's setting and with the best one. ${g.scale}`);
 }
 
-const COLUMNS = [["goal", "Case", (c) => D.goals[c.goal].want], ["q", "Charge, pC", (c) => c.q], ["now", "Today", (c) => c.now[D.goals[c.goal].key]], ["best", "Best, RF-Track", (c) => c.rft], ["fast", "Our fast program", (c) => c.fast], ["kept", "Electrons kept, best and today", (c) => c.kept], ["spread", "Other searches", (c) => c.others[0]], ["status", "Checked", (c) => c.status]];
+const COLUMNS = [["goal", "Case", (c) => D.goals[c.goal].want], ["q", "Charge, pC", (c) => c.q], ["now", "Today", (c) => c.now[D.goals[c.goal].key]], ["best", "RF-Track", (c) => c.rft], ["fast", "Our fast program", (c) => c.fast], ["kept", "Electrons kept, best and today", (c) => c.kept], ["spread", "Other searches", (c) => c.others[0]], ["status", "Checked", (c) => c.status]];
 function table() {
   const f = COLUMNS.find((c) => c[0] === order.by)[2], s = [...D.cases].sort((a, b) => { const p = f(a), q = f(b); return (p === q ? a.q - b.q : (p ?? 1e9) > (q ?? 1e9) ? 1 : -1) * (order.up ? 1 : -1); });
   const N = ["q", "now", "best", "fast", "kept", "spread"];
   $("cases").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...COLUMNS.map(([k, t]) => el("th", { className: N.includes(k) ? "n" : "" }, el("button", { type: "button", textContent: t, onclick: () => { order = { by: k, up: order.by === k ? !order.up : true }; table(); } }))))),
     el("tbody", {}, ...s.map((c) => { const g = D.goals[c.goal], u = (v) => v == null ? "not run" : `${num(v)} ${g.unit}`; const r = el("tr", {}, ...COLUMNS.map(([k, t]) => el("td", { className: N.includes(k) ? "n" : "", "data-h": k === "goal" ? "" : t },
-      k === "goal" ? el("button", { type: "button", textContent: g.want, onclick: () => { pick(c.goal, c.q); $("choose").scrollIntoView(); } }) : k === "q" ? c.q.toLocaleString("en-US") : k === "now" ? u(c.now[g.key]) : k === "best" ? u(c.rft) : k === "fast" ? u(c.fast) : k === "kept" ? (c.kept == null ? "not run" : `${(c.kept * 100).toFixed(1)} and ${(c.nowkept * 100).toFixed(1)} %`) : k === "spread" ? c.others.map(num).join(", ") : c.status === "confirmed" ? (c.tight ? "Confirmed by RF-Track" : "RF-Track, exact run still to come") : "Found by the fast program, not yet confirmed"))); r.querySelector("td").removeAttribute("data-h"); if (c.goal === page.goal && c.q === page.q) r.setAttribute("aria-current", "true"); if (c.status !== "confirmed") r.className = "no"; return r; }))));
+      k === "goal" ? el("button", { type: "button", textContent: g.want, onclick: () => { pick(c.goal, c.q); $("choose").scrollIntoView(); } }) : k === "q" ? c.q.toLocaleString("en-US") : k === "now" ? u(c.now[g.key]) : k === "best" ? u(c.rft) : k === "fast" ? u(c.fast) : k === "kept" ? (c.kept == null ? "not run" : `${(c.kept * 100).toFixed(1)} and ${(c.nowkept * 100).toFixed(1)} %`) : k === "spread" ? c.others.map(num).join(", ") : c.status === "confirmed" ? (c.fine ? "Confirmed by RF-Track" : "Run in RF-Track, being repeated more exactly") : "Found by the fast program, not yet confirmed"))); r.querySelector("td").removeAttribute("data-h"); if (c.goal === page.goal && c.q === page.q) r.setAttribute("aria-current", "true"); if (c.status !== "confirmed") r.className = "no"; return r; }))));
 }
 function tries() {
   const S = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"], name = (k) => D.knobs[k]?.unit ?? (k.includes("_P_") ? "of its power" : k.includes("strength") ? "T·mm" : "pC");
@@ -88,7 +88,7 @@ function fights() { $("fights").replaceChildren(el("table", {}, el("thead", {}, 
 function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) => el("li", { innerHTML: t })))); }
 
 function short() {
-  const C = { "Confirmed by a second program": "yes", "Found by one program only": "one", Open: "open" };
+  const C = { "Confirmed by a second program": "yes", "Found by one program only": "one", "Being repeated more exactly": "one", Open: "open" };
   $("results-table").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["What we found", "What it means and what it is good for", "Can you trust it?"].map((t) => el("th", { textContent: t })))), el("tbody", {}, ...D.found.map(([a, b, t, w, u]) => el("tr", {}, el("td", { textContent: a }), el("td", {}, `${b} `, el("a", { href: u, textContent: "Read the details" })), el("td", {}, el("b", { textContent: t, className: C[t] }), w))))));
   $("honest").textContent = D.honest; $("reason").textContent = D.reason;
   $("steps").replaceChildren(...D.steps.map(([t, w, u], i) => el("li", { className: i > 7 ? "open" : "" }, el("b", {}, u ? el("a", { href: u, textContent: t }) : t), w)));
