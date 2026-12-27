@@ -43,8 +43,10 @@ PAGES = {
     "how-it-computes": ("computes", "How it computes", "Understand"),
     "argonne": ("argonne", "Argonne", "Understand"),
     "words": ("words", "Words", "Understand"),
+    "results": ("results", "What is it for, and the best beam", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
+    "research": ("research", "Other research", "Results"),
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
 }
@@ -54,8 +56,10 @@ READING = (
     "how-it-computes",
     "argonne",
     "words",
+    "results",
     "best-settings",
     "findings",
+    "research",
     "notes",
     "changes",
 )
