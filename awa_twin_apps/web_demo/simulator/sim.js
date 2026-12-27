@@ -2,8 +2,9 @@
 // place, and two to seven settings beside each other in 3D. Everything on the page is drawn from the same beam in the same
 // frame (`paint()`), also while a control is dragged and while the bunch flies. The state is the address: changed knobs
 // (setting.js), `z`, `picture`, `compare`, `keep`; older links' `screen`, `hold` and `task` work.
-import { Data, Way, fromLive } from "./data.js";
-import { KINDS, along, dots, step } from "./pictures.js";
+import { Beams } from "./beam.js";
+import { Why } from "./why.js";
+import { KINDS, along, small, spot, step } from "./pictures.js";
 import { Bunches, LONGER } from "./bunches.js";
 
 const $ = (id) => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), root = document.documentElement;
@@ -36,35 +37,38 @@ const TASKS = {
 };
 const MOST = 7, FROM = -0.45, TO = 18.25, SPEED = 1.6;
 const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", set: "charge", kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
-let data, sets, way, first, deep, wall, half = 10, wide = 10, last = 0, source = "";
+let data, beams, sets, beam, first, deep, wall, why, half = 10, wide = 10, last = 0, source = "";
 
-// --- the beam
+// --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
-const at = (stats) => Object.fromEntries(Object.entries(stats).map(([s, v]) => [s, Object.fromEntries(data.index.stats.map((n, i) => [n, v[i]]))]));
-const reach = (w, m = 2.1) => { const l = w.line; let r = 0; for (let i = 0; i < l.z.length; i++) r = Math.max(r, Math.abs(l.x_mm[i]) + m * l.rms_x_mm[i], Math.abs(l.y_mm[i]) + m * l.rms_y_mm[i]); return r; };
-function take(b) {
-  if (page.held && page.gliding) return;
-  let beam = b;
-  if (b.at?.stats) { const [, w, more] = Setting.live.where(b); source = `${w}: computed in your browser by our own small tracker, not RF-Track${more ? ` (${more})` : ""}.`; beam = fromLive({ ...b, stats: at(b.at.stats) }); } else source = "A stored run of RF-Track with 6,000 macroparticles.";
-  page.rough = Boolean(b.at?.rough); put(beam);
+const reach = (b, m = 2.1) => { const l = b.line(); let r = 0; for (let i = 0; i < l.z.length; i++) r = Math.max(r, Math.abs(l.x_mm[i]) + m * l.rms_x_mm[i], Math.abs(l.y_mm[i]) + m * l.rms_y_mm[i]); return r; };
+const FROM_LIVE = "Computed in your browser by our own small tracker, not RF-Track (sizes within 6 % in 95 of 100 checks).";
+// Setting asks this for each change. A stored setting, or one between two stored ones while it is dragged, is there at once
+async function resolve(values, moving) {
+  const turn = page.asked = (page.asked || 0) + 1, known = beams.known(values); if (!known && !moving) { const b = await beams.at(values, false); if (turn !== page.asked) return; if (b) put(b, values); return compute(values, turn); }
+  const b = await beams.at(values, moving); if (turn !== page.asked) return; if (b) { put(b, values); if (!moving) want(); } else if (!moving) compute(values, turn); else rough(values, turn);
 }
-function put(beam) {
-  const next = new Way(beam, data.where); if (next.stops.length < 2 || next.stops[0].x.length < 10) { tell("Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
-  way = next; page.beam = beam; half = page.held ? Math.max(half, step(reach(way))) : step(Math.max(reach(way), 5)); deep.set([{ hole: document.querySelector("#deep .hole"), way }]); for (const k of Object.keys(KNOBS)) effect(k); tell(); page.stale = true;
+let job = null, mod = null; const tracker = async () => mod ||= await import("../live/live.js"), drop = () => { if (job) { job.cancel(); job = null; } };
+async function compute(values, turn) {
+  drop(); beams.hush(); page.busy = true; tell("Computing this setting in your browser.");
+  try { const m = await tracker(); if (turn !== page.asked) return; job = m.run(values, { particles: 2000, planes: true }, ({ progress }) => { if (turn === page.asked) tell(`Computing this setting in your browser, ${String(Math.round(progress * 100)).padStart(2, "\u2007")} %.`); }); const r = await job; job = null; beams.keep(values, r); if (turn !== page.asked) return; page.busy = false; put(await beams.at(values, false), values); want(); }
+  catch (e) { if (e.name !== "AbortError" && turn === page.asked) { page.busy = false; tell(`This setting could not be computed here. ${e.message}`); } } finally { if (turn === page.asked) page.busy = false; }
 }
-// While a control is dragged a new run cannot keep up with the hand. Between two stored values of it every macroparticle
-// is where it is in both runs, mixed: the same electrons, so the picture is near to what the run then gives
-async function glide(k, v) {
-  const xs = data.axes[k], i = clamp(xs.findIndex((x) => x > v) - 1, 0, xs.length - 2), j = v >= xs.at(-1) ? xs.length - 2 : i, all = { ...Setting.values }, a = data.find({ ...all, [k]: xs[j] }), b = data.find({ ...all, [k]: xs[j + 1] }); page.gliding = Boolean(a && b) && Object.keys(all).every((n) => n in data.axes); if (!page.gliding) return;
-  const turn = page.wish = (page.wish || 0) + 1, [p, q] = await Promise.all([data.beam(a), data.beam(b)]); if (turn !== page.wish || !page.held) return; source = "Between two stored runs of RF-Track; let go to compute it."; put(blend(p, q, (v - xs[j]) / (xs[j + 1] - xs[j])));
+// Off the stored grid in more than one control: rough runs, one after another, while it is dragged
+async function rough(values, turn) { if (job) return; beams.hush(); try { const m = await tracker(); job = m.run(values, { particles: 2000, rough: true, planes: true }); const r = await job; job = null; beams.keep(values, r); const b = await beams.at(values, true); if (b) put(b, values); if (turn !== page.asked) resolve(Setting.state(), page.held); } catch (e) { job = null; if (e.name !== "AbortError") console.error(e); } }
+function put(b, values) {
+  if (!b.arrives) { tell("Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
+  beam = page.beam = b; page.values = values; source = b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track with 6,000 macroparticles."}${b.ready ? " Dots: 2,000 from our own tracker, fitted to them." : ""}`;
+  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); for (const k of Object.keys(KNOBS)) effect(k); tell(); page.stale = true; explain();
 }
-function blend(a, b, t) {
-  const f = 1 - t, list = (p, q) => Float32Array.from(p, (x, i) => x * f + q[i] * t), each = (p, q) => Object.fromEntries(Object.keys(p).map((k) => [k, k === "z" ? p.z : list(p[k], q[k])])), screens = {};
-  for (const n of Object.keys(a.screens)) { const p = a.screens[n], q = b.screens[n], at = new Map(Array.from(q.id, (x, i) => [x, i])), mine = []; p.id.forEach((x, i) => at.has(x) && mine.push([i, at.get(x)])); screens[n] = { id: Float32Array.from(mine, ([i]) => p.id[i]) }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) screens[n][k] = Float32Array.from(mine, ([i, j]) => p[k][i] * f + q[k][j] * t); }
-  return { z1: each(a.z1, b.z1), z2: each(a.z2, b.z2), screens, stats: Object.fromEntries(Object.keys(a.stats).map((n) => [n, Object.fromEntries(Object.keys(a.stats[n]).map((k) => [k, a.stats[n][k] * f + b.stats[n][k] * t]))])) };
+function explain() { why.show(beam, page.values, $("along").clientHeight && ($("along").clientHeight - 24) / (2 * half / 1000) / (page.W / (TO - FROM))); }
+// The macroparticles that are likely to be wanted next: of this setting, then of the stored values beside it on the control in hand
+function want() {
+  const now = Setting.state(), list = page.view === "many" ? page.tiles.map((t) => ({ ...data.start(), ...t.values })) : [now], k = Object.keys(KNOBS).find((x) => KNOBS[x][2] === page.part), xs = ["charge_pC", "SolM_current"].includes(k) ? data.axes[k] : [];
+  if (page.view === "many") list.push(now); list.push(...[...xs].sort((a, b) => Math.abs(a - now[k]) - Math.abs(b - now[k])).map((x) => ({ ...now, [k]: x })), { ...now, ...data.start() }); beams.want(list.filter((v) => beams.known(v)));
 }
 function tell(t) {
-  if (Terms.before) return; const task = TASKS[page.task], s = page.beam?.stats?.YAG7; if (!t && task) { t = s && task[1](s) ? task[2] : task[0]; if (s && task[1](s)) page.done = true; }
+  if (Terms.before) return; const task = TASKS[page.task], s = beam?.stats.YAG7; if (!t && page.busy) return; if (!t && task) { t = s && task[1](s) ? task[2] : task[0]; if (s && task[1](s)) page.done = true; }
   text($("say"), t || `${KINDS[page.kind][3]} ${source}`);
 }
 
@@ -81,7 +85,7 @@ function whereabouts() { const e = inside(page.z); if (page.flying) return "flyi
 function choose(name) {
   const e = data.index.elements.find((x) => x.name === name); if (!e) return; page.part = name; const k = Object.keys(KNOBS).find((x) => KNOBS[x][2] === name), [plain, css] = name === "Gun" ? ["electron gun", "copper"] : KIND[e.kind], x = X(e.z_m), w = Math.max(14, X(e.z_m + e.width_m / 2) - X(e.z_m - e.width_m / 2) + 8);
   text($("named"), `${name === "Gun" ? "" : `${name}, `}${plain}`); $("line").style.setProperty("--c", `var(--${css})`); $("frame").style.cssText = `left:${x - w / 2}px;width:${w}px`; const n = $("named").offsetWidth; $("named").style.left = `${clamp(x - n / 2, 8, Math.max(8, page.W - n - 8))}px`;
-  for (const b of document.querySelectorAll(".knob")) b.classList.toggle("mine", b.dataset.knob === k); const m = $("machine"); if (page.W < 700) { const f = page.W / 4.2 * (TO - FROM); m.style.backgroundSize = `${f}px auto`; m.style.backgroundPositionX = `${clamp(page.W / 2 - (e.z_m - FROM) / (TO - FROM) * f, page.W - f, 0)}px`; const fw = Math.max(16, e.width_m / (TO - FROM) * f + 10), fx = parseFloat(m.style.backgroundPositionX) + (e.z_m - FROM) / (TO - FROM) * f; $("frame").style.cssText = `left:${fx - fw / 2}px;width:${fw}px`; $("named").style.left = `${clamp(fx - n / 2, 8, page.W - n - 8)}px`; } else m.removeAttribute("style");
+  for (const b of document.querySelectorAll(".knob")) b.classList.toggle("mine", b.dataset.knob === k); const m = $("machine"), P = m.clientWidth; if (page.W < 700) { const f = page.W / 4.2 * (TO - FROM); m.style.backgroundSize = `${f}px auto`; m.style.backgroundPositionX = `${clamp(page.W / 2 - (e.z_m - FROM) / (TO - FROM) * f, page.W - f, 0)}px`; const fw = Math.max(16, e.width_m / (TO - FROM) * f + 10), fx = parseFloat(m.style.backgroundPositionX) + (e.z_m - FROM) / (TO - FROM) * f; $("frame").style.cssText = `left:${fx - fw / 2}px;width:${fw}px`; $("named").style.left = `${clamp(fx - n / 2, 8, page.W - n - 8)}px`; } else m.removeAttribute("style");
 }
 
 // --- the controls
@@ -91,18 +95,18 @@ function knob(k) {
   const slide = el("input", { type: "range", min: lo, max: hi, step: "any", "aria-label": `${plain}, ${expert}` }), marks = el("i", { className: "marks" }), field = Setting.field(k, { ariaLabel: `${plain}, exact value` }), back = el("button", { type: "button", className: "back", textContent: "Put back" }), now = el("p", { className: "now" });
   for (const x of xs) marks.append(el("i", { style: `--p:${(x - lo) / (hi - lo)}`, className: x === start ? "start" : "" }));
   const near = (v) => { for (const x of xs) if (Math.abs(x - v) < (hi - lo) * 0.012) return x; const q = Setting.step(k); return Setting.clean(Math.round(v / q) * q); };
-  slide.addEventListener("input", () => { page.held = true; const v = near(Number(slide.value)); Setting.set(k, v, true); glide(k, v); }); slide.addEventListener("change", () => { page.held = false; Setting.go(); });
+  slide.addEventListener("input", () => { page.held = true; Setting.set(k, near(Number(slide.value)), true); }); slide.addEventListener("change", () => { page.held = false; Setting.go(); }); slide.addEventListener("pointerdown", () => want());
   slide.addEventListener("keydown", (ev) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key]; if (d) { ev.preventDefault(); Setting.set(k, Setting.clean(Setting.get(k) + d * Setting.step(k) * (ev.shiftKey ? 10 : 1)), "steps"); } });
   back.addEventListener("click", () => Setting.set(k, start));
   const photo = el("i", { className: "photo", style: `--at:${(e.z_m - FROM) / (TO - FROM)}` });
   const box = el("section", { className: "knob", "data-knob": k, style: `--c:var(--${css})` }, photo, el("h2", {}, plain, el("small", { textContent: expert })), el("p", { className: "value" }, field, el("span", { textContent: a.unit.replace("W", "") }), Setting.stepper(k, -1), Setting.stepper(k, 1)), el("div", { className: "slide" }, slide, marks, el("small", { textContent: low }), el("small", { textContent: high })), el("p", { className: "does", textContent: more }), now, back);
-  for (const w of ["pointerenter", "focusin", "pointerdown"]) box.addEventListener(w, () => { if (page.part !== part) choose(part); });
+  for (const w of ["pointerenter", "focusin", "pointerdown"]) box.addEventListener(w, () => { if (page.part !== part) { choose(part); if (beam && !page.busy) want(); } });
   box.show = () => { const v = Setting.get(k); slide.value = v; slide.style.setProperty("--p", clamp((v - lo) / (hi - lo), 0, 1)); slide.setAttribute("aria-valuetext", `${short(v)} ${a.unit}`); if (document.activeElement !== field || !field.matches(":focus-visible") || Math.abs(Number(field.value) - v) > Math.abs(v) * 1e-4) field.value = Setting.typed(Number(v.toPrecision(4))); back.classList.toggle("off", !Setting.edited(k)); };
   box.now = now; box.show(); return box;
 }
 // What the control does to the beam at the last screen now, or what its next step would do
 function effect(k) {
-  const box = document.querySelector(`[data-knob="${k}"]`), v = Setting.get(k), start = Setting.start(k), xs = data.axes[k], unit = Setting.about(k).unit, mine = page.beam?.stats?.YAG7, near = Setting.nearest(), i = xs.indexOf(xs.reduce((a, x) => Math.abs(x - start) < Math.abs(a - start) ? x : a));
+  const box = document.querySelector(`[data-knob="${k}"]`), v = Setting.get(k), start = Setting.start(k), xs = data.axes[k], unit = Setting.about(k).unit, mine = beam?.stats.YAG7, near = Setting.nearest(), i = xs.indexOf(xs.reduce((a, x) => Math.abs(x - start) < Math.abs(a - start) ? x : a));
   const stat = (x) => { const [a, b] = data.find({ ...near, [k]: x }), r = data.index.stats2[a][b][1]; return Object.fromEntries(data.index.stats.map((n, j) => [n, r[j]])); }, size = (s) => k === "DT8_strength_x" ? `${few(Math.abs(s.x_mm))}${Math.abs(s.x_mm) < 0.01 ? "" : s.x_mm < 0 ? " mm left" : " mm right"}` : k === "DQ4_K1" ? `${few(s.rms_x_mm)} \u00d7 ${few(s.rms_y_mm)}` : few(s.rms_x_mm), what = k === "DT8_strength_x" ? "at YAG7" : k === "DQ4_K1" ? "at YAG7" : "wide at YAG7"; if (!mine) return;
   const other = v === start ? xs[i + 1] : start, [a, b] = v === start ? [mine, stat(other)] : [stat(start), mine];
   box.now.replaceChildren(v === start ? `At ${short(other)} ${unit}: ` : `From ${short(start)} to ${short(v)} ${unit}: `, el("b", { textContent: `${size(a)} \u2192 ${size(b)}${k === "DT8_strength_x" ? "" : " mm"}` }), ` ${what}`);
@@ -111,16 +115,14 @@ function changed() { for (const b of document.querySelectorAll(".knob")) b.show(
 
 // --- several settings at the same time
 
-const made = new Map(); // kept settings that were computed here
 async function beamOf(values) {
-  const kept = made.get(JSON.stringify(values)); if (kept) return kept; const v = { ...data.start(), ...values }, place = data.find(v); if (place) return new Way(await data.beam(place), data.where);
-  const live = await import("../live/live.js"), r = await live.run(Object.fromEntries(Object.entries(v)), {}); return new Way(fromLive(r), data.where);
+  const v = { ...data.start(), ...values }, b = await beams.at(v, false); if (b && beams.known(v)) return b; const m = await tracker(); beams.hush(); beams.keep(v, await m.run(v, { particles: 2000, planes: true })); return beams.at(v, false);
 }
 const named = (values) => { const c = Object.entries(values); return c.length ? c.map(([k, v]) => `${k in KNOBS ? { charge_pC: "charge", SolM_current: "SolM", DT8_strength_x: "DT8", DQ4_K1: "DQ4" }[k] : k} ${short(v)} ${Setting.about(k).unit}`).join(", ") : "as the machine was run on 19 Nov 2026"; };
 async function compare(name) {
   page.set = name; if (name === "mine") sets.mine[1] = [...(page.kept.some((v) => !Object.keys(v).length) ? [] : [["Start setting", named({}), {}]]), ...page.kept.map((v, i) => [Object.keys(v).length ? `Kept setting ${i + 1}` : "Start setting", named(v), v])];
-  const list = sets[name][1], turn = page.asked = (page.asked || 0) + 1; buttons();
-  page.tiles = list.map(([title, sub, values]) => ({ title, sub, values, way: null })); page.lit = name === "charge" ? 3 : name === "solenoid" ? 3 : 0;
+  const list = sets[name][1], turn = page.compared = (page.compared || 0) + 1; buttons();
+  page.tiles = list.map(([title, sub, values]) => ({ title, sub, values, beam: null })); page.lit = name === "charge" ? 3 : name === "solenoid" ? 3 : 0;
   $("tiles").style.setProperty("--n", list.length); $("tiles").replaceChildren(...page.tiles.map((t, i) => {
     const open = el("button", { type: "button", textContent: "Open this one" }), out = el("button", { type: "button", textContent: "Take out" }), b = t.box = el("article", { className: "tile wait" }, el("h2", {}, t.title, el("small", { textContent: t.sub })), el("div", { className: "hole" }), el("dl", {}, ...[NUMBERS[0], NUMBERS[1], NUMBERS[3]].map(([a, x, u]) => el("div", {}, el("dt", {}, `${a} `, el("small", { textContent: x })), el("dd", {}, el("b"), ` ${u}`)))), el("p", { className: "acts" }, open));
     if (name === "mine" && page.kept.includes(t.values)) { b.lastChild.append(out); out.addEventListener("click", () => { page.kept = page.kept.filter((v) => v !== t.values); page.kept.length ? compare("mine") : compare("charge"); }); }
@@ -129,26 +131,27 @@ async function compare(name) {
   }));
   text($("scale"), "The settings are loading."); later();
   // the stored ones together, a computed one after the other
-  const got = []; await Promise.all(page.tiles.map(async (t) => { try { t.way = await beamOf(t.values); if (turn === page.asked) t.box.classList.remove("wait"); } catch (e) { t.failed = e.message; } })); if (turn !== page.asked) return; got.push(...page.tiles.filter((t) => t.way));
-  wide = step(Math.max(...got.map((t) => reach(t.way)), 2)); page.ring = [1, 2, 5, 10, 20].reduce((a, r) => Math.abs(r - wide) < Math.abs(a - wide) ? r : a); wall.set(page.tiles.map((t) => ({ hole: t.box.querySelector(".hole"), way: t.way }))); scale(); page.stale = true;
+  const got = []; await Promise.all(page.tiles.map(async (t) => { try { t.beam = await beamOf(t.values); if (turn === page.compared) t.box.classList.remove("wait"); } catch (e) { t.failed = e.message; } })); if (turn !== page.compared) return; got.push(...page.tiles.filter((t) => t.beam));
+  wide = step(Math.max(...got.map((t) => reach(t.beam)), 2)); wall.set(page.tiles.map((t) => t.box.querySelector(".hole"))); scale(); want(); page.stale = true;
 }
-function scale() { const bad = page.tiles.filter((t) => t.failed); $("scale").replaceChildren(`All pictures have the same scale: the ring round the middle of the pipe is ${page.ring} mm across. Each bunch is drawn ${LONGER} times longer than it is. Drag one to turn all, use the wheel or pinch to go nearer. In the line above, the one you point at is filled.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : [])); }
+function scale() { const bad = page.tiles.filter((t) => t.failed); $("scale").replaceChildren(`All pictures have the same scale: the ring round the middle of the pipe is ${ringOf(wide)} mm across. Each bunch is drawn ${LONGER} times longer than it is. Drag one to turn all, use the wheel or pinch to go nearer. In the line above, the one you point at is filled.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : [])); }
 function buttons() { $("sets").replaceChildren(...Object.entries(sets).filter(([k]) => k !== "mine" || page.kept.length).map(([k, [name]]) => { const b = el("button", { type: "button", textContent: k === "mine" ? `${name} (${page.kept.length})` : name }); press(b, k === page.set); b.addEventListener("click", () => compare(k)); return b; })); }
-function show(view) { page.view = view; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); page.stale = true; later(); }
-function keep() { const v = Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])), same = (a) => JSON.stringify(a) === JSON.stringify(v); if (page.kept.some(same)) return said("Already kept"); if (page.kept.length >= MOST - 1) return said("Six are kept, take one out first"); page.kept.push(v); if (!page.rough && !Setting.live.running) made.set(JSON.stringify(v), way); page.tiles = []; page.set = "mine"; said(`Kept, ${page.kept.length} now`); text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); later(); }
+function show(view) { page.view = view; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
+function keep() { const v = Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])), same = (a) => JSON.stringify(a) === JSON.stringify(v); if (page.kept.some(same)) return said("Already kept"); if (page.kept.length >= MOST - 1) return said("Six are kept, take one out first"); page.kept.push(v); page.tiles = []; page.set = "mine"; said(`Kept, ${page.kept.length} now`); text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); later(); }
 function said(t) { text($("keep"), t); clearTimeout(said.t); said.t = setTimeout(() => text($("keep"), "Keep this setting to compare"), 2200); }
 
 // --- drawing: one frame, one beam
 
+const strength = (e) => { const v = Setting.get(`${e.name}_${e.kind === "solenoid" ? "current" : "K1"}`) || 0; return Math.abs(v) > (e.kind === "solenoid" ? 5 : 1e-3); }, ringOf = (w) => [0.2, 0.5, 1, 2, 5, 10, 20].reduce((a, r) => Math.abs(r - w) < Math.abs(a - w) ? r : a);
 function paint() {
-  const many = page.view === "many", css = (n) => getComputedStyle(root).getPropertyValue(n).trim(), ways = many ? page.tiles.filter((t) => t.way) : [{ way }]; if (!page.W) return;
-  page.focus ??= data.index.elements.filter((e) => e.kind === "solenoid" || e.kind === "quadrupole").map((e) => [e.z_m, e.width_m, e.kind === "solenoid" ? "#4a86ec" : "#e0503f"]);
-  if (ways.length && ways[0].way) along($("along").firstChild, { ways, lit: many ? Math.max(0, ways.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first : null, X, half: many ? wide : half, focus: page.focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end });
+  const many = page.view === "many", shown = many ? page.tiles.filter((t) => t.beam) : [{ beam }]; if (!page.W || !beam) return;
+  const focus = data.index.elements.filter((e) => e.kind === "solenoid" || e.kind === "quadrupole").map((e) => [e.z_m, e.width_m, e.kind === "solenoid" ? "#4a86ec" : "#e0503f", many ? e.name === "SolM" || e.name === "SolBF" : strength(e)]);
+  if (shown.length) along($("along").firstChild, { lines: shown.map((t) => t.beam.line()), lit: many ? Math.max(0, shown.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first.line() : null, X, half: many ? wide : half, focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end });
   $("here").style.transform = `translateX(${X(page.z)}px)`; text($("place").firstChild, `${page.z.toFixed(2)} m`); text($("place").lastChild, whereabouts()); $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${whereabouts()}`);
-  if (many) { const t = page.turn; wall.draw(page.z, { half: wide, ring: page.ring || 10, ...t }); for (const x of page.tiles) if (x.way) { const q = x.way.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } return; }
-  if (!way) return; const q = way.numbers(page.z), was = first.numbers(page.z), here = way.at(page.z), big = document.querySelector("#flat canvas"), near = page.zoom ? step(2.4 * Math.max(q.rms_x_mm + Math.abs(q.x_mm) / 2.4, q.rms_y_mm + Math.abs(q.y_mm) / 2.4)) : half;
-  dots(big, here, page.kind, near, q); deep.draw(page.z, { half: near, ring: [0.2, 0.5, 1, 2, 5, 10, 20].reduce((a, r) => Math.abs(r - near) < Math.abs(a - near) ? r : a), ...page.turn });
-  const edited = Setting.changes().length; NUMBERS.forEach(([, , u, k], i) => { const d = $("numbers").children[i], dv = q[k] - was[k]; text(d.querySelector("b"), few(q[k])); text(d.querySelector("em"), !edited ? "start setting" : Math.abs(dv) < 0.005 ? "as at the start" : `${dv > 0 ? "+" : "\u2212"}${few(Math.abs(dv))} from start`); });
+  if (many) { wall.draw(page.tiles.map((t) => t.beam ? t.beam.at(page.z) : null), { half: wide, ring: ringOf(wide), ...page.turn }); for (const x of page.tiles) if (x.beam) { const q = x.beam.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } const t = page.tiles[page.lit]; if ($("mini").offsetWidth && t?.beam) small($("mini"), t.beam.at(page.z), wide); return; }
+  const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), near = page.zoom ? step(2.4 * Math.max(q.rms_x_mm + Math.abs(q.x_mm) / 2.4, q.rms_y_mm + Math.abs(q.y_mm) / 2.4)) : half;
+  spot(document.querySelector("#flat canvas"), at, page.kind, near); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn }); if ($("mini").offsetWidth) small($("mini"), at, half);
+  const edited = Setting.changes().length; NUMBERS.forEach(([, , , k], i) => { const d = $("numbers").children[i], dv = q[k] - was[k]; text(d.querySelector("b"), few(q[k])); text(d.querySelector("em"), !edited ? "start setting" : Math.abs(dv) < 0.005 ? "as at the start" : `${dv > 0 ? "+" : "\u2212"}${few(Math.abs(dv))} from start`); });
 }
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -171,22 +174,22 @@ function turnable(e) {
 }
 
 async function begin() {
-  const q = new URLSearchParams(location.search); data = await new Data("../data2/").open(); page.z = data.end; data.order = [...data.index.elements].sort((a, b) => a.z_m - b.z_m); sets = SETS(data);
+  const q = new URLSearchParams(location.search); beams = page.beams = await new Beams("../data2/").open(); data = beams.data; page.z = data.end; data.order = [...data.index.elements].sort((a, b) => a.z_m - b.z_m); sets = SETS(data);
   // setting.js asks the stored runs through this
-  window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: (v) => data.find(v), beam: async (i) => ({ ...await data.beam(i) }) };
-  Setting.open({ changed, beam: take, working() { const l = Setting.live; if (l.running && !(page.held && page.gliding)) tell(`Computing this setting in your browser, ${Math.round(l.part * 100)} %.`); }, say: (t, x) => tell(`${t} ${x || ""}`), about() {} }); Setting.read(q);
+  window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: () => null, beam: async () => null };
+  Setting.open({ changed, beam() {}, working() {}, say: (t, x) => tell(`${t} ${x || ""}`), about() {} }); Setting.live.ask = (state, moving) => resolve(state, moving && page.held); Setting.read(q);
   if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); if (data.stops.includes(q.get("screen"))) page.z = data.where[q.get("screen")]; if (KINDS[q.get("picture")]) page.kind = q.get("picture"); if (q.get("task") in TASKS) page.task = q.get("task");
   for (const s of (q.get("keep") || "").split(";").filter(Boolean).slice(0, MOST - 1)) page.kept.push(s === "start" ? {} : Object.fromEntries(s.split(",").map((x) => x.split(":")).filter(([k, v]) => Setting.known(k) && v && !Setting.refused(k, Number(v))).map(([k, v]) => [k, Number(v)]))); if (q.get("compare") in sets && (q.get("compare") !== "mine" || page.kept.length)) page.set = q.get("compare");
   $("knobs").append(...Object.keys(KNOBS).map(knob)); $("numbers").append(...NUMBERS.map(([a, b, u, , term]) => el("div", {}, el("dt", {}, a, el("small", {}, el("span", { "data-term": term, tabIndex: 0, textContent: b }))), el("dd", {}, el("b"), ` ${u}`), el("em"))));
   for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; for (const o of $("kinds").children) press(o, o === b); $("zoom").classList.toggle("off", k !== "shape"); page.stale = true; tell(); later(); }); $("kinds").append(b); } $("zoom").classList.toggle("off", page.kind !== "shape");
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
-  first = new Way(await data.beam(data.find({})), data.where); Terms.open("../", () => $("say")); turnable($("deep")); turnable($("many")); Setting.share($("link"));
+  first = await beams.at(data.start(), false); why = new Why($("why"), beams); beams.wait = () => page.busy || page.held; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 from our own tracker, fitted to them."; tell(); } page.stale = true; }; Terms.open("../", () => $("say")); turnable($("deep")); turnable($("many")); Setting.share($("link"));
   $("play").append(el("span", { textContent: "Play" })); $("play").children[1].remove(); $("play").addEventListener("click", () => fly(!page.flying)); $("back").addEventListener("click", () => onward(-1)); $("on").addEventListener("click", () => onward(1)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
   const line = $("along"), to = (ev) => go(FROM + (ev.clientX - line.getBoundingClientRect().left) / page.W * (TO - FROM), "hand"); let held = false; line.addEventListener("pointerdown", (ev) => { held = true; line.setPointerCapture(ev.pointerId); if (page.flying) fly(false); to(ev); }); line.addEventListener("pointermove", (ev) => held && to(ev)); for (const w of ["pointerup", "pointercancel"]) line.addEventListener(w, () => { held = false; });
   line.addEventListener("keydown", (ev) => { const d = { ArrowLeft: -0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowUp: 0.05, PageDown: -1, PageUp: 1, Home: -99, End: 99 }[ev.key]; if (d) { ev.preventDefault(); if (page.flying) fly(false); go(page.z + d * (ev.shiftKey ? 10 : 1), "keys"); } });
   $("machine").addEventListener("click", (ev) => { const m = $("machine"), f = page.W < 700 ? page.W / 4.2 * (TO - FROM) : page.W, off = page.W < 700 ? parseFloat(m.style.backgroundPositionX) || 0 : 0, z = FROM + (ev.clientX - m.getBoundingClientRect().left - off) / f * (TO - FROM), gap = (e) => Math.max(0, Math.abs(e.z_m - z) - e.width_m / 2) + (e.kind === "solenoid" ? 0 : 0.001), e = data.index.elements.reduce((a, b) => gap(b) < gap(a) ? b : a); if (page.flying) fly(false); go(e.z_m, "hand"); choose(e.name); });
   document.addEventListener("keydown", (ev) => { if (ev.key === " " && !ev.target.closest("button, input, a, dialog")) { ev.preventDefault(); fly(!page.flying); } }); document.addEventListener("mode", () => { page.stale = true; });
-  const size = () => { page.W = $("line").clientWidth; choose(page.part); page.stale = true; }; new ResizeObserver(size).observe($("sim")); size(); const hold = q.get("hold"); if (KNOBS[hold]) { choose(KNOBS[hold][2]); document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
-  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); show(q.has("compare") ? "many" : "one"); await Setting.go(); requestAnimationFrame(tick); page.ready = true;
+  const size = () => { page.W = $("line").clientWidth; choose(page.part); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); const hold = q.get("hold"); if (KNOBS[hold]) { choose(KNOBS[hold][2]); document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
+  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); requestAnimationFrame(tick); page.ready = true;
 }
 begin().catch((e) => { console.error(e); $("say").textContent = `The simulator did not start. ${e.message}`; });

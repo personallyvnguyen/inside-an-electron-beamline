@@ -45,6 +45,10 @@ body { max-width: none; }
 #numbers { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; } #numbers dt { line-height: 1.25rem; font-weight: 600; white-space: nowrap; } #numbers dt small { display: block; font-size: .95rem; font-weight: 400; color: var(--ink-2); } #numbers dd { white-space: nowrap; } #numbers dd b { font-size: clamp(1.5rem, 1.85vw, 2.1rem); line-height: 1.25; } #numbers em { display: block; font-style: normal; font-size: .95rem; line-height: 1.2rem; white-space: nowrap; color: var(--ink-2); }
 #foot { grid-column: 1 / 3; display: flex; gap: 1.6rem; align-items: start; } #say { flex: 1; min-height: 3.96rem; line-height: 1.32rem; color: var(--ink-2); } #foot a { color: inherit; } #keep { width: 14rem; text-align: right; font-weight: 600; line-height: 1.32rem; } #foot .drawing { filter: none; }
 
+/* why it grows and shrinks */
+#why { background: var(--room); padding: 1.4rem var(--side) 1.8rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.6rem; scroll-margin-top: 60px; } #why h2 { grid-column: 1 / -1; font-size: 1.5rem; line-height: 1.8rem; } #why canvas { width: 100%; height: clamp(150px, 11vw, 260px); display: block; } #why h3 { margin: .6rem 0 .2rem; font-size: 1.08rem; } #why p { line-height: 1.4rem; }
+#mini { display: none; } #to-why { white-space: nowrap; }
+
 /* several settings */
 #many { position: relative; flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: .7rem var(--side) 1rem; background: #0b100e; color: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; }
 #sets { display: flex; flex-wrap: wrap; gap: .2rem 1.8rem; } #sets button { line-height: 1.9rem; color: var(--ink-2); border-bottom: 3px solid transparent; } #sets button:hover { color: #fff; } #sets button[aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
@@ -59,6 +63,7 @@ body { max-width: none; }
   #ride { flex-wrap: wrap; padding: .5rem var(--side); } #place { flex: 1 0 100%; order: 3; } #views { order: 4; width: 100%; } #views button { flex: 1; padding: 0 .4rem; } #ride button { min-height: 44px; }
   /* the line stays in view while one turns a control further down */
   #line { position: sticky; top: 53px; z-index: 5; } #machine { height: 78px; } #along { height: 92px; }
+  #line { display: grid; grid-template-columns: 1fr 104px; } #names, #machine { grid-column: 1; } #mini { display: block; grid-area: 1 / 2 / 3 / 3; width: 104px; height: 100%; } #along { grid-column: 1 / 3; } #to-why { flex: 1 0 100%; order: 5; line-height: 40px; } #why { grid-template-columns: 1fr; }
   #one { display: flex; flex-direction: column; background: #0b100e; } #sim[data-view="one"] #beam { display: contents; } #beam > * { margin: 0 var(--side) .8rem !important; } #flat { margin-top: .8rem !important; } #desk { order: 1; background: var(--desk); margin-bottom: .8rem; } #deep { order: 2; } #foot { order: 3; }
   #knobs { grid-template-columns: 1fr; } #foot { flex-direction: column; gap: .4rem; } #keep { width: auto; text-align: left; min-height: 44px; } #flat canvas, #deep .hole { max-height: none; aspect-ratio: 1.15; } #kinds { gap: .9rem; } #kinds button { font-size: .95rem; }
   #numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } #numbers em { font-size: .9rem; } .value .step { width: 44px; height: 44px; } #more a, #more button { line-height: 40px; }
