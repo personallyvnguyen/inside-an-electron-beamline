@@ -59,13 +59,14 @@ function feed() { const b = page.beam, to = blend?.to || way, same = blend || b.
 function say(text) { told = text || ""; $("say").textContent = text || `${reading()} ${source}${page.beam?.live && page.how !== "waiting" ? "" : HOW[page.how] || ""}`; }
 
 // What is happening to the beam here, and why (../shared/happens.js); what the chosen picture says of it stands in say()
+let toldOf = 0; new ResizeObserver(() => { toldOf = $("happens").clientHeight; owed = true; }).observe($("happens"));
 let story, flown = null, spoken = 0, owed = true;
 function flight() { if (flown?.way !== way || flown.ready !== way.ready) { const v = page.beam.values, w = way; flown = { way, ready: way.ready, f: story.flight(w, (k) => v[k] ?? data.index.base[k]) }; } return flown.f; }
 const reading = () => { if (!story || !way?.ready || page.look === "own") return HELP[page.look]; return page.look === "shape" ? flight().shape(page.z) : flight().reads(page.z, page.look); };
 const text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 // The words change four times a second at most while something is dragged, once while the bunch flies, so that they can be read
 function explain(now) {
-  if (!owed || !way || !story || now - spoken < (page.flying ? 1000 : page.moving || blend || page.gliding ? 250 : 0) || !$("happens").clientHeight) return; spoken = now; owed = false; const t = flight().at(page.z), [title, words] = $("told").children; text(title, t.title); text(words, t.text); if (!told && !page.compare && !Terms.before) say(); if (!page.moving && !blend && !page.flying) marks();
+  if (!owed || !way || !story || now - spoken < (page.flying ? 1000 : page.moving || blend || page.gliding ? 250 : 0) || !toldOf) return; spoken = now; owed = false; const t = flight().at(page.z), [title, words] = $("told").children; text(title, t.title); text(words, t.text); if (!told && !page.compare && !Terms.before) say(); if (!page.moving && !blend && !page.flying) marks();
 }
 // The main changes of the whole flight, marked on the line; a way through them all
 function marks() {

@@ -39,7 +39,8 @@ function lines() { s.field(null); const p = page.part; if (p && page.field && !(
 const LONG = [[100, 0.471], [500, 0.499], [1000, 0.532], [2000, 0.594], [3000, 0.651]];
 function long(pc) { let i = 1; while (i < LONG.length - 1 && LONG[i][0] < pc) i++; const [a, b] = [LONG[i - 1], LONG[i]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (pc - a[0]) / (b[0] - a[0]))); }
 
-let asked = 0;
+let asked = 0, told = 0, numbers = "";
+const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 async function change(name, value) {
   page.values[name] = value; page.live = null; tale.set(); const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
   try { const b = { ...await Runs.beam(Runs.find(page.values)), length_mm: long(page.values.charge_pC) }; if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
@@ -80,11 +81,14 @@ function words(z) {
 function looks() {
   const now = performance.now(), key = `${s.z.toFixed(2)} ${s.stamp} ${tale.beam?.ready}`; if (looks.key === key || deep.state.tab !== "shape" || now - looked < (s.flying ? 1000 : 150)) return; looked = now; looks.key = key; $("looks").textContent = tale.shape(s.z);
 }
+let rest = 0, shown = 0;
 function show() {
+  // nothing moves: what comes by itself (the tracker's electrons) is looked for four times a second
+  rest = s.dirty || s.flying || s.morph || s.gliding || s.fly || trip.playing ? 0 : rest + 1; const now = performance.now(); if (rest > 20 && now - shown < 250) return; shown = now;
   looks();
   more.draw(); deep.draw(); ruler();
-  const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); $("when").textContent = `${z.toFixed(2)} m, ${trip.ns(z).toFixed(1)} ns after the laser flash`; if (document.activeElement !== $("z") || s.flying) $("z").value = z;
-  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${trip.ns(z).toFixed(1)}</b> ns after the laser flash</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${s.opened < 0.35 ? `<span class="why">The closed machine hides the bunch</span>` : ""}${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 && s.opened > 0.35 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
+  const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); put($("when"), `${z.toFixed(2)} m, ${trip.ns(z).toFixed(1)} ns after the laser flash`); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
+  if (s.flying && now - told < 100) return; told = now; const text = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${trip.ns(z).toFixed(1)}</b> ns after the laser flash</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${s.opened < 0.35 ? `<span class="why">The closed machine hides the bunch</span>` : ""}${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 && s.opened > 0.35 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`; if (text !== numbers) $("numbers").innerHTML = numbers = text;
 }
 
 // How large the bunch is, once in words and as two rulers beside it: across the beam and along the flight

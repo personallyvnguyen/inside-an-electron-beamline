@@ -33,8 +33,8 @@ const Spot = (() => {
   function draw(canvas, o) {
     const r = o.ratio || Math.min(3, globalThis.devicePixelRatio || 1), [W, H] = o.size || [canvas.clientWidth, canvas.clientHeight], w = W - EDGE.left - EDGE.right, h = H - EDGE.top - EDGE.bottom, c = canvas.getContext("2d");
     if (w < 20 || h < 20) return null;
-    canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); c.setTransform(r, 0, 0, r, 0, 0);
-    const [fx, fy] = [fit(o.x), fit(o.y)], mid = o.mid || [fx[0], fy[0]], half = [...(o.half || [fx[1], fy[1]])];
+    const pw = Math.round(W * r), ph = Math.round(H * r); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; } c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W + 1, H + 1);
+    const [fx, fy] = o.mid && o.half ? [] : [fit(o.x), fit(o.y)], mid = o.mid || [fx[0], fy[0]], half = [...(o.half || [fx[1], fy[1]])];
     // one scale: the smaller side of the picture has what was asked for
     if (o.same) { const k = Math.min(w, h) / 2 / Math.max(...half); half[0] = w / 2 / k; half[1] = h / 2 / k; }
     const X = (v) => EDGE.left + w / 2 + (v - mid[0]) / half[0] * w / 2, Y = (v) => EDGE.top + h / 2 - (v - mid[1]) / half[1] * h / 2;

@@ -71,12 +71,12 @@ class Beam3D {
     this.way = Object.fromEntries(keys.map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
     const where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])), got = Object.entries(beam.screens).filter(([n, s]) => where[n] !== undefined && s.x.length > 9).sort((a, b) => where[a[0]] - where[b[0]]);
     // a macroparticle keeps its number (id) where the run gives one: only those that are at every screen are drawn
-    if (got[0][1].id) {
+    if (got[0][1].id && got.some(([, s]) => s.id.length !== got[0][1].id.length || s.id.some((v, i) => v !== got[0][1].id[i]))) {
       const last = got.map(([, s]) => new Set(s.id)), all = Array.from(got[0][1].id).filter((k) => last.every((q) => q.has(k)));
       if (all.length > 49) for (const g of got) { const at = new Map(Array.from(g[1].id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)); g[1] = Object.fromEntries(Object.entries(g[1]).map(([k, v]) => [k, Float32Array.from(pick, (i) => v[i])])); }
     }
     const n = this.count = Math.min(...got.map(([, s]) => s.x.length)); this.full = Boolean(got[0][1].k_kev);
-    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; return Float32Array.from({ length: n }, (_, i) => (a[i] - m) / q); };
+    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (a[i] - m) / q; return o; };
     this.stops = got.map(([name, s]) => ({ name, z: where[name], raw: s, x: unit(s.x), y: unit(s.y) }));
     this.steps = this.stops.slice(1).map((b, i) => {
       const a = this.stops[i], angle = (u, v) => { let c = 0; for (let k = 0; k < n; k++) c += u[k] * v[k] / n; return Math.min(Math.acos(clamp(c, -1, 1)), 0.94 * Math.PI); };
@@ -98,7 +98,7 @@ class Beam3D {
     this.beam = beam; const m = this.morph = { from: old.now || old, to: beam, t0: performance.now(), ms }; void m; return this;
   }
   _blend(k) {
-    const { from, to } = this.morph, arr = (a, b) => b && (a && a.length === b.length ? Float32Array.from(b, (v, i) => mix(a[i], v, k)) : b), all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
+    const { from, to } = this.morph, arr = (a, b) => { if (!b || !a || a === b || a.length !== b.length) return b; const o = new Float32Array(b.length); for (let i = 0; i < o.length; i++) o[i] = a[i] + (b[i] - a[i]) * k; return o; }, all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
     return { length_mm: to.length_mm, z1: all(from.z1, to.z1), z2: all(from.z2, to.z2), screens: Object.fromEntries(Object.entries(to.screens).map(([n, s]) => [n, all(from.screens[n], s)])) };
   }
   // The run's own columns at the screen the bunch passed last (before the first: the first)

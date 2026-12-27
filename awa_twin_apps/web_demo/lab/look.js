@@ -37,12 +37,18 @@ const finite = (a) => { const o = []; a.forEach((v, i) => v === v && o.push(i));
 
 // The scales of all pictures. Zero stays in the middle and a scale changes only when it must, so that what changes in the
 // beam is seen as a change. `aim()` looks at the beam, `now` goes there softly; true while it is on its way
+// The size that 99 of 100 stay below, of the first 600: the few largest ones are kept in order, not all sorted
+const top = new Float32Array(8);
+function nearly(l) {
+  const n = Math.min(l.length, 600); let m = 0; for (let i = 0; i < n; i++) if (l[i] === l[i]) m++; const want = m - Math.floor(m * 0.99); if (!want) return 0; top.fill(-1);
+  for (let i = 0; i < n; i++) { const v = Math.abs(l[i]); if (!(v > top[want - 1])) continue; let j = want - 1; for (; j > 0 && top[j - 1] < v; j--) top[j] = top[j - 1]; top[j] = v; } return top[want - 1];
+}
 const NICE = [1, 1.5, 2, 3, 4, 5, 7.5, 10];
 export class Scales {
   constructor() { this.to = {}; this.now = {}; }
   aim(at, soft = 0.18) {
     let moving = false; const need = {};
-    for (const k of Object.keys(AXES)) { const l = at.raw[k], n = Math.min(l.length, 600), all = new Float32Array(n); let m = 0; for (let i = 0; i < n; i++) if (l[i] === l[i]) all[m++] = Math.abs(l[i]); const s = all.subarray(0, m).sort(); need[k] = (s[Math.floor(s.length * 0.99)] || 1e-3) * 1.15; }
+    for (const k of Object.keys(AXES)) { need[k] = (nearly(at.raw[k]) || 1e-3) * 1.15; }
     need.x = need.y = Math.max(need.x, need.y);
     for (const [k, m] of Object.entries(need)) { const h = this.to[k]; if (!h || m > h || m < h / 2.6) { const e = 10 ** Math.floor(Math.log10(m * 1.05)); this.to[k] = NICE.find((q) => q * e >= m * 1.05) * e; } const was = this.now[k], to = this.to[k]; this.now[k] = !was || Math.abs(was / to - 1) < 0.004 ? to : was * (to / was) ** soft; moving ||= this.now[k] !== to; }
     return moving;
