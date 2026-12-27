@@ -39,7 +39,7 @@ const KINDS = {
   screen: ["YAG screen", "Glowing screen", "A plate of crystal (yttrium aluminium garnet) that glows where electrons hit. This model has no YAG6: it numbers its screens 1 to 5 and 7."],
 };
 const GUN = ["RF gun", "Electron gun", "A laser flash knocks electrons out of a metal plate, and a radio field pulls them away before they can spread."];
-const FIRST = ["You are at the controls.", " Goal: a small, round green spot in the middle."];
+const FIRST = ["You are at the controls.", " Drag along the pipe to see the beam at any place. Turn a magnet: the goal is a small, round spot."];
 // What the front page sends people here to do, `?task=`: [its title, what to do, whether the beam `s` (`Runs.stats()`)
 // does it, what then]
 const TASKS = {
@@ -51,13 +51,16 @@ const ELECTRONS_PER_PC = 1e-12 / 1.602176634e-19;
 // The flight as drawn: its length [s], the rest after it, the drawn length of the bunch [m]
 const FLIGHT = { s: 6.5, rest_s: 0.9, sigma_m: 0.085 };
 const GLIDE_MS = 420;
+// A place let go of this near to a screen [px] is drawn to it; the time of that, and of the way to a place that was pressed
+const SNAP = { px: 10, ms: 170, far_ms: 380 };
 // The threads of light: how many macroparticles have one, and its points
 const THREADS = 420, EACH = 130;
-// The half-height of the pipe as drawn, the radius of a window and the half-height of the large picture [mm]
+// The half-height of the pipe as drawn; the half-width of a small picture and the half-height of the large one, as long
+// as the beam fits in [mm]
 const PIPE_MM = 15, DISC_MM = 14, BIG_MM = 9.5;
 const START_SCREEN = "YAG7";
 
-const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, request: 0, zoom: false, z: null, peek: null, follow: false, tab: "screens", task: null, hit: 9, preview: null };
+const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, mouse: null, request: 0, zoom: false, z: null, peek: null, follow: false, tab: "screens", task: null, hit: 9, preview: null };
 let d, threads, big;
 
 const knobElement = (k) => k.split("_")[0];
@@ -424,11 +427,16 @@ function mixed(beam, a, i, g) {
 
 // The numbers there, as `Runs.stats()` has them at a screen
 function statsAt(beam, z) {
-  const near = names().find((n) => Math.abs(d.positions[n] - z) < 0.004);
+  const near = screenAt(z);
   if (near) return Runs.stats(beam.at, near);
   const last = names().filter((n) => d.positions[n] < z).pop() || names()[0], s = Runs.stats(beam.at, last);
   return [s[0], s[1], ...["x_mm", "y_mm", "rms_x_mm", "rms_y_mm"].map((k) => along(beam, k, z))];
 }
+
+// The screen at `z`, if there is one
+const screenAt = (z) => names().find((n) => Math.abs(d.positions[n] - z) < 0.004);
+// How far the macroparticles `b` reach from the middle of the pipe, sideways and up [mm]
+const reach = (b) => [b.x, b.y].map((v) => { let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); return m; });
 
 // Where the large picture looks: the chosen screen, or any place
 const looks = () => page.peek ?? page.z ?? d.positions[page.screen];
@@ -460,9 +468,12 @@ function drawStrip() {
   const { c, w, h } = size($("strip")), q = strip.size, g = strip.glow ||= el("canvas", { width: 56, height: 56 }), z0 = looks();
   c.clearRect(0, 0, w, h);
   let near = null;
-  for (const z of strip.cells) {
-    const b = dotsNow(z), s = statsAt(page.now, z), few = { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }, x = px(z) - q / 2;
-    drawGlow(g, few, DISC_MM, size2(s));
+  // one scale for all of them, in which the widest beam has room
+  const few = strip.cells.map((z) => { const b = dotsNow(z); return { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }; });
+  strip.mm = Math.max(DISC_MM, ...few.flatMap(reach).map((v) => v * 1.04));
+  for (const [i, z] of strip.cells.entries()) {
+    const x = px(z) - q / 2;
+    drawGlow(g, few[i], strip.mm, size2(statsAt(page.now, z)));
     c.drawImage(g, x, (h - q) / 2, q, q);
     if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
   }
@@ -470,8 +481,10 @@ function drawStrip() {
   markStrip();
 }
 
-// The mark at the place the large picture shows
-function markStrip() { const m = $("strip-mark"), q = strip.size; m.style.left = `${px(looks()) - q / 2 - 2}px`; m.style.width = `${q + 4}px`; m.style.height = `${q + 4}px`; m.style.marginTop = `${($("strip").clientHeight - q) / 2 - 2}px`; }
+// The marks at the place the large picture shows: on the strip, and the handle on the line
+function markStrip() {
+  $("handle").style.transform = `translateX(${px(looks()).toFixed(1)}px)`;
+  const m = $("strip-mark"), q = strip.size; m.style.left = `${px(looks()) - q / 2 - 2}px`; m.style.width = `${q + 4}px`; m.style.height = `${q + 4}px`; m.style.marginTop = `${($("strip").clientHeight - q) / 2 - 2}px`; }
 
 // Before and after a part, beside the large picture: where the beam enters it, and one metre after it or at the next
 // screen, because a magnet's push shows only on the way
@@ -480,19 +493,26 @@ function drawAround() {
   box.hidden = !e || e.kind === "screen";
   if (box.hidden) return;
   const a = Math.max(0.02, e.z_m - e.width_m / 2), out = e.z_m + e.width_m / 2, next = names().map((n) => d.positions[n]).find((x) => x > out) ?? end(), b = Math.min(next, out + 1);
-  for (const [k, at, name] of [["in", a, `before ${e.name}`], ["out", b, `${(b - out).toFixed(1)} m after`]]) {
+  const two = [a, b].map(dotsNow), mm = Math.max(BIG_MM, ...two.flatMap(reach).map((v) => v * 1.04));
+  for (const [i, [k, at, name]] of [["in", a, `before ${e.name}`], ["out", b, `${(b - out).toFixed(1)} m after`]].entries()) {
     const s = statsAt(page.now, at);
-    drawGlow($(`${k}-picture`), dotsNow(at), BIG_MM, size2(s));
+    drawGlow($(`${k}-picture`), two[i], mm, size2(s));
     $(`${k}-text`).replaceChildren(name, el("br"), e.kind === "cavity" ? `${digits(along(page.now, "energy_mev", at), 1)} MeV` : `${digits(s[4], 1)} \u00d7 ${digits(s[5], 1)} mm`);
   }
 }
 
 // The large picture's scale: {w, h [CSS px], half [mm], k [px/mm]}. It stays the same, so that a change of the beam is
-// seen as one, until a beam would not fit: then it steps back (the ruler in the corner says so); zoomed in, it is the beam's.
-function scale() {
-  const w = $("picture").clientWidth, h = $("picture").clientHeight, s = statsAt(page.now, looks());
-  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : [BIG_MM, 15, 20, 28, 40].find((v) => v >= BIG_MM && v > 2.4 * s[5] + Math.abs(s[3]) && v * w / h > 2.4 * s[4] + Math.abs(s[2])) || 60;
-  return { w, h, half, k: h / 2 / half };
+// seen as one, as long as all of the beam `b` is inside; beyond that it goes with the beam's edge, and zoomed in always.
+// It comes closer in its own time and steps back at once where a beam would be cut off.
+const lens = { half: null, last: 0, moving: false };
+const LENS_MS = 110;
+function scale(b = dotsNow(looks())) {
+  const w = $("picture").clientWidth, h = $("picture").clientHeight, [x, y] = reach(b), all = Math.max(0.5, 1.06 * y, 1.06 * x * h / w), to = page.zoom ? all : Math.max(BIG_MM, all), now = performance.now();
+  lens.half = lens.half === null || calm ? to : Math.max(all, to * (lens.half / to) ** Math.exp(-(now - lens.last) / LENS_MS));
+  if (Math.abs(lens.half / to - 1) < 0.004) lens.half = to;
+  lens.last = now; lens.moving = lens.half !== to;
+  $("zoom").disabled = !page.zoom && all > 0.8 * BIG_MM;
+  return { w, h, half: lens.half, k: h / 2 / lens.half };
 }
 
 // Brighter for a moment after the bunch has hit
@@ -500,7 +520,7 @@ const lit = () => 1 + 0.55 * (page.hit > 1 ? 0 : page.hit);
 
 // The chosen screen: every macroparticle a grain of light, and around it the faint light of its neighbours
 function drawBig() {
-  const z = looks(), { w, h, k } = scale(), b = dotsNow(z), m = b.x.length, o = big.cloud ||= new Float32Array(d.particles * 2 * 4), s = size2(statsAt(page.now, z));
+  const z = looks(), b = dotsNow(z), { w, h, k } = scale(b), m = b.x.length, o = big.cloud ||= new Float32Array(d.particles * 2 * 4), s = size2(statsAt(page.now, z));
   const f = page.from && page.glide < 1 ? size2(statsAt(page.from, z)) : s, sx = (f[0] * (1 - page.glide) + s[0] * page.glide) * k, sy = (f[1] * (1 - page.glide) + s[1] * page.glide) * k;
   // the soft light covers the gaps between the grains; both together keep the core just short of white
   const soft = Math.max(5, Math.min(130, 3.4 * Math.sqrt(Math.max(1, sx) * Math.max(1, sy)) ** 0.62)), grain = 3.2, area = (r) => Math.PI * (r / 2) ** 2 * 0.22;
@@ -514,8 +534,8 @@ function drawBig() {
 }
 
 // What is written over the picture: the grid, the pipe's middle, the rms ellipse, and the light summed along both edges
-function drawMarks(mouse) {
-  const { c, w, h } = size($("marks")), { half, k } = scale(), z = looks(), s = statsAt(page.now, z), o = statsAt(page.start, z), b = dotsAt(page.now, z), X = (v) => w / 2 + v * k, Y = (v) => h / 2 - v * k;
+function drawMarks() {
+  const { c, w, h } = size($("marks")), z = looks(), b = dotsNow(z), { half, k } = scale(b), s = statsAt(page.now, z), o = statsAt(page.start, z), mouse = page.mouse, X = (v) => w / 2 + v * k, Y = (v) => h / 2 - v * k;
   c.clearRect(0, 0, w, h);
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find((v) => v * k > 42) || 20;
   c.strokeStyle = "rgba(255,255,255,.075)"; c.lineWidth = 1; c.beginPath();
@@ -586,18 +606,19 @@ function change(a, b, more, less) {
 
 const NUMBER_TERM = { "rms x": "rms", "rms y": "rms", "centroid x": "centroid", "mean energy": "energy", charge: "charge" };
 
-function writeNumbers() {
-  const n = page.screen, z = looks(), s = statsAt(page.now, z), o = statsAt(page.start, z), e = along(page.now, "energy_mev", z), e0 = along(page.start, "energy_mev", z);
+function writeNumbers(quiet) {
+  const z = looks(), n = screenAt(z) || page.screen, s = statsAt(page.now, z), o = statsAt(page.start, z), e = along(page.now, "energy_mev", z), e0 = along(page.start, "energy_mev", z);
   const rows = [["rms x", "width", digits(s[4]), "mm", change(s[4], o[4], "wider", "narrower")],
     ["rms y", "height", digits(s[5]), "mm", change(s[5], o[5], "taller", "flatter")],
     ["centroid x", "position", digits(s[2]), "mm", Math.abs(s[2]) < 0.05 ? "" : s[2] < 0 ? "to the left" : "to the right"],
     ["mean energy", "", digits(e), "MeV", change(e, e0, "more", "less")],
     ["charge", "arriving", value(s[1]), "pC", change(s[1], o[1], "more", "less")]];
   $("numbers").replaceChildren(...rows.map(([k, x, v, u, w]) => el("div", { className: "num" }, drawing(k), Terms.mark(NUMBER_TERM[k], x ? `${k}, ${x}` : k), el("b", {}, `${v} `, el("small", {}, Terms.mark(u, u))), el("em", { textContent: w }), el("q", { textContent: WORDS[k][0] }))));
-  const free = !names().some((m) => Math.abs(d.positions[m] - z) < 0.004), before = names().filter((m) => d.positions[m] < z).pop(), after = names().find((m) => d.positions[m] > z);
+  const free = !screenAt(z), before = names().filter((m) => d.positions[m] < z).pop(), after = names().find((m) => d.positions[m] > z);
   $("sees-title").replaceChildren(...(free ? [`Beam at ${z.toFixed(1)} m`, el("span", { textContent: `, ${before ? `between ${before} and ${after}` : `before ${after}`}` })] : [`Screen ${n}`, el("span", { textContent: `, ${z.toFixed(1)} m from the gun` })]));
   $("reset").style.visibility = changed() ? "visible" : "hidden";
   for (const m of names()) $(`window-${m}`).setAttribute("aria-pressed", String(m === n && !free));
+  if (quiet) return;
   $("result").className = "";
   $("result").textContent = `${free ? `At ${z.toFixed(1)} m` : `Screen ${n}`}: ${rows.map((r) => `${r[0]} ${r[2]} ${r[3]}${r[4] ? `, ${r[4]}` : ""}`).join("; ")}.`;
 }
@@ -724,7 +745,8 @@ function writeUrl() {
   const q = new URLSearchParams(), s = Runs.start();
   for (const [k, v] of Object.entries(page.values)) if (v !== s[k]) q.set(k, v);
   if (page.screen !== START_SCREEN) q.set("screen", page.screen);
-  if (page.z !== null && !page.follow) q.set("z", page.z.toFixed(2));
+  const z = way.to ?? page.z;
+  if (z !== null && !screenAt(z) && !page.follow) q.set("z", z.toFixed(2));
   if (page.plane !== "x") q.set("plane", page.plane);
   if (page.task) q.set("task", page.task);
   if (Theme.asked) q.set("mode", Theme.asked);
@@ -737,8 +759,10 @@ function readUrl() {
   for (const [k, xs] of Object.entries(Runs.axes())) if (xs.includes(Number(q.get(k))) && q.has(k)) page.values[k] = Number(q.get(k));
   if (names().includes(q.get("screen"))) page.screen = q.get("screen");
   if (q.get("plane") === "y") page.plane = "y";
-  if (Number(q.get("z")) > 0 && Number(q.get("z")) < end()) page.z = Number(q.get("z"));
+  if (Number(q.get("z")) > 0 && Number(q.get("z")) < end()) { const z = Number(q.get("z")), n = names().find((m) => Math.abs(d.positions[m] - z) < 0.006); if (n) page.screen = n; else page.z = z; }
   if (q.get("task") in TASKS) page.task = q.get("task");
+  // the first picture goes with the bunch, until something is chosen
+  page.follow = !calm && !["z", "screen", "task"].some((k) => q.has(k)) && "opening";
 }
 
 function sync() {
@@ -769,19 +793,33 @@ function fail(text) { $("result").className = "bad"; $("result").textContent = t
 function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
 
 // Everything that follows the beam's shape
-function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); if (!page.playing) drawFlight(); }
+function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); drawMarks(); if (!page.playing) drawFlight(); }
 
-// The picture and the numbers at the place `z` [m]; near a screen, at it. The curves show the nearest screen's
+// The picture and the numbers at the place `z` [m]. The curves show the nearest screen's, but on the way to a place and
+// while the picture follows the bunch (`light`) they stay as they are, and the numbers are written ten times a second
 function look(z, light) {
-  const near = names().find((n) => Math.abs(d.positions[n] - z) < 0.06), n = near || names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
-  page.z = near ? null : Math.max(0.02, z);
+  const at = screenAt(z), n = light ? page.screen : at || names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
+  page.z = at && at === n ? null : Math.max(0.02, z);
   if (n !== page.screen) { page.screen = n; drawCurves(); drawGraph(); }
   drawBig(); drawMarks(); drawAround(); markStrip();
-  // the numbers are read, not watched: ten times a second while the bunch flies
-  if (!light || performance.now() - (look.last || 0) > 100) { look.last = performance.now(); writeNumbers(); writeReadout(); }
+  if (!light || performance.now() - (look.last || 0) > 100) { look.last = performance.now(); writeNumbers(light); writeReadout(); }
 }
 
-function choose(screen) { page.z = page.peek = null; page.screen = screen; drawAround(); markStrip(); writeUrl(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); drawGraph(); drawBig(); if (!page.playing) drawFlight(); }
+// The way of the picture to a place, eased: `to` [m], or none
+const way = { to: null };
+function slide(z, ms) {
+  page.follow = false; page.z = looks(); page.peek = null;
+  if (calm || Math.abs(px(z) - px(page.z)) < 0.5) { way.to = null; look(z); } else Object.assign(way, { to: z, from: page.z, start: performance.now(), ms });
+  views(); writeUrl();
+}
+
+// Let go near a screen: on to it
+function settle() {
+  const z = looks(), n = names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
+  if (Math.abs(px(d.positions[n]) - px(z)) < SNAP.px) slide(d.positions[n], SNAP.ms);
+}
+
+function choose(screen) { page.screen = screen; drawCurves(); drawGraph(); slide(d.positions[screen], SNAP.far_ms); }
 
 let last = null;
 function frame(now) {
@@ -793,8 +831,13 @@ function frame(now) {
   if (page.playing) {
     page.t = (page.t + Math.min(0.05, (now - (last ?? now)) / 1000)) % (FLIGHT.s + FLIGHT.rest_s);
     drawFlight();
-    if (page.follow && place() !== null) look(place(), true);
+    if (page.follow && page.peek === null) look(place() ?? end(), true);
   }
+  if (way.to !== null) {
+    const f = Math.min(1, (now - way.start) / way.ms), z = way.to;
+    if (f < 1) look(way.from + (z - way.from) * (1 - (1 - f) ** 3), true);
+    else { way.to = null; look(z); begin(); }
+  } else if (lens.moving) { drawBig(); drawMarks(); }
   last = now;
   requestAnimationFrame(frame);
 }
@@ -807,7 +850,7 @@ function build() {
   for (const [i, k] of axisKnobs().entries()) {
     const a = knob(k), xs = Runs.axes()[k], input = el("input", { type: "range", id: `dial-${k}`, min: 0, max: xs.length - 1, step: 1 }), g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     g.id = `curve-${k}`; g.setAttribute("aria-hidden", "true");
-    input.addEventListener("input", () => { page.values[k] = xs[Number(input.value)]; sync(); go(); });
+    input.addEventListener("input", () => { if (page.follow === "opening") choose(page.screen); page.values[k] = xs[Number(input.value)]; sync(); go(); });
     for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
     input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" || ev.buttons) aim(k, ev); });
     for (const t of ["pointerleave", "pointerup", "pointercancel"]) input.addEventListener(t, (ev) => { if (t !== "pointerup" || ev.pointerType !== "mouse") aim(k, null); });
@@ -815,24 +858,18 @@ function build() {
     box.style.setProperty("--c", `var(${a.color})`);
     $(i < 2 ? "left" : "right").append(box);
   }
-  $("windows").replaceChildren(...names().map((n) => { const b = el("button", { type: "button", id: `window-${n}`, title: `${n}, ${d.positions[n].toFixed(1)} m from the gun`, onclick: () => { page.follow = false; choose(n); views(); tellPart(element(n)); } }, el("span", {}, el("span", { className: "long", textContent: "YAG" }), n.slice(3)), el("i")); return b; }));
+  $("windows").replaceChildren(...names().map((n) => { const b = el("button", { type: "button", id: `window-${n}`, title: `${n}, ${d.positions[n].toFixed(1)} m from the gun`, onclick: () => { choose(n); tellPart(element(n)); } }, el("span", {}, el("span", { className: "long", textContent: "YAG" }), n.slice(3)), el("i")); return b; }));
   const film = (ev) => { const x = zAt(ev.clientX - $("strip").getBoundingClientRect().left); return strip.cells.reduce((a, z) => (Math.abs(z - x) < Math.abs(a - x) ? z : a)); };
   $("screens").addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse") { cursor(film(ev)); peek(film(ev)); } });
   $("screens").addEventListener("pointerleave", () => { cursor(null); peek(null); });
-  $("strip").addEventListener("click", (ev) => { const z = film(ev), e = partAt(z); page.follow = false; page.peek = null; look(z); views(); writeUrl(); if (e) tellPart(e); else begin(); });
+  $("strip").addEventListener("click", (ev) => { const z = film(ev), e = partAt(z); slide(z, SNAP.far_ms); if (e) tellPart(e); else begin(); });
   for (const b of document.querySelectorAll("[data-plane]")) b.addEventListener("click", () => { page.plane = b.dataset.plane; views(); writeUrl(); weave(); if (!page.playing) drawFlight(); });
   $("play").addEventListener("click", () => play(!page.playing));
   $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); begin(); $("open").focus({ preventScroll: true }); });
-  $("follow").addEventListener("click", () => { page.follow = !page.follow; if (page.follow) play(true); else choose(page.screen); views(); });
+  $("follow").addEventListener("click", () => { if (page.follow) { choose(page.screen); return; } page.follow = true; way.to = page.peek = null; play(true); writeUrl(); });
   $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
   $("open").addEventListener("click", () => open("screens"));
   document.addEventListener("mode", resize);
-  $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); $("open").focus({ preventScroll: true }); });
-  $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
-  $("open").addEventListener("click", () => open("screens"));
-  for (const b of document.querySelectorAll(".why")) b.addEventListener("click", () => open("about"));
-  $("mode").addEventListener("click", () => { page.mode = document.documentElement.dataset.mode === "light" ? "dark" : "light"; try { localStorage.setItem("mode", page.mode); } catch { /* not kept then */ } writeUrl(); });
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", mode);
   $("close").addEventListener("click", () => $("sheet").close());
   $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) $("sheet").close(); });
   const tabs = [...$("tabs").children];
@@ -841,45 +878,47 @@ function build() {
     b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { const t = tabs[(i + s + tabs.length) % tabs.length]; t.click(); t.focus(); } });
   });
   $("find").addEventListener("input", sheet); $("used").addEventListener("change", sheet);
-  handleLine(); 
-  const over = (ev) => { const r = $("picture").getBoundingClientRect(); drawMarks([ev.clientX - r.left, ev.clientY - r.top]); };
-  $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => drawMarks());
+  handleLine();
+  const over = (ev) => { const r = $("picture").getBoundingClientRect(); page.mouse = [ev.clientX - r.left, ev.clientY - r.top]; drawMarks(); };
+  $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => { page.mouse = null; drawMarks(); });
   let w = "";
   const seen = new ResizeObserver(() => { const n = `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`; if (n !== w) { w = n; resize(); } });
   for (const x of [$("line"), $("picture")]) seen.observe(x);
 }
 
-function resize() { lay(); drawMachine(); drawCurves(); drawMarks(); redraw(); }
+function resize() { lay(); drawMachine(); drawCurves(); redraw(); }
 
-// Point at the line to read it; press and drag to carry the bunch along it
 // Pointing shows the beam there in the large picture; when the pointer leaves, it is again where it was
 function peek(z) {
-  if (page.follow && page.playing) return;
-  const near = z === null ? null : names().map((n) => d.positions[n]).find((x) => Math.abs(x - z) < 0.06);
-  page.peek = z === null ? null : near ?? Math.max(0.02, Math.min(end(), z));
+  if (page.follow === true && page.playing) return;
+  if (z === null && page.peek === null) return;
+  page.peek = z === null ? null : Math.max(0.02, Math.min(end(), z));
   if (peek.asked) return;
   peek.asked = requestAnimationFrame(() => { peek.asked = 0; drawBig(); drawMarks(); drawAround(); markStrip(); writeNumbers(); });
 }
 
+// Point at the line to read it; press and drag to carry the bunch along it, to any place. Let go near a screen, it goes on
+// to that screen
 function handleLine() {
   const c = $("line"), z = (ev) => zAt(ev.clientX - c.getBoundingClientRect().left);
-  let held = null;
-  const carry = (at) => { page.peek = null; page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at))); };
+  // `rest`: where it was let go. The picture stays at that place until the pointer goes on from there
+  let held = null, rest = null;
+  const carry = (at) => { way.to = page.peek = null; if (page.follow) { page.follow = false; views(); } page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at))); };
   c.addEventListener("pointerdown", (ev) => { if (ev.button) return; held = ev.clientX; c.setPointerCapture(ev.pointerId); cursor(z(ev)); });
-  c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse") { cursor(z(ev)); peek(z(ev)); } });
+  c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse" && held === null && !(rest !== null && Math.abs(ev.clientX - rest) < 2 * SNAP.px)) { rest = null; cursor(z(ev)); peek(z(ev)); } });
   c.addEventListener("pointerup", (ev) => {
-    if (held === true) { writeUrl(); begin(); }
-    const still = held !== true && held !== null, e = still ? page.element : null;
-    held = null;
-    if (ev.pointerType !== "mouse") setTimeout(() => cursor(null), 1800);
-    if (!e && still) { page.peek = null; look(page.cursor); writeUrl(); begin(); }
+    if (held === true) { settle(); writeUrl(); begin(); cursor(null); }
+    const still = held !== true && held !== null, e = still ? page.element : null, at = page.cursor;
+    held = null; rest = ev.clientX;
+    if (still) cursor(null);
+    if (!e && still) { page.peek = null; slide(at, SNAP.far_ms); begin(); }
     if (!e) return;
     const k = Object.keys(Runs.axes()).find((x) => knobElement(x) === e.name);
-    if (e.kind === "screen") choose(e.name); else { page.peek = null; look(e.z_m); writeUrl(); }
+    if (e.kind === "screen") choose(e.name); else { page.peek = null; slide(e.z_m, SNAP.far_ms); }
     if (k) { tellKnob(k); $(`dial-${k}`).focus({ preventScroll: true }); } else tellPart(e);
   });
   c.addEventListener("pointercancel", () => { held = null; cursor(null); });
-  c.addEventListener("pointerleave", () => { if (held === null) { cursor(null); peek(null); } });
+  c.addEventListener("pointerleave", () => { rest = null; if (held === null) { cursor(null); peek(null); } });
   c.addEventListener("blur", () => { if (held === null) cursor(null); });
   // by keyboard
   c.addEventListener("keydown", (ev) => {
@@ -889,8 +928,8 @@ function handleLine() {
     if (!s) return;
     ev.preventDefault();
     // the arrows go along the line, with Shift from part to part
-    const at = page.cursor ?? looks(), e = ev.shiftKey && (s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02)), z = Math.max(0, Math.min(end(), ev.shiftKey ? (e ? e.z_m : at) : at + 0.1 * s));
-    cursor(z); carry(z);
+    const at = page.cursor ?? looks(), e = ev.shiftKey && (s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02)), z = Math.max(0, Math.min(end(), ev.shiftKey ? (e ? e.z_m : at) : names().map((n) => d.positions[n]).find((x) => (x - at) * s > 0.004 && (x - at) * s < 0.1) ?? at + 0.1 * s));
+    cursor(z); carry(z); writeUrl();
     if (e) { page.element = e; writeReadout(); tellPart(e); }
   });
   c.setAttribute("aria-valuemax", end().toFixed(1));
@@ -898,7 +937,7 @@ function handleLine() {
 
 function views() {
   for (const b of document.querySelectorAll("[data-plane]")) b.setAttribute("aria-pressed", String(b.dataset.plane === page.plane));
-  $("follow").setAttribute("aria-pressed", String(page.follow)); $("follow").textContent = page.follow ? "Stay at a screen" : "Follow the bunch";
+  $("follow").setAttribute("aria-pressed", String(Boolean(page.follow)));
   $("play").setAttribute("aria-label", page.playing ? "Pause the bunch" : "Let the bunch fly");
   $("play").className = page.playing ? "on" : "";
 }

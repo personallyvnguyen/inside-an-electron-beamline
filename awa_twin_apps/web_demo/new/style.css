@@ -39,6 +39,11 @@ main { position: relative; flex: 1; display: flex; flex-direction: column; min-h
 #readout .ry i { border-top: 3px dashed var(--pale); } #readout .en i { border-color: var(--copper-lit); }
 #readout small { font-size: inherit; }
 #scale { color: var(--ink-2); }
+/* the handle: the place the large picture shows */
+#handle { position: absolute; left: -1.5px; top: calc(var(--graph) - 14px); bottom: 0; width: 3px; pointer-events: none; will-change: transform; }
+#handle::before { content: ""; position: absolute; inset: 14px 0 0; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
+#handle svg { position: absolute; left: -12.5px; top: 0; width: 28px; height: 28px; }
+#handle circle { fill: #fff; stroke: #141210; stroke-width: 1.5; } #handle path { fill: none; stroke: #141210; stroke-width: 2.4; }
 #cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 
 /* below it: the controls on the side their magnets are, the picture between them */
@@ -73,7 +78,10 @@ main { position: relative; flex: 1; display: flex; flex-direction: column; min-h
 #sees-title { color: #f6f2ea; position: absolute; left: 16px; top: 11px; font-size: 20px; line-height: 24px; pointer-events: none; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 0 9px #000; }
 #sees-title span { font-weight: 400; }
 #spot { position: absolute; left: 16px; top: 36px; line-height: 20px; color: #f6f2ea; pointer-events: none; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 0 9px #000; }
-#zoom, #follow { position: absolute; right: 16px; bottom: 14px; } #follow { right: 108px; }
+#zoom, #follow { position: absolute; right: 16px; bottom: 14px; } #follow { bottom: auto; top: 12px; display: flex; align-items: center; gap: 9px; }
+#follow i { width: 34px; height: 18px; border-radius: 9px; background: radial-gradient(circle at 9px 50%, #f6f2ea 6px, transparent 6.8px) #5b554c; }
+#follow[aria-pressed="true"] i { background: radial-gradient(circle at 25px 50%, #0c1a06 6px, transparent 6.8px) #a2ec68; }
+#zoom:disabled { visibility: hidden; }
 #zoom, #follow { background: #25221e; color: #f6f2ea; }
 #acts button { background: var(--raised); }
 #zoom, #follow, #acts button { padding: 7px 11px; font-weight: 600; white-space: nowrap; }
@@ -173,7 +181,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #picture { order: -2; height: 200px; min-height: 0; margin: 0 calc(-1 * var(--side)); }
   #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding-top: 16px; } #numbers q { max-width: none; } #numbers em { height: auto; }
   #hint { position: sticky; bottom: 0; z-index: 4; order: 9; min-height: 60px; margin: 0 calc(-1 * var(--side)); padding: 9px var(--side); background: var(--raised); }
-  #follow { right: 98px; } #zoom, #follow { bottom: 10px; }
+  #zoom { bottom: 10px; }
   #acts button { padding: 11px 14px; }
   .top { padding: 14px 16px 10px; }
   #tabs { gap: 20px; }
