@@ -48,10 +48,13 @@ const tracker = async () => Setting.live.mod ||= await import("../live/live.js")
 function setUp() {
   const l = Setting.live, ask = l.ask, shape = l.beam, stop = l.stop; let turn = 0; l.stop = function () { turn++; stop.call(this); }; l.beam = function (r, state, rough) { return Object.assign(shape.call(this, r, state, rough), { planes: r.planes, values: state }); };
   l.ask = async function (state, moving) { if (page.base && early(state) === page.sign) { wanted = state; stale = true; if (moving || !page.base.quick) { if (!page.base.quick) this.stop(); return; } }
-    else wanted = null; paths?.job.cancel(); paths = null; if (!this.mod) { const mine = ++turn; await tracker(); if (mine !== turn) return; } return ask.call(this, state, moving); };
+    else wanted = null; paths?.job.cancel(); paths = null;
+    // only magnets behind YAG4 are off the grid: the stored run to there, and on by their formulas
+    const front = moving ? null : data.find(Object.fromEntries(Object.entries(state).filter(([k]) => !behind(k))));
+    if (front) { this.stop(); const mine = turn, b = await data.beam(front).catch(() => null); if (mine !== turn) return; if (b) { b.values = Object.fromEntries(Object.entries(state).filter(([k]) => !behind(k))); take(b); wanted = state; stale = true; return; } } if (!this.mod) { const mine = ++turn; await tracker(); if (mine !== turn) return; } return ask.call(this, state, moving); };
 }
 function feed() { const b = page.beam, to = blend?.to || way, same = blend || b.carried; s.change({ z1: b.z1, z2: b.z2, screens: Object.fromEntries(to.stops.map((q) => [q.name, { id: q.full.id, x: q.full.x, y: q.full.y }])) }, blend ? blend.ms : same ? 0 : 350); s.screen(s.inserted); s.dirty = true; }
-function say(text) { told = text || ""; $("say").textContent = text || `${HELP[page.look]} ${source}${HOW[page.how] || ""}`; }
+function say(text) { told = text || ""; $("say").textContent = text || `${HELP[page.look]} ${source}${page.how === "carried" && page.beam?.carried ? "" : HOW[page.how] || ""}`; }
 
 // --- the place
 
