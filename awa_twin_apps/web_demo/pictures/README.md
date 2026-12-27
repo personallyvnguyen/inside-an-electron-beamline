@@ -1,4 +1,4 @@
-# pictures/: the page [/from-pictures-to-twin/](https://awa-twin-new.funplannrweb.workers.dev/from-pictures-to-twin/)
+# pictures/: the page [/from-pictures-to-twin/](https://pocketbeam.pages.dev/from-pictures-to-twin/)
 
 How screen pictures became the project's digital twin, in five steps, each with something to try.
 
