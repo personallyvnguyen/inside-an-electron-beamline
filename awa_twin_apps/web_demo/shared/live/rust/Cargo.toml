@@ -1,0 +1,20 @@
+[package]
+name = "fast_twin"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "A small particle tracker of the AWA drive beamline for the browser and for searching; not RF-Track"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "fast_twin"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,733 @@
+//! The tracker: zone 1 step by step in time, the external fields and the bunch's own, then zone 2's magnets.
+
+use crate::bunch::Bunch;
+use crate::knobs::*;
+use crate::line::{self, Field, Kind, Map, Trim, Two, K, SCREENS, TWO, ZONE2};
+use crate::space::{Cells, Solver, NODES, NX, NY, NZ};
+use crate::{C_MM_PS, MASS_MEV};
+use std::sync::OnceLock;
+
+/// What a charge of 1 pC does to an electron 1 mm away, over m c^2 [1/mm]
+const COULOMB: f64 = 8.9875517923e-6 / MASS_MEV;
+/// A macroparticle this far from the axis is lost [mm] (the twin's `APERTURE_MM`)
+const APERTURE: f64 = 60.0;
+/// Zone 2's design momentum, which its K1s are for [m c]
+const TWO_P: f64 = 60.0 / MASS_MEV;
+/// The envelope's columns
+pub const COLUMNS: usize = 10;
+
+/// How finely a run is tracked
+#[derive(Clone, Copy)]
+pub struct Steps {
+    /// the time step while electrons leave the cathode [mm/c], and the largest one
+    pub first: f64,
+    pub largest: f64,
+    /// its growth per mm/c after that
+    pub growth: f64,
+    /// the time between two solutions of the bunch's own field: this part of its distance from the cathode, at most
+    /// `solve_most` [mm/c]
+    pub solve: f64,
+    pub solve_most: f64,
+    /// every solution at this interval instead, if not 0, as the reference does
+    pub solve_fixed: f64,
+    pub space_charge: bool,
+}
+
+impl Steps {
+    pub const FINE: Steps = Steps {
+        first: 0.05,
+        largest: 2.0,
+        growth: 0.02,
+        solve: 0.03,
+        solve_most: 10.0,
+        solve_fixed: 0.0,
+        space_charge: true,
+    };
+    pub const ROUGH: Steps =
+        Steps { first: 0.15, largest: 4.0, growth: 0.04, solve: 0.08, solve_most: 25.0, ..Steps::FINE };
+}
+
+/// The macroparticles that crossed a screen: x, y [mm], ux, uy, uz [m c], t [mm/c]; NaN for one that did not
+#[derive(Clone)]
+pub struct Screen(pub Vec<[f64; 6]>);
+
+/// A run under way
+pub struct Run {
+    k: Vec<f64>,
+    fields: Vec<Field>,
+    trims: Vec<Trim>,
+    steps: Steps,
+    /// each macroparticle's charge [pC]
+    charge: f64,
+    p: Bunch,
+    /// 0 not yet emitted, 1 under way, 2 lost
+    is: Vec<u8>,
+    time: f64,
+    emitted: f64,
+    solved: f64,
+    e: [Vec<f64>; 3],
+    b: [Vec<f64>; 3],
+    /// the bunch's own field on each: Ex, Ey, Ez, Bx, By
+    own: [Vec<f64>; 5],
+    grid: Grid,
+    pub screens: Vec<Screen>,
+    /// [z, rms x, rms y, x, y, kinetic energy MeV, emittances x, y mm mrad, rms length ps, rms spread keV, charge pC]
+    pub envelope: Vec<[f64; COLUMNS + 1]>,
+    two: Vec<[f64; COLUMNS + 1]>,
+    next: f64,
+    pub done: bool,
+    pub count: usize,
+}
+
+struct Grid {
+    solver: Solver,
+    rho: Vec<f32>,
+    phi: Vec<f32>,
+    /// the potential's gradient, three numbers a node
+    grad: Vec<f32>,
+}
+
+impl Run {
+    pub fn new(k: &[f64], n: usize, steps: Steps) -> Self {
+        Self::with(k, Bunch::at_cathode(k, n), steps)
+    }
+
+    /// A run of the cathode bunch `p`
+    pub fn with(k: &[f64], mut p: Bunch, steps: Steps) -> Self {
+        let n = p.len();
+        let (a, b) = (-k[GUN_YAW] * 1e-3, k[GUN_PITCH] * 1e-3);
+        if a != 0.0 || b != 0.0 {
+            // onto the tilted gun's cathode, as the twin's `_on_cathode()`
+            for i in 0..n {
+                p.z[i] = (a * p.x[i] + b * p.y[i]).max(0.0) + 1e-6;
+                p.ux[i] -= a * p.uz[i];
+                p.uy[i] -= b * p.uz[i];
+            }
+        }
+        let first = p.t0.iter().cloned().fold(f64::MAX, f64::min);
+        let last = p.t0.iter().cloned().fold(f64::MIN, f64::max);
+        let z = || vec![0.0; n];
+        Run {
+            fields: line::fields(k, crests()).into_iter().filter(|f| f.strength != 0.0).collect(),
+            trims: line::trims(k),
+            k: k.to_vec(),
+            steps,
+            charge: k[CHARGE] / n as f64,
+            is: vec![0; n],
+            time: first - 1e-9,
+            emitted: last,
+            solved: f64::MIN,
+            e: [z(), z(), z()],
+            b: [z(), z(), z()],
+            own: [z(), z(), z(), z(), z()],
+            grid: Grid { solver: Solver::new(), rho: vec![0.0; NODES], phi: vec![0.0; NODES], grad: vec![0.0; 4 * NODES] },
+            screens: vec![Screen(vec![[f64::NAN; 6]; n]); SCREENS.len()],
+            envelope: vec![],
+            two: vec![],
+            next: 0.0,
+            done: n == 0,
+            count: 0,
+            p,
+        }
+    }
+
+    /// Moves an element of zone 1 by `m` [mm] and turns it by `t` (pitch, yaw [rad])
+    pub fn misalign(&mut self, name: &str, m: [f64; 3], t: [f64; 2]) {
+        for f in self.fields.iter_mut().filter(|f| f.name == name) {
+            f.moved = m;
+            f.turned = t;
+        }
+    }
+
+    pub fn solves(&self) -> (usize, usize) {
+        (self.grid.solver.solves, self.grid.solver.kernels)
+    }
+
+    /// How far the bunch is, 0 to 1
+    pub fn progress(&self) -> f64 {
+        if self.done {
+            1.0
+        } else {
+            (self.time / ZONE2).clamp(0.0, 0.999)
+        }
+    }
+
+    /// One step in time
+    pub fn step(&mut self) {
+        if self.done {
+            return;
+        }
+        self.count += 1;
+        let s = self.steps;
+        let dt = if self.time < self.emitted {
+            s.first
+        } else {
+            (s.first + s.growth * (self.time - self.emitted)).min(s.largest)
+        };
+        if s.space_charge {
+            let every = if s.solve_fixed > 0.0 { s.solve_fixed } else { (s.solve * self.time).clamp(dt, s.solve_most) };
+            if self.time >= self.solved + every - 1e-6 {
+                self.own_field();
+                self.solved = self.time;
+            }
+        }
+        let n = self.p.len();
+        // each one's own time step: from its emission
+        let mut d = vec![dt; n];
+        let end = self.time + dt;
+        for i in 0..n {
+            if self.is[i] == 0 {
+                if self.p.t0[i] < end {
+                    self.is[i] = 1;
+                    d[i] = end - self.p.t0[i];
+                } else {
+                    d[i] = 0.0;
+                }
+            } else if self.is[i] == 2 {
+                d[i] = 0.0;
+            }
+        }
+        self.drift(&d, end, 1.0);
+        self.force(&d, end);
+        self.push(&d);
+        self.drift(&d, end, 0.0);
+        self.time = end;
+        self.after();
+    }
+
+    /// Half a step of straight flight, which ends `after` halves before `end`
+    fn drift(&mut self, d: &[f64], end: f64, after: f64) {
+        let p = &mut self.p;
+        for i in 0..d.len() {
+            if d[i] == 0.0 {
+                continue;
+            }
+            let h = 0.5 * d[i] / (1.0 + p.ux[i] * p.ux[i] + p.uy[i] * p.uy[i] + p.uz[i] * p.uz[i]).sqrt();
+            let z = p.z[i] + h * p.uz[i];
+            if z > SCREENS[0].1 - 1.0 {
+                for (j, s) in SCREENS[..4].iter().enumerate() {
+                    if p.z[i] < s.1 && z >= s.1 {
+                        let f = (s.1 - p.z[i]) / p.uz[i];
+                        let t = end - 0.5 * d[i] * (after + 1.0 - f / h);
+                        self.screens[j].0[i] =
+                            [p.x[i] + f * p.ux[i], p.y[i] + f * p.uy[i], p.ux[i], p.uy[i], p.uz[i], t];
+                    }
+                }
+            }
+            p.x[i] += h * p.ux[i];
+            p.y[i] += h * p.uy[i];
+            p.z[i] = z;
+        }
+    }
+
+    /// The fields on each macroparticle, `self.e` and `self.b`, half its step before `end`
+    fn force(&mut self, d: &[f64], end: f64) {
+        for (c, o) in [(0, 0), (1, 1), (2, 2)] {
+            self.e[c].copy_from_slice(&self.own[o]);
+        }
+        self.b[0].copy_from_slice(&self.own[3]);
+        self.b[1].copy_from_slice(&self.own[4]);
+        self.b[2].fill(0.0);
+        let (lo, hi) = self.extent();
+        for f in &self.fields {
+            let m = &line::maps()[f.map];
+            let z0 = f.z0 + f.moved[2];
+            if hi < z0 - 1.0 || lo > z0 + m.length() + 1.0 {
+                continue;
+            }
+            match f.kind {
+                Kind::Gun => add::<0>(f, m, &self.p, d, end, &mut self.e, &mut self.b),
+                Kind::Linac => add::<1>(f, m, &self.p, d, end, &mut self.e, &mut self.b),
+                Kind::Solenoid => add::<2>(f, m, &self.p, d, end, &mut self.e, &mut self.b),
+            }
+        }
+    }
+
+    fn push(&mut self, d: &[f64]) {
+        let p = &mut self.p;
+        let ([ex, ey, ez], [bx, by, bz]) = (&self.e, &self.b);
+        for i in 0..d.len() {
+            let h = 0.5 * d[i];
+            let (x, y, z) = (p.ux[i] + h * ex[i], p.uy[i] + h * ey[i], p.uz[i] + h * ez[i]);
+            let g = h / (1.0 + x * x + y * y + z * z).sqrt();
+            let (a, b, c) = (g * bx[i], g * by[i], g * bz[i]);
+            let s = 2.0 / (1.0 + a * a + b * b + c * c);
+            let (vx, vy, vz) = (x + y * c - z * b, y + z * a - x * c, z + x * b - y * a);
+            p.ux[i] = x + s * (vy * c - vz * b) + h * ex[i];
+            p.uy[i] = y + s * (vz * a - vx * c) + h * ey[i];
+            p.uz[i] = z + s * (vx * b - vy * a) + h * ez[i];
+        }
+        for t in &self.trims {
+            for i in 0..d.len() {
+                if d[i] == 0.0 {
+                    continue;
+                }
+                // the part of the step inside the magnet
+                let v = p.uz[i] / (1.0 + p.ux[i] * p.ux[i] + p.uy[i] * p.uy[i] + p.uz[i] * p.uz[i]).sqrt();
+                let h = 0.5 * d[i] * v;
+                let l = (p.z[i] + h).min(t.z0 + t.length) - (p.z[i] - h).max(t.z0);
+                if l > 0.0 {
+                    p.ux[i] += t.kick[0] * l;
+                    p.uy[i] += t.kick[1] * l;
+                }
+            }
+        }
+    }
+
+    /// The first and the last z of those under way
+    fn extent(&self) -> (f64, f64) {
+        let mut r = (f64::MAX, f64::MIN);
+        for i in 0..self.is.len() {
+            if self.is[i] == 1 {
+                r = (r.0.min(self.p.z[i]), r.1.max(self.p.z[i]));
+            }
+        }
+        r
+    }
+
+    /// Losses, the envelope, and zone 2 once all are at its start
+    fn after(&mut self) {
+        let (mut left, mut z, mut m) = (false, 0.0, 0.0);
+        for i in 0..self.is.len() {
+            if self.is[i] == 1 {
+                if self.p.z[i] < 0.0 || self.p.x[i].hypot(self.p.y[i]) > APERTURE {
+                    self.is[i] = 2;
+                    for o in &mut self.own {
+                        o[i] = 0.0;
+                    }
+                    continue;
+                }
+                m += 1.0;
+                z += self.p.z[i];
+                left |= self.p.z[i] < ZONE2;
+            } else {
+                left |= self.is[i] == 0;
+            }
+        }
+        let z = z / f64::max(m, 1.0);
+        if m > 1.0 && z >= self.next {
+            let v = self.is.iter().enumerate().filter(|a| *a.1 == 1).map(|(i, _)| {
+                let p = &self.p;
+                let g = (1.0 + p.ux[i] * p.ux[i] + p.uy[i] * p.uy[i] + p.uz[i] * p.uz[i]).sqrt();
+                [p.x[i], p.y[i], p.ux[i], p.uy[i], p.z[i] / C_MM_PS, (g - 1.0) * MASS_MEV]
+            });
+            self.envelope.push(moments(z, v, self.charge));
+            self.next = z + 25.0;
+        }
+        if !left || self.time > ZONE2 + 1000.0 {
+            self.zone2();
+            self.done = true;
+        }
+    }
+
+    /// The bunch's own field on each macroparticle: the potential in the frame that moves with it (`space`), its
+    /// charges and its image's put on the grid, and back, by the nearest eight nodes
+    fn own_field(&mut self) {
+        let (mut lo, mut hi, mut n) = ([f64::MAX; 3], [f64::MIN; 3], 0);
+        let (mut pz, mut en) = (0.0, 0.0);
+        let p = &self.p;
+        for i in 0..p.len() {
+            if self.is[i] != 1 {
+                continue;
+            }
+            for (a, v) in [p.x[i], p.y[i], p.z[i]].into_iter().enumerate() {
+                lo[a] = lo[a].min(v);
+                hi[a] = hi[a].max(v);
+            }
+            pz += p.uz[i];
+            en += (1.0 + p.ux[i] * p.ux[i] + p.uy[i] * p.uy[i] + p.uz[i] * p.uz[i]).sqrt();
+            n += 1;
+        }
+        if n < 2 {
+            return;
+        }
+        let beta = pz / en;
+        let gamma = 1.0 / (1.0 - beta * beta).sqrt();
+        let w = [hi[0] - lo[0], hi[1] - lo[1], (hi[2] - lo[2]) * gamma];
+        // no flat grids: a cell not under a hundredth of another
+        let most = w.iter().cloned().fold(0.0, f64::max);
+        let cells = Cells::around(w.map(|v| v.max(0.01 * most) * 1.0001));
+        let h = cells.sizes();
+        let f = [1.0 / h[0], 1.0 / h[1], gamma / h[2]];
+        // the grid's first node: the bunch in its middle
+        let mut o = [0.0; 3];
+        for (a, n) in [NX, NY, NZ].into_iter().enumerate() {
+            o[a] = 0.5 * (lo[a] + hi[a]) - 0.5 * (n - 1) as f64 / f[a];
+        }
+        let at = |i: usize| {
+            let (x, y, z) = ((p.x[i] - o[0]) * f[0], (p.y[i] - o[1]) * f[1], (p.z[i] - o[2]) * f[2]);
+            let (a, b, c) = ((x as usize).min(NX - 2), (y as usize).min(NY - 2), (z as usize).min(NZ - 2));
+            ((a * NZ + c) * NY + b, [(x - a as f64) as f32, (y - b as f64) as f32, (z - c as f64) as f32])
+        };
+        let g = &mut self.grid;
+        g.rho.fill(0.0);
+        for i in 0..p.len() {
+            if self.is[i] == 1 {
+                let (j, [x, y, z]) = at(i);
+                for (k, w) in corners(x, y, z) {
+                    g.rho[j + k] += w;
+                }
+            }
+        }
+        let s = COULOMB * self.charge;
+        for v in &mut self.own {
+            v.fill(0.0);
+        }
+        let near = 2.0 * gamma * lo[2] < 10.0 * most;
+        for image in [false, true] {
+            if image && !near {
+                break;
+            }
+            if image {
+                g.solver.image_potential(&g.rho, cells, o[2] * gamma, &mut g.phi);
+            } else {
+                g.solver.potential(&g.rho, cells, &mut g.phi);
+            }
+            gradient(&g.phi, h, &mut g.grad);
+            // an image flies the other way: its magnetic field is turned
+            let b = if image { -beta } else { beta };
+            for i in 0..p.len() {
+                if self.is[i] == 1 {
+                    let (j, [x, y, z]) = at(i);
+                    let mut v = [0f32; 3];
+                    for (k, w) in corners(x, y, z) {
+                        for a in 0..3 {
+                            v[a] += w * g.grad[4 * (j + k) + a];
+                        }
+                    }
+                    let (ex, ey) = (-s * gamma * v[0] as f64, -s * gamma * v[1] as f64);
+                    self.own[0][i] += ex;
+                    self.own[1][i] += ey;
+                    self.own[2][i] -= s * v[2] as f64;
+                    self.own[3][i] -= b * ey;
+                    self.own[4][i] += b * ex;
+                }
+            }
+        }
+    }
+
+    /// Zone 2 from the last screen of zone 1: straight flight, steering and four-pole magnets, no own field, as the twin
+    fn zone2(&mut self) {
+        let mut a: Vec<(usize, [f64; 6])> =
+            self.screens[3].0.iter().cloned().enumerate().filter(|(_, v)| v[0].is_finite()).collect();
+        // slopes in place of the transverse momenta
+        for (_, v) in a.iter_mut() {
+            v[2] /= v[4];
+            v[3] /= v[4];
+        }
+        let mut stops: Vec<(f64, usize)> = vec![(SCREENS[4].1 - ZONE2, 4), (SCREENS[5].1 - ZONE2, 5)];
+        let end = stops[1].0;
+        stops.extend((0..=128).map(|i| (end * i as f64 / 128.0, 9)));
+        stops.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut z = 0.0;
+        let mut el = TWO.iter().peekable();
+        for (s, what) in stops {
+            while z < s - 1e-9 {
+                // the element here, or the drift to the next one
+                let (kind, z1) = match el.peek() {
+                    None => (None, s),
+                    Some(e) => {
+                        let (Two::Quad(b, l, _) | Two::Kick(b, l, _)) = e;
+                        if z < b - 1e-9 {
+                            (None, *b)
+                        } else if z > b + l - 1e-9 {
+                            el.next();
+                            continue;
+                        } else {
+                            (Some(*e), b + l)
+                        }
+                    }
+                };
+                let l = z1.min(s) - z;
+                for (_, v) in a.iter_mut() {
+                    self::two(kind, &self.k, l, v);
+                }
+                a.retain(|(_, v)| v[0].hypot(v[1]) < APERTURE);
+                z += l;
+            }
+            if what < 9 {
+                for (i, v) in &a {
+                    self.screens[what].0[*i] = [v[0], v[1], v[2] * v[4], v[3] * v[4], v[4], v[5]];
+                }
+            } else if a.len() > 1 {
+                let v = a.iter().map(|(_, v)| {
+                    let (x, y) = (v[2] * v[4], v[3] * v[4]);
+                    let e = ((1.0 + x * x + y * y + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
+                    [v[0], v[1], x, y, v[5] / C_MM_PS, e]
+                });
+                self.two.push(moments(ZONE2 + z, v, self.charge));
+            }
+        }
+    }
+
+    /// The numbers at screen `i`: macroparticles, charge pC, then x, y, rms x, rms y, emittances x, y, rms length ps,
+    /// mean energy MeV and its rms spread keV (NaN if fewer than two arrived)
+    pub fn stats(&self, i: usize) -> [f64; 11] {
+        let s: Vec<_> = self.screens[i].0.iter().filter(|v| v[0].is_finite()).collect();
+        let n = s.len() as f64;
+        if s.len() < 2 {
+            let mut r = [f64::NAN; 11];
+            r[0] = n;
+            r[1] = 0.0;
+            return r;
+        }
+        let m = moments(
+            0.0,
+            s.iter().map(|v| {
+                let e = ((1.0 + v[2] * v[2] + v[3] * v[3] + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
+                [v[0], v[1], v[2], v[3], v[5] / C_MM_PS, e]
+            }),
+            self.charge,
+        );
+        [n, m[10], m[3], m[4], m[1], m[2], m[6], m[7], m[8], m[5], m[9]]
+    }
+
+    /// Zone 1's (`two` false) or zone 2's envelope at `n` evenly spaced points, column after column
+    pub fn envelope(&self, two: bool, n: usize) -> Vec<f64> {
+        let (a, z0, z1) = if two { (&self.two, ZONE2, SCREENS[5].1) } else { (&self.envelope, 0.0, ZONE2) };
+        let mut r = vec![f64::NAN; n * COLUMNS];
+        if a.is_empty() {
+            return r;
+        }
+        for i in 0..n {
+            let z = z0 + (z1 - z0) * i as f64 / (n - 1) as f64;
+            let j = a.partition_point(|v| v[0] < z).clamp(1, a.len().max(2) - 1);
+            let (p, q) = (&a[j - 1], &a[j.min(a.len() - 1)]);
+            let f = if q[0] > p[0] { ((z - p[0]) / (q[0] - p[0])).clamp(0.0, 1.0) } else { 0.0 };
+            for c in 0..COLUMNS {
+                r[c * n + i] = p[c + 1] + f * (q[c + 1] - p[c + 1]);
+            }
+        }
+        r
+    }
+}
+
+/// One macroparticle, x, y [mm], its slopes, uz and t, through `l` [mm] of an element of zone 2 or a drift
+fn two(e: Option<&Two>, k: &[f64], l: f64, v: &mut [f64; 6]) {
+    let u = v[4] * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt();
+    let b = u / (1.0 + u * u).sqrt();
+    let path = l * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt() / b;
+    match e {
+        Some(Two::Quad(_, _, i)) => {
+            // K1 is for the design momentum; positive focuses in x
+            let q = k[*i] * 1e-6 * TWO_P / u;
+            for (a, q) in [(0, q), (1, -q)] {
+                let (x, s) = (v[a], v[a + 2]);
+                let w = q.abs().sqrt();
+                let (c, d, g) = if q > 1e-15 {
+                    ((w * l).cos(), (w * l).sin() / w, -w * (w * l).sin())
+                } else if q < -1e-15 {
+                    ((w * l).cosh(), (w * l).sinh() / w, w * (w * l).sinh())
+                } else {
+                    (1.0, l, 0.0)
+                };
+                v[a] = c * x + d * s;
+                v[a + 2] = g * x + c * s;
+            }
+        }
+        Some(Two::Kick(_, m, i)) => {
+            let q = line::kick(k, *i, *m);
+            for a in 0..2 {
+                let d = q[a] * l / u;
+                v[a] += l * (v[a + 2] + 0.5 * d);
+                v[a + 2] += d;
+            }
+        }
+        None => {
+            v[0] += l * v[2];
+            v[1] += l * v[3];
+        }
+    }
+    v[5] += path;
+}
+
+/// An envelope's row at `z` [mm] of [x, y, ux, uy, t or z ps, energy MeV] of each macroparticle
+fn moments(z: f64, v: impl Iterator<Item = [f64; 6]> + Clone, charge: f64) -> [f64; COLUMNS + 1] {
+    let (mut n, mut m) = (0.0, [0.0; 6]);
+    for a in v.clone() {
+        n += 1.0;
+        for i in 0..6 {
+            m[i] += a[i];
+        }
+    }
+    m = m.map(|x| x / n);
+    // variances, then x's with ux and y's with uy
+    let mut s = [0.0; 8];
+    for a in v {
+        let d: [f64; 6] = std::array::from_fn(|i| a[i] - m[i]);
+        for i in 0..6 {
+            s[i] += d[i] * d[i];
+        }
+        s[6] += d[0] * d[2];
+        s[7] += d[1] * d[3];
+    }
+    let s = s.map(|x| x / n);
+    let e = |a: f64, b: f64, c: f64| (a * b - c * c).max(0.0).sqrt() * 1e3;
+    [
+        z,
+        s[0].sqrt(),
+        s[1].sqrt(),
+        m[0],
+        m[1],
+        m[5],
+        e(s[0], s[2], s[6]),
+        e(s[1], s[3], s[7]),
+        s[4].sqrt(),
+        s[5].sqrt() * 1e3,
+        n * charge,
+    ]
+}
+
+/// The eight nodes about a point and their weights, from its cell's first node
+#[inline(always)]
+fn corners(x: f32, y: f32, z: f32) -> [(usize, f32); 8] {
+    let (a, b, c) = (1.0 - x, 1.0 - y, 1.0 - z);
+    const X: usize = NZ * NY;
+    [
+        (0, a * b * c),
+        (1, a * y * c),
+        (NY, a * b * z),
+        (NY + 1, a * y * z),
+        (X, x * b * c),
+        (X + 1, x * y * c),
+        (X + NY, x * b * z),
+        (X + NY + 1, x * y * z),
+    ]
+}
+
+/// The gradient of `phi` at the nodes: from both sides inside, from one at the edges (second order)
+fn gradient(phi: &[f32], h: [f64; 3], g: &mut [f32]) {
+    let c = |i: usize, n: usize, s: usize, j: usize, f: f32| {
+        if i == 0 {
+            f * (-3.0 * phi[j] + 4.0 * phi[j + s] - phi[j + 2 * s])
+        } else if i == n - 1 {
+            f * (3.0 * phi[j] - 4.0 * phi[j - s] + phi[j - 2 * s])
+        } else {
+            f * (phi[j + s] - phi[j - s])
+        }
+    };
+    let f = h.map(|h| (0.5 / h) as f32);
+    for x in 0..NX {
+        for z in 0..NZ {
+            for y in 0..NY {
+                let j = (x * NZ + z) * NY + y;
+                g[4 * j] = c(x, NX, NZ * NY, j, f[0]);
+                g[4 * j + 1] = c(y, NY, 1, j, f[1]);
+                g[4 * j + 2] = c(z, NZ, NY, j, f[2]);
+            }
+        }
+    }
+}
+
+/// Adds the field of `f` (0 the gun, 1 a linac, 2 a solenoid) half a step `d` before `end`
+fn add<const KIND: u8>(
+    f: &Field,
+    m: &Map,
+    p: &Bunch,
+    d: &[f64],
+    end: f64,
+    e: &mut [Vec<f64>; 3],
+    b: &mut [Vec<f64>; 3],
+) {
+    let z0 = f.z0 + f.moved[2];
+    // the element's axis leans this much toward x and y a mm
+    let (ax, ay) = (f.turned[1], -f.turned[0]);
+    let q = 1.0 / m.step;
+    let last = m.n - 2;
+    for i in 0..d.len() {
+        let (x, y) = (p.x[i] - f.moved[0], p.y[i] - f.moved[1]);
+        let z = p.z[i] - z0 + ax * x + ay * y;
+        if d[i] == 0.0 || z < 0.0 || z > (last + 1) as f64 * m.step {
+            continue;
+        }
+        let (x, y) = (x - ax * z, y - ay * z);
+        let j = ((z * q) as usize).min(last);
+        let w = z * q - j as f64;
+        let c = &m.v[j * m.cols..(j + 2) * m.cols];
+        let v = |k: usize| c[k] + w * (c[k + m.cols] - c[k]);
+        let r2 = x * x + y * y;
+        if KIND == 2 {
+            // div B = 0 and curl B = 0 off the axis
+            let r = f.strength * (-0.5 * v(1) + r2 / 16.0 * v(3));
+            let bz = f.strength * (v(0) - 0.25 * r2 * v(2));
+            b[0][i] += r * x + ax * bz;
+            b[1][i] += r * y + ay * bz;
+            b[2][i] += bz - r * (x * ax + y * ay);
+        } else {
+            let (s, o) = (K * (end - 0.5 * d[i]) + f.phase).sin_cos();
+            // Ez, and Er and c B about the axis over r
+            let (ez, er, bt) = if KIND == 0 {
+                (v(0) * (1.0 - 0.25 * K * K * r2), -0.5 * v(1), 0.5 * K * v(0))
+            } else {
+                (v(0) + r2 * (v(1) + r2 * v(2)), v(3) + r2 * (v(4) + r2 * v(5)), v(6) + r2 * (v(7) + r2 * v(8)))
+            };
+            let (ez, er, bt) = (f.strength * ez * o, f.strength * er * o, -f.strength * bt * s);
+            e[0][i] += er * x + ax * ez;
+            e[1][i] += er * y + ay * ez;
+            e[2][i] += ez - er * (x * ax + y * ay);
+            b[0][i] -= bt * y;
+            b[1][i] += bt * x;
+        }
+    }
+}
+
+/// The cavities' phases [rad] that give an electron at rest at the cathode at time 0 the most energy, one after another at
+/// power 1, the ones before at their own: the twin's autophase
+pub fn crests() -> &'static [f64; 7] {
+    static C: OnceLock<[f64; 7]> = OnceLock::new();
+    C.get_or_init(|| {
+        let mut k = START;
+        for i in [L1_P, L2_P, L3_P, L4_P, L5_P, L6_P, GUN_P] {
+            k[i] = 1.0;
+        }
+        k[GUN_PHID] = 0.0;
+        let mut res = [0.0; 7];
+        let f = line::fields(&k, &res);
+        // z, uz, t
+        let mut at = (0.0, 0.0, 0.0);
+        let maps = line::maps();
+        for i in 0..7 {
+            let (m, c) = (&maps[f[i].map], &f[i]);
+            let go = |mut s: (f64, f64, f64), phase: f64| {
+                let ez = |z: f64, t: f64| {
+                    let q = (z - c.z0) / m.step;
+                    if q < 0.0 || q > (m.n - 1) as f64 {
+                        return 0.0;
+                    }
+                    let j = (q as usize).min(m.n - 2);
+                    let (a, b) = (m.v[j * m.cols], m.v[(j + 1) * m.cols]);
+                    c.strength * (a + (q - j as f64) * (b - a)) * (K * t + phase).cos()
+                };
+                let g = |u: f64| (1.0 + u * u).sqrt();
+                while s.0 < c.z0 + m.length() && s.0 >= 0.0 && s.2 < 20000.0 {
+                    let h = if s.1 < 3.0 { 0.05 } else { 0.5 };
+                    let z = s.0 + 0.5 * h * s.1 / g(s.1);
+                    let u = s.1 + h * ez(z, s.2 + 0.5 * h);
+                    s = (z + 0.5 * h * u / g(u), u, s.2 + h);
+                }
+                s
+            };
+            if at.0 < c.z0 {
+                let u: f64 = at.1;
+                at.2 += (c.z0 - at.0) * (1.0 + u * u).sqrt() / u;
+                at.0 = c.z0;
+            }
+            let energy = |p: f64| go(at, p).1;
+            let mut best = (0..72).map(|j| j as f64 * 5f64.to_radians()).max_by(|a, b| energy(*a).total_cmp(&energy(*b))).unwrap();
+            // narrowed by thirds
+            let (mut a, mut b) = (best - 0.1, best + 0.1);
+            for _ in 0..40 {
+                let (p, q) = (a + (b - a) / 3.0, b - (b - a) / 3.0);
+                if energy(p) < energy(q) {
+                    a = p;
+                } else {
+                    b = q;
+                }
+            }
+            best = 0.5 * (a + b);
+            res[i] = best;
+            at = go(at, best);
+        }
+        res
+    })
+}
