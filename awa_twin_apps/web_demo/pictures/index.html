@@ -29,7 +29,7 @@
 </ol>
 </figure>
 <p class="sure open"><b>It works for the place, not yet for the width.</b> The beam's place agrees to 0.74 mm. Its narrowest spots are still three times too narrow. <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/calibration/report.html#L44">The project's report</a></p>
-<p><button type="button" id="still">Stop the moving pictures</button></p>
+<p class="ways"><a href="#better">How it could be better</a> <a href="#use">Use a setting on a machine</a> <button type="button" id="still">Stop the moving pictures</button></p>
 </section>
 <p class="whose">RadiaSoft built this twin for the Argonne Wakefield Accelerator. The laboratory's measurements are not public, so the beams below are simulated by us and the camera's faults are made up. One picture is real, and it says so.</p>
 
@@ -121,9 +121,59 @@
 <tr><th scope="row">The quadrupoles' gradient</th><td data-of="Today">A provisional number (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L191-L196">pv_map.py, line 191</a>)</td><td data-of="Could spoil">Focusing after the fourth screen</td></tr>
 </tbody></table>
 </section>
+<section id="better">
+<h2>6. How it could be better, faster and more exact</h2>
+<p>Most of the waiting is one thing: every try of the fit needs a whole simulation. Each mark on this scale is ten times the one before.</p>
+<ul class="speed" id="speed" aria-label="Seconds for one try"></ul>
+<p class="small">RF-Track and the shortcut: the project's own times to one screen (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fitting/README.md#L40">README.md, line 40</a>). Pocketbeam: the whole machine with 2,000 macroparticles on one thread. The learned copy is still in training, and how exact it is we do not know yet. The computers differ, so read this as powers of ten.</p>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Weak point today</th><th scope="col">A better way</th><th scope="col">How far we are</th></tr></thead><tbody>
+<tr><th scope="row">Photographing</th><td data-of="Weak point">One picture for a setting. The bright middle is cut off by the camera</td><td data-of="Better">Two exposures for each setting, and an empty picture right before each</td><td data-of="State"><b>An idea.</b> Not tried</td></tr>
+<tr><th scope="row">Matching picture and setting</th><td data-of="Weak point">A late picture shows the setting before</td><td data-of="Better">Give each picture the number of the reading that it belongs to</td><td data-of="State"><b>An idea.</b> The laboratory repaired the delay itself on 20 November</td></tr>
+<tr><th scope="row">Measuring the spot</th><td data-of="Weak point">Two numbers, middle and width, are all that is left of a picture</td><td data-of="Better">Compare whole pictures: rebuild the beam from twelve of them (<a data-needs="tried" href="{{root}}tried/">what we tried</a>)</td><td data-of="State"><b>Tried, simulated.</b> 94 percent of the light in the right place on new pictures, 81 from widths alone. But the emittance came out worse: 7 percent off, against 2</td></tr>
+<tr><th scope="row">Computing the beam</th><td data-of="Weak point">2,000 macroparticles, which is too few for the emittance</td><td data-of="Better">50,000 on a finer grid (<a data-needs="report" href="{{root}}report/">the report</a>)</td><td data-of="State"><b>Tried, simulated.</b> One hard case: 3.62 in place of 4.26 mm mrad</td></tr>
+<tr><th scope="row">Waiting for the computer</th><td data-of="Weak point">20 to 70 seconds for a screen, so a fit gets some dozen tries</td><td data-of="Better">A smaller program for the search, RF-Track for the last check</td><td data-of="State"><b>Tried, simulated.</b> About 1.5 seconds for the whole machine. Widths within 1.7 percent of RF-Track in 95 of 100 runs, with 10,000 macroparticles and one setting changed at a time</td></tr>
+<tr><th scope="row">Searching</th><td data-of="Weak point">Nelder-Mead feels its way, one try after another</td><td data-of="Better">Compute the slopes and go straight down, several tries at once (<a data-needs="compare" href="{{root}}compare/">your measurement</a>)</td><td data-of="State"><b>Tried, made-up data.</b> 13 seconds for one setting, about a minute for five, and each answer with its error. Checked with one hidden error only</td></tr>
+<tr><th scope="row">Knowing how sure it is</th><td data-of="Weak point">One answer, held near the expected values</td><td data-of="Better">Ask which measurement would tell most, and take that one next</td><td data-of="State"><b>Tried, made-up data.</b> The same page names it</td></tr>
+<tr><th scope="row">Asking the machine</th><td data-of="Weak point">The charge meter is trusted times 1 or times 1.8</td><td data-of="Better">A second meter that stops the beam and counts it (<a data-needs="next" href="{{root}}next/">what to investigate next</a>)</td><td data-of="State"><b>Only the laboratory can.</b> It would settle the largest unknown</td></tr>
+</tbody></table>
+<p class="small">All of our trials are simulated. None has seen the real beam.</p>
+</section>
+
+<section id="use">
+<h2>7. Use this setting: the way back to a machine</h2>
+<p>A setting from this website is not what a control room needs. There, magnets have other names, and amperes in place of the twin's units. This table translates. <b>It is only for reading. No page here can change a machine.</b></p>
+<p class="care"><b>An operator must check every value before anybody uses it.</b> A wrong value can throw the beam into the pipe, which makes radiation, or overheat a magnet. The limits are not known to us. The numbers come from a simulation that still gets the width wrong.</p>
+<div class="keys" role="group" aria-label="Examples"><button type="button" data-example="narrow">A narrow spot on the fourth screen</button><button type="button" data-example="half">Half the charge, a stronger magnet</button><button type="button" data-example="flat">A flat beam, moved aside</button></div>
+<p id="use-say" role="status">Loading the list of control values</p>
+<table id="control" hidden><thead><tr><th scope="col">Change in this order</th><th scope="col">Value now</th><th scope="col">Value wanted</th><th scope="col">Limit</th><th scope="col">How sure the translation is</th></tr></thead><tbody></tbody></table>
+<div id="cannot-part" hidden><h3>This cannot be handed over</h3><ul id="cannot"></ul></div>
+<div class="keys"><button type="button" id="save-control" class="main">Save it for the control room, CSV</button><a id="change-it" href="{{root}}data/">Change this setting and see its beam</a></div>
+<details><summary>Bring a setting of your own</summary>
+<p><label for="setting">Paste a link, JSON, a CSV table or a YAML state from the pages <a href="{{root}}data/#files">Every setting</a> or <a href="{{root}}simulator/">Simulator</a>, or choose a file.</label></p>
+<textarea id="setting" rows="3" spellcheck="false" autocomplete="off"></textarea>
+<div class="keys"><button type="button" id="take">Translate it</button><button type="button" id="pick">Choose a file</button><input type="file" id="pick-file" accept=".json,.csv,.tsv,.txt,.yaml,.yml" hidden></div></details>
+<details><summary>Which file is for what</summary>
+<ul class="plain"><li><b>Machine state, YAML:</b> the form that the project's own programs read (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/state_2026-11-19.yaml#L1">state_2026-11-19.yaml, line 1</a>). In the twin's units.</li><li><b>Setting, CSV or JSON:</b> every knob in the twin's units, to open here again or to use in a program.</li><li><b>For the control room, CSV:</b> every magnet with the name of its setpoint and its readback, the value wanted, an empty column for the value now, and what is unknown. Its first line says that it must not be loaded into a control system.</li></ul>
+<p>Names: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/va/yaml/Zone1.yaml#L126">Zone1.yaml, line 126</a> and Zone2.yaml, the project's copy of the laboratory's list. Conversions: <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L235">pv_map.py, line 235</a>, turned round. Steering: the kick per ampere of the calibration of 3 December (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/fits/README.md#L1">README.md, line 1</a>), so it is right for that day at best. The order is our suggestion: what holds the bunch together first, what steers it last. It is not a procedure of the laboratory.</p>
+<p>To try a list without a machine, the project has a virtual one with the same names (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/va/README.md#L1">README.md, line 1</a>).</p></details>
+
+<h3 id="another">For another accelerator</h3>
+<p>The method carries over, the numbers do not. The code is open under the Apache License 2.0: take it, change it, keep the licence and say what you changed.</p>
+<table><thead><tr><th scope="col">What</th><th scope="col">Exchange it</th><th scope="col">Where it is</th></tr></thead><tbody>
+<tr><th scope="row">Places and lengths of the parts</th><td data-of="Exchange">Yes</td><td data-of="Where"><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L17">zone1_source.py, line 17</a>; for Pocketbeam <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/line.rs">line.rs</a></td></tr>
+<tr><th scope="row">Tables of the fields</th><td data-of="Exchange">Yes</td><td data-of="Where"><a href="https://github.com/radiasoft/awa-twin-apps/tree/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_lib">zone1_lib</a>; for Pocketbeam packed by <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/make_maps.py">make_maps.py</a></td></tr>
+<tr><th scope="row">Names of the control values, amperes per field</th><td data-of="Exchange">Yes</td><td data-of="Where"><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L110">pv_map.py, line 110</a>, <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L57">hints.yaml, line 57</a></td></tr>
+<tr><th scope="row">Finding the spot, fitting, tracking</th><td data-of="Exchange">No, but check the camera's numbers</td><td data-of="Where"><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/beam_image.py#L32">beam_image.py, line 32</a></td></tr>
+</tbody></table>
+<p class="small">Nobody has done this yet with Pocketbeam: today its places are written into the program, so it must be built again. <a data-needs="continue" href="{{root}}continue/">How to continue this work</a></p>
+</section>
 </main>
 {{footer}}
 <noscript><p>The moving pictures need JavaScript, which is switched off in this browser.</p></noscript>
+<script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
+<script src="{{root}}files.js"></script>
+<script src="{{root}}control.js"></script>
 <script type="module" src="pictures.js"></script>
 </body>
 </html>

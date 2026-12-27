@@ -7,7 +7,9 @@ import { late } from "./late.js";
 import { building } from "./building.js";
 import { adjusting } from "./adjusting.js";
 import { gaps } from "./gaps.js";
+import { use } from "./use.js";
 
+Runs.root = "../"; use();
 const data = await (await fetch("data.json")).json();
 data.shots.forEach((s) => { s.x = s.x.map((v) => v / 100); s.y = s.y.map((v) => v / 100); });
 five(data); taking(data); cleaning(data); late(); building(data); adjusting(data); gaps();
