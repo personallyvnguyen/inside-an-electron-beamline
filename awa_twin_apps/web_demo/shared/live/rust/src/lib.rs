@@ -3,6 +3,8 @@
 
 pub mod bunch;
 pub mod capi;
+pub mod dual;
+pub mod envelope;
 pub mod knobs;
 pub mod line;
 pub mod sheet;
