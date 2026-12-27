@@ -1,5 +1,13 @@
 # awa-twin-apps
 
+> **What this copy is.** A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to
+> understand it, and to make it a bit better, with Claude. This branch adds a website that explains the machine and lets
+> anyone turn its magnets: [Inside an Electron Beamline](https://awa-twin-new.funplannrweb.workers.dev)
+> ([its code](awa_twin_apps/web_demo/README.md), [notes for the team](docs/web_demo_notes.md)). It is unofficial, it is
+> simulated and not measured, and it may be wrong: please tell me in the
+> [issues](https://github.com/personallyvnguyen/awa-twin-apps/issues). The original, and everything below this box, is
+> [RadiaSoft's awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
+
 A digital twin of the AWA beamline, and the programs around it: tools that check and repair AWA's data, viewers of the
 data and of the twin against it, the same lattice in several codes, the twin's calibration from the data, and a
 virtual accelerator that AWA's own control code runs against. Each program is a subpackage of `awa_twin_apps` with a

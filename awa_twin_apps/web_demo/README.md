@@ -53,7 +53,12 @@ zone 1. The two states of `notebooks/states/` are run once each, with their cali
 - **The picture is the macroparticles.** Each is a grain of light, with the rms ellipse, the profiles along the edges
   and a grid in mm (`new/light.js`: WebGL 2, or 2D without it). It keeps one scale, so that a smaller beam looks smaller;
   a button zooms in.
-- **Terms and their meaning together.** "SolM solenoid, focusing coil": the expert's word and the plain one are both
+- **The beam at any place.** A film strip shows its cross-section along the whole line, and the large picture follows the
+  pointer, the strip, a drag or the flying bunch. At a part it also shows the beam before it and one metre after it.
+  Between two screens the size and the position are the run's own, and the dots are moved to fit them.
+- **Every term explains itself.** `shared/terms.json` has one entry a term and unit, shown in one fixed place by
+  `shared/terms.js` on every page.
+- **Terms and their meaning together.** "Lens for electrons, SolM solenoid": the expert's word and the plain one are both
   always there. A longer sentence comes in one place when a part, a number or a control is pressed, with a link to the
   part's definition in the lattice.
 - **All the numbers in one sheet.** Every screen, setting and part, with a search. A dashed line is always the start.

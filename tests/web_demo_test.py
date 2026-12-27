@@ -28,6 +28,34 @@ def test_export():
         export._old_page("<main>")
 
 
+def test_way():
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    h = {k: export.PAGES[k] for k in ("", "simulator", "notes")}
+    pkunit.pkre('notes/" aria-current=page>Notes<', export._way("notes", h))
+    # a group without a page is not in the head, and Start is the site's name
+    pkunit.pkeq(2, export._groups("", h).count("<a "))
+    pkunit.pkok("Results" not in export._way("", h), "an empty group is shown")
+    n = export._next("notes", h)
+    pkunit.pkre('simulator/"><span>Back', n)
+    pkunit.pkok('class="next"' not in n, "a page after the last: {}", n)
+    pkunit.pkeq("", export._next("simulator", h))
+    pkunit.pkeq(
+        [
+            ["Notes", "notes/", ""],
+            ["A & B", "notes/#x", "Notes"],
+            ["C", "notes/#y", "Notes"],
+        ],
+        export._headings(
+            "notes",
+            "Notes",
+            '<section id="x"><h2 id="x-h">A &amp; <b>B</b></h2><article id="y"><details><h3>C</h3>',
+        ),
+    )
+
+
 def test_pack():
     import numpy
     from pykern import pkunit
