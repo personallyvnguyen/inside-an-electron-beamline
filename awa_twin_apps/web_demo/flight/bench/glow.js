@@ -1,7 +1,7 @@
 // A cloud of particles as a small glowing picture, drawn so that a better answer fades in and nothing jumps; on it the outlines
 // of the runs that are laid over it.
 //
-//   const p = new Glow(canvas, { cross, edge });     // lines through the middle; the edge of the screen [mm]
+//   const p = new Glow(canvas, { cross, edge });     // lines through the middle; the edge of the screen [mm]; beyond: its colour outside
 //   p.draw(x, y, { mid: [0, 0], half: [5, 5] }, outlines, soft)   // outlines: [{ e: ellipse(), color, dash }]; soft: fade over
 import { ellipse } from "./beam.js";
 
@@ -9,8 +9,8 @@ const CELLS = 168, FADE = 170;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export class Glow {
-  constructor(canvas, { cross = false, edge = 0 } = {}) {
-    Object.assign(this, { canvas, cross, edge });
+  constructor(canvas, { cross = false, edge = 0, beyond = "rgba(20,26,23,.62)" } = {}) {
+    Object.assign(this, { canvas, cross, edge, beyond });
     const layer = () => Object.assign(document.createElement("canvas"), { width: CELLS, height: CELLS });
     this.now = layer(); this.was = layer();
   }
@@ -38,7 +38,7 @@ export class Glow {
     const { mid, half } = this.frame, X = (v) => w / 2 * (1 + (v - mid[0]) / half[0]), Y = (v) => h / 2 * (1 - (v - mid[1]) / half[1]);
     if (this.cross) { c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = r; c.beginPath(); c.moveTo(Math.round(X(0)) + 0.5, 0); c.lineTo(Math.round(X(0)) + 0.5, h); c.moveTo(0, Math.round(Y(0)) + 0.5); c.lineTo(w, Math.round(Y(0)) + 0.5); c.stroke(); }
     // the edge of the screen: what lies beyond it no camera sees
-    if (this.edge) { c.beginPath(); c.rect(0, 0, w, h); c.arc(X(0), Y(0), X(this.edge) - X(0), 0, 2 * Math.PI, true); c.fillStyle = "rgba(20,26,23,.62)"; c.fill(); c.strokeStyle = "#aebab2"; c.lineWidth = 1.25 * r; c.beginPath(); c.arc(X(0), Y(0), X(this.edge) - X(0), 0, 2 * Math.PI); c.stroke(); }
+    if (this.edge) { c.beginPath(); c.rect(0, 0, w, h); c.arc(X(0), Y(0), X(this.edge) - X(0), 0, 2 * Math.PI, true); c.fillStyle = this.beyond; c.fill(); c.strokeStyle = "#aebab2"; c.lineWidth = 1.25 * r; c.beginPath(); c.arc(X(0), Y(0), X(this.edge) - X(0), 0, 2 * Math.PI); c.stroke(); }
     for (const o of this.outlines) ring(c, o, X, Y, r);
     if (t >= 1) this.began = 0;
     return t < 1;
