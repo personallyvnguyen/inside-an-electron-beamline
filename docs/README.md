@@ -20,7 +20,7 @@ New here? Read [the overview](../.github/README.md) first. Want to go on with th
 | [Tried and dropped](../research/notes/tried-and-dropped.md), [open questions](../research/notes/open-questions.md), [how it was made](../research/notes/how-it-was-made.md) | What not to repeat, what to do next | published |
 | [The narrowest beams found](results.md) | What to set for a small beam, for five charges | computed with two programs, not measured |
 | [The report](report/README.md) | Method, checks and results as a paper | draft |
-| [What could be changed on the machine](better-machine.md) | Materials and engineering, with sources | some runs are being repeated |
+| [What could be changed on the machine](better-machine.md) | Materials and engineering, with sources | simulated, not measured |
 | [The recipe for a reference run](../research/notes/reference-recipe.md) | Which numerics an RF-Track run needs | published, one point being checked |
 | [The beamline in 3D](../research/3d/README.md) | The models, how to open and build them, what is guessed | published |
 | Verification of the tracker, converged | Whether emittance and Twiss parameters are within 1 percent | being checked |

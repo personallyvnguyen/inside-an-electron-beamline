@@ -20,15 +20,15 @@
     "twin": ["1.04 mm", "rms position error in the earlier fit to 247 steps"]
   },
   "better-machine": {
-    "top": ["2.1", "mm mrad at 2 nC, by settings alone, simulated"],
+    "top": ["2.0", "mm mrad at 2 nC, by settings alone, simulated"],
     "ranked": "New settings come first, because they need no new part.",
-    "settings": ["2.1", "mm mrad at 2 nC, with a long bunch"],
+    "settings": ["2.0", "mm mrad at 2 nC, with a long bunch"],
     "tube": ["12 MV/m", "wake in a narrow quartz tube, by formula"],
     "bunch": ["12 to 38", "MV/m wake, bunch four times shorter"],
     "focus": ["21 to 23 %", "narrower beam, with both changes together"],
-    "cathode": ["10 to 11 %", "lower emittance, cathode like copper"],
-    "gun": ["22 to 23 %", "shorter bunch, with 120 MV/m"],
-    "pulse": "The gain is as small as the scatter of our searches.",
+    "cathode": ["7 to 9 %", "lower emittance, cathode like copper"],
+    "gun": ["23 to 24 %", "shorter bunch, with 120 MV/m"],
+    "pulse": ["13 to 14 %", "lower emittance, but a longer bunch"],
     "solenoid": ["2 to 3 %", "lower emittance, at the very most"],
     "checks": "Nothing here was measured, and small gains are not certain.",
     "sources": "Each entry says how much of it we read."
