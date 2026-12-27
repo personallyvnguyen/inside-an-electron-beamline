@@ -45,7 +45,7 @@ async function change(name, value) {
 }
 
 function card() {
-  const p = page.part, c = $("card"); c.replaceChildren();
+  const p = page.part, c = $("card"); c.replaceChildren(); document.body.classList.toggle("chosen", Boolean(p));
   for (const b of $("parts").children) b.setAttribute("aria-pressed", String(b.dataset.name === p?.name));
   if (!p) { c.append(el("h2", { textContent: "Press a part" }), el("p", { textContent: "Drag to turn the machine, scroll or pinch to come nearer. Drag with two fingers, the right mouse button or Shift to move the picture. Every magnet and chamber can be taken apart, and four of them can be turned up and down." })); return; }
   const [plain, term, text] = WORDS[p.name] || WORDS[p.kind], mine = knobs(p.name), off = !strength(p.name) && p.kind !== "screen";

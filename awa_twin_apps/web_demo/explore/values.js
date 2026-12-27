@@ -7,7 +7,7 @@ import { paths } from "./paths.js";
 
 const $ = (id) => document.getElementById(id), SPACES = { shape: null, x: ["x", "xp"], y: ["y", "yp"], energy: ["t", "e"], own: null }, minus = (v, n) => v.toFixed(n).replace("-", "\u2212"), few = (v) => minus(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : Math.abs(v) >= 0.1 || !v ? 2 : 4);
 const HELP = {
-  x: "Each electron: how far left or right it is, and where it is heading. A thin line is orderly: a lens can focus it to a small spot.", y: "Each electron: how high it is, and where it is heading. A thin line is orderly: a lens can focus it to a small spot.",
+  x: "Each electron: its place sideways and where it heads. A thin line is orderly: a lens can focus it.", y: "Each electron: its height and where it heads. A thin line is orderly: a lens can focus it.",
   energy: "Early electrons are at the left. A slope means that the early and the late ones have different energies: a chirp.", own: "",
 };
 

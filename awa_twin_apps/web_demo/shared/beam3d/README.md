@@ -68,6 +68,16 @@ All that the buttons do can be called: `play()`, `stop()`, `step(metres)`, `go(z
 `slower(speed)` says how many times slower than in reality. A drag turns the view while it follows. `s.camera(...)` from
 elsewhere ends the following. If no screen is in the beam, `play()` puts the last one in, and the bunch ends there.
 
+`r.ns(z)`: the nanoseconds after the laser flash at `z` metres (../clock.js, from the run's own energy).
+
+## Every electron at its own place, and the forces
+
+`s.exact = (z) => ({ x, y })` (mm, one for each point, or null): the bunch is drawn from these places instead of the filled-in
+ones; set it after `show()`, which clears it. /explore/paths.js makes it from live.js's `planes`. `s.spot3(x_mm, y_mm, along)` and
+`s.projects([[x, y, z], ...])` say where such a place is in the scene and on the canvas. `s.on("press", (part, [px, py]) => ...)`.
+`forces.js` has numbers only: `own(charge_pC, [rms x, y, along], energy_mev)`, `machine(z, knobs, s.index.elements, s.fields, energy_mev)`,
+`wave(z, energy)`, all as the electric field in MV/m that would push as hard.
+
 By hand: one finger or the left button turns, two fingers, the right or middle button, or Shift and drag move, the wheel or a pinch comes nearer.
 
 Say once on your page: "Positions, lengths and proportions are the machine's as far as they are known; the outsides are drawn by us after photographs of 2012 and 2013 (a link to /parts/), cut open. The beam is drawn 4 times
