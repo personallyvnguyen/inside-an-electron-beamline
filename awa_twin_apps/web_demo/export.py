@@ -69,7 +69,7 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("simulator", "Simulator", "Simulate"),
+    "simulator": ("flight", "Simulator", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "lab": ("lab", "The laboratory in 3D", "Simulate"),
     "explore": ("explore", "Ride along with the beam", "Simulate"),
@@ -101,6 +101,8 @@ PAGES = {
 }
 # Pages with an address and no place in the menu, the search, or next and back
 HIDDEN = {
+    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
+    "simulator-before": ("simulator", "The simulator before", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
 }
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
@@ -155,9 +157,9 @@ DATED = (
     "better-machine",
     "report",
 )
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
+WHOLE = ("story", "simulator", "simulator-before", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
-OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+OWN_PLACE = ("simulator", "simulator-before", "data", "original", "lab", "words")
 # The page of words: terms.json's groups, in this order
 WORDS = {
     "units": "Units",
