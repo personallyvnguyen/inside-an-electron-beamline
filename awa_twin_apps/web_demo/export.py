@@ -144,6 +144,8 @@ READING = (
 # How long reading takes: words in a minute, and seconds for a look at a figure or a listing
 _WORDS_A_MINUTE = 220
 _LOOK = 10
+# The most words that the summary of a section may have
+_SUMMARY = 14
 # The boxes of a page that its script fills with the texts of its data.json: {address: {box's id: key there}}
 _FILLED = {
     "results": {
@@ -974,13 +976,26 @@ class _Reader(html.parser.HTMLParser):
 
 
 def _summaries(address: str, counts: dict) -> dict:
-    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one or two
-    sentences}, with the `counts` put in."""
+    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one short
+    sentence, or [a number, a few words beside it]}, with the `counts` put in.
+
+    Raises:
+        ValueError: one is longer than `_SUMMARY` words
+    """
     d = json.loads((STATIC / "summaries.json").read_text()).get(address, {})
-    return {
-        k: re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), v)
-        for k, v in d.items()
-    }
+    res = {}
+    for k, v in d.items():
+        v = [
+            re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), x)
+            for x in (["", v] if isinstance(v, str) else v)
+        ]
+        n = len(" ".join(v).split())
+        if n > _SUMMARY:
+            raise ValueError(
+                f"summaries.json: {address}/#{k} has {n} words, at most {_SUMMARY}"
+            )
+        res[k] = v
+    return res
 
 
 def _filled(address: str, page) -> dict:
@@ -1038,7 +1053,7 @@ def _reading_aid(
             x["id"],
             short.get(x["id"], x["name"]),
             round(x["seconds"]),
-            said.get(x["id"], ""),
+            *said.get(x["id"], ("", "")),
         ]
         for x in r.sections
     ]
