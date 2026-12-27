@@ -3,6 +3,8 @@
 import { open, possible } from "../beam3d/beam3d.js";
 import { VIEWS, controls, graph, ride, teller } from "../beam3d/ride.js";
 import { values } from "./values.js";
+import { inside } from "./inside.js";
+import { story } from "./story.js";
 
 const $ = (id) => document.getElementById(id), el = (tag, more = {}, ...inside) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(more)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...inside); return e; };
 const COLOR = { cavity: "var(--copper)", solenoid: "var(--solenoid)", corrector: "var(--corrector)", quadrupole: "var(--quadrupole)", screen: "var(--steel)" };
@@ -20,7 +22,7 @@ const KNOBS = {
   Gun_phid: ["Gun", "Moment of the start", (v) => [`${v}`, "° of the wave"], () => 1], DT8_strength_x: ["DT8", "Push to the side", (v) => [v.toFixed(2), "T·mm"], (v) => v / 0.3], DQ4_K1: ["DQ4", "Strength", (v) => [v.toFixed(1), "1/m²"], (v) => v],
 };
 const page = { values: {}, part: null, apart: false, field: true };
-let s, more, trip;
+let s, more, trip, deep, tale;
 
 const mm = (v) => v.toFixed(2);
 Runs.root = "../";
@@ -39,7 +41,7 @@ function long(pc) { let i = 1; while (i < LONG.length - 1 && LONG[i][0] < pc) i+
 
 let asked = 0;
 async function change(name, value) {
-  page.values[name] = value; page.live = null; const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
+  page.values[name] = value; page.live = null; tale.set(); const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
   try { const b = { ...await Runs.beam(Runs.find(page.values)), length_mm: long(page.values.charge_pC) }; if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
 }
 
@@ -55,7 +57,7 @@ function card() {
     c.append(el("label", { className: "strength" }, el("span", {}, label, el("span", { style: "display:inline" }, b, ` ${u}`)), i));
   }
   if (p.kind === "solenoid") c.append(el("p", { className: "calm", textContent: "Its size and what is inside are not public: it is drawn after photographs and after its field." }));
-  if (["DT8", "DQ4"].includes(p.name)) c.append(el("p", { className: "calm", textContent: "At 0 it does nothing. Turn it up, then follow the bunch further along the line." }));
+  if (["DT8", "DQ4"].includes(p.name)) c.append(el("p", { className: "calm", textContent: "At 0 it does nothing. Turn it up." }));
   if (!mine.length && p.kind !== "screen") c.append(el("p", { className: "calm", textContent: off ? "It is off, or very weak, in all stored runs." : "Its strength is the same in all stored runs." }));
   const acts = el("div", { className: "acts" }), toggle = (label, on, f) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); f(v); }); acts.append(b); };
   if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 1.9 : 1.15, fov: 34 } : p.name); });
@@ -69,21 +71,31 @@ function choose(p, fly = true) {
 }
 function saw(k) { s.cut(k); $("open").value = k; address(); }
 function hold(yes) { yes ? trip.stop() : trip.play(); }
+// The words beside the picture: what happens at this place; for phase space, what its picture says there
+const PLOTS = { x: "x", y: "y", energy: "energy" }; let read = {}, looked = 0;
+function words(z) {
+  const kind = PLOTS[more?.state.space]; if (!kind) return document.body.classList.contains("plotting") ? null : tale.at(z);
+  const at = s.passed().z, key = `${kind} ${at} ${s.stamp} ${tale.beam?.ready}`; if (read.key !== key) { const said = tale.reads(at, kind), text = /mm mrad\.$/.test(said) ? `${said} (RF-Track\u2019s run; the number in the panel is our own tracker\u2019s.)` : said; read = { key, t: text ? { title: "What this picture says", text } : null }; } return read.t;
+}
+function looks() {
+  const now = performance.now(), key = `${s.z.toFixed(2)} ${s.stamp} ${tale.beam?.ready}`; if (looks.key === key || deep.state.tab !== "shape" || now - looked < (s.flying ? 1000 : 150)) return; looked = now; looks.key = key; $("looks").textContent = tale.shape(s.z);
+}
 function show() {
-  more.draw(); ruler();
-  const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
-  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${s.opened < 0.35 ? `<span class="why">The closed machine hides the bunch</span>` : ""}${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 && s.opened > 0.35 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
+  looks();
+  more.draw(); deep.draw(); ruler();
+  const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); $("when").textContent = `${z.toFixed(2)} m, ${trip.ns(z).toFixed(1)} ns after the laser flash`; if (document.activeElement !== $("z") || s.flying) $("z").value = z;
+  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${trip.ns(z).toFixed(1)}</b> ns after the laser flash</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${s.opened < 0.35 ? `<span class="why">The closed machine hides the bunch</span>` : ""}${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 && s.opened > 0.35 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
 }
 
 // How large the bunch is, once in words and as two rulers beside it: across the beam and along the flight
 const fine = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].find((k) => k * p <= v) * p; }, short = (v) => String(Number(v.toPrecision(2)));
 function ruler() {
-  const e = $("ruler"), on = s.close(5) && s.born && !trip.playing && trip.view !== "inside" && s.points.material.uniforms.m.value < 0.01, q = on && s.numbers(); e.style.visibility = on ? "" : "hidden"; $("size").hidden = !on; if (!on) return;
+  const e = $("ruler"), on = s.close(5) && s.born && !trip.playing && trip.view !== "inside" && !["forces", "one", "slices"].includes(deep.state.tab) && s.points.material.uniforms.m.value < 0.01, q = on && s.numbers(); e.style.visibility = on ? "" : "hidden"; $("size").hidden = !on; if (!on) return;
   const long = (s.span[1] - s.span[0]) * s.length_mm, high = 4 * q.rms_y_mm, W = s.wide / 1000, L = s.long / 1000, a = fine(high * 0.5), b = fine(long * 0.6), y = q.y_mm * W, z = -q.x_mm * W, x0 = s.z - long / 2 * L, below = y - high * 0.62 * W, side = s.z + long / 2 * L + (high * 0.12 + q.rms_x_mm * 1.1) * W;
   $("size").textContent = `${$("real").checked ? "This is its real shape" : "In truth it is"}: ${short(4 * q.rms_x_mm)} mm wide, ${short(high)} mm high, ${short(long)} mm long (nearly all electrons)${$("real").checked ? ". The pipe round it is drawn 25 mm in radius; the simulation lets through what is within 15 mm" : ""}`;
   const p = [[x0, below, z], [x0 + b * L, below, z], [side, y - a / 2 * W, z], [side, y + a / 2 * W, z]].map((v) => s.project(...v)); if (p.some((v) => !v)) return;
-  const line = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, n = [-(v[1] - u[1]) / l * 6, (v[0] - u[0]) / l * 6]; return `M${u[0] - n[0]} ${u[1] - n[1]}L${u[0] + n[0]} ${u[1] + n[1]}M${u[0]} ${u[1]}L${v[0]} ${v[1]}M${v[0] - n[0]} ${v[1] - n[1]}L${v[0] + n[0]} ${v[1] + n[1]}`; }, d = line(p[0], p[1]) + line(p[2], p[3]);
-  e.innerHTML = `<path class="under" d="${d}"/><path d="${d}"/><text x="${(p[0][0] + p[1][0]) / 2}" y="${(p[0][1] + p[1][1]) / 2 + 27}" text-anchor="middle">${short(b)} mm along the flight</text><text ${p[2][0] + 118 > s.cssw ? `x="${s.cssw - 12}" y="${Math.max(p[2][1], p[3][1]) + 27}" text-anchor="end"` : `x="${Math.max(p[2][0], p[3][0]) + 13}" y="${(p[2][1] + p[3][1]) / 2 + 6}"`}>${short(a)} mm across</text>`;
+  const free = s.cssw - (s.cssw > 860 ? 392 : 0), line = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, n = [-(v[1] - u[1]) / l * 6, (v[0] - u[0]) / l * 6]; return `M${u[0] - n[0]} ${u[1] - n[1]}L${u[0] + n[0]} ${u[1] + n[1]}M${u[0]} ${u[1]}L${v[0]} ${v[1]}M${v[0] - n[0]} ${v[1] - n[1]}L${v[0] + n[0]} ${v[1] + n[1]}`; }, d = line(p[0], p[1]) + line(p[2], p[3]);
+  e.innerHTML = `<path class="under" d="${d}"/><path d="${d}"/><text x="${(p[0][0] + p[1][0]) / 2}" y="${(p[0][1] + p[1][1]) / 2 + 27}" text-anchor="middle">${short(b)} mm along the flight</text><text ${p[2][0] + 118 > free ? `x="${free - 12}" y="${Math.max(p[2][1], p[3][1]) + 27}" text-anchor="end"` : `x="${Math.max(p[2][0], p[3][0]) + 13}" y="${(p[2][1] + p[3][1]) / 2 + 6}"`}>${short(a)} mm across</text>`;
 }
 
 function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
@@ -96,19 +108,20 @@ async function begin() {
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of s.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.name === "SolBF" ? 0.09 : e.width_m) / end * 100}%${e.name === "SolBF" ? ";margin-left:-6px" : ""}`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
   $("open").addEventListener("input", () => s.cut(Number($("open").value))); $("open").addEventListener("change", address); if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; trip = ride(s, { calm, strength, before() { more.back(); if (s.opened < 0.7) saw(1); if (page.apart) { page.apart = false; s.apart(null); card(); lines(); } } });
-  more = values(s, page, hold);
-  s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; tale = page.tale = story(page); trip = ride(s, { calm, strength, story: words, before() { more.back(); if (s.opened < 0.7) saw(1); if (page.apart) { page.apart = false; s.apart(null); card(); lines(); } } });
+  more = values(s, page, hold); deep = page.deep = inside(s, page, more, hold);
+  // on a phone the words stand under the picture, not over it
+  const narrow = matchMedia("(max-width: 860px)"), put = () => narrow.matches ? $("when").after($("now")) : $("stage").append($("now")); put(); narrow.addEventListener("change", put);
+  s.on("press", (p, at) => { if (!deep.touch(at) && p) choose(p); }).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   trip.on((r) => { $("play").classList.toggle("on", r.playing); $("play").setAttribute("aria-label", r.playing ? "Stop" : "Play"); document.body.classList.toggle("riding", r.playing || r.view !== "still"); }); controls($("ride"), trip, { play: false }); teller($("now"), trip); graph($("graph"), trip, s);
   $("back").addEventListener("click", () => { more.back(); trip.step(-0.05); }); $("on").addEventListener("click", () => { more.back(); trip.step(0.05); });
   $("play").addEventListener("click", () => hold(trip.playing)); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart && trip.view === "still") s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
   $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
-  const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
   $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
   const first = s.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 9, d: 2.9, fov: 40 }, 0); card(); address(); if (!calm) { if (!q.has("z")) s.at(-0.1); trip.look("side").play(); } }
-  if (q.has("z")) s.at(Number(q.get("z"))); s.start(); if (q.has("follow")) trip.look(q.get("follow") in VIEWS ? q.get("follow") : "side"); page.ready = true; window.page3d = page;
+  if (q.has("z")) s.at(Number(q.get("z"))); s.start(); if (q.has("follow")) trip.look(q.get("follow") in VIEWS ? q.get("follow") : "side"); page.ready = true; window.page3d = page; tale.set();
 }
 begin().catch((e) => { console.error(e); fail(`The stored results did not load. ${e.message}`); });

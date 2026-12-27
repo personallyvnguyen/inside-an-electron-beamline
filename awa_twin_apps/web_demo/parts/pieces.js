@@ -1,4 +1,4 @@
-// The page's drawings: each piece on its stage with its names and a hand beside it, what a wrong setting does to the
+// The page's drawings: each piece on its stage with its names and a ruler beside it, what a wrong setting does to the
 // stored beam, the three magnets under one handle, and the shelf.
 import * as T from "../beam3d/three.js";
 import { Stage, possible } from "./stage.js";
@@ -8,12 +8,13 @@ const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [..
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-// A hand 19 cm long, its wrist at (x, y) [px], `k` pixels for a metre
-export function hand(g, x, y, k) {
-  const m = k * 0.19 / 100; g.save(); g.translate(x, y); g.scale(m, -m); g.lineCap = g.lineJoin = "round"; g.fillStyle = g.strokeStyle = css("--hand");
-  const line = (w, ...p) => { g.lineWidth = w; g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); };
-  g.beginPath(); g.moveTo(-13, 0); g.bezierCurveTo(-14, 14, -21, 22, -21, 34); g.lineTo(-20, 54); g.quadraticCurveTo(0, 60, 19, 54); g.lineTo(20, 32); g.bezierCurveTo(20, 18, 13, 12, 13, 0); g.closePath(); g.fill();
-  line(9.2, [-16.5, 50], [-20.5, 71], [-22.5, 83]); line(10, [-6, 52], [-7, 78], [-7.6, 92]); line(10.2, [5, 52], [6, 82], [6.6, 95]); line(9.4, [15, 50], [18.5, 72], [20.5, 86]); line(11.5, [16, 22], [28, 36], [36, 50]);
+// A steel ruler 20 cm long standing upright, its lower end's middle at (x, y) [px], `k` pixels for a metre: a line each
+// centimetre, a number at 10 and 20
+export function ruler(g, x, y, k) {
+  const l = 0.2 * k, w = Math.max(9, 0.03 * k), n = Math.max(1, Math.ceil(3 / (0.01 * k))), f = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  f.addColorStop(0, "#aab2b8"); f.addColorStop(0.4, "#e9edef"); f.addColorStop(1, "#8f989e");
+  g.save(); g.fillStyle = f; g.fillRect(x - w / 2, y - l, w, l); g.fillStyle = "#15181a";
+  for (let i = n; i < 20; i += n) g.fillRect(x - w / 2, y - i * 0.01 * k - 0.5, w * (i % 10 === 0 ? 0.75 : i % 5 === 0 ? 0.55 : 0.32), 1);
   g.restore();
 }
 
@@ -33,7 +34,7 @@ const NAMES = {
 function names(stage, g, k) {
   const c = stage.canvas, w = c.clientWidth, h = c.clientHeight, v = stage.view, a = v.az * Math.PI / 180, b = v.el * Math.PI / 180, d = stage.size() / 2 / Math.tan(12 * Math.PI / 180), q = stage.scale();
   g.save(); g.scale(k, k);
-  if (stage.home.hand && !window.bare) { const [x, y] = stage.home.hand; hand(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("a hand", w * x, h * y + 19); }
+  if (stage.home.ruler && !window.bare) { const [x, y] = stage.home.ruler; ruler(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("20 cm", w * x, h * y + 19); }
   g.font = "600 17px Barlow, sans-serif"; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
   for (const [text, node, x, y, z, side, only, at] of NAMES[stage.name] || []) {
     if (window.bare || ((only === "cut") !== stage.cut && only)) continue;
@@ -160,17 +161,17 @@ function field(g, C, p, s, back) {
   g.fillStyle = C.field; g.beginPath(); g.moveTo(x + ux * 1.6, y + uy * 1.6); g.lineTo(x - ux * 1.3 - uy * 1.3, y - uy * 1.3 + ux * 1.3); g.lineTo(x - ux * 1.3 + uy * 1.3, y - uy * 1.3 - ux * 1.3); g.fill();
 }
 
-// --- the shelf: everything at one scale, from a hand to the longest magnet of the LHC
+// --- the shelf: everything at one scale, from a ruler to the longest magnet of the LHC
 const SHELF = [
-  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["person", 0.5, null], ["cavity", 0.923, "cavity"],
+  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["measuring staff", 0.3, null], ["cavity", 0.923, "cavity"],
   ["hospital linac's tube", 0.32, 0.05, "away"], ["light source's quadrupole", 0.484, 0.1, "away"], ["LHC dipole", 15, 0.3, "away"],
 ];
 async function shelf() {
   const c = $("#shelf canvas"), range = $("#back"); if (!c) return;
   const s = new Stage(c, "shelf", { az: 0, el: 7, size: 1 }, (st, g, k) => {
     const w = c.clientWidth, q = st.scale(); g.save(); g.scale(k, k); g.textAlign = "center"; const last = [-1e9, -1e9];
-    for (const [name, l, , , x] of SHELF) { const px = w / 2 + (x - st.cx) * q; if (px < 10 || px > w - 10) continue; const small = Math.max(name.length * 8.2, 96); const low = last.findIndex((e) => px - small / 2 > e); if (low < 0 || px - small / 2 < 0) continue; last[low] = px + small / 2 + 10; const y = c.clientHeight * 0.8 + 26 + low * 44; if (small > l * q + 120 && px > w - small / 2) continue; g.fillStyle = css("--ink"); g.font = "600 17px Barlow, sans-serif"; g.fillText(name, px, y); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.fillText(name === "person" ? "1.75 m tall" : name === "solenoid" ? "130 mm of field" : l < 1 ? `${Math.round(l * 1000)} mm long` : `${l} m long`, px, y + 19); }
-    if (q > 260) { hand(g, w / 2 + (0.02 - st.cx) * q, c.clientHeight * 0.8, q); }
+    for (const [name, l, , , x] of SHELF) { const px = w / 2 + (x - st.cx) * q; if (px < 10 || px > w - 10) continue; const small = Math.max(name.length * 8.2, 96); const low = last.findIndex((e) => px - small / 2 > e); if (low < 0 || px - small / 2 < 0) continue; last[low] = px + small / 2 + 10; const y = c.clientHeight * 0.8 + 26 + low * 44; if (small > l * q + 120 && px > w - small / 2) continue; g.fillStyle = css("--ink"); g.font = "600 17px Barlow, sans-serif"; g.fillText(name, px, y); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.fillText(name === "measuring staff" ? "2 m tall" : name === "solenoid" ? "130 mm of field" : l < 1 ? `${Math.round(l * 1000)} mm long` : `${l} m long`, px, y + 19); }
+    if (q > 260) { ruler(g, w / 2 + (0.02 - st.cx) * q, c.clientHeight * 0.8, q); }
     g.restore();
   });
   s.group = new T.Group(); s.model = { children: [] }; s.turn = []; let x = 0.22;
@@ -178,7 +179,7 @@ async function shelf() {
   for (const it of SHELF) {
     const [name, l, m, look] = it, wide = Math.max(l, 0.3); x += wide / 2; it[4] = x; const h = new T.Group(); h.position.x = x; s.group.add(h);
     if (typeof m === "string") { const p = await piece(T, m, "../models/"); p.position.y = { "steering-magnet": 0.085, quadrupole: 0.165, solenoid: 0.19, cavity: 0.27 }[m]; p.rotation.y = m === "cavity" ? 0.12 : 0.75; h.add(p); s.turn.push(p); }
-    else if (name === "person") { const o = new T.Shape(), P = [[0.05, 0], [0.13, 0], [0.13, 0.05], [0.115, 0.45], [0.15, 0.9], [0.165, 1.12], [0.185, 1.38], [0.21, 1.15], [0.215, 0.8], [0.265, 0.8], [0.27, 1.15], [0.245, 1.4], [0.19, 1.47], [0.06, 1.5], [0.055, 1.56], [0.1, 1.62], [0.095, 1.72], [0.05, 1.75]]; [...P, ...P.map(([a, b]) => [-a, b]).reverse()].forEach(([a, b], i) => (i ? o.lineTo(a, b) : o.moveTo(a, b))); s.person = new T.Mesh(new T.ExtrudeGeometry(o, { depth: 0.02, bevelEnabled: false }), mat(0x8c8578, 0, 1)); h.add(s.person); }
+    else if (name === "measuring staff") for (let i = 0; i < 20; i++) { const p = new T.Mesh(new T.BoxGeometry(0.06, 0.1, 0.02), mat(i % 2 ? 0xf1f1ee : 0xb8322a, 0, 0.7)); p.position.y = 0.05 + i * 0.1; p.castShadow = true; h.add(p); }
     else { const p = new T.Mesh(new T.CylinderGeometry(m, m, l, 48), look === "away" ? mat(0x9aa0a5, 0, 0.9, { transparent: true, opacity: 0.45 }) : mat(0xd98d5f, 1, 0.35)); p.rotation.z = Math.PI / 2; p.position.y = m; p.castShadow = true; h.add(p); s.turn.push(h); }
     x += wide / 2 + (l > 1 ? 0.3 : 0.24);
   }

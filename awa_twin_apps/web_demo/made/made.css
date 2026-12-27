@@ -42,8 +42,8 @@ details ul { padding-left: 20px; max-width: 68ch; } details li + li { margin-top
 .three img { outline: 1px solid var(--edge); }
 .who { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0 26px; margin-top: 14px; }
 .who dt { font-weight: 600; } .who dt, .who dd { padding: 11px 0; border-top: 1px solid var(--edge); margin: 0; }
-.wrong { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 26px; margin-top: 18px; }
-.wrong img, .wrong canvas { height: 190px; object-fit: cover; object-position: left; } .wrong canvas { background: #060807; }
+.wrong { margin-top: 18px; } .wrong figure { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
+.wrong canvas { height: 190px; } .wrong canvas { background: #060807; }
 .count { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 52px; margin-top: 6px; } .count b { display: block; font-size: 44px; line-height: 1.1; }
 
 @media (max-width: 860px) {
@@ -52,5 +52,5 @@ details ul { padding-left: 20px; max-width: 68ch; } details li + li { margin-top
   .bench, .path { grid-template-columns: 1fr; gap: 12px; } #stage { height: 300px; } .keys input { flex-basis: 150px; }
   .three { gap: 14px; grid-template-columns: 1fr 1fr; } .three figure:first-child { grid-row: span 2; }
   .who { grid-template-columns: 1fr; } .who dt { padding-bottom: 0; } .who dd { padding-top: 2px; border: 0; }
-  .wrong { grid-template-columns: 1fr; } .count { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .count b { font-size: 36px; }
+  .wrong figure { grid-template-columns: 1fr; gap: 10px; } .count { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .count b { font-size: 36px; }
 }

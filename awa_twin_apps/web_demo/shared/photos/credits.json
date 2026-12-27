@@ -1,0 +1,212 @@
+{
+ "hospital": {
+  "alt": "An empty hospital treatment room: a white machine taller than a door bends over a narrow table",
+  "size": [
+   720,
+   588
+  ],
+  "title": "Linearbeschleuniger Kiel",
+  "author": "Universitätsklinikum Schleswig-Holstein",
+  "page": "https://commons.wikimedia.org/wiki/File:Linearbeschleuniger_Kiel.jpg",
+  "licence": "CC BY-SA 3.0 de",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "changes": "cropped",
+  "what": "Treatment room with a linear accelerator, Kiel, Germany"
+ },
+ "wafer": {
+  "alt": "A round silicon disc covered with hundreds of small chips that shine in green, blue and pink",
+  "size": [
+   720,
+   631
+  ],
+  "title": "Silicon Wafer 20190210",
+  "author": "Enrique Jiménez",
+  "page": "https://commons.wikimedia.org/wiki/File:Silicon_Wafer_20190210.jpg",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "changes": "cropped",
+  "what": "Silicon wafer with finished chips"
+ },
+ "robot": {
+  "alt": "A blue robot arm among steel pipes and cables at the end of an X-ray beam",
+  "size": [
+   420,
+   1073
+  ],
+  "title": "Diamond-Light-Source-Beamline-01",
+  "author": "Sintakso",
+  "page": "https://commons.wikimedia.org/wiki/File:Diamond-Light-Source-Beamline-01.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Measuring place at the Diamond Light Source, England"
+ },
+ "ring": {
+  "alt": "A long tunnel with red, green and yellow magnets in a row on a gently curved line",
+  "size": [
+   1000,
+   647
+  ],
+  "title": "Diamond-Light-Source-Storage-Ring",
+  "author": "Sintakso",
+  "page": "https://commons.wikimedia.org/wiki/File:Diamond-Light-Source-Storage-Ring.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Storage ring of the Diamond Light Source, England"
+ },
+ "diffraction": {
+  "alt": "Thousands of small dark dots around a pale middle, on the light grey tiles of a detector",
+  "size": [
+   700,
+   678
+  ],
+  "title": "Thaumatin diffraction",
+  "author": "Perditax",
+  "page": "https://commons.wikimedia.org/wiki/File:Thaumatin_diffraction.png",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "X-ray diffraction picture of a thaumatin crystal, taken at BESSY II, Berlin"
+ },
+ "gun-atf": {
+  "alt": "A round copper block with steel flanges and a rectangular copper channel leading away from it",
+  "size": [
+   700,
+   364
+  ],
+  "title": "High brightness electron gun",
+  "author": "U.S. Department of Energy",
+  "page": "https://commons.wikimedia.org/wiki/File:U.S._Department_of_Energy_-_Science_-_164_001_002_(14326378433).jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "changes": "cropped",
+  "what": "Electron gun of the Accelerator Test Facility, Brookhaven, USA"
+ },
+ "cavity-cut": {
+  "alt": "A long copper block cut lengthwise: a row of round hollows with a narrow channel through all of them",
+  "size": [
+   700,
+   525
+  ],
+  "title": "The 805 MHz side-couple cavities",
+  "author": "Z22",
+  "page": "https://commons.wikimedia.org/wiki/File:The_805_MHz_side-couple_cavities.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "made smaller",
+  "what": "Copper accelerating cavities cut open, Fermilab, USA"
+ },
+ "quadrupole": {
+  "alt": "A red magnet with four thick coils around a steel pipe in a long white tunnel",
+  "size": [
+   700,
+   467
+  ],
+  "title": "LCLS quadrupole",
+  "author": "SLAC National Accelerator Laboratory",
+  "page": "https://commons.wikimedia.org/wiki/File:LCLS_quadrupole.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "changes": "made smaller",
+  "what": "Quadrupole magnet of the LCLS, SLAC, USA"
+ },
+ "klystron": {
+  "alt": "A steel and black tube taller than a person, with copper wave pipes above it",
+  "size": [
+   600,
+   748
+  ],
+  "title": "KEK Linac Klystron P9024782",
+  "author": "Kestrel",
+  "page": "https://commons.wikimedia.org/wiki/File:KEK_Linac_Klystron_P9024782.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Klystron at the KEK laboratory, Tsukuba, Japan"
+ },
+ "ion-pump": {
+  "alt": "A flat steel box between red metal halves, one of them lifted off with a dark round magnet in it",
+  "size": [
+   560,
+   666
+  ],
+  "title": "Ion pump",
+  "author": "Schmid",
+  "page": "https://commons.wikimedia.org/wiki/File:Ion_pump.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Small ion pump with its cover and one magnet taken off"
+ },
+ "sns": {
+  "alt": "Two large magnets with orange hoses in violet light in a round tunnel",
+  "size": [
+   900,
+   871
+  ],
+  "title": "ORNL Spallation Neutron Source (8003097526)",
+  "author": "U.S. Department of Energy",
+  "page": "https://commons.wikimedia.org/wiki/File:ORNL_Spallation_Neutron_Source_(8003097526).jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "changes": "cropped",
+  "what": "Magnets of the ring of the Spallation Neutron Source, Oak Ridge, USA"
+ },
+ "aps": {
+  "alt": "Steel vacuum chambers and pipes in a row along a wall",
+  "size": [
+   900,
+   675
+  ],
+  "title": "APS Synchrotron",
+  "author": "Alyssa Haroldsen",
+  "page": "https://commons.wikimedia.org/wiki/File:APS_Synchrotron.jpg",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "changes": "made smaller",
+  "what": "Inside the Advanced Photon Source, Argonne, USA"
+ },
+ "kek": {
+  "alt": "A long yellow-lit tunnel with a steel pipe on supports that runs out of sight",
+  "size": [
+   900,
+   675
+  ],
+  "title": "KEK Electron-Positron Linac P9024761",
+  "author": "Kestrel",
+  "page": "https://commons.wikimedia.org/wiki/File:KEK_Electron-Positron_Linac_P9024761.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "made smaller",
+  "what": "The straight accelerator that fills SuperKEKB, Tsukuba, Japan"
+ },
+ "xfel": {
+  "alt": "Two long steel beams one above the other with a narrow gap between them, held by wood and straps for transport",
+  "size": [
+   900,
+   864
+  ],
+  "title": "European XFEL DESY Undulator",
+  "author": "Dirtsc",
+  "page": "https://commons.wikimedia.org/wiki/File:European_XFEL_DESY_Undulator.jpg",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "changes": "cropped",
+  "what": "Undulator for the European XFEL, at DESY, Hamburg, Germany"
+ },
+ "lhc": {
+  "alt": "A round tunnel with an endless row of thick blue magnet tubes that bends away to the left",
+  "size": [
+   900,
+   599
+  ],
+  "title": "Views of the LHC tunnel sector 3-4, tirage 2",
+  "author": "Maximilien Brice (CERN)",
+  "page": "https://commons.wikimedia.org/wiki/File:Views_of_the_LHC_tunnel_sector_3-4,_tirage_2.jpg",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "changes": "made smaller",
+  "what": "Tunnel of the Large Hadron Collider, CERN, Geneva"
+ }
+}

@@ -234,25 +234,13 @@ function control(id, say) {
 
 function tube(c, x0, x1, y, r) { c.fillStyle = shade(c, y - r, y + r, "#4b4f51", "#15181a", "#050706", "#050706", "#121415", "#33373a"); c.fillRect(x0, y - r, x1 - x0, 2 * r); for (const q of [y - r - 6, y + r]) { c.fillStyle = shade(c, q, q + 6, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(x0, q, x1 - x0, 6); } }
 
-// Somebody of the laboratory in a coat, seen from the side, looking at a tablet: `H` high, feet at (x, y)
-function person(c, x, y, H) {
-  const at = (px, py) => [x + px * H, y + py * H], poly = (fill, ...p) => { c.fillStyle = fill; c.beginPath(); c.moveTo(...at(...p[0])); for (const q of p.slice(1)) if (q.length === 2) c.lineTo(...at(...q)); else c.bezierCurveTo(...at(q[0], q[1]), ...at(q[2], q[3]), ...at(q[4], q[5])); c.closePath(); c.fill(); }, g = (y0, y1, ...k) => shade(c, y + y0 * H, y + y1 * H, ...k);
-  const coat = c.createLinearGradient(x - 0.09 * H, 0, x + 0.09 * H, 0); coat.addColorStop(0, "#ffffff"); coat.addColorStop(0.45, "#dfe5e8"); coat.addColorStop(1, "#98a2a9");
-  // the far leg, the near leg, shoes
-  poly(g(-0.45, 0, "#2e3a4a", "#1b232d"), [-0.055, -0.42], [0.01, -0.42], [-0.012, -0.03], [-0.055, -0.03]);
-  poly(g(-0.45, 0, "#435469", "#273240"), [-0.012, -0.42], [0.062, -0.42], [0.058, -0.25, 0.05, -0.15, 0.052, -0.03], [0.006, -0.03], [0.004, -0.16, -0.004, -0.25, -0.012, -0.42]);
-  poly("#14181c", [-0.054, -0.034], [-0.014, -0.034], [-0.012, 0], [-0.1, 0], [-0.1, -0.022, -0.07, -0.02, -0.054, -0.034]); poly("#1d2328", [0.006, -0.034], [0.054, -0.034], [0.058, 0], [-0.042, 0], [-0.042, -0.022, -0.01, -0.02, 0.006, -0.034]);
-  // the coat, open at the front, to the knee
-  poly(coat, [-0.022, -0.835], [-0.07, -0.81, -0.082, -0.76, -0.08, -0.69], [-0.078, -0.6, -0.072, -0.56, -0.078, -0.48], [-0.082, -0.42, -0.088, -0.37, -0.09, -0.315], [-0.03, -0.3, 0.04, -0.3, 0.083, -0.318], [0.078, -0.42, 0.07, -0.5, 0.072, -0.58], [0.078, -0.68, 0.084, -0.79, 0.03, -0.835]);
-  poly("rgba(70,84,94,.28)", [0.03, -0.54], [0.074, -0.56], [0.083, -0.318], [0.052, -0.31]); 
-  // neck, head with its profile, hair
-  poly("#c98f6c", [-0.03, -0.875], [0.02, -0.875], [0.03, -0.825], [-0.026, -0.82]);
-  poly(g(-1, -0.86, "#ecb994", "#d79b77"), [-0.05, -0.965], [-0.056, -0.945, -0.054, -0.94, -0.055, -0.93], [-0.066, -0.918], [-0.056, -0.91], [-0.056, -0.89, -0.05, -0.868, -0.025, -0.866], [0.012, -0.866, 0.03, -0.89, 0.034, -0.92], [0.034, -0.98, -0.03, -0.995, -0.05, -0.965]);
-  poly(g(-1, -0.84, "#4a382c", "#241a13"), [-0.056, -0.955], [-0.06, -0.995, -0.02, -1.012, 0.012, -1.0], [0.052, -0.985, 0.056, -0.935, 0.046, -0.895], [0.042, -0.87, 0.03, -0.858, 0.014, -0.862], [0.012, -0.89, 0.006, -0.92, -0.004, -0.935], [-0.02, -0.952, -0.04, -0.952, -0.056, -0.955]);
-  // the tablet, then the near arm that holds it
-  c.save(); c.translate(...at(-0.135, -0.615)); c.rotate(-0.5); c.fillStyle = "#101417"; c.beginPath(); c.roundRect(-0.008 * H, -0.055 * H, 0.016 * H, 0.11 * H, 0.004 * H); c.fill(); c.fillStyle = "#a2ec68"; c.fillRect(0.004 * H, -0.045 * H, 0.005 * H, 0.09 * H); c.restore();
-  poly(g(-0.82, -0.56, "#f6f9fa", "#b4bdc3"), [-0.012, -0.8], [0.03, -0.822, 0.056, -0.79, 0.052, -0.74], [0.05, -0.68, 0.044, -0.64, 0.03, -0.602], [0.012, -0.582, -0.02, -0.584, -0.082, -0.592], [-0.086, -0.628], [-0.05, -0.63, -0.02, -0.636, -0.006, -0.646], [0, -0.69, -0.01, -0.74, -0.012, -0.8]);
-  poly("#dca07c", [-0.08, -0.625], [-0.112, -0.63, -0.124, -0.612, -0.12, -0.596], [-0.108, -0.588, -0.094, -0.59, -0.08, -0.595]);
+// A measuring staff standing on the floor, `H` metres high, `k` pixels a metre: a band every 10 cm, a number every half metre
+function staff(c, x, y, k, H = 2) {
+  const w = Math.max(3, 0.05 * k), ink = css("--ink"), paper = css("--room"); c.save(); c.fillStyle = paper; c.fillRect(x - w / 2, y - H * k, w, H * k); c.fillStyle = ink;
+  for (let i = 0; i < H * 10; i += 2) c.fillRect(x - w / 2, y - (i + 1) * 0.1 * k, w, 0.1 * k);
+  c.strokeStyle = ink; c.lineWidth = 1; c.strokeRect(x - w / 2, y - H * k, w, H * k);
+  if (k > 90) for (let m = 0.5; m <= H; m += 0.5) { c.fillRect(x - w / 2 - 8, y - m * k - 1, 8, 2); text(c, `${m} m`, x - w / 2 - 14, y - m * k + 6, { align: "right", color: css("--ink-2") }); }
+  c.restore();
 }
 
 // A part of the machine, drawn as in the machine, on the wall of a pipe at `y`: above it, or below it (`down`)

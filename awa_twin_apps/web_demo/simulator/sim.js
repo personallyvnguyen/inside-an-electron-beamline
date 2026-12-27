@@ -5,6 +5,7 @@
 import { Beams } from "./beam.js";
 import { Why } from "./why.js";
 import { Happens } from "../happens.js";
+import { ALL, Cards, Mixer, longer, partOf } from "./controls.js";
 import { KINDS, along, small, spot, step } from "./pictures.js";
 import { Bunches, LONGER } from "./bunches.js";
 
@@ -13,13 +14,8 @@ const el = (tag, more = {}, ...inside) => { const e = document.createElement(tag
 const text = (e, t) => { if (e.textContent !== t) e.textContent = t; }, press = (b, on) => b.setAttribute("aria-pressed", String(on));
 const sign = (t) => String(t).replace("-", "\u2212"), few = (v) => sign(Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)), short = (v) => sign(Number(Number(v).toPrecision(4)));
 
-// {knob: [plain name, expert name, its part, its color, what more of it does, the slider's two ends]}
-const KNOBS = {
-  charge_pC: ["Electrons in the bunch", "charge, at the gun", "Gun", "copper", "More of them push each other apart harder: mostly a wider spot.", "few", "many"],
-  SolM_current: ["Focusing solenoid", "SolM, coil current", "SolM", "solenoid", "More squeezes the beam sooner. Past 460 A it widens again at the end.", "weak", "strong"],
-  DT8_strength_x: ["Steering magnet", "DT8, kick in x", "DT8", "corrector", "More pushes the whole beam to the left, below 0 to the right.", "right", "left"],
-  DQ4_K1: ["Quadrupole", "DQ4, four poles, K1", "DQ4", "quadrupole", "More makes the beam narrow and tall, below 0 wide and flat.", "wide and flat", "narrow and tall"],
-};
+// The four cards that are there at first
+const FIRST = ["charge_pC", "SolM_current", "DT8_strength_x", "DQ4_K1"];
 const KIND = { cavity: ["accelerating cavity", "copper"], solenoid: ["focusing solenoid", "solenoid"], corrector: ["steering magnet", "corrector"], quadrupole: ["quadrupole", "quadrupole"], screen: ["screen", "steel"] };
 // The five numbers under the beam: [plain name, expert name, unit, of Way.numbers(), its word in terms.json]
 const NUMBERS = [["Width", "rms x", "mm", "rms_x_mm", "rms"], ["Height", "rms y", "mm", "rms_y_mm", "rms"], ["Off centre", "centroid x", "mm", "x_mm", "centroid"], ["Disorder", "emittance \u03b5x", "mm mrad", "emit_x_um", "emittance"], ["Energy", "mean", "MeV", "energy_mev", "energy"]];
@@ -34,11 +30,11 @@ const SETS = (d) => ({
 const TASKS = {
   smallest: ["Make the spot at the last screen as small as you can: turn the focusing solenoid and watch the width.", (s) => Math.hypot(s.rms_x_mm, s.rms_y_mm) < 1.4, "That is a small spot, under 1 mm. Smaller still? Take electrons out."],
   steer: ["Move the beam 5 mm off centre with the steering magnet, then bring it back.", (s) => Math.abs(s.x_mm) > 5, "It is more than 5 mm off centre. Now bring it back to 0."],
-  line: ["Draw a line: turn the quadrupole all the way up, then all the way down.", (s) => Math.max(s.rms_x_mm / s.rms_y_mm, s.rms_y_mm / s.rms_x_mm) > 5, "That is a line. The other end of the quadrupole turns it round."],
+  line: ["Draw a line: turn the quadrupole DQ4 up until the beam is a line, then below 0.", (s) => Math.max(s.rms_x_mm / s.rms_y_mm, s.rms_y_mm / s.rms_x_mm) > 5, "That is a line. The other end of the quadrupole turns it round."],
 };
 const MOST = 7, FROM = -0.45, TO = 18.25;
-const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", set: "charge", kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
-let data, beams, sets, beam, first, deep, wall, why, story, half = 10, wide = 10, last = 0, source = "";
+const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", knob: "charge_pC", set: "charge", kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
+let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, half = 10, wide = 10, last = 0, source = "";
 
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
@@ -60,12 +56,12 @@ async function rough(values, turn) { if (job) return; beams.hush(); try { const 
 function put(b, values) {
   if (!b.arrives) { text($("source"), "Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
   beam = page.beam = b; page.values = values; source = b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track."}${b.ready ? " Dots: 2,000 of our own tracker, fitted to it." : ""}`;
-  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); for (const k of Object.keys(KNOBS)) effect(k); tell(); page.stale = true; explain(); if (!page.held) marks();
+  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); cards.effects(values); tell(); page.stale = true; explain(); if (!page.held) marks();
 }
 function explain() { why.show(beam, page.values, $("along").clientHeight && ($("along").clientHeight - 24) / (2 * half / 1000) / (page.W / (TO - FROM))); }
 // The macroparticles that are likely to be wanted next: of this setting, then of the stored values beside it on the control in hand
 function want() {
-  const now = Setting.state(), list = page.view === "many" ? page.tiles.map((t) => ({ ...data.start(), ...t.values })) : [now], k = Object.keys(KNOBS).find((x) => KNOBS[x][2] === page.part), near = (k, n) => [...data.axes[k]].sort((a, b) => Math.abs(a - now[k]) - Math.abs(b - now[k])).slice(0, n).map((x) => ({ ...now, [k]: x })), order = k === "charge_pC" ? [k, "SolM_current"] : ["SolM_current", "charge_pC"];
+  const now = Setting.state(), list = page.view === "many" ? page.tiles.map((t) => ({ ...data.start(), ...t.values })) : [now], k = page.knob, near = (k, n) => [...data.axes[k]].sort((a, b) => Math.abs(a - now[k]) - Math.abs(b - now[k])).slice(0, n).map((x) => ({ ...now, [k]: x })), order = data.axes[k] && !["SolM_current", "DQ4_K1", "DT8_strength_x"].includes(k) ? [k, "SolM_current"] : k === "charge_pC" ? [k, "SolM_current"] : ["SolM_current", "charge_pC"];
   if (page.view === "many") list.push(now); if (!beams.known(now)) return beams.want(list); list.push(...near(order[0], 3), ...near(order[1], 3), ...near(order[0], 9), ...near(order[1], 9)); beams.want(list.filter((v) => beams.known(v)));
 }
 function tell(t) {
@@ -92,7 +88,7 @@ function marks() {
 // The words keep the height of the longest ones of this flight, so that nothing under them moves
 function tallest() { const f = flight(), box = $("told"), twin = el("div", { id: "told", className: "unseen twin", "aria-hidden": "true" }, el("h2"), el("p")); twin.style.width = `${box.clientWidth}px`; box.parentNode.append(twin); let most = 0; for (const p of f.parts) { const z = (p.from + p.to) / 2, t = f.at(z); twin.firstChild.textContent = t.title; twin.lastChild.textContent = `${t.text} ${f.shape(z)}`; most = Math.max(most, twin.offsetHeight); } twin.remove(); box.style.minHeight = `${most}px`; }
 // The way through all marks: `i` the one to go to, null ends it
-function tour(i, stay) { page.tour = i; if (i != null && !stay) { fly(false); glide(page.stops[i].z); if (page.stops[i].name) choose(page.stops[i].name); } touring(); }
+function tour(i, stay) { page.tour = i; if (i != null && !stay) { fly(false); glide(page.stops[i].z); if (page.stops[i].name) pick(page.stops[i].name, true); } touring(); }
 function touring() { const i = page.tour, n = page.stops?.length || 0, on = i != null; $("happens").classList.toggle("touring", on); text($("count"), on ? `${i + 1} of ${n}` : ""); $("before").disabled = !i; $("next").disabled = !on || i >= n - 1; [...$("marks").children].forEach((b, j) => b.classList.toggle("on", j === i)); }
 function glide(z) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { go(z, "step"); return; } page.glide = { from: page.z, to: z, t: 0, whole: clamp(Math.abs(z - page.z) * 0.35, 0.5, 2.2) }; page.stale = true; }
 
@@ -111,42 +107,31 @@ function whereabouts() { const e = inside(page.z); if (page.flying) return "flyi
 // --- the machine: the part in hand is framed and named
 
 function choose(name) {
-  const e = data.index.elements.find((x) => x.name === name); if (!e) return; page.part = name; const k = Object.keys(KNOBS).find((x) => KNOBS[x][2] === name), [plain, css] = name === "Gun" ? ["electron gun", "copper"] : KIND[e.kind], x = X(e.z_m), w = Math.max(14, X(e.z_m + e.width_m / 2) - X(e.z_m - e.width_m / 2) + 8);
+  const e = data.index.elements.find((x) => x.name === name); if (!e) return; page.part = name; const [plain, css] = name === "Gun" ? ["electron gun", "copper"] : KIND[e.kind], x = X(e.z_m), w = Math.max(14, X(e.z_m + e.width_m / 2) - X(e.z_m - e.width_m / 2) + 8);
   $("named").style.bottom = "0"; text($("named"), `${name === "Gun" ? "" : `${name}, `}${plain}`); $("line").style.setProperty("--c", `var(--${css})`); $("frame").style.cssText = `left:${x - w / 2}px;width:${w}px`; const n = $("named").offsetWidth; $("named").style.left = `${clamp(x - n / 2, 8, Math.max(8, page.W - n - 8))}px`;
-  for (const b of document.querySelectorAll(".knob")) b.classList.toggle("mine", b.dataset.knob === k); const m = $("machine"), P = m.clientWidth; if (page.W < 700) { const f = page.W / 4.2 * (TO - FROM); m.style.backgroundSize = `${f}px auto`; m.style.backgroundPositionX = `${clamp(P / 2 - (e.z_m - FROM) / (TO - FROM) * f, P - f, 0)}px`; const fw = Math.max(16, e.width_m / (TO - FROM) * f + 10), fx = parseFloat(m.style.backgroundPositionX) + (e.z_m - FROM) / (TO - FROM) * f; $("frame").style.cssText = `left:${fx - fw / 2}px;width:${fw}px`; $("named").style.left = `${clamp(fx - n / 2, 8, P - n - 8)}px`; } else m.removeAttribute("style");
+  cards.mark(name); const m = $("machine"), P = m.clientWidth; if (page.W < 700) { const f = page.W / 4.2 * (TO - FROM); m.style.backgroundSize = `${f}px auto`; m.style.backgroundPositionX = `${clamp(P / 2 - (e.z_m - FROM) / (TO - FROM) * f, P - f, 0)}px`; const fw = Math.max(16, e.width_m / (TO - FROM) * f + 10), fx = parseFloat(m.style.backgroundPositionX) + (e.z_m - FROM) / (TO - FROM) * f; $("frame").style.cssText = `left:${fx - fw / 2}px;width:${fw}px`; $("named").style.left = `${clamp(fx - n / 2, 8, P - n - 8)}px`; } else m.removeAttribute("style");
 }
 
 // --- the controls
 
-function knob(k) {
-  const [plain, expert, part, css, more, low, high] = KNOBS[k], a = Setting.about(k), xs = data.axes[k], lo = xs[0], hi = xs.at(-1), start = Setting.start(k), e = data.index.elements.find((x) => x.name === part);
-  const slide = el("input", { type: "range", min: lo, max: hi, step: "any", "aria-label": `${plain}, ${expert}` }), marks = el("i", { className: "marks" }), field = Setting.field(k, { ariaLabel: `${plain}, exact value` }), back = el("button", { type: "button", className: "back", textContent: "Put back" }), now = el("p", { className: "now" });
-  for (const x of xs) marks.append(el("i", { style: `--p:${(x - lo) / (hi - lo)}`, className: x === start ? "start" : "" }));
-  const near = (v) => { for (const x of xs) if (Math.abs(x - v) < (hi - lo) * 0.012) return x; const q = Setting.step(k); return Setting.clean(Math.round(v / q) * q); };
-  slide.addEventListener("input", () => { page.held = true; Setting.set(k, near(Number(slide.value)), true); }); slide.addEventListener("change", () => { page.held = false; Setting.go(); }); slide.addEventListener("pointerdown", () => want());
-  slide.addEventListener("keydown", (ev) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key]; if (d) { ev.preventDefault(); Setting.set(k, Setting.clean(Setting.get(k) + d * Setting.step(k) * (ev.shiftKey ? 10 : 1)), "steps"); } });
-  back.addEventListener("click", () => Setting.set(k, start));
-  const photo = el("i", { className: "photo", style: `--at:${(e.z_m - FROM) / (TO - FROM)}` });
-  const box = el("section", { className: "knob", "data-knob": k, style: `--c:var(--${css})` }, photo, el("h2", {}, plain, el("small", { textContent: expert })), el("p", { className: "value" }, field, el("span", { textContent: a.unit.replace("W", "") }), Setting.stepper(k, -1), Setting.stepper(k, 1)), el("div", { className: "slide" }, slide, marks, el("small", { textContent: low }), el("small", { textContent: high })), el("p", { className: "does", textContent: more }), now, back);
-  for (const w of ["pointerenter", "focusin", "pointerdown"]) box.addEventListener(w, () => { if (page.part !== part) { choose(part); if (beam && !page.busy) want(); } });
-  box.show = () => { const v = Setting.get(k); slide.value = v; slide.style.setProperty("--p", clamp((v - lo) / (hi - lo), 0, 1)); slide.setAttribute("aria-valuetext", `${short(v)} ${a.unit}`); if (document.activeElement !== field || !field.matches(":focus-visible") || Math.abs(Number(field.value) - v) > Math.abs(v) * 1e-4) field.value = Setting.typed(Number(v.toPrecision(4))); back.classList.toggle("off", !Setting.edited(k)); };
-  box.now = now; box.show(); return box;
-}
-// What the control does to the beam at the last screen now, or what its next step would do
-function effect(k) {
-  const box = document.querySelector(`[data-knob="${k}"]`), v = Setting.get(k), start = Setting.start(k), xs = data.axes[k], unit = Setting.about(k).unit, mine = beam?.stats.YAG7, near = Setting.nearest(), i = xs.indexOf(xs.reduce((a, x) => Math.abs(x - start) < Math.abs(a - start) ? x : a));
-  const stat = (x) => { const [a, b] = data.find({ ...near, [k]: x }), r = data.index.stats2[a][b][1]; return Object.fromEntries(data.index.stats.map((n, j) => [n, r[j]])); }, size = (s) => k === "DT8_strength_x" ? `${few(Math.abs(s.x_mm))}${Math.abs(s.x_mm) < 0.01 ? "" : s.x_mm < 0 ? " mm left" : " mm right"}` : k === "DQ4_K1" ? `${few(s.rms_x_mm)} \u00d7 ${few(s.rms_y_mm)}` : few(s.rms_x_mm), what = k === "DT8_strength_x" ? "at YAG7" : k === "DQ4_K1" ? "at YAG7" : "wide at YAG7"; if (!mine) return;
-  const other = v === start ? xs[i + 1] : start, [a, b] = v === start ? [mine, stat(other)] : [stat(start), mine];
-  box.now.replaceChildren(v === start ? `At ${short(other)} ${unit}: ` : `From ${short(start)} to ${short(v)} ${unit}: `, el("b", { textContent: `${size(a)} \u2192 ${size(b)}${k === "DT8_strength_x" ? "" : " mm"}` }), ` ${what}`);
-}
-function changed() { for (const b of document.querySelectorAll(".knob")) b.show(); later(); }
+// A control is taken in hand: its part is framed on the machine
+function take(k) { page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); if (beam && !page.busy) want(); later(); }
+// A part is pressed: its card comes; a screen has none
+function pick(name, stay) { const k = cards.part(name); choose(name); if (!k) return; page.knob = k; if (beam) cards.effects(page.values); if (beam && !page.busy) want(); if (page.all) mixer.faders.get(k)?.scrollIntoView({ block: "nearest" }); else if (innerWidth < 700 && !stay) $("knobs").querySelector(`[data-knob="${k}"]`).scrollIntoView({ block: "start", behavior: "smooth" }); later(); }
+// The numbers at the last screen of a setting that is stored or needs only the magnets' formulas; null otherwise
+async function stat(values) { const at = data.find({ ...data.start(), ...values }); if (at) { const r = data.index.stats2[at[0]][at[1]][1]; return Object.fromEntries(data.index.stats.map((n, j) => [n, r[j]])); } if (beam && JSON.stringify(values) === JSON.stringify(page.values)) return beam.stats.YAG7; return beams.known(values) ? (await beams.at(values, true)).stats.YAG7 : null; }
+function all(yes) { page.all = yes; $("sim").classList.toggle("all", yes); press($("faders"), yes); if (yes) { mixer.open(); if (innerWidth < 700) $("mixer").scrollIntoView({ block: "start" }); } page.stale = true; later(); }
+// Small pictures of all parts that can be set
+function strip() { $("parts").replaceChildren(...data.order.filter((e) => ALL.some((k) => partOf(k) === e.name)).map((e) => { const b = el("button", { type: "button", "data-part": e.name, "aria-label": e.name === "Gun" ? "Electron gun" : `${e.name}, ${KIND[e.kind][0]}` }, el("i", { className: "photo", style: `--at:${place(e.name)}` }), e.name); b.style.setProperty("--c", `var(--${KIND[e.kind][1]})`); b.addEventListener("click", () => pick(e.name)); return b; })); }
+const place = (part) => (data.index.elements.find((x) => x.name === part).z_m - (part === "SolBF" ? 0.12 : 0) - FROM) / (TO - FROM);
+function changed() { cards.show(); mixer.show(); for (const b of $("parts").children) b.classList.toggle("edited", Setting.changes().some((k) => partOf(k) === b.dataset.part)); clearTimeout(changed.t); if (!page.held) changed.t = setTimeout(() => mixer.settle(), 300); later(); }
 
 // --- several settings at the same time
 
 async function beamOf(values) {
   const v = { ...data.start(), ...values }, b = await beams.at(v, false); if (b && beams.known(v)) return b; const m = await tracker(); beams.hush(); beams.keep(v, await m.run(v, { particles: 2000, planes: true })); return beams.at(v, false);
 }
-const named = (values) => { const c = Object.entries(values); return c.length ? c.map(([k, v]) => `${k in KNOBS ? { charge_pC: "charge", SolM_current: "SolM", DT8_strength_x: "DT8", DQ4_K1: "DQ4" }[k] : k} ${short(v)} ${Setting.about(k).unit}`).join(", ") : "as the machine was run on 19 Nov 2026"; };
+const named = (values) => { const c = Object.entries(values); return c.length ? c.map(([k, v]) => `${longer(k)} ${short(v)} ${Setting.about(k).unit}`).join(", ") : "as the machine was run on 19 Nov 2026"; };
 async function compare(name) {
   page.set = name; if (name === "mine") sets.mine[1] = [...(page.kept.some((v) => !Object.keys(v).length) ? [] : [["Start setting", named({}), {}]]), ...page.kept.map((v, i) => [Object.keys(v).length ? `Kept setting ${i + 1}` : "Start setting", named(v), v])];
   const list = sets[name][1], turn = page.compared = (page.compared || 0) + 1; buttons();
@@ -190,7 +175,7 @@ function tick(now) {
 let timer; function later() { clearTimeout(timer); timer = setTimeout(address, 250); }
 function address() {
   const q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode"); $("every").href = `../data/?${q}`; if (Math.abs(page.z - data.end) > 0.005) q.set("z", page.z.toFixed(2)); if (page.kind !== "shape") q.set("picture", page.kind); if (page.view === "many") q.set("compare", page.set);
-  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
+  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (cards.names !== FIRST.join(",")) q.set("cards", cards.names); if (page.all) q.set("all", "1"); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
 }
 
 // One drag turns every bunch; the wheel with Ctrl (a pinch on a trackpad) or two fingers go nearer
@@ -204,25 +189,29 @@ function turnable(e) {
 
 async function begin() {
   const q = new URLSearchParams(location.search); beams = page.beams = await new Beams("../data2/").open(); data = beams.data; page.z = data.end; data.order = [...data.index.elements].sort((a, b) => a.z_m - b.z_m); sets = SETS(data);
+  await Settings.open("../"); cards = page.cards = new Cards($("knobs"), { data, take, held: (yes) => { page.held = yes; }, all: () => all(true), photo: place, stat });
+  mixer = page.mixer = new Mixer($("mixer"), { axes: data.axes, held: (yes) => { page.held = yes; }, take: (k) => { page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); }, changed: () => changed(), close: () => { all(false); $("faders").focus(); }, ready: [["Start setting", {}, true], ["Smallest stored spot", { SolM_current: 460 }, true], ["Quadrupoles off", () => Object.fromEntries(ALL.filter((k) => k.endsWith("_K1")).map((k) => [k, 0]))]] });
   // setting.js asks the stored runs through this
   window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: () => null, beam: async () => null };
   Setting.open({ changed, beam() {}, working() {}, say: (t, x) => tell(`${t} ${x || ""}`), about() {} }); Setting.live.ask = (state, moving) => resolve(state, moving && page.held); Setting.read(q);
   if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); if (data.stops.includes(q.get("screen"))) page.z = data.where[q.get("screen")]; if (KINDS[q.get("picture")]) page.kind = q.get("picture"); if (q.get("task") in TASKS) page.task = q.get("task");
+  const hold = q.get("hold"), wanted = (q.get("cards") || "").split(",").map((x) => ({ k: x.replace("*", ""), kept: x.endsWith("*") })).filter((c) => ALL.includes(c.k)).slice(0, 8); cards.open(wanted.length ? wanted : FIRST.map((k) => ({ k }))); if (ALL.includes(hold)) { cards.knob(hold); page.part = partOf(hold); page.knob = hold; } strip(); mixer.snap = JSON.stringify(Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])));
   for (const s of (q.get("keep") || "").split(";").filter(Boolean).slice(0, MOST - 1)) page.kept.push(s === "start" ? {} : Object.fromEntries(s.split(",").map((x) => x.split(":")).filter(([k, v]) => Setting.known(k) && v && !Setting.refused(k, Number(v))).map(([k, v]) => [k, Number(v)]))); if (q.get("compare") in sets && (q.get("compare") !== "mine" || page.kept.length)) page.set = q.get("compare");
-  $("knobs").append(...Object.keys(KNOBS).map(knob)); $("numbers").append(...NUMBERS.map(([a, b, u, , term]) => el("div", {}, el("dt", {}, a, el("small", {}, el("span", { "data-term": term, tabIndex: 0, textContent: b }))), el("dd", {}, el("b"), ` ${u}`), el("em"))));
+  $("numbers").append(...NUMBERS.map(([a, b, u, , term]) => el("div", {}, el("dt", {}, a, el("small", {}, el("span", { "data-term": term, tabIndex: 0, textContent: b }))), el("dd", {}, el("b"), ` ${u}`), el("em"))));
   for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; for (const o of $("kinds").children) press(o, o === b); page.owed = true; $("zoom").classList.toggle("off", k !== "shape"); page.stale = true; tell(); later(); }); $("kinds").append(b); } $("zoom").classList.toggle("off", page.kind !== "shape");
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
   first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; Terms.open("../", () => $("say")); turnable($("deep")); turnable($("many")); Setting.share($("link"));
-  $("play").append(el("span", { textContent: "Play" })); $("play").children[1].remove(); $("play").addEventListener("click", () => fly(!page.flying)); $("back").addEventListener("click", () => onward(-1)); $("on").addEventListener("click", () => onward(1)); $("speeds").append(...Object.keys(SPEEDS).map((k) => { const b = el("button", { type: "button", textContent: k }); b.addEventListener("click", () => pace(k)); return b; })); pace("normal"); $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
+  $("play").append(el("span", { textContent: "Play" })); $("play").children[1].remove(); $("play").addEventListener("click", () => fly(!page.flying)); $("back").addEventListener("click", () => onward(-1)); $("on").addEventListener("click", () => onward(1)); $("speeds").append(...Object.keys(SPEEDS).map((k) => { const b = el("button", { type: "button", textContent: k }); b.addEventListener("click", () => pace(k)); return b; })); pace("normal"); $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("faders").addEventListener("click", () => all(!page.all)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
   const line = $("along"), to = (ev) => go(FROM + (ev.clientX - line.getBoundingClientRect().left) / page.W * (TO - FROM), "hand"); line.addEventListener("contextmenu", (ev) => ev.preventDefault());
   // the bunch is held by one pointer; if it was flying it flies on when that one lets go, however it lets go
   line.addEventListener("pointerdown", (ev) => { if (ev.button || page.grab) return; page.grab = ev.pointerId; page.rest = 0; try { line.setPointerCapture(ev.pointerId); } catch { /* it is gone already */ } to(ev); });
   line.addEventListener("pointermove", (ev) => { if (ev.pointerId !== page.grab) return; if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { page.grab = null; return; } to(ev); });
   const loose = (ev) => { if (ev.pointerId === page.grab) { page.grab = null; page.stale = true; } }; for (const w of ["pointerup", "pointercancel", "lostpointercapture"]) line.addEventListener(w, loose); addEventListener("pointerup", loose); addEventListener("blur", () => { page.grab = null; });
   line.addEventListener("keydown", (ev) => { const d = { ArrowLeft: -0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowUp: 0.05, PageDown: -1, PageUp: 1, Home: -99, End: 99 }[ev.key]; if (d) { ev.preventDefault(); go(page.z + d * (ev.shiftKey ? 10 : 1), "keys"); } });
-  $("machine").addEventListener("click", (ev) => { const m = $("machine"), f = page.W < 700 ? page.W / 4.2 * (TO - FROM) : page.W, off = page.W < 700 ? parseFloat(m.style.backgroundPositionX) || 0 : 0, z = FROM + (ev.clientX - m.getBoundingClientRect().left - off) / f * (TO - FROM), gap = (e) => Math.max(0, Math.abs(e.z_m - z) - e.width_m / 2) + (e.kind === "solenoid" ? 0 : 0.001), e = data.index.elements.reduce((a, b) => gap(b) < gap(a) ? b : a); go(e.z_m, "hand"); choose(e.name); });
+  const under = (ev) => { const m = $("machine"), f = page.W < 700 ? page.W / 4.2 * (TO - FROM) : page.W, off = page.W < 700 ? parseFloat(m.style.backgroundPositionX) || 0 : 0, z = FROM + (ev.clientX - m.getBoundingClientRect().left - off) / f * (TO - FROM), gap = (e) => Math.max(0, Math.abs(e.z_m - z) - e.width_m / 2) + (e.kind === "corrector" ? -0.05 : e.kind === "solenoid" ? 0.001 : 0); return z < -0.02 ? data.index.elements.find((e) => e.name === "SolBF") : data.index.elements.reduce((a, b) => gap(b) < gap(a) ? b : a); };
+  $("machine").addEventListener("click", (ev) => { const e = under(ev); go(e.z_m, "hand"); pick(e.name); }); $("machine").addEventListener("pointermove", (ev) => { const n = under(ev).name; if ($("machine").title !== n) $("machine").title = n; });
   document.addEventListener("keydown", (ev) => { if (ev.key === " " && !ev.target.closest("button, input, a, dialog")) { ev.preventDefault(); fly(!page.flying); } }); document.addEventListener("mode", () => { page.stale = true; });
-  const size = () => { page.W = $("line").clientWidth; choose(page.part); marks(); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); const hold = q.get("hold"); if (KNOBS[hold]) { choose(KNOBS[hold][2]); document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
-  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); requestAnimationFrame(tick); page.ready = true;
+  const size = () => { page.W = $("line").clientWidth; choose(page.part); marks(); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); if (ALL.includes(hold)) { document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
+  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); if (q.has("all")) all(true); requestAnimationFrame(tick); page.ready = true;
 }
 begin().catch((e) => { console.error(e); $("say").textContent = `The simulator did not start. ${e.message}`; });
