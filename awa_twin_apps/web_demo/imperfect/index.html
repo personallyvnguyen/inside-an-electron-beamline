@@ -20,7 +20,7 @@
 <h1>What if laser and machine are not perfect?</h1>
 <p class="answer-say">An uneven laser spot costs far more than parts that are 0.3 mm off.</p>
 <figure class="answer-picture"><figcaption>How much larger the emittance on the last screen gets. Emittance says how large and disorderly the beam is; smaller is better.</figcaption><ul class="answer-bars"><li><span>1 nC, laser spot 20 percent uneven</span><b>+70 %</b><i style="--long: 67%"></i></li><li class="ours"><span>1 nC, every part 0.3 mm off</span><b>+0.6 %</b><i style="--long: .6%"></i></li><li><span>50 nC, laser spot 20 percent uneven</span><b>+104 %</b><i style="--long: 100%"></i></li><li class="ours"><span>50 nC, every part 0.3 mm off</span><b>+7 %</b><i style="--long: 6.6%"></i></li></ul></figure>
-<p class="answer-sure is-open"><b>Simulated, not measured.</b> Our own program Pocketbeam. RF-Track has computed four of the starting beams at 1 nC: 2 to 8 percent apart in emittance.</p>
+<p class="answer-sure is-open"><b>Simulated, not measured.</b> Our own program Pocketbeam. RF-Track has computed four of the starting beams at 1 nC: 2 to 8 percent apart in emittance. <b>For crooked machines the two programs disagree:</b> RF-Track loses up to 14 percent of the electrons just behind the cathode, ours none. We are checking which one is right.</p>
 </section>
 <section id="beams"><h2>Other starting beams: an uneven laser spot costs the most</h2>
 <p>A laser flash on the cathode makes the electrons. We changed its spot, its length in time and the electrons' directions, and let each beam fly to YAG7, the last screen.</p>
@@ -176,7 +176,7 @@
 </section>
 <section id="rests"><h2>What this rests on</h2>
 <ul>
-<li><b>One program.</b> All numbers here are from Pocketbeam, our own. RF-Track 2.7.3 has computed four of the starting beams at 1 nC with the same electrons: even, Gaussian, ring and patches. Emittances differ by 2 to 8 percent, sizes by 1 to 6. The comparison at 50 nC and for crooked machines is still running.</li>
+<li><b>One program.</b> All numbers here are from Pocketbeam, our own. RF-Track 2.7.3 has computed four of the starting beams at 1 nC with the same electrons: even, Gaussian, ring and patches. Emittances differ by 2 to 8 percent, sizes by 1 to 6. Ten crooked machines at 1 nC, parts 0.3 mm off: RF-Track loses 1.5 to 14.5 percent of the electrons before the first screen, more the further the laser spot is off centre, and its emittance is up to 1.9 mm mrad where ours stays at 1.1. The spot moves to the same place within 0.2 mm in both. At 50 nC RF-Track gives 19 to 42 mm mrad where ours gives 16 to 32. Until we know the reason, take what parts cost here as the answer of our program alone.</li>
 <li><b>50 nC is not settled.</b> At other settings for 50 nC the two programs <a href="{{root}}results/">differ more</a>.</li>
 <li><b>The settings are ours</b>, searched for a small emittance; the machine does not run at them. SolM is at 480 A for 1 nC and 489 A for 50 nC, above the 440 A its field map is made for.</li>
 <li><b>The pipe is assumed:</b> 25 mm in radius up to YAG4, 15 mm behind it. How many crooked machines lose their beam depends on it.</li>

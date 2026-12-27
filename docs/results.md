@@ -64,7 +64,7 @@ Pocketbeam alone, 10,000 particles, no wakefields, the pipe as assumed above; tw
 | 0.3 mm | 100 / 100 | 97 / 100 | +0.6 / +0.6 percent | +6.8 / +2.0 percent |
 | 1 mm | 91 / 100 | 32 / 97 | +6.9 / +6.3 percent | +24 / +14 percent |
 
-- **An uneven laser spot costs far more than parts that are 0.3 mm off.** RF-Track computed four of the starting beams at 1 nC; its emittances differ from ours by 2 to 8 percent. At 50 nC and for crooked machines the comparison is still running.
+- **An uneven laser spot costs far more than parts that are 0.3 mm off.** For crooked machines the two programs disagree: RF-Track loses 1.5 to 14.5 percent of the electrons before the first screen in ten machines at 1 nC, ours none; the reason is being checked. RF-Track computed four of the starting beams at 1 nC; its emittances differ from ours by 2 to 8 percent. At 50 nC and for crooked machines the comparison is still running.
 - **A quadrupole scan** of the simulated beam, with errors, finds the emittance within 4 percent on average at 1 nC. At 50 nC neither the textbook formula nor a fit with the push between electrons finds it.
 - **The beam of 2021:** about 23 mm mrad are missing in ours. An uneven laser spot adds 7 to 26 in our simulation of that day. It is a possible cause, not shown.
 
