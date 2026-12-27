@@ -128,6 +128,16 @@ pub unsafe extern "C" fn ft_particles(r: *const Run, screen: usize, out: *mut f6
     rows(&(&(*r).screens)[screen].0, out);
 }
 
+/// The side line's screen EYG1: its 11 numbers (`ft_stats`'s) to `stats`, and its macroparticles to `out` as `ft_particles`
+///
+/// # Safety
+/// `r` is `ft_new()`'s of n macroparticles, `stats` has 11 numbers, `out` 6 n
+#[no_mangle]
+pub unsafe extern "C" fn ft_side(r: *const Run, stats: *mut f64, out: *mut f64) {
+    std::slice::from_raw_parts_mut(stats, STATS).copy_from_slice(&(*r).stats_of(&(*r).side));
+    rows(&(*r).side.0, out);
+}
+
 unsafe fn rows(s: &[[f64; 6]], out: *mut f64) {
     let o = std::slice::from_raw_parts_mut(out, 6 * s.len());
     let there: Vec<_> = s.iter().filter(|v| v[0].is_finite()).collect();

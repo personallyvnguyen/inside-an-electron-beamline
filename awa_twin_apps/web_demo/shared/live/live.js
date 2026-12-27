@@ -132,9 +132,10 @@ function shaped(r, job, seconds) {
     res[zone] = { z: Float32Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1)) };
     ENVELOPE.forEach((k, i) => { res[zone][k] = r.envelope[zone].subarray(i * n, (i + 1) * n); });
   }
-  SCREENS.forEach((s, i) => {
-    res.stats[s] = Object.fromEntries(STATS.map((k, j) => [k, r.stats[i][j]]));
-    const p = r.particles[i], id = [];
+  // EYG1 is not on the straight line: it is at the end of the side line behind the bending magnet EEX_D1
+  [...SCREENS, "EYG1"].forEach((s, i) => {
+    const [stats, p] = i < 6 ? [r.stats[i], r.particles[i]] : [r.side.stats, r.side.particles], id = [];
+    res.stats[s] = Object.fromEntries(STATS.map((k, j) => [k, stats[j]]));
     for (let j = 0; j < p.length / 6; j++) if (Number.isFinite(p[6 * j])) id.push(j);
     const c = { id: Uint32Array.from(id) };
     PARTICLE.forEach((k, a) => { c[k] = Float32Array.from(id, (j) => p[6 * j + a]); });
@@ -144,7 +145,7 @@ function shaped(r, job, seconds) {
   return res;
 }
 
-/** The knobs a state may have, the twin's. EEX_D1_P_MeV does nothing: its branch is left out */
+/** The knobs a state may have, the twin's; EEX_D1_P_MeV is the momentum the bending magnet sends to the middle of EYG1 */
 export const KNOBS = new Set([
   "charge_pC", "laser_sigma_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "laser_x_mm",
   "laser_y_mm", "laser_length_ps", "laser_rise_ps", "work_function_eV", "SolBF_current", "Gun_P_actual", "Gun_phid",

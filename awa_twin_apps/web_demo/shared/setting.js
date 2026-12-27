@@ -108,7 +108,7 @@ const values = {}, d = () => Runs.index;
 // Knobs the tracker does not have right, a pattern of their names: shown, but not to be changed. None now
 const WAITING = null;
 // The tracker's build, in a link that was made with a live result
-const TRACKER = "2026-12-26.2";
+const TRACKER = "2026-12-27.1";
 const waits = (k) => Boolean(WAITING && WAITING.test(k.replace(".steering", "")));
 
 const isKick = (k) => /_strength_[xy]$/.test(k);

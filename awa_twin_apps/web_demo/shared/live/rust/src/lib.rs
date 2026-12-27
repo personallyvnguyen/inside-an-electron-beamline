@@ -5,6 +5,7 @@ pub mod bunch;
 pub mod capi;
 pub mod knobs;
 pub mod line;
+pub mod sheet;
 pub mod space;
 pub mod track;
 
