@@ -32,6 +32,8 @@ const Theme = {
 };
 
 document.documentElement.dataset.mode = Theme.now();
+// the sidebar as it was left (way.js), before the first picture too
+try { if (localStorage.getItem("way") === "folded") document.documentElement.dataset.way = "folded"; } catch { /* open then */ }
 Theme.system.addEventListener("change", () => Theme.show());
 document.addEventListener("DOMContentLoaded", () => {
   Theme.show();
