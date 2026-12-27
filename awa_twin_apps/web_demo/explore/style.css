@@ -1,5 +1,5 @@
 body { max-width: none; }
-main { flex: 1; display: flex; flex-direction: column; }
+main { position: relative; flex: 1; display: flex; flex-direction: column; }
 #stage { position: relative; flex: 1; min-height: min(calc(100dvh - 218px), 1100px); overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; } #scene:active { cursor: grabbing; } #scene:focus-visible { outline-offset: -4px; }
 #card, #bunch { position: absolute; left: var(--side); top: 14px; width: 330px; padding: 14px 18px 16px; border-radius: 8px; border: 0; background: color-mix(in srgb, var(--room) 86%, transparent); }
@@ -10,9 +10,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 #card [aria-pressed="true"] { background: var(--ink); color: var(--room); border-color: var(--ink); }
 .strength { margin-top: 14px; display: block; } .strength span { display: flex; justify-content: space-between; } .strength b { font-size: 22px; } .strength input { width: 100%; height: 34px; }
 input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
-#bunch { left: auto; right: var(--side); width: 262px; display: grid; gap: 9px; justify-items: start; } #bunch legend { float: left; font-weight: 600; font-size: 20px; } #bunch div { display: flex; gap: 12px; } #bunch label { line-height: 26px; } #bunch div span { color: var(--ink-2); }
-#bunch [data-by] { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); } #bunch [data-by][aria-pressed="true"] { font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+#bunch { left: auto; right: var(--side); width: 320px; max-height: min(calc(100dvh - 250px), 1070px); overflow: auto; display: grid; gap: 7px; justify-items: start; } #bunch legend { float: left; font-weight: 600; font-size: 20px; } #bunch label { line-height: 26px; } 
 #bunch input[type="checkbox"] { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; } #cut { width: 100%; height: 26px; } #cut:disabled { display: none; }
+#bunch select { display: block; width: 100%; height: 34px; margin-top: 2px; padding: 0 6px; font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--edge); border-radius: 6px; } #bunch .pick, #legend, #own { width: 100%; } #own { display: grid; gap: 4px; } #own label { display: grid; grid-template-columns: 96px 1fr; align-items: center; }
+#scale { height: 14px; border-radius: 3px; } #marks { display: flex; justify-content: space-between; line-height: 24px; } #at, #said, #help { line-height: 1.3; color: var(--ink-2); } #tells { line-height: 1.3; color: var(--ink-2); } #tells:empty, #help:empty, #said:empty { display: none; } #orderly { line-height: 1.4; } #orderly b { font-size: 19px; } #orderly small { display: block; font-size: 15px; line-height: 1.3; color: var(--ink-2); margin-top: 4px; }
+#axes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } #axes .axis { stroke: #cfd4d6; stroke-width: 1.5; } #axes .thin { stroke: #cfd4d6; stroke-width: 1; opacity: .28; } #axes text { fill: #eef1f0; font-size: 15px; } #axes .name { font-size: 18px; font-weight: 600; } #axes .ring { fill: none; stroke: #fff; stroke-width: 2.5; }
+.plotting #card, .plotting #tells { display: none; } .plotting label:has(#real), .plotting #numbers { display: none; }
 #numbers { position: absolute; right: var(--side); bottom: 12px; text-align: right; line-height: 24px; color: var(--ink-2); pointer-events: none; padding: 6px 12px; margin: 0 -12px 0 0; border-radius: 8px; background: color-mix(in srgb, var(--room) 86%, transparent); } #numbers b { color: var(--ink); font-size: 20px; } #numbers span { display: block; }
 #way { display: flex; align-items: center; gap: 20px; padding: 6px var(--side) 0; }
 #play { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--room); } #play:hover { background: var(--ink-2); } #play .stop, #play.on .go { display: none; } #play.on .stop { display: inline; }
@@ -22,6 +25,6 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
 #failed { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; padding: 20px; background: var(--room); font-size: 20px; }
 @media (max-width: 860px) {
   #stage { min-height: 74vh; } #card { width: auto; right: var(--side); top: auto; bottom: 10px; padding: 10px 14px 12px; } #card h2 { font-size: 21px; } #card h2 small { display: inline; font-size: 16px; margin-left: 6px; } #card p { margin-top: 4px; line-height: 1.3; } .strength { margin-top: 6px; } #card .acts { margin-top: 8px; }
-  #bunch { top: 8px; right: 8px; left: 8px; width: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; align-items: center; } #bunch legend { display: none; } #numbers { display: none; }
+#bunch { position: static; width: auto; margin: 10px var(--side) 0; max-height: none; padding: 0; background: none; } #bunch legend { display: none; } #numbers { display: none; } .plotting #stage { min-height: 56vh; }
   #way { flex-wrap: wrap; gap: 4px 14px; } #line { order: -1; flex: 1 0 100%; } #parts button { min-width: 5px; }
 }

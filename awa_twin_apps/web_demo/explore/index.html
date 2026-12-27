@@ -20,12 +20,7 @@
   <div id="stage">
     <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in 3D. Arrow keys turn it, plus and minus go nearer and away"></canvas>
     <section id="card" aria-live="polite"></section>
-    <fieldset id="bunch"><legend>The bunch</legend>
-      <button type="button" id="see">Look at it</button>
-      <div role="group" aria-label="Colour the electrons by"><span>Colour</span> <button type="button" data-by="place">place</button> <button type="button" data-by="energy">energy</button> <button type="button" data-by="angle">angle</button></div>
-      <label><input type="checkbox" id="slice"> One slice only <input type="range" id="cut" min="0" max="100" value="50" aria-label="Which slice, from the bunch's end to its front" disabled></label>
-      <label><input type="checkbox" id="real"> Its real size</label>
-    </fieldset>
+    <svg id="axes" aria-hidden="true"></svg>
     <p id="numbers"></p>
   </div>
   <div id="way">
@@ -33,6 +28,20 @@
     <div id="line"><div id="parts" role="group" aria-label="Parts of the machine"></div><input type="range" id="z" min="0" max="17.79" step="0.01" aria-label="Place of the bunch on the line, in metres"></div>
     <button type="button" id="whole">Whole machine</button>
   </div>
+    <fieldset id="bunch"><legend>The bunch</legend>
+      <button type="button" id="see">Look at it</button>
+      <label class="pick">Show it as <select id="space"><option value="shape">shape (x, y, z)</option><option value="x">phase space x, x'</option><option value="y">phase space y, y'</option><option value="energy">energy against time (chirp)</option><option value="own">own axes</option></select></label>
+      <div id="own" hidden></div>
+      <label class="pick">Colour <select id="colour"><option value="place">as it glows (green)</option></select></label>
+      <div id="legend" hidden><div id="scale"></div><div id="marks"></div></div>
+      <p id="tells"></p>
+      <p id="at" hidden></p>
+      <label><input type="checkbox" id="slice"> One slice only <input type="range" id="cut" min="0" max="100" value="50" aria-label="Which slice, from the bunch's end to its front" disabled></label>
+      <label><input type="checkbox" id="real"> Its real size</label>
+      <p id="help"></p>
+      <p id="orderly" hidden></p>
+      <p id="said" role="status"></p>
+    </fieldset>
   <p id="true">Computed, not measured. Positions and lengths are the machine's; the shapes are drawn. The beam is drawn 8 times wider and the bunch 60 times longer than they are. Between two screens the single electrons' paths are filled in, at the simulated size of the bunch.</p>
 </main>
 {{footer}}
