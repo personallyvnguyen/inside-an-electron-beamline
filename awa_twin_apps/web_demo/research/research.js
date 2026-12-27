@@ -4,6 +4,8 @@
 (() => {
   const NS = "http://www.w3.org/2000/svg";
   const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+  // words of a drawing that explain themselves (terms.js): "Charge, [nC]" with the ids of its marked parts
+  const told = (a, text, ...ids) => { const e = el("text", a); text.split(/[[\]]/).forEach((t, i) => t && e.append(i % 2 ? el("tspan", { "data-term": ids[(i - 1) / 2], tabindex: 0, role: "button" }, t) : t)); return e; };
   const rows = (id) => [...document.querySelectorAll(`#${id} tbody tr`)].map((r) => ({ d: r.dataset, t: [...r.cells].map((c) => c.textContent), src: r.cells[r.cells.length - 1].querySelector("a") }));
   document.querySelectorAll(".wide table").forEach((t) => { const h = [...t.tHead.rows[0].cells].map((c) => c.textContent); for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => i && (c.dataset.head = h[i])); });
 
@@ -27,7 +29,7 @@
     const X = (q) => L + (w - L - E) * (Math.log10(q) + 2.1) / 3.9, Y = (e) => T + (h - T - B) * (2.05 - Math.log10(e)) / 3.1, s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "group", "aria-label": "Emittance against charge" });
     for (const q of [0.01, 0.1, 1, 10, 50]) s.append(el("line", { class: "grid", x1: X(q), x2: X(q), y1: T, y2: h - B }), el("text", { x: X(q), y: h - B + 19, "text-anchor": "middle" }, q));
     for (const e of [0.1, 1, 10, 100]) s.append(el("line", { class: "grid", x1: L, x2: w - E, y1: Y(e), y2: Y(e) }), el("text", { x: L - 8, y: Y(e) + 5, "text-anchor": "end" }, e));
-    s.append(el("text", { x: (L + w - E) / 2, y: h - 8, "text-anchor": "middle" }, small ? "Charge of one bunch, nC" : "Charge of one bunch, nC (1 nC is 6.2 billion electrons)"), el("text", { x: 0, y: 16 }, "Emittance, mm mrad"));
+    s.append(told({ x: (L + w - E) / 2, y: h - 8, "text-anchor": "middle" }, small ? "Charge of one bunch, [nC]" : "Charge of one bunch, [nC] (1 nC is 6.2 billion electrons)", "nC"), told({ x: 0, y: 16 }, "[Emittance], [mm mrad]", "emittance", "mm-mrad"));
     for (const k of ["start", "best"]) s.append(el("path", { class: k, d: "M" + R.filter((r) => r.d.kind === k).map((r) => `${X(+r.d.x)} ${Y(+r.d.y)}`).join("L") }));
     for (const [t, q, e, a] of [["PITZ", 0.02, 0.108, "start"], ["SwissFEL", 0.2, 0.3, "end"], ["LCLS", 0.25, 0.85, "end"], ["Here, not tuned", 1, 70.8, "end"], ["Here, flat beam", 1, 20.3, "end"], ["This website", 0.1, 2.36, "end"], ["Planned gun", 50, 60, "end"]])
       s.append(el("text", { class: "name", x: X(q) + (a === "end" ? -14 : 14), y: Y(e) + 5, "text-anchor": a }, t));

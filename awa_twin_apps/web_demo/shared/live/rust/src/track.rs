@@ -59,6 +59,14 @@ impl Steps {
         Steps { first: 0.15, largest: 4.0, growth: 0.04, solve: 0.08, solve_most: 25.0, ..Steps::FINE };
 }
 
+/// The places in zone 1 at which every macroparticle is kept (`Run::planes`), closer together near the cathode
+pub const PLANES: usize = 96;
+
+/// Where plane `i` is [mm]; the last is the last screen of zone 1
+pub fn plane(i: usize) -> f64 {
+    ZONE2 * ((i + 1) as f64 / PLANES as f64).powf(1.5)
+}
+
 /// The macroparticles that crossed a screen: x, y [mm], ux, uy, uz [m c], t [mm/c]; NaN for one that did not
 #[derive(Clone)]
 pub struct Screen(pub Vec<[f64; 6]>);
@@ -89,6 +97,9 @@ pub struct Run {
     solved_before: f64,
     grid: Grid,
     pub screens: Vec<Screen>,
+    /// the macroparticles at each `plane()`, if they are wanted (`keep_planes()`), and the next plane of each
+    pub planes: Vec<Screen>,
+    plane: Vec<usize>,
     /// [z, rms x, rms y, x, y, kinetic energy MeV, emittances x, y mm mrad, rms length ps, rms spread keV, charge pC]
     pub envelope: Vec<[f64; COLUMNS + 1]>,
     two: Vec<[f64; COLUMNS + 1]>,
@@ -200,6 +211,8 @@ impl Run {
             solved_before: f64::MIN,
             grid: Grid::new(steps.grid),
             screens: vec![Screen(vec![[f64::NAN; 6]; n]); SCREENS.len()],
+            planes: vec![],
+            plane: vec![0; n],
             envelope: vec![],
             two: vec![],
             next: 0.0,
@@ -236,6 +249,11 @@ impl Run {
             self.steps.grid = size;
             self.grid = Grid::new(size);
         }
+    }
+
+    /// Every macroparticle is kept at each `plane()` too; before the first step
+    pub fn keep_planes(&mut self) {
+        self.planes = vec![Screen(vec![[f64::NAN; 6]; self.p.len()]); PLANES];
     }
 
     pub fn solves(&self) -> (usize, usize) {
@@ -321,6 +339,13 @@ impl Run {
                             [p.x[i] + f * p.ux[i], p.y[i] + f * p.uy[i], p.ux[i], p.uy[i], p.uz[i], t];
                     }
                 }
+            }
+            while self.plane[i] < self.planes.len() && z >= plane(self.plane[i]) {
+                let j = self.plane[i];
+                let f = (plane(j) - p.z[i]) / p.uz[i];
+                let t = end - 0.5 * d[i] * (after + 1.0 - f / h);
+                self.planes[j].0[i] = [p.x[i] + f * p.ux[i], p.y[i] + f * p.uy[i], p.ux[i], p.uy[i], p.uz[i], t];
+                self.plane[i] += 1;
             }
             p.x[i] += h * p.ux[i];
             p.y[i] += h * p.uy[i];

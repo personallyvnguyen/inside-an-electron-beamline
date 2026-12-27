@@ -70,6 +70,7 @@ PAGES = {
     "simulator": ("new", "Simulator", "Play"),
     "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
+    "lab": ("lab", "The laboratory", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
     "original": ("original", "Original viewer", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
@@ -101,7 +102,9 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "data", "explore", "original")
+WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
+# The pages where terms.js finds the words itself and explains them in a card; the others have a place of their own for it
+CARDS = READING
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -186,6 +189,10 @@ def export(runs, out) -> list:
         (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
         for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
+        # the runs in the packed format with all six values of a macroparticle (`runs.py`), beside the first ones
+        packed = runs.with_name(runs.name + "2")
+        if n == "new" and (packed / "index.json").is_file():
+            shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
     _packed(res[1])
@@ -283,6 +290,12 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
+        if k in CARDS:
+            p = p.replace(
+                "</body>",
+                f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
+                1,
+            )
         (out / k / "index.html").write_text(p)
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
@@ -364,6 +377,7 @@ def _ahead(out, page, needs: set, text: str) -> str:
     def at(f):
         return os.path.relpath(f, page.parent)
 
+    page_is_lab = 'id="lab"' in text
     a = [
         f'<link rel="modulepreload" href="{at(f)}">'
         for f in sorted(needs)
@@ -372,7 +386,8 @@ def _ahead(out, page, needs: set, text: str) -> str:
     a += [
         f'<link rel="preload" href="{at(out / f)}" as="fetch" crossorigin>'
         for f in _AT_ONCE
-        if out / f in needs
+        # the laboratory reads the packed runs' index instead (`data2/`)
+        if out / f in needs and not (page_is_lab and "data" in str(f))
     ]
     i = json.loads((out / "data" / "index.json").read_text())
     m = re.search(r"\{\{run:?([^}]*)\}\}", text)
