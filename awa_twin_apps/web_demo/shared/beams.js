@@ -3,6 +3,9 @@
 // up to YAG4; behind it they are carried by the magnets' formulas (lab/carry.js). They are fitted to the numbers, so
 // that a picture and its numbers agree. A control between two stored values is a mix of both, macroparticle by
 // macroparticle: that is at once, and near to what a run then gives.
+//
+// The stored runs are of the gun of today. `of(id)` gives the Beams of another gun: it knows only what was computed here for
+// that gun, and the gun stands in the name of each run it keeps.
 import { Data, Way, fromLive } from "./lab/data.js";
 import { behind, redo } from "./lab/carry.js";
 import { Clock } from "./clock.js";
@@ -12,22 +15,23 @@ const COLUMNS = ["x", "y", "xp", "yp", "dt", "dk"], same = (a, b) => Math.abs(a 
 const split = (v) => { const front = {}, back = {}; for (const [k, x] of Object.entries(v)) (behind(k) ? back : front)[k] = x; return [front, back]; };
 
 export class Beams {
-  constructor(root) { this.data = new Data(root); this.live = new Map(); this.tracks = new Map(); this.wish = []; this.most = matchMedia("(pointer: coarse)").matches ? 9 : 16; }
+  constructor(root, machine = "") { this.machine = machine; this.data = new Data(root); this.live = new Map(); this.tracks = new Map(); this.wish = []; this.most = matchMedia("(pointer: coarse)").matches ? 9 : 16; }
   async open() {
     await this.data.open();
     // from before to behind the field of each accelerating cavity [m]
     this.cavities = this.data.index.elements.filter((e) => e.kind === "cavity" && e.name !== "Gun").map((e) => [e.z_m - e.width_m / 2 - 0.11, e.z_m + e.width_m / 2 + 0.11]);
     return this;
   }
-  // The name of all that is set before YAG4
-  key(values) { const d = this.data, [f] = split(values); return JSON.stringify(Object.entries(f).filter(([k, x]) => !same(x, d.start()[k] ?? d.index.base[k])).map(([k, x]) => [k, Number(x.toPrecision(9))]).sort()); }
+  of(machine) { const b = new Beams("", machine); b.data = this.data; b.cavities = this.cavities; return b; }
+  // The name of all that is set before YAG4, and of the gun
+  key(values) { const d = this.data, [f] = split(values); return this.machine + JSON.stringify(Object.entries(f).filter(([k, x]) => !same(x, d.start()[k] ?? d.index.base[k])).map(([k, x]) => [k, Number(x.toPrecision(9))]).sort()); }
   // The one or two known fronts that `values` lies on or between: [[front, ...], how far from the first to the second]; or null
   _between(values) {
-    const d = this.data, [f] = split(values); if (this.live.has(this.key(values))) return [[f], 0]; let off = null; for (const [k, x] of Object.entries(f)) { const xs = d.axes[k]; if (!xs) { if (!same(x, d.index.base[k])) return null; } else if (!xs.some((a) => same(a, x))) { if (off || x < xs[0] || x > xs.at(-1)) return null; off = k; } }
+    const d = this.data, [f] = split(values); if (this.live.has(this.key(values))) return [[f], 0]; if (this.machine) return null; let off = null; for (const [k, x] of Object.entries(f)) { const xs = d.axes[k]; if (!xs) { if (!same(x, d.index.base[k])) return null; } else if (!xs.some((a) => same(a, x))) { if (off || x < xs[0] || x > xs.at(-1)) return null; off = k; } }
     if (!off) return [[f], 0]; const xs = d.axes[off], i = xs.findIndex((a) => a > f[off]) - 1; return [[{ ...f, [off]: xs[i] }, { ...f, [off]: xs[i + 1] }], (f[off] - xs[i]) / (xs[i + 1] - xs[i])];
   }
   // Whether the setting itself is known, without a mix
-  known(values) { const b = this._between(values); return Boolean(b) && b[0].length === 1; }
+  known(values) { const b = this._between(values); return Boolean(b) && b[0].length === 1 && !this.live.get(this.key(values))?.rough; }
   // The beam at `values` {knob: value}, or null where it has to be computed first
   async at(values, quick) {
     const between = this._between(values); if (!between) return null; const [fronts, t] = between, [, back] = split(values);
@@ -38,7 +42,7 @@ export class Beams {
     return new Beam(this, ways, t, fronts.map((f) => this.key(f)), back, this.live.has(this.key(values)));
   }
   // What the tracker gave for a setting that was not run
-  keep(values, r) { const [, back] = split(values), b = { ...fromLive(r), back }; if (b.screens.YAG4?.x.length > 9) { const k = this.key(values); this.live.set(k, b); this.tracks.set(k, b); this._drop(); } }
+  keep(values, r, rough = false) { const [, back] = split(values), b = { ...fromLive(r), back, rough }; if (b.screens.YAG4?.x.length > 9) { const k = this.key(values); this.live.set(k, b); this.tracks.set(k, b); this._drop(); } }
   _drop() { while (this.tracks.size > this.most) this.tracks.delete(this.tracks.keys().next().value); while (this.live.size > this.most) this.live.delete(this.live.keys().next().value); }
   // The settings whose macroparticles are wanted next, the first at first
   want(list) { this.wish = list.map((v) => { const [f] = split(v); return [this.key(f), f]; }).filter(([k], i, a) => a.findIndex((x) => x[0] === k) === i).slice(0, this.most); this._work(); }
@@ -51,7 +55,7 @@ export class Beams {
     h.busy = true;
     try { for (;;) {
       const next = this.wish.find(([k]) => !this.tracks.has(k) && !this.hands.some((o) => o.key === k)); if (!next || this.wait?.()) break;
-      h.key = next[0]; h.mod ||= await import(`./live/${"live.js"}?${h.i}`); h.job = h.mod.run(next[1], { particles: 2000, planes: true }); const r = await h.job; h.job = h.key = null; this.tracks.set(next[0], fromLive(r)); this.took = r.seconds;
+      h.key = next[0]; h.mod ||= await import(`./live/${"live.js"}?${h.i}`); h.job = h.mod.run(next[1], { particles: 2000, planes: true, machine: this.machine }); const r = await h.job; h.job = h.key = null; this.tracks.set(next[0], fromLive(r)); this.took = r.seconds;
       // the wanted ones are the last to be forgotten
       for (const [k] of [...this.wish].reverse()) if (this.tracks.has(k)) { const v = this.tracks.get(k); this.tracks.delete(k); this.tracks.set(k, v); } this._drop(); this.come?.(next[0]);
     } } catch (e) { if (e.name !== "AbortError") { console.error(e); this.wish = []; } } h.job = h.key = null; h.busy = false;

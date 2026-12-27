@@ -13,6 +13,7 @@
 </head>
 <body>
 {{header}}
+<nav id="ways"></nav>
 <main id="real">
   <h1 class="unseen">The real room, rebuilt in 3D after photographs</h1>
   <div id="stage">
@@ -22,6 +23,7 @@
     <input id="split" type="range" min="0" max="1000" value="500" aria-label="How much of the photograph is shown" hidden>
     <span id="left" class="tag" hidden>Photograph, 2012</span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
     <p id="state" role="status"></p>
+    <p id="whose"></p>
     <section id="more" hidden aria-label="Details">
       <button type="button" id="less" aria-label="Close the details">Close</button>
       <div id="part"><h2>Press a part of the machine</h2><p>Its name appears here, and its cables can be followed to their supply.</p></div>
@@ -49,6 +51,7 @@
 {{footer}}
 <noscript><p>The 3D room needs JavaScript.</p></noscript>
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
 <script type="module" src="page.js"></script>
 </body>
 </html>
