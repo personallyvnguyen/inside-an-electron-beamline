@@ -24,7 +24,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 /* two ways of working with one state: the workbench lies over the stage below the head */
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }
 [data-way="bench"] :is(#stage, #doors, #panel, #corner, #console, #here, #bar, #simulated, #task) { visibility: hidden; }
-@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; margin: 0; } #ways button { min-height: 38px; padding: 0 12px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
+@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; margin: 0; } #ways button { min-height: 38px; padding: 0 9px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
 .expanded #ways { display: none; }
 
 /* --- the console */

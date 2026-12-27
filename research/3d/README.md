@@ -50,3 +50,7 @@ The machine is rebuilt from time to time, so today's may look different. If you 
 ## Licence
 
 Our shapes, light and programs: Apache 2.0, pictures CC BY 4.0. The scans are CC0. No photograph is in this folder.
+
+## The photorealistic machine as .glb files
+
+[`glb/`](glb/README.md) holds the bunker and every part alone; the whole machine (28 MB) is in the [release of 27 December 2026](https://github.com/personallyvnguyen/inside-an-electron-beamline/releases/tag/data-2026-12-27). They open in Blender, in three.js and in most 3D viewers.
