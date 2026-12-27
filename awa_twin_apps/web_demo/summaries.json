@@ -70,9 +70,8 @@
   "how-it-computes": {
     "top": "One beam, five ways to compute it, half a millisecond to three minutes.",
     "beside": "Move the solenoid and compare the answers.",
-    "off": "How far each quick answer is from a slow one.",
+    "off": "From hard to see to clearly off, in one picture.",
     "fast": ["2.29 to 0.10 s", "a run of Pocketbeam, before and after"],
-    "think": "Particles, slices, a trained net: three ways to follow a bunch.",
     "out": "What each one leaves out, and why a simulation is not a measurement.",
     "experts": "The formulas, and how the program was checked.",
     "others": "A text file for a similar line; new code for bends, rings or protons.",
@@ -183,6 +182,19 @@
     "rebuild": "The beam's shape comes back well, but its emittance does not.",
     "files": ["0.02 %", "apart behind YAG4, in another program"],
     "others": "No large program that we found runs in a browser."
+  },
+  "what-we-learned": {
+    "top": ["24 A", "more for twice the charge"],
+    "charge": ["24 A", "more in the main coil for twice the charge"],
+    "off": ["0.4 mm", "wider at the first screen, 10 A off"],
+    "sign": "A spot that shrinks when the charge grows means too strong a coil.",
+    "steer": "Steer early only as much as needed, and correct the place later.",
+    "density": "A laser that grows with the charge keeps the best current.",
+    "trade": "The shorter the bunch already is, the more emittance further shortening costs.",
+    "emittance": "A small laser spot helps the emittance more than little charge.",
+    "failed": "A straight line for charge and current fails, and so do four other ideas.",
+    "how": "Every rule was judged on runs that were not used to find it.",
+    "sources": "Three papers on scaling, focusing and the cathode."
   },
   "words": {
     "top": "Every word and unit here, in plain language.",

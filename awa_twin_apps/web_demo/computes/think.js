@@ -1,8 +1,8 @@
-// Two of the pictures in "How each one thinks": the slices of Fast Pocketbeam as rings (a sketch by its rule), and the
+// Two of the pictures in "How each one thinks": the slices of the quick Pocketbeam as rings (a sketch by its rule), and the
 // numbers inside the emulator (its real weights, shared/quick/model.bin).
 
 const $ = (id) => document.getElementById(id), root = new URL("../", import.meta.url), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const VIOLET = "152,135,239", ORANGE = "231,102,36", GREY = "139,152,145";
+const SLICE = "0,168,136", ORANGE = "231,102,36", GREY = "139,152,145";
 function fit(canvas) {
   const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
@@ -21,13 +21,14 @@ const way = Array.from({ length: N }, (_, j) => {
 });
 function rings(t) {
   const [c, w, h] = fit($("rings")), y = h / 2, k = h * 0.42, long = Math.min(300, w * 0.36), x = (z) => z * w;
+  if (!w) return;
   for (const [a, b] of COILS) { c.fillStyle = "#5b93f0"; for (const s of [0, h - 16]) c.fillRect(x(a), s, x(b) - x(a), 16); }
   for (let j = 0; j < N; j++) {
     // the head is the last one, on the right
     const z = t * (1 + long / w) - (1 - (j + 0.5) / N) * long / w;
     if (z < 0 || z > 1) continue;
     const r = way[j][Math.round(z * 600)] * k;
-    c.beginPath(); c.ellipse(x(z), y, r * 0.24, r, 0, 0, 7); c.fillStyle = `rgba(${VIOLET},.16)`; c.fill(); c.strokeStyle = `rgb(${VIOLET})`; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.ellipse(x(z), y, r * 0.24, r, 0, 0, 7); c.fillStyle = `rgba(${SLICE},.16)`; c.fill(); c.strokeStyle = `rgb(${SLICE})`; c.lineWidth = 2; c.stroke();
   }
 }
 let on = false, at = 0.42, last = 0;
@@ -54,7 +55,7 @@ function light(amps) {
 function draw() {
   const amps = Number($("net-amps").value), [c, w, h] = fit($("net"));
   $("net-say").textContent = `${amps} A`;
-  if (!net) return;
+  if (!net || !w) return;
   const all = light(amps), small = w < 600, rows = 16, s = Math.min((h - 50) / rows, w / (small ? 44 : 50)), names = small ? ["in", "", "", "", "out"] : ["25 numbers in", "128", "128", "128", "52 numbers out"];
   const cols = all.map((a) => Math.ceil(a.length / rows)), gap = (w - 4 - s * cols.reduce((a, b) => a + b)) / (all.length - 1), y0 = 34;
   let x = 2; c.font = "15px Barlow, sans-serif"; c.fillStyle = "#bac4bd";
@@ -70,4 +71,11 @@ $("net-amps").addEventListener("input", draw);
 let begun = false;
 seen($("net"), (v) => { if (v && !begun) { begun = true; load().then((n) => { net = n; draw(); }, () => { $("net-say").textContent = "The emulator did not load."; }); } });
 const both = () => { rings(at); draw(); };
-new ResizeObserver(both).observe($("think"));
+const ERR = [["YAG1", 4.4, 14.3], ["YAG2", 4.9, 16], ["YAG3", 5.8, 23.4], ["YAG4", 6.9, 24.4], ["YAG5", 10.3, 51.8], ["YAG7", 12.5, 57.9]];
+function errors() {
+  const e = $("net-errors"), w = e.clientWidth; if (!w) return;
+  const x = (v) => 60 + v / 60 * (w - 110); e.setAttribute("viewBox", `0 0 ${w} 210`);
+  e.innerHTML = [0, 20, 40, 60].map((v) => `<path class="grid" d="M${x(v)} 0V182"/><text x="${x(v)}" y="204" text-anchor="middle">${v} %</text>`).join("") + ERR.map(([n, a, b], i) => `<text x="0" y="${i * 30 + 21}">${n}</text><path class="line of-net" d="M${x(0)} ${i * 30 + 16}H${x(b)}"/><circle class="dot of-net" cx="${x(a)}" cy="${i * 30 + 16}" r="6"/>`).join("");
+}
+const sized = () => { both(); errors(); };
+new ResizeObserver(sized).observe(document.querySelector("main"));

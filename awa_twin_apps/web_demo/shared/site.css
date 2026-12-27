@@ -88,7 +88,7 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 @media (max-width: 860px) {
   :root { --side: 16px; }
   .head { gap: 12px; padding: 5px var(--side) 3px; } .head nav, #way-open span { display: none; }
-  .head .site { flex: 1; font-size: var(--t4); }
+  .head .site { flex: 1; font-size: var(--t4); } .head .at { display: none; }
   #way-open { width: 44px; height: 44px; margin: 0 -6px 0 -12px; justify-content: center; } #mode { width: 44px; height: 44px; margin-right: -12px; }
 }
 
@@ -154,3 +154,13 @@ html body { max-width: none; }
 html body > main > p,
 html body > main li,
 html body .short p { max-width: 70ch; }
+/* how far off each simulator is: {{errors}}, export.py */
+.offs { --is-size: var(--solenoid); --is-emit: var(--copper-lit); margin-top: 16px; } .offs ol, .offs .notes { list-style: none; margin: 0; padding: 0; max-width: none; }
+.offs ol li, .offs-head { display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 2fr) 70px; gap: 0 28px; align-items: center; max-width: none; margin: 0; } .offs ol li { border-top: 1px solid var(--raised); padding: 4px 0; } .offs-head { font-size: 14px; color: var(--ink-2); }
+.offs svg { display: block; width: 88px; height: 88px; } .offs circle { fill: none; } .offs .far { stroke: var(--is-size); opacity: .3; } .offs .near { stroke: var(--is-size); opacity: .75; } .offs .true { stroke: var(--ink); stroke-width: 1; } .offs .real .far, .offs .real .near { stroke: var(--quadrupole); }
+.offs .who > * { display: block; } .offs .who > span { color: var(--ink-2); font-size: 16px; line-height: 1.35; } .offs sup { font-size: .7em; font-weight: 400; line-height: 0; margin-left: 2px; }
+.offs .axis { position: relative; height: 20px; } .offs .axis i { position: absolute; font-style: normal; transform: translateX(-50%); white-space: nowrap; }
+.far-off { align-self: stretch; display: grid; align-content: center; gap: 14px; background: linear-gradient(90deg, var(--raised) 1px, transparent 1px) 0 0 / 28.571% 100%; } .far-off div { position: relative; height: 12px; } .far-off i { position: absolute; top: 4px; height: 4px; border-radius: 2px; background: var(--is); } .far-off b { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--is); }
+.offs .size { --is: var(--is-size); } .offs .emit { --is: var(--is-emit); } .offs .real .size { --is: var(--quadrupole); } .offs .key { max-width: none; font-size: 16px; color: var(--ink-2); } .offs .key > span { margin-right: 16px; color: var(--ink); } .offs .key > span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--is); }
+.offs .notes { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); } .offs .notes li { max-width: none; margin: 0; }
+@media (max-width: 760px) { .offs ol li { grid-template-columns: 72px 1fr auto; gap: 4px 14px; padding: 10px 0; } .offs svg { width: 72px; height: 72px; } .far-off { grid-column: 1 / -1; grid-row: 2; padding: 8px 0; } .offs-head { grid-template-columns: 1fr; } .offs-head > :not(.axis) { display: none; } }

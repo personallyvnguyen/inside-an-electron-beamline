@@ -1,7 +1,8 @@
 // The picture doors of the front page: each is a link with a short film of what is behind it (door-*.webm, .mp4; made from the
 // site's own pages). Until a door is in view only its still is there; its film is fetched then, plays while it is seen, and
 // stands when the visitor wants no motion or pressed Pause. Then pointing at a door plays it, but not against the system's wish.
-const doors = [...document.querySelectorAll(".door")], calm = matchMedia("(prefers-reduced-motion: reduce)");
+// The first door, the simulator, is no film but works by itself: doors-demo.js.
+const doors = [...document.querySelectorAll(".door:not(.demo)")], calm = matchMedia("(prefers-reduced-motion: reduce)");
 const seen = new Set(), hall = document.getElementById("film"), stands = () => hall.classList.contains("stands");
 
 function load(door) {

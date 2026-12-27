@@ -1,15 +1,16 @@
-// The same beam in all simulators (section "beside"): Fast Pocketbeam, the emulator and Pocketbeam compute in the page as the
+// The same beam in all simulators (section "beside"): Pocketbeam, quick, the emulator and Pocketbeam compute in the page as the
 // slider moves; RF-Track's are stored runs (rftrack.json, made from the stored runs of the simulator).
 
 const $ = (id) => document.getElementById(id), root = new URL("../", import.meta.url);
 const KNOB = "SolM_current", LOW = 280, HIGH = 490, START = 399.20458984375, AT = "YAG4";
-const NAMES = { fast: "Fast Pocketbeam", net: "Emulator", quick: "Pocketbeam, 2,000", fine: "Pocketbeam, 10,000", rf: "RF-Track" };
+const NAMES = { fast: "Pocketbeam, quick", quick: "Pocketbeam, coarse", fine: "Pocketbeam, fine", net: "Emulator", rf: "RF-Track" };
 const slider = $("amps"), rows = Object.fromEntries([...document.querySelectorAll("[data-sim]")].map((e) => [e.dataset.sim, e]));
 const now = {}, curve = { fast: [], net: [], quick: [], fine: [], rf: [] };
 let sims = {}, live = null, rf = null, what = "size", timer = 0, wide = 0;
 // the slider's own number of the start setting is 399
 const amps = () => (Number(slider.value) === 399 ? START : Number(slider.value));
-const color = (k) => getComputedStyle(rows[k]).getPropertyValue("--c").trim();
+// the pictures are black in the light mode too
+const color = (k) => ({ fast: "#3fd6b8", net: "#e76624", rf: "#e9ede8" }[k] || "#00a888");
 
 function fit(canvas) {
   const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
@@ -41,7 +42,7 @@ function all() {
   if (near) wide = Math.max(2, 5.2 * near);
   for (const k of Object.keys(rows)) show(k);
   const i = rf ? nearest() : 0, exact = rf && Math.abs(rf[KNOB][i] - amps()) < 0.5;
-  $("sims-say").textContent = `Each picture is ${wide.toFixed(0)} mm wide. Fast Pocketbeam and the emulator give sizes only, drawn as a disk.${exact || !rf ? "" : ` RF-Track shows its nearest stored run, at ${rf[KNOB][i].toFixed(0)} A.`}${now.net?.unsure ? " The emulator says of itself that it is unsure here." : ""}`;
+  $("sims-say").textContent = `Each picture is ${wide.toFixed(0)} mm wide. The quick Pocketbeam and the emulator give sizes only, drawn as a disk.${exact || !rf ? "" : ` RF-Track shows its nearest stored run, at ${rf[KNOB][i].toFixed(0)} A.`}${now.net?.unsure ? " The emulator says of itself that it is unsure here." : ""}`;
   draw();
 }
 
@@ -88,7 +89,7 @@ function draw() {
   for (const k of ["net", "fast"]) if (curve[k].length) s += `<path class="line of-${k}" d="M${curve[k].map((q) => `${px(q[0]).toFixed(1)} ${py(q[j]).toFixed(1)}`).join("L")}"/>`;
   for (const [k, r] of [["quick", 4.5], ["fine", 5]]) for (const q of curve[k]) s += `<circle class="dot of-${k}" cx="${px(q[0]).toFixed(1)}" cy="${py(q[j]).toFixed(1)}" r="${r}"/>`;
   for (const q of curve.rf) s += `<rect class="dot of-rf" x="${px(q[0]) - 5}" y="${py(q[j]) - 5}" width="10" height="10" transform="rotate(45 ${px(q[0])} ${py(q[j])})"/>`;
-  const keys = [["fast", "line"], ["net", "line"], ["quick", "dot"], ["fine", "dot"], ["rf", "dot"]], x = w < 600 ? X0 + 12 : box[0] - 210;
+  const keys = [["fast", "line"], ["quick", "dot"], ["fine", "dot"], ["net", "line"], ["rf", "dot"]], x = w < 600 ? X0 + 12 : box[0] - 210;
   keys.forEach(([k, m], i) => { const y = (w < 600 ? py(top()) + 8 : 18) + i * 21; if (w < 600) return; s += m === "line" ? `<path class="line of-${k}" d="M${x} ${y}h20"/>` : k === "rf" ? `<rect class="dot of-rf" x="${x + 5}" y="${y - 5}" width="10" height="10" transform="rotate(45 ${x + 10} ${y})"/>` : `<circle class="dot of-${k}" cx="${x + 10}" cy="${y}" r="5"/>`; s += `<text class="key" x="${x + 30}" y="${y + 5}">${NAMES[k]}</text>`; });
   svg.innerHTML = s;
 }
@@ -116,6 +117,18 @@ async function start() {
   // Pocketbeam's points along the curve, one after another in a worker of their own, once the rest stands
   if (live) for (let v = LOW; v <= HIGH; v += 15) { try { keep("quick", v, await track(v, 2000, 1, 2)); draw(); } catch { break; } }
 }
+// --- what is inside each: one at a time, each with an address of its own (#emulator)
+function open(id, go) {
+  for (const r of Object.values(rows)) { const on = r.id === id; r.querySelector(".inside").hidden = !on; const b = r.querySelector(".open"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Close" : "Look inside"; }
+  if (go) $(id)?.scrollIntoView({ block: "start" });
+}
+for (const r of Object.values(rows)) r.querySelector(".open").addEventListener("click", (e) => {
+  const on = e.target.getAttribute("aria-expanded") === "true"; open(on ? null : r.id, !on);
+  history.replaceState(null, "", on ? location.pathname + location.search : `#${r.id}`);
+});
+// a link to one of them, or to something that stands inside one or in closed details
+const come = () => { const e = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (!e) return; const r = e.closest("[data-sim]"); if (r) open(r.id, e === r); for (let d = e.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; if (e !== r) e.scrollIntoView(); };
+addEventListener("hashchange", come); come();
 new ResizeObserver(all).observe($("beside"));
 document.addEventListener("mode", all);
 const eye = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { eye.disconnect(); start(); } }, { rootMargin: "400px" });

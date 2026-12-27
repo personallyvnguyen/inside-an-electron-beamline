@@ -23,11 +23,11 @@ canvas { display: block; width: 100%; }
 .keys input { flex: 1 1 160px; max-width: 320px; height: 32px; accent-color: var(--ink); }
 .small, .wait, figcaption { font-size: var(--t2); color: var(--ink-2); }
 .wait { margin-top: 18px; padding-left: 14px; border-left: 4px solid var(--raised); }
-summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: max-content; } details { margin-top: 14px; }
+summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: fit-content; max-width: 100%; } details { margin-top: 14px; }
 details[open] { padding-left: 16px; border-left: 4px solid var(--raised); }
 .math { margin: 12px 0; font-size: var(--t4); line-height: 1.6; } .math, details i { font-family: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 16px 0; max-width: 620px; } .pair canvas { aspect-ratio: 1; background: #060807; } figcaption { margin-top: 6px; }
-.wide { margin: 16px 0 0; } #field { height: 220px; background: #060807; }
+.wide { margin: 16px 0 0; overflow-x: auto; } #field { height: 220px; background: #060807; }
 .bar { height: 14px; background: var(--raised); max-width: 620px; margin-bottom: 14px; } .bar i { display: block; height: 100%; width: 100%; background: var(--glow); }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; line-height: 1.35; font-size: var(--t3); }
 th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; font-weight: 400; } thead th { font-weight: 600; } .ways tbody th { white-space: nowrap; } tbody tr { border-top: 1px solid var(--edge); }
@@ -45,7 +45,7 @@ main ul { padding-left: 20px; } main ul li + li { margin-top: 5px; }
 @media (max-width: 860px) { .four-steps { grid-template-columns: repeat(4, 1fr); gap: 6px; } .four-steps b { font-size: var(--t1); } }
 
 /* the simulators beside each other, and how ours became fast: one colour for each program, also in the light mode */
-:root { --of-fast: #9887ef; --of-net: #e76624; --of-pocket: #00a888; } :root[data-mode="light"] { --of-fast: #6a4ce2; --of-net: #cf5514; --of-pocket: #008f76; }
+:root { --of-fast: #3fd6b8; --of-net: #e76624; --of-pocket: #00a888; } :root[data-mode="light"] { --of-fast: #00695a; --of-net: #cf5514; --of-pocket: #008f76; }
 [data-sim="fast"], .of-fast { --c: var(--of-fast); } [data-sim="net"], .of-net { --c: var(--of-net); } [data-sim="quick"], [data-sim="fine"], .of-quick, .of-fine { --c: var(--of-pocket); } [data-sim="rf"], .of-rf { --c: var(--ink); }
 section svg text { fill: var(--ink-2); font: 16px Barlow, sans-serif; }
 .ladder svg { display: block; width: 100%; } .ladder text { fill: var(--ink); } .ladder .t { font-weight: 600; } .ladder .k { fill: var(--ink-2); font-size: 14px; } .ladder rect { fill: var(--c); } .ladder path { stroke: var(--raised); stroke-width: 2; }
@@ -54,7 +54,7 @@ section svg text { fill: var(--ink-2); font: 16px Barlow, sans-serif; }
 html[data-kind="read"] main > section#fast > article { max-width: none; }
 .sims li, .sims-head { display: grid; grid-template-columns: 104px minmax(0, 1.1fr) minmax(0, 2fr) 128px; gap: 0 var(--s4); align-items: center; }
 .sims li { max-width: none; padding: 6px 0; border-top: 1px solid var(--raised); } .sims-head { font-size: var(--t1); color: var(--ink-2); padding-bottom: 4px; }
-.sims canvas { width: 104px; height: 104px; background: #060807; --of-fast: #9887ef; }
+.sims canvas { width: 104px; height: 104px; background: #060807; }
 .sims .who > *, .sims .got > * { display: block; } .who > span, .got > span { font-size: var(--t2); line-height: 1.35; color: var(--ink-2); }
 .sims .got { font-variant-numeric: tabular-nums; } .sims .old .got, .sims .old canvas { opacity: .5; }
 .axis, .time { position: relative; height: 22px; } .axis i { position: absolute; font-style: normal; transform: translateX(-50%); white-space: nowrap; }
@@ -80,9 +80,16 @@ html[data-kind="read"] main > section#fast > article { max-width: none; }
   .errors thead { display: none; } .errors tr { display: block; padding: 12px 0; } .errors th, .errors td { display: block; padding: 0; } .errors td::before { content: attr(data-of) ": "; color: var(--ink-2); } .errors tr > td:first-child:empty { display: none; }
 }
 /* how each one thinks */
-html[data-kind="read"] main > section:is(#think, #experts, #others) { max-width: none; }
-html[data-kind="read"] main > section#think > article { max-width: none; } #think article + article { margin-top: var(--s5); } #think article > p { max-width: var(--column); margin: var(--s2) 0 var(--s3); }
-#rings, #net { background: #060807; } #rings { height: 260px; } #net { height: 330px; } #think .slide { max-width: 420px; margin-top: var(--s2); }
+html[data-kind="read"] main > section:is(#experts, #others) { max-width: none; }
+html[data-kind="read"] main > section#others { max-width: none; }
+#rings, #net { background: #060807; } #rings { height: 260px; } #net { height: 330px; } .inside .slide { max-width: 420px; margin-top: var(--s2); }
 .versus { max-width: var(--column); } .versus tbody th { font-weight: 600; } .limits dt { font-weight: 600; margin-top: var(--s3); } .limits dd { margin: 2px 0 0; color: var(--ink-2); }
 .part + .part { margin-top: var(--s4); } #experts .part { max-width: var(--column); } .code-lines { min-width: 0; max-width: 100%; }
 @media (max-width: 760px) { #rings { height: 200px; } #net { height: 260px; } }
+/* a row that opens: what is inside one simulator */
+.sims .who .open { display: inline-block; margin-top: 4px; min-height: 32px; padding: 0 14px; border-radius: 16px; background: var(--raised); font-size: var(--t2); font-weight: 600; } .sims .who .open:hover { background: var(--hover); }
+.sims li { scroll-margin-top: 60px; } .inside { grid-column: 1 / -1; padding: var(--s3) 0 var(--s4); } .inside[hidden] { display: none; } .inside h3 { font-size: var(--t4); margin: 0 0 var(--s2); } .inside > p, .inside > .limits { max-width: var(--column); margin: var(--s2) 0 var(--s3); } .inside .more a { margin-right: var(--s3); } .inside figure { margin: var(--s3) 0; }
+.inside #stage, .inside #rings, .inside #net { width: 100%; } .inside #stage { height: 380px; } .plan { display: block; width: 100%; } .plan rect { fill: var(--panel); stroke: var(--of-net); stroke-width: 1.5; } .plan text { fill: var(--ink); text-anchor: middle; font-size: 18px; } .plan .s { fill: var(--ink-2); font-size: 16px; } .plan path { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+#net-errors { display: block; width: 100%; height: 210px; } #net-errors .grid { stroke: var(--raised); } #net-errors .line { stroke: var(--c); stroke-width: 3; } #net-errors .dot { fill: var(--c); }
+.sims .inside ol { display: grid; } .sims .inside ol li { display: block; border-top: 0; }
+@media (max-width: 760px) { .sims .inside { grid-row: 4; } .inside #stage { height: 300px; } .plan { width: 720px; max-width: none; } .inside { overflow-x: auto; min-width: 0; } }

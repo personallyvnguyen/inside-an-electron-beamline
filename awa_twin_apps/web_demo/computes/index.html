@@ -19,46 +19,36 @@
 <section class="answer" id="answer" data-number="0.4 ms to 3 min">
 <h1>What happens inside the simulators?</h1>
 <p class="answer-say">They compute the same beam in five ways, from half a thousandth of a second to three minutes.</p>
-<figure class="answer-picture ladder"><svg viewBox="0 0 420 256" role="img" aria-label="Time of one run: Fast Pocketbeam 0.4 milliseconds, the emulator 0.5 milliseconds, Pocketbeam 0.1 and 0.6 seconds, RF-Track 3 minutes"><path d="M47 0V236"/><text class="k" x="47" y="252" text-anchor="middle">1 ms</text><path d="M189 0V236"/><text class="k" x="189" y="252" text-anchor="middle">1 s</text><path d="M272 0V236"/><text class="k" x="272" y="252" text-anchor="middle">1 min</text><text x="0" y="16">Fast Pocketbeam</text><rect class="of-fast" x="0" y="24" width="30" height="12" rx="4"/><text class="t" x="38" y="35">0.4 ms</text><text x="0" y="63">The trained emulator</text><rect class="of-net" x="0" y="71" width="35" height="12" rx="4"/><text class="t" x="43" y="82">0.5 ms</text><text x="0" y="110">Pocketbeam, quick</text><rect class="of-quick" x="0" y="118" width="139" height="12" rx="4"/><text class="t" x="147" y="129">0.1 s</text><text x="0" y="157">Pocketbeam, fine</text><rect class="of-fine" x="0" y="165" width="179" height="12" rx="4"/><text class="t" x="187" y="176">0.6 s</text><text x="0" y="204">RF-Track</text><rect class="of-rf" x="0" y="212" width="295" height="12" rx="4"/><text class="t" x="303" y="223">3 minutes</text></svg><figcaption>Time of one run, on a logarithmic scale.</figcaption></figure>
+<figure class="answer-picture ladder"><svg viewBox="0 0 420 256" role="img" aria-label="Time of one run: Pocketbeam, quick 0.4 milliseconds, the emulator 0.5 milliseconds, Pocketbeam 0.1 and 0.6 seconds, RF-Track 3 minutes"><path d="M47 0V236"/><text class="k" x="47" y="252" text-anchor="middle">1 ms</text><path d="M189 0V236"/><text class="k" x="189" y="252" text-anchor="middle">1 s</text><path d="M272 0V236"/><text class="k" x="272" y="252" text-anchor="middle">1 min</text><text x="0" y="16">Pocketbeam, quick</text><rect class="of-fast" x="0" y="24" width="30" height="12" rx="4"/><text class="t" x="38" y="35">0.4 ms</text><text x="0" y="63">Pocketbeam, coarse</text><rect class="of-quick" x="0" y="71" width="139" height="12" rx="4"/><text class="t" x="147" y="82">0.1 s</text><text x="0" y="110">Pocketbeam, fine</text><rect class="of-fine" x="0" y="118" width="179" height="12" rx="4"/><text class="t" x="187" y="129">0.6 s</text><text x="0" y="157">The trained emulator</text><rect class="of-net" x="0" y="165" width="35" height="12" rx="4"/><text class="t" x="43" y="176">0.5 ms</text><text x="0" y="204">RF-Track</text><rect class="of-rf" x="0" y="212" width="295" height="12" rx="4"/><text class="t" x="303" y="223">3 minutes</text></svg><figcaption>Time of one run, on a logarithmic scale.</figcaption></figure>
 <ul class="answer-lines"><li>The quick ones show where to look. The slow ones check what was found.</li></ul>
 <p class="answer-sure is-sure"><b>Timed here.</b> All but RF-Track ran in Chromium on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ultra 9.</p>
 </section>
 
 <section id="beside">
 <h2>The same beam in all of them</h2>
-<p>Move the slider. It sets the current of the solenoid that focuses the beam behind the gun. Four of the five compute the new beam in your browser.</p>
+<p>Move the slider. It sets the current of the solenoid that focuses the beam behind the gun. Four of the five compute the new beam in your browser. Press <b>Look inside</b> to see how one works.</p>
 <div class="sims">
 <label class="slide" for="amps"><span>Solenoid SolM</span><output id="amps-say" for="amps">399 A</output><input type="range" id="amps" min="280" max="490" step="1" value="399"></label>
 <div class="sims-head" aria-hidden="true"><span>Spot at YAG4</span><span></span><span class="axis"><i style="left:14.29%">1 ms</i><i style="left:57.14%">1 s</i><i style="left:82.54%">1 min</i></span><span>Size, emittance</span></div>
 <ol>
-<li data-sim="fast"><canvas role="img" aria-label="The spot at screen YAG4 from Fast Pocketbeam"></canvas><div class="who"><b>Fast Pocketbeam</b><span>It follows 12 slices of the bunch.</span></div><div class="time" style="--at:9.05%"><i></i><b>0.4 ms</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div></li>
-<li data-sim="net"><canvas role="img" aria-label="The spot at screen YAG4 from The trained emulator"></canvas><div class="who"><b>The trained emulator</b><span>It learned from finished runs of Pocketbeam.</span></div><div class="time" style="--at:10.46%"><i></i><b>0.5 ms</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div></li>
-<li data-sim="quick"><canvas role="img" aria-label="The spot at screen YAG4 from Pocketbeam, quick"></canvas><div class="who"><b>Pocketbeam, quick</b><span>It follows 2,000 particles.</span></div><div class="time" style="--at:41.99%"><i></i><b>0.1 s</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div></li>
-<li data-sim="fine"><canvas role="img" aria-label="The spot at screen YAG4 from Pocketbeam, fine"></canvas><div class="who"><b>Pocketbeam, fine</b><span>It follows 10,000 particles on a finer grid.</span></div><div class="time" style="--at:54.26%"><i></i><b>0.6 s</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div></li>
-<li data-sim="rf"><canvas role="img" aria-label="The spot at screen YAG4 from RF-Track"></canvas><div class="who"><b>RF-Track</b><span>CERN&rsquo;s program: stored runs with 10,000 particles.</span></div><div class="time" style="--at:89.53%"><i></i><b>3 minutes</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div></li>
-</ol>
-<p class="small" id="sims-say">&nbsp;</p>
-</div>
-<div class="tabs" id="curve-of"><button type="button" data-of="size" aria-pressed="true">Beam size</button><button type="button" data-of="emit" aria-pressed="false">Emittance</button></div>
-<figure class="curves"><svg id="curves" role="img" aria-label="The beam at YAG4 over the current of the solenoid, from each simulator"></svg>
-<figcaption id="curves-say">&nbsp;</figcaption></figure>
-</section>
-
-<section id="off">
-<h2>How far off is each one?</h2>
-<div class="scroll"><table class="errors"><thead><tr><td></td><th scope="col">Beam size</th><th scope="col">Emittance</th><th scope="col">Compared with</th><th scope="col">Good for</th></tr></thead><tbody>
-<tr><th scope="row">Fast Pocketbeam</th><td data-of="Beam size">half within 1.7 %, 90 of 100 within 7.6 %</td><td data-of="Emittance">half within 10 %, 90 of 100 within 25 %</td><td data-of="Compared with">Pocketbeam with 10,000 particles, at 415 new settings where nearly all electrons arrive</td><td data-of="Good for">A first look, and a search through thousands of settings</td></tr>
-<tr><th scope="row">The trained emulator</th><td data-of="Beam size">half within 6.9 %, 90 of 100 within 24 %</td><td data-of="Emittance">half within 7.9 %, 90 of 100 within 19 %</td><td data-of="Compared with">Pocketbeam, 1,672 runs it has not seen, all settings changed at once</td><td data-of="Good for">Seeing which settings matter</td></tr>
-<tr><th scope="row">Pocketbeam, quick</th><td data-of="Beam size">usually 2.7 %, 8.4 % at worst</td><td data-of="Emittance">usually 4.7 %, 24 % at worst</td><td data-of="Compared with">Pocketbeam with 50,000 particles, nine settings</td><td data-of="Good for">Moving a slider and seeing the beam</td></tr>
-<tr><th scope="row">Pocketbeam, fine</th><td data-of="Beam size">usually 0.5 %, 1.2 % at worst</td><td data-of="Emittance">usually 0.9 %, 4.9 % at worst</td><td data-of="Compared with">the same nine runs</td><td data-of="Good for">Comparing settings when the emittance counts</td></tr>
-<tr><th scope="row">RF-Track</th><td data-of="Beam size">not known</td><td data-of="Emittance">not known</td><td data-of="Compared with">Its sizes are about 3 % larger than Pocketbeam&rsquo;s. Why is still being checked.</td><td data-of="Good for">The project&rsquo;s own answer, which we compare with</td></tr>
-</tbody></table></div>
-<p>The first two rows are for the screen YAG4. The first four say how far a quick answer is from a slower one of Pocketbeam, not how far it is from the real beam. <a href="{{root}}real-beam/">Beside measurements of 2021</a> our beam heights are 17 to 34 percent off.</p>
-</section>
-
-<section id="think">
-<h2>How each one thinks</h2>
-<article id="loop"><h3>Pocketbeam pushes particles, step by step</h3>
+<li data-sim="fast" id="quick"><canvas role="img" aria-label="The spot at screen YAG4 from the quick Pocketbeam"></canvas><div class="who"><b>Pocketbeam, quick</b><span>It follows 12 slices of the bunch.</span><button type="button" class="open" aria-expanded="false" aria-controls="in-quick">Look inside</button></div><div class="time" style="--at:9.05%"><i></i><b>0.4 ms</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div>
+<div class="inside" id="in-quick" hidden>
+<h3>Pocketbeam, quick: slices, no particles</h3>
+<p class="lead">It cuts the bunch into 12 slices and computes how each one swells and shrinks. The other two Pocketbeams follow particles; the physics and the machine are the same.</p>
+<p>Each slice swells by its own push and shrinks in a magnet. The slices do so at a different pace, and that is what makes the emittance grow.</p>
+<figure><canvas id="rings" role="img" aria-label="Twelve rings fly through two solenoids: they swell between them and shrink inside"></canvas><figcaption>A sketch by the same rule: rings with more charge swell faster. The program uses the same physics and the same machine file as Pocketbeam.</figcaption></figure>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = &self.r[j];|(r[0] * r[0] * WEIGHT}}<p><b>How wide is a slice?</b> Three rays that start at different radii, and one for the heat of the electrons, stand for all its electrons.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let amp = self.q[i] * part[i]|let side = amp}}<p><b>How hard does it push?</b> More charge <code>q</code> pushes harder, a wider slice pushes less.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let even = er - beta * bt|let even = er - beta * bt}}<p><b>What the machine does:</b> the cavity&rsquo;s field, and the solenoids&rsquo; <code>bb</code>, which always pull inwards.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = b.r[j][i];|b.p[j][i] += d[j] * (f + push}}<p><b>Machine and own push together</b> change the momentum <code>p</code> of each ray in proportion to its radius <code>r</code>.</p></div>
+<dl class="limits"><dt>How it was built</dt><dd>Written from the physics, nothing is trained. The number of slices and which parts of the push to keep were chosen on 869 runs of Pocketbeam. Then it was tested once, at 512 new settings.</dd>
+<dt>What it does not know</dt><dd>It has no particles, so it cannot show the picture on a screen. It takes each slice as round. It is not made for beams that lose many electrons on the way.</dd></dl>
+<p class="more"><a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/envelope.rs">Read the whole program on GitHub</a></p>
+</div></li>
+<li data-sim="quick" id="coarse"><canvas role="img" aria-label="The spot at screen YAG4 from Pocketbeam, coarse"></canvas><div class="who"><b>Pocketbeam, coarse</b><span>It follows 2,000 particles.</span><button type="button" class="open" aria-expanded="false" aria-controls="in-coarse">Look inside</button></div><div class="time" style="--at:41.99%"><i></i><b>0.1 s</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div>
+<div class="inside" id="in-coarse" hidden>
+<h3>Pocketbeam, coarse: 2,000 particles, step by step</h3>
+<p class="lead">It follows 2,000 particles, each standing for about 6 million electrons, and repeats four things: count, push apart, steer, move.</p>
 <p>Press <b>Next</b> and look at one thing at a time. The thin squares over the dots are the <b>boxes</b>: the space around the bunch is cut into small cells, like graph paper, so that the computer can count what lies where.</p>
 <div class="bench">
 <canvas id="stage" role="img" aria-label="A bunch of dots goes through four phases: counted on a grid, pushed apart, squeezed by a magnet, moved"></canvas>
@@ -80,27 +70,42 @@
 <p class="math">d<i>u</i>/d<i>t</i> = (<i>q</i>/<i>mc</i>) (<i>E</i> + <i>v</i> &times; <i>B</i>), &emsp; d<i>x</i>/d<i>t</i> = <i>cu</i>/&gamma;</p>
 <p>RF-Track integrates this with a Runge-Kutta method of order 4 and 5 that chooses its own step (tolerance 10<sup>&minus;6</sup>). Our tracker drifts half a step, takes the fields there, pushes with Boris' scheme (half the electric kick, the magnetic turn, the other half) and drifts the second half. Its steps grow from 0.05 to 2 mm of flight at the speed of light.</p>
 </details>
-</article>
-
-<article id="slices"><h3>Fast Pocketbeam follows 12 slices, no particles</h3>
-<p>It cuts the bunch into slices, one behind another. Each slice swells by its own push and shrinks in a magnet. The slices do so at a different pace, and that is what makes the emittance grow.</p>
-<figure><canvas id="rings" role="img" aria-label="Twelve rings fly through two solenoids: they swell between them and shrink inside"></canvas><figcaption>A sketch by the same rule: rings with more charge swell faster. The program uses the same physics and the same machine file as Pocketbeam.</figcaption></figure>
-<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = &self.r[j];|(r[0] * r[0] * WEIGHT}}<p><b>How wide is a slice?</b> Three rays that start at different radii, and one for the heat of the electrons, stand for all its electrons.</p></div>
-<div class="lines">{{code:shared/live/rust/src/envelope.rs|let amp = self.q[i] * part[i]|let side = amp}}<p><b>How hard does it push?</b> More charge <code>q</code> pushes harder, a wider slice pushes less.</p></div>
-<div class="lines">{{code:shared/live/rust/src/envelope.rs|let even = er - beta * bt|let even = er - beta * bt}}<p><b>What the machine does:</b> the cavity&rsquo;s field, and the solenoids&rsquo; <code>bb</code>, which always pull inwards.</p></div>
-<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = b.r[j][i];|b.p[j][i] += d[j] * (f + push}}<p><b>Machine and own push together</b> change the momentum <code>p</code> of each ray in proportion to its radius <code>r</code>.</p></div>
-</article>
-
-<article id="network"><h3>The emulator is a net of numbers</h3>
-<p>It knows no physics before YAG4. It has seen 4,096 finished runs of Pocketbeam and learned to imitate them. Behind YAG4 it uses the exact formulas of the magnets.</p>
+<dl class="limits"><dt>How it was built</dt><dd>Written from the physics in Rust, and compared with formulas, with RF-Track and with its own slow runs. It runs on one processor core in your browser.</dd>
+<dt>What it does not know</dt><dd>2,000 particles are too few for an exact emittance. After YAG4 it leaves out the bunch&rsquo;s own push, as the project&rsquo;s twin does.</dd></dl>
+<p class="more"><a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/flock.rs">Read the steps on GitHub</a> <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/space.rs">Read the bunch&rsquo;s own field on GitHub</a> <a href="#fast">See how it became fast</a></p>
+</div></li>
+<li data-sim="fine" id="fine"><canvas role="img" aria-label="The spot at screen YAG4 from Pocketbeam, fine"></canvas><div class="who"><b>Pocketbeam, fine</b><span>It follows 10,000 particles on a finer grid.</span><button type="button" class="open" aria-expanded="false" aria-controls="in-fine">Look inside</button></div><div class="time" style="--at:54.26%"><i></i><b>0.6 s</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div>
+<div class="inside" id="in-fine" hidden>
+<h3>Pocketbeam, fine: the same program with more particles</h3>
+<p class="lead">It is the coarse Pocketbeam with 10,000 particles, and with 65,536 boxes around the bunch instead of 8,192.</p>
+<div class="two"><figure><svg data-draw="grid" data-new="0"></svg><figcaption>Coarse: 2,000 particles, 16 x 16 x 32 boxes.</figcaption></figure><figure><svg data-draw="grid" data-new="1"></svg><figcaption>Fine: 10,000 particles, 32 x 32 x 64 boxes.</figcaption></figure></div>
+<p>Both must grow together. Finer boxes with few particles make the answer worse: <a href="#failed-ideas">see what did not work</a>.</p>
+<p class="more"><a href="#coarse">Open the coarse one to see the steps and the code</a></p>
+</div></li>
+<li data-sim="net" id="emulator"><canvas role="img" aria-label="The spot at screen YAG4 from The trained emulator"></canvas><div class="who"><b>The trained emulator</b><span>It learned from finished runs of Pocketbeam.</span><button type="button" class="open" aria-expanded="false" aria-controls="in-emulator">Look inside</button></div><div class="time" style="--at:10.46%"><i></i><b>0.5 ms</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div>
+<div class="inside" id="in-emulator" hidden>
+<h3>The trained emulator: a net of numbers</h3>
+<p class="lead">It has seen 4,096 finished runs of Pocketbeam and imitates them. It knows no physics before YAG4; behind it, it uses the exact formulas of the magnets.</p>
+<svg class="plan" viewBox="0 0 1000 230" role="img" aria-label="63 settings go into three copies; each copy has two networks of three layers with 128 numbers; the mean gives the beam at YAG1 to YAG4; formulas carry it on to YAG5 and YAG7"><g><rect x="2" y="70" width="150" height="90" rx="6"/><text x="77" y="108">63 settings</text><text class="s" x="77" y="132">of the machine</text></g><path d="M156 100H214m-8-5l8 5-8 5M156 130H214m-8-5l8 5-8 5"/>
+<g><rect x="232" y="18" width="360" height="84" rx="6"/><rect x="226" y="24" width="360" height="84" rx="6"/><rect x="220" y="30" width="360" height="84" rx="6"/><text x="400" y="64">Net for size, emittance, energy</text><text class="s" x="400" y="92">25 in, 128, 128, 128, 52 out</text></g>
+<g><rect x="232" y="122" width="360" height="84" rx="6"/><rect x="226" y="128" width="360" height="84" rx="6"/><rect x="220" y="134" width="360" height="84" rx="6"/><text x="400" y="168">Net for the beam&rsquo;s place</text><text class="s" x="400" y="196">20 in, 128, 128, 128, 160 out</text></g>
+<path d="M598 66C630 66 620 112 650 112M598 170C630 170 620 118 650 118"/><g><rect x="652" y="70" width="150" height="90" rx="6"/><text x="727" y="108">YAG1 to YAG4</text><text class="s" x="727" y="132">mean of 3 copies</text></g><path d="M806 115H848m-8-5l8 5-8 5"/><g><rect x="850" y="70" width="148" height="90" rx="6"/><text x="924" y="108">YAG5, YAG7</text><text class="s" x="924" y="132">by formulas</text></g></svg>
+<p>Three copies were trained apart and vote: the answer is their mean. Where they disagree, the emulator says that it is unsure.</p>
 <figure><canvas id="net" role="img" aria-label="The settings go in on the left, light up three layers of 128 numbers, and 52 numbers about the beam come out on the right"></canvas>
 <label class="slide" for="net-amps"><span>Solenoid SolM</span><output id="net-say" for="net-amps">399 A</output><input type="range" id="net-amps" min="280" max="490" step="1" value="399"></label>
-<figcaption>These are the real numbers inside one of its three copies. Bright squares are large, orange above zero and grey below. Move the solenoid and see what it wakes up.</figcaption></figure>
+<figcaption>These are the real numbers inside the first net of one copy. Bright squares are large, orange above zero and grey below. Move the solenoid and see what it wakes up.</figcaption></figure>
 <div class="lines">{{code:shared/quick/quick.js|const a = x.length, y = new|for (let i = 0; i < y.length; i++) { let s}}<p><b>One layer:</b> each new number is a sum of all numbers before it, times weights <code>w</code> found by training. Then the sum is bent, so that it can follow a curve.</p></div>
 <div class="lines">{{code:shared/quick/quick.js|if (n && !last) for|if (n && !last) for}}<p><b>The layer before is added,</b> so each layer only learns a correction.</p></div>
-</article>
-
-<article id="rf-track"><h3>RF-Track pushes particles too, for any machine</h3>
+<dl class="limits"><dt>How it was trained</dt><dd>4,096 runs of the coarse Pocketbeam of 26 December, all settings changed at once: 3,276 to learn from, 410 to choose the best moment, the rest to test. Three copies took 461 seconds on a processor. Each was best after 13,000 to 16,000 of 30,000 training steps.</dd>
+<dt>How far off it is</dt><dd>On 1,672 new runs. The farther down the line, the larger the error:</dd></dl>
+<figure><svg id="net-errors" role="img" aria-label="Error of the beam size by screen: usual 4 to 12 percent, 90 of 100 within 14 percent at YAG1 and within 58 percent at YAG7"></svg><figcaption>Error of the beam size: the dot is the usual error, 90 of 100 runs lie within the line.</figcaption></figure>
+<dl class="limits"><dt>What it does not know</dt><dd>Anything outside the settings it learned, and what has been repaired in Pocketbeam since then.</dd></dl>
+<p class="more"><a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/quick/quick.js">Read the program on GitHub</a> <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/research/programs/emulator_train.py">Read the training on GitHub</a> <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/research/data/README.md">Open the training data on GitHub</a></p>
+</div></li>
+<li data-sim="rf" id="rf-track"><canvas role="img" aria-label="The spot at screen YAG4 from RF-Track"></canvas><div class="who"><b>RF-Track</b><span>CERN&rsquo;s program: stored runs with 10,000 particles.</span><button type="button" class="open" aria-expanded="false" aria-controls="in-rf-track">Look inside</button></div><div class="time" style="--at:89.53%"><i></i><b>3 minutes</b></div><div class="got"><b data-size>&nbsp;</b><span data-emit>&nbsp;</span></div>
+<div class="inside" id="in-rf-track" hidden>
+<h3>RF-Track: particles too, for any machine</h3>
+<p class="lead">RF-Track is CERN&rsquo;s program for following particles through accelerators. The project&rsquo;s twin of this beamline runs on it, and we compare ours with it.</p>
 <div class="scroll"><table class="versus"><thead><tr><td></td><th scope="col">RF-Track, as the project runs it</th><th scope="col">Pocketbeam</th></tr></thead><tbody>
 <tr><th scope="row">Made for</th><td>any accelerator, by CERN</td><td>this beamline, as text files</td></tr>
 <tr><th scope="row">A step</th><td>chooses its own length by its error</td><td>long where little happens, by a rule</td></tr>
@@ -109,7 +114,20 @@
 <tr><th scope="row">Runs in</th><td>Python on a computer</td><td>your browser</td></tr>
 </tbody></table></div>
 <p><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py">Read how the project sets up RF-Track on GitHub</a></p>
-</article>
+<dl class="limits"><dt>How we use it</dt><dd>It does not run in a browser. 107 full runs with 10,000 particles were computed beforehand; the slider shows the nearest one.</dd></dl>
+</div></li>
+</ol>
+<p class="small" id="sims-say">&nbsp;</p>
+</div>
+<div class="tabs" id="curve-of"><button type="button" data-of="size" aria-pressed="true">Beam size</button><button type="button" data-of="emit" aria-pressed="false">Emittance</button></div>
+<figure class="curves"><svg id="curves" role="img" aria-label="The beam at YAG4 over the current of the solenoid, from each simulator"></svg>
+<figcaption id="curves-say">&nbsp;</figcaption></figure>
+</section>
+
+<section id="off">
+<h2>How far off is each one?</h2>
+<p>The thin ring is the beam size in the run that each one is compared with. The band shows where its own answer may lie instead: dark for the usual error, light for a large one.</p>
+{{errors}}
 </section>
 
 <section id="fast">
@@ -151,7 +169,7 @@
 <article id="failed-ideas"><h3>What did not work</h3>
 <p>A finer grid sounds better. With only 2,000 particles it is worse: so few lie in each cell that the grid shows the push of single particles.</p>
 <figure class="failed"><svg id="failed" role="img" aria-label="Largest error of the emittance: 24 percent with 2,000 particles on the coarse grid, 55 percent with 2,000 on the fine grid, 16 with 4,000 on the fine grid, 4.9 with 20,000 on it"></svg><figcaption>Largest error of the emittance at nine settings, against 50,000 particles on a grid of 64 x 64 x 128.</figcaption></figure>
-<p>In Fast Pocketbeam each slice first felt the uneven part of its own push as well. The emittance came out about half too large, because a real bunch smooths its edge. That part is now left out.</p>
+<p>In the quick Pocketbeam each slice first felt the uneven part of its own push as well. The emittance came out about half too large, because a real bunch smooths its edge. That part is now left out.</p>
 </article>
 <details><summary>How it was timed</summary><p>Each step was timed against the version before it, in turns, in headless Chromium 161 on a Mac mini (Apple M5 Pro): the middle of 5 to 15 runs. The second gain was measured on another Mac mini, where the version before needed 0.38 seconds, not 0.48. The error from the steps is the largest at nine settings and four screens, against a run with much finer steps. The error of following only 2,000 particles comes on top and is larger. Pocketbeam&rsquo;s own checks in Rust have not been run again since these changes.</p></details>
 </section>
@@ -159,11 +177,7 @@
 <section id="out">
 <h2>What they cannot do</h2>
 <dl class="limits">
-<dt>Fast Pocketbeam</dt><dd>It has no particles, so it cannot show the picture on a screen or a single electron. It takes every slice as round about its middle, and it is not made for beams that lose many electrons on the way.</dd>
-<dt>The emulator</dt><dd>It is wrong outside the settings it learned, and it learned from an older version of Pocketbeam. At YAG7 one size in ten is off by more than 58 percent.</dd>
-<dt>Pocketbeam, quick</dt><dd>2,000 particles are too few for an exact emittance.</dd>
-<dt>All of them</dt><dd>They leave out:
-<ul>
+<dt>They leave out</dt><dd><ul>
 <li>The wake: fields the bunch leaves behind in cavities and pipe.</li>
 <li>Single electrons that hit each other.</li>
 <li>Electrons the bunch did not bring: dark current, and those knocked out of the wall.</li>
@@ -176,6 +190,8 @@
 
 <section id="experts">
 <h2>Details for experts</h2>
+<details id="errors"><summary>The errors as numbers</summary>
+<div class="scroll"><table class="errors"><thead><tr><td></td><th scope="col">Beam size</th><th scope="col">Emittance</th><th scope="col">Compared with</th></tr></thead><tbody>{{errors:table}}</tbody></table></div></details>
 <details id="physics"><summary>The physics of Pocketbeam, one part at a time</summary>
 <div class="part" id="start">
 <h3>The start: a flash on metal</h3>
