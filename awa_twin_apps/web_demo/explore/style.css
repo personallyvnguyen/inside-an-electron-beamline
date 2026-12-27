@@ -42,3 +42,4 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
 #bunch { position: static; width: auto; margin: 10px var(--side) 0; max-height: none; padding: 0; background: none; } #bunch legend { display: none; } #see { position: static; } #numbers { display: none; } .plotting #stage { min-height: 56vh; }
   #now, .plotting #now { position: static; width: auto; min-height: 15em; margin: 8px var(--side) 4px; padding: 0; background: none; } .riding #card { display: none; } #ride, #true { order: 1; } #ride { padding-top: 16px; } .step { margin: 0; } #track { flex-wrap: wrap; gap: 4px 14px; } #opener { flex: 1 0 100%; order: 3; } #open { flex: 1; } #line { order: -1; flex: 1 0 100%; } #parts button { min-width: 5px; }
 }
+#whose { padding: 6px var(--side) 0; } #whose[hidden] { display: none; }

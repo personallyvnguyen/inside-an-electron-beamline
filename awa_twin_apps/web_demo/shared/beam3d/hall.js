@@ -31,12 +31,17 @@ void main() {
 }`;
 const GLASS = `uniform sampler2D room; uniform vec3 mid; uniform float gain; varying vec3 at, nor; varying vec2 u, m; void main() { vec3 n = normalize(nor), v = normalize(at - cameraPosition); if (dot(n, v) > 0.0) n = -n; vec3 d = reflect(v, n); float k = 0.05 + 0.95 * pow(1.0 - abs(dot(n, v)), 5.0); vec3 x = pow(textureLod(room, vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989), 0.5).rgb, vec3(2.2)); gl_FragColor = vec4(x / max(1.0 - x, 0.004) * k * gain * 0.8, k * 0.8); }`;
 
-async function bytes(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2);
+// a file, told to `got` as it comes in
+async function whole(url, got) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); if (!got || !r.body) return r.arrayBuffer();
+  const list = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; list.push(value); got(value.length); } return new Blob(list).arrayBuffer();
+}
+async function bytes(url, got) {
+  const b = await whole(url, got), h = new Uint8Array(b, 0, 2);
   return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b;
 }
-async function picture(name, levels = 3) {
-  const b = await createImageBitmap(await (await fetch(new URL(name, DATA))).blob(), { colorSpaceConversion: "none", imageOrientation: "flipY" }), t = new T.CanvasTexture(b);
+async function picture(name, levels = 3, got) {
+  const b = await createImageBitmap(new Blob([await whole(new URL(name, DATA), got)]), { colorSpaceConversion: "none", imageOrientation: "flipY" }), t = new T.CanvasTexture(b);
   t.flipY = false; t.generateMipmaps = true; t.minFilter = 1008 /* linear, between its smaller copies too */; t.anisotropy = levels; t.needsUpdate = true; return t;
 }
 // numbers were stored as differences from the one before, high and low bytes apart: that packs better
@@ -53,8 +58,10 @@ export async function baked(index, options = {}) {
   const start = options.first ?? 1.5;
   for (const e of index.elements) { const g = new T.Group(); g.name = e.name; g.userData = { element: e }; parts.set(e.name, g); all.add(g); }
   const pieces = info.pieces.map((p, i) => ({ ...p, i: p.id ?? i, size: 0, group: new T.Group() })); for (const p of pieces) all.add(p.group);
-  const load = async (p) => {
-    const first = light ? 1024 : 2048, [b, tex, room] = await Promise.all([bytes(new URL(`${p.i}.bin.gz`, DATA)), picture(`${p.i}-${first}.webp`, 8), picture(`${p.i}-room.webp`, 1)]);
+  // the first piece's files are some 1.1 MB: how far they are is told to the page
+  let come = 0; const got = (n) => { come += n; options.progress?.(Math.min(1, come / 1.1e6)); };
+  const load = async (p, got) => {
+    const first = 1024, [b, tex, room] = await Promise.all([bytes(new URL(`${p.i}.bin.gz`, DATA), got), picture(`${p.i}-${first}.webp`, 8, got), picture(`${p.i}-room.webp`, 1, got)]);
     const N = p.n, pos = undo(b, 0, N, 3), uv = undo(b, N * 6, N, 2), nor = undo(b, N * 10, N, 3, true), mr = new Uint8Array(b, N * 13, N * 2), at = Math.ceil(N * 15 / 4) * 4, d = new Uint8Array(b, at, p.t * 9), I = new Uint32Array(p.t * 3); let v = 0; const m = p.t * 3;
     for (let i = 0; i < m; i++) { const z = d[i] | d[m + i] << 8 | d[2 * m + i] << 16; v += z >>> 1 ^ -(z & 1); I[i] = v; }
     const real = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const x = p.lo[0] + pos[3 * i] / 65535 * p.d[0], y = p.lo[1] + pos[3 * i + 1] / 65535 * p.d[1], z = p.lo[2] + pos[3 * i + 2] / 65535 * p.d[2]; real[3 * i] = x; real[3 * i + 1] = z; real[3 * i + 2] = -y; }
@@ -85,14 +92,15 @@ export async function baked(index, options = {}) {
     // the whole machine as glass, `k` thick (1) to nearly gone (0); null gives it back
     veil(k) { const on = k !== null; for (const p of pieces) if (p.more) p.more[0].uniforms.ghost.value = on ? k : 1; if (on === Boolean(api.veiled)) return; api.veiled = on; for (const o of glassy) api.dress(o); for (const o of cables) o.material = on ? o.userData.thin : o.userData.usual; },
     wiring(yes) { api.only = Boolean(yes); for (const o of glassy) api.dress(o); }, follow(name) { api.followed = name; for (const g of wires.values()) for (const o of g.children) if (o.userData.lit) api.dress(o); return wires.get(name)?.userData.way || null; },
-    // the finer textures for what is near, at most three at once; the coarser ones stay for the rest
-    async near(x) {
-      if (light || api.busy) return; const want = pieces.filter((p) => p.size && Math.min(Math.abs(x - p.from), Math.abs(x - p.to), x > p.from && x < p.to ? 0 : 99) < 1.2); const p = want.find((q) => q.size < 4096); if (!p) return;
-      api.busy = true; try { const t = await picture(`${p.i}-4096.webp`, 8), old = p.uniforms.light.value; p.uniforms.light.value = t; for (const m of p.more) m.uniforms.light.value = t; if (made.has(p.i)) made.get(p.i).uniforms.light.value = t; p.low = old; p.size = 4096; p.used = performance.now(); api.on?.(); const big = pieces.filter((q) => q.size === 4096).sort((a, b) => a.used - b.used); if (big.length > 3) { const q = big[0]; q.uniforms.light.value.dispose(); q.uniforms.light.value = q.low; for (const m of q.more) m.uniforms.light.value = q.low; if (made.has(q.i)) made.get(q.i).uniforms.light.value = q.low; q.size = 2048; } } finally { api.busy = false; }
+    // finer textures for what is near, as fine as the window can show: `fine` is the canvas's points for a metre there. At most
+    // three of the finest at once; the coarser ones stay for the rest
+    async near(x, fine = 9999) {
+      const size = light || fine < 350 ? 1024 : fine < 1500 ? 2048 : 4096; if (size === 1024 || api.busy) return; const want = pieces.filter((p) => p.size && Math.min(Math.abs(x - p.from), Math.abs(x - p.to), x > p.from && x < p.to ? 0 : 99) < 1.2); const p = want.find((q) => q.size < size); if (!p) return;
+      api.busy = true; try { const t = await picture(`${p.i}-${size}.webp`, 8), old = p.uniforms.light.value; p.uniforms.light.value = t; for (const m of p.more) m.uniforms.light.value = t; if (made.has(p.i)) made.get(p.i).uniforms.light.value = t; if (size === 4096) { p.low = old; p.lowSize = p.size; } else old.dispose(); p.size = size; p.used = performance.now(); api.on?.(); const big = pieces.filter((q) => q.size === 4096).sort((a, b) => a.used - b.used); if (big.length > 3) { const q = big[0]; q.uniforms.light.value.dispose(); q.uniforms.light.value = q.low; for (const m of q.more) m.uniforms.light.value = q.low; if (made.has(q.i)) made.get(q.i).uniforms.light.value = q.low; q.size = q.lowSize; } } catch (e) { console.warn(e.message); } finally { api.busy = false; }
     },
     sawn: { lit: { value: 1 } } };
   api.close = (k) => { api.closed = k; edge.value = (-40 + 131 * k) * Math.PI / 180; for (const o of lids) o.visible = k > 0.001 || (o.parent?.userData.apart > 0); };
-  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); await load(line[0]);
+  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); await load(line[0], got);
   api.rest = (async () => { for (const p of line.slice(1)) { try { await load(p); } catch (e) { console.error(e); } } })();
   return api;
 }

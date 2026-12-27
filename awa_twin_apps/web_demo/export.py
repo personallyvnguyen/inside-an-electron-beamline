@@ -17,6 +17,7 @@ Usage: awa-web-demo-export RUNS OUT
 from __future__ import annotations
 
 import subprocess
+import sys
 import datetime
 import argparse
 import gzip
@@ -41,6 +42,9 @@ HEADERS = {
         for p in ("/*.v-:hash", "/packed/*")
     ),
 }
+# How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
+# Measured on an Apple M5 Pro on the live page, 27 Dec 2026; to be measured again when shared/live gets faster
+SECONDS = "0.2"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -105,13 +109,14 @@ HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
     "ride": ("explore", "Forces, slices, one electron", "Simulate"),
     "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
-    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
-    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    # several settings fly beside each other in 3D, with all graphs
+    "side-by-side": ("simulator", "Side by side in 3D", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
 }
 # Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
 # files are here, for the scripts others take from there, the page it leads to)}
 MOVED = {
+    "simulator-before": ("simulator", "side-by-side"),
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
@@ -141,6 +146,8 @@ READING = (
 # How long reading takes: words in a minute, and seconds for a look at a figure or a listing
 _WORDS_A_MINUTE = 220
 _LOOK = 10
+# The most words that the summary of a section may have
+_SUMMARY = 14
 # The boxes of a page that its script fills with the texts of its data.json: {address: {box's id: key there}}
 _FILLED = {
     "results": {
@@ -194,7 +201,7 @@ WHOLE = (
     "laboratory",
     "story",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "explore",
     "original",
@@ -205,7 +212,7 @@ WHOLE = (
 OWN_PLACE = (
     "laboratory",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "original",
     "lab",
@@ -310,8 +317,38 @@ def export(runs, out) -> list:
             shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
+    for x in _older(res[1]):
+        print(f"OLDER THAN THE SITE: simulator/doors/compare.json, {x}. Run flight/make/compare.mjs", file=sys.stderr)
     _packed(res[1])
     _fixed(res[1])
+    return res
+
+
+def _older(site) -> list:
+    """What has changed since the stored pictures of the door Compare were made (flight/make/compare.mjs), in words"""
+
+    def total(f):
+        return hashlib.sha256(f.read_bytes()).hexdigest()[:16]
+
+    f = site / "simulator" / "doors" / "compare.json"
+    if not f.is_file():
+        return []
+    d, live = json.loads(f.read_text()), site / "live"
+    res = []
+    if d["tracker"] != total(live / "fast_twin.wasm"):
+        res.append(f"made with the tracker of {d['version']}, which has changed")
+    guns = json.loads((live / "machines" / "machines.json").read_text())["machines"]
+    if d["guns"] != {
+        g["id"]: {
+            "file": total(live / "machines" / g["file"]) if g.get("file") else "",
+            "start": g.get("start", {}),
+        }
+        for g in guns
+    }:
+        res.append("a gun has changed or is new")
+    x = site / "data2" / "index.json"
+    if x.is_file() and json.loads(x.read_text()).get("made") != d["runs"]:
+        res.append("the stored runs are newer or others")
     return res
 
 
@@ -403,6 +440,7 @@ def _pages(out, index):
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
+            ("seconds", SECONDS),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
@@ -456,7 +494,8 @@ def _pages(out, index):
 
 
 def _best(data) -> dict:
-    """The numbers of a narrow tube at 2,000 pC when only the four magnets change, out of the results page's own data."""
+    """The radius of the narrow tube at 2,000 pC, out of the results page's own data: with everything changed (RF-Track, and
+    our own program), and with only the four magnets."""
     if not data.is_file():
         return {}
     c = next(
@@ -464,13 +503,10 @@ def _best(data) -> dict:
         for x in json.loads(data.read_text())["cases"]
         if x["goal"] == "structure" and x["q"] == 2000
     )
-    now, best = c["now"]["r95"], c["quads"] or c["best"]["r95"]
     return {
-        "tube-now": f"{now:.1f}",
-        "tube-best": f"{best:.1f}",
-        "tube-times": f"{now / best:.0f}",
-        "tube-state": "is-sure" if c["fine"] else "is-again",
-        "tube-sure": "Confirmed" if c["fine"] else "Being checked again",
+        "tube-best": f"{c['rft']:.2f}",
+        "tube-four": f"{c['quads']:.2f}",
+        "tube-ours": f"{c['fast']:.2f}",
     }
 
 
@@ -970,13 +1006,26 @@ class _Reader(html.parser.HTMLParser):
 
 
 def _summaries(address: str, counts: dict) -> dict:
-    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one or two
-    sentences}, with the `counts` put in."""
+    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one short
+    sentence, or [a number, a few words beside it]}, with the `counts` put in.
+
+    Raises:
+        ValueError: one is longer than `_SUMMARY` words
+    """
     d = json.loads((STATIC / "summaries.json").read_text()).get(address, {})
-    return {
-        k: re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), v)
-        for k, v in d.items()
-    }
+    res = {}
+    for k, v in d.items():
+        v = [
+            re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), x)
+            for x in (["", v] if isinstance(v, str) else v)
+        ]
+        n = len(" ".join(v).split())
+        if n > _SUMMARY:
+            raise ValueError(
+                f"summaries.json: {address}/#{k} has {n} words, at most {_SUMMARY}"
+            )
+        res[k] = v
+    return res
 
 
 def _filled(address: str, page) -> dict:
@@ -1034,7 +1083,7 @@ def _reading_aid(
             x["id"],
             short.get(x["id"], x["name"]),
             round(x["seconds"]),
-            said.get(x["id"], ""),
+            *said.get(x["id"], ("", "")),
         ]
         for x in r.sections
     ]

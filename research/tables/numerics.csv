@@ -1,0 +1,67 @@
+case,space_charge,macroparticles,start_bunch,numerics,size_YAG4_mm,emittance_YAG4_mm_mrad,size_change_percent,emittance_change_percent
+foc,on,10000,quasi-random,as the twin sets them,0.7555,3.818,-1.484,-9.163
+foc,on,10000,quasi-random,tracking_step_mm=0.1,0.7555,3.86,-1.487,-8.158
+foc,on,10000,quasi-random,grid=32x32x64,0.7635,3.778,-0.4331,-10.1
+foc,on,10000,quasi-random,space_charge_step_mm=0.5,0.7557,3.822,-1.457,-9.061
+foc,on,2000,quasi-random,as the twin sets them,0.7669,4.203,0,0
+foc,on,2000,quasi-random,tracking_step_mm=0.1,0.7654,4.185,-0.1905,-0.4316
+foc,on,50000,quasi-random,as the twin sets them,0.7531,3.786,-1.793,-9.905
+low,on,10000,quasi-random,as the twin sets them,0.4031,2.273,0.1189,0.05579
+low,on,10000,quasi-random,tracking_step_mm=0.1,0.4035,2.275,0.228,0.1194
+low,on,10000,quasi-random,grid=32x32x64,0.3928,2.249,-2.432,-1.019
+low,on,10000,quasi-random,space_charge_step_mm=0.5,0.4023,2.276,-0.07352,0.1955
+low,on,2000,quasi-random,as the twin sets them,0.4026,2.272,0,0
+low,on,2000,quasi-random,tracking_step_mm=0.1,0.4027,2.282,0.04173,0.4333
+low,on,50000,quasi-random,as the twin sets them,0.4034,2.279,0.1939,0.3098
+nom,on,10000,quasi-random,as the twin sets them,3.478,5.83,-0.005597,-5.198
+nom,on,10000,quasi-random,tracking_step_mm=0.1,3.481,5.819,0.07016,-5.364
+nom,on,10000,quasi-random,grid=32x32x64,3.563,6.019,2.426,-2.123
+nom,on,10000,quasi-random,space_charge_step_mm=0.5,3.48,5.837,0.04242,-5.085
+nom,on,2000,quasi-random,as the twin sets them,3.478,6.149,0,0
+nom,on,2000,quasi-random,tracking_step_mm=0.1,3.477,6.125,-0.03852,-0.398
+nom,on,50000,quasi-random,as the twin sets them,3.478,5.826,-0.004878,-5.25
+nom,on,50000,quasi-random,grid=32x32x64; tracking_step_mm=0.1,3.562,5.957,2.395,-3.135
+nom,off,2000,quasi-random,space_charge_step_mm=0; tracking_step_mm=0.05,0.7561,2.71,0.02356,0.2843
+nom,off,2000,quasi-random,space_charge_step_mm=0; tracking_step_mm=0.2,0.7586,2.727,0.3455,0.8997
+nom,off,2000,quasi-random,space_charge_step_mm=0; tolerance=1e-09,0.7312,2.422,-3.273,-10.36
+nom,off,2000,quasi-random,integrator=rk2; space_charge_step_mm=0; tracking_step_mm=0.05,0.7469,2.431,-1.202,-10.03
+nom,off,2000,quasi-random,space_charge_step_mm=0,0.756,2.702,0,0
+low,on,2000,quasi-random,as the twin sets them,0.4026,2.272,-0.0001245,0.000881
+low,on,2000,random draw,as the twin sets them,0.408,2.328,1.335,2.475
+low,on,2000,random draw,as the twin sets them,0.4024,2.253,-0.05277,-0.82
+low,on,2000,random draw,as the twin sets them,0.4093,2.353,1.668,3.56
+nom,on,2000,quasi-random,as the twin sets them,3.478,6.149,0.001294,-0.008837
+nom,on,2000,random draw,as the twin sets them,3.483,8.394,0.13,36.5
+nom,on,2000,random draw,as the twin sets them,3.5,7.988,0.6361,29.9
+nom,on,2000,random draw,as the twin sets them,3.478,8.636,-0.007084,40.44
+phm12,on,2000,quasi-random,as the twin sets them,2.343,4.045,0,0
+phm12,on,2000,random draw,as the twin sets them,2.362,6.317,0.8115,56.14
+phm12,on,2000,random draw,as the twin sets them,2.381,6.188,1.622,52.97
+phm12,on,2000,random draw,as the twin sets them,2.358,6.478,0.6269,60.14
+rise1,on,2000,quasi-random,as the twin sets them,3.413,8.3,0,0
+rise1,on,2000,random draw,as the twin sets them,3.414,10.01,0.03017,20.58
+rise1,on,2000,random draw,as the twin sets them,3.443,9.551,0.9034,15.07
+rise1,on,2000,random draw,as the twin sets them,3.41,10.22,-0.07436,23.07
+sol440,on,2000,quasi-random,as the twin sets them,1.443,4.296,0,0
+sol440,on,2000,random draw,as the twin sets them,1.472,6.725,2.053,56.52
+sol440,on,2000,random draw,as the twin sets them,1.486,6.469,3.007,50.57
+sol440,on,2000,random draw,as the twin sets them,1.468,6.929,1.784,61.26
+nom,on,2000,quasi-random,integrator=rk2; tracking_step_mm=0.05,3.478,6.065,-0.003872,-1.373
+nom,on,50000,quasi-random,grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,3.565,5.972,2.492,-2.882
+nom,off,2000,quasi-random,integrator=rk2; space_charge_step_mm=0; tracking_step_mm=0.02,0.7474,2.432,-1.132,-10.01
+sol440,on,50000,quasi-random,grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.484,3.622,2.844,-15.69
+nom,on,50000,quasi-random,emission_steps=300; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,3.563,5.873,2.435,-4.486
+sol440,on,50000,quasi-random,as the twin sets them,1.44,3.861,-0.1939,-10.13
+sol440,on,50000,quasi-random,emission_steps=300; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.483,3.551,2.803,-17.35
+sol440,on,10000,quasi-random,emission_steps=10; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.484,3.778,2.884,-12.07
+sol440,on,10000,quasi-random,emission_steps=100; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.483,3.688,2.802,-14.16
+sol440,on,10000,quasi-random,emission_steps=30; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.486,3.693,3.016,-14.04
+sol440,on,10000,quasi-random,emission_steps=300; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.478,3.7,2.433,-13.87
+small,on,10000,quasi-random,emission_steps=100; grid=32x32x64; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,3.984,1.214,,
+small,on,10000,quasi-random,emission_steps=300; grid=32x32x64; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,4.007,1.229,,
+small,on,10000,quasi-random,emission_steps=30; grid=32x32x64; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,3.821,1.155,,
+sol440,on,10000,quasi-random,emission_steps=100; grid=32x32x64; integrator=rk2; space_charge_step_mm=2; tracking_step_mm=0.05,1.481,3.684,2.638,-14.26
+sol440,on,10000,quasi-random,emission_steps=100; grid=32x32x64; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,1.481,3.69,2.636,-14.1
+sol440,on,50000,quasi-random,emission_steps=100; grid=32x32x64; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,1.482,3.55,2.699,-17.37
+sol440,on,50000,quasi-random,emission_steps=100; grid=64x64x128; integrator=rk2; space_charge_step_mm=4; tracking_step_mm=0.05,1.493,3.579,3.502,-16.69
+sol440,on,50000,random draw,emission_steps=100; grid=32x32x64; integrator=rk2; tracking_step_mm=0.05,1.479,3.868,2.541,-9.969
