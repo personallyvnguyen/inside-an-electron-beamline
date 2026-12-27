@@ -129,6 +129,86 @@
     0.028
    ]
   },
+  "DT4_strength_x": {
+   "v": "f11bc4bd5b",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.025
+   ]
+  },
+  "DT4_strength_y": {
+   "v": "5a872098e1",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.025
+   ]
+  },
+  "DT5_strength_x": {
+   "v": "8fe3f05ca8",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.026
+   ]
+  },
+  "DT5_strength_y": {
+   "v": "f929ab9406",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.027
+   ]
+  },
+  "DT6_strength_x": {
+   "v": "5ebe2c0782",
+   "kB": 90,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.015
+   ]
+  },
+  "DT6_strength_y": {
+   "v": "337b746f00",
+   "kB": 90,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.016
+   ]
+  },
+  "DT7_strength_x": {
+   "v": "ddb72e6d04",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.015
+   ]
+  },
+  "DT7_strength_y": {
+   "v": "035d2ff3b4",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.014,
+    0.015
+   ]
+  },
   "Gun_P_actual": {
    "v": "7cbd803545",
    "kB": 109,
@@ -189,6 +269,46 @@
     0.036
    ]
   },
+  "L3_P_actual": {
+   "v": "dbd80e213c",
+   "kB": 91,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.017,
+    0.337
+   ]
+  },
+  "L4_P_actual": {
+   "v": "8962847ae2",
+   "kB": 90,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.258
+   ]
+  },
+  "L5_P_actual": {
+   "v": "6616dd99c9",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.253
+   ]
+  },
+  "L6_P_actual": {
+   "v": "ff3a3e09eb",
+   "kB": 90,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.2
+   ]
+  },
   "SolBF_current": {
    "v": "d66ed99835",
    "kB": 96,
@@ -217,6 +337,16 @@
     0.008,
     0.015,
     0.035
+   ]
+  },
+  "SolL4_current": {
+   "v": "9a2feb6db1",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.016,
+    0.034
    ]
   },
   "SolM_current": {
