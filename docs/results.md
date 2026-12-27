@@ -1,0 +1,31 @@
+# The best settings found in simulation
+
+Simulated, not measured. We do not know whether the team of the machine knows these settings already.
+
+With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.4 mm to let 95 of 100 electrons through. The best setting we found needs 0.27 mm, which is 27 times narrower and confirmed by RF-Track. Switching on only the four-pole magnets gives 0.53 mm in our fast program; the rest of the gain needs the laser, the solenoids and the phases too.
+
+The page with pictures, all knobs and the settings to try: `/results/` of the web demo. The same as files:
+[cases.csv](../awa_twin_apps/web_demo/results/cases.csv), [cases.yaml](../awa_twin_apps/web_demo/results/cases.yaml),
+[configurations.csv](../awa_twin_apps/web_demo/results/configurations.csv),
+[configurations.yaml](../awa_twin_apps/web_demo/results/configurations.yaml). The scripts are on the branch
+`study-best-settings`.
+
+| Goal | Charge, pC | Unit | 19 Nov 2026 setting | Best, RF-Track | Best, our fast program | Only the quadrupoles changed |
+|---|---|---|---|---|---|---|
+| As many electrons as possible through a narrow tube | 1000 | mm | 3.39 | not run | 0.195 | 0.311 |
+| The smallest spot on the last screen | 1000 | mm | 1.55 | not run | 0.118 | not run |
+| As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.529 |
+| The smallest spot on the last screen | 2000 | mm | 3.61 | 0.105 | 0.129 | 0.0984 |
+
+10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
+after YAG4 (an assumed place). "Not run" means that RF-Track has not confirmed the setting: it is a candidate, not a result.
+Space charge is on over the whole line, also after YAG4, where the twin leaves it out.
+
+## How far to trust it
+
+- **Simulated, not measured.** The project itself writes that the real spots on some screens are two to three times larger than the twin's. Expect that the real machine reaches less than this page says.
+- **Two programs.** Our own fast program searched through thousands of settings for each charge and goal, three times from different starts. The winners were run again in RF-Track, the simulation the project uses. The table shows both numbers.
+- **The push after YAG4.** The project's twin leaves out the electrons' push on each other after YAG4. We switched it on, because it matters at these charges. The CSV has the numbers without it too.
+- **The settings are precise on paper only.** The simulated beam is centred and every magnet stands exactly in place. A real beam has to be centred first.
+- **Units.** The currents are the twin's. The project fits that the real reading of the solenoids between the cavities is the twin's value divided by 2.7, and of the gun's two solenoids divided by 1.018.
+- **The laboratory has optimized before.** Neveu and others searched gun and linac settings for [1 nC and 40 nC in 2017](https://proceedings.jacow.org/IPAC2017/papers/thpab155.pdf). The 17.6 mm wide, 30 cm long tube comes from [a structure described in 2013](https://proceedings.jacow.org/ipac2013/papers/wepfi031.pdf). Flat beams: [Xu and others, 2019](https://www.osti.gov/biblio/1568873).

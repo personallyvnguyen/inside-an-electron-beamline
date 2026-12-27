@@ -31,7 +31,7 @@ function draw() {
   $("status").textContent = c.status === "confirmed"
     ? `That is ${times(c.now[g.key], c.best[g.key])}. RF-Track confirmed it with ${c.n.toLocaleString("en-US")} particles${c.sc ? ", with the electrons' push on each other all the way" : ""}.`
     : `That is ${times(c.now[g.key], c.best[g.key])}. Our fast program found it; RF-Track has not confirmed it yet.`;
-  if (c.quads) $("status").textContent += ` Switching on only the four-pole magnets, with the rest as today, gives ${num(c.quads)} ${g.unit}.`;
+  if (c.quads) $("status").textContent += ` Switching on only the four-pole magnets, with the rest as today, gives ${num(c.quads)} ${g.unit}${c.quadsok ? "" : " in our fast program, which RF-Track has not confirmed yet"}.${c.quads < c.best[g.key] * 1.05 ? " So the simpler change may be just as good." : ""}`;
   $("gains").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "At this setting" }), ...["Today", "Best", ""].map((t, i) => el("th", { textContent: t, className: i < 2 ? "n" : "" })))),
     el("tbody", {}, ...NUMBERS.map(([k, t, u]) => { const a = c.now[k], b = c.best[k], r = b / a; return el("tr", {}, el("td", { textContent: `${t}, ${u}` }), el("td", { className: "n", textContent: num(a) }), el("td", { className: "n", textContent: num(b) }), el("td", { textContent: k === "energy" ? "" : r < .97 ? "better" : r > 1.03 ? "worse" : "same" })); }))));
   $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
