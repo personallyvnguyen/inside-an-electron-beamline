@@ -16,6 +16,8 @@ Usage: awa-web-demo-export RUNS OUT
 
 from __future__ import annotations
 
+import subprocess
+import datetime
 import argparse
 import gzip
 import hashlib
@@ -67,25 +69,31 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("simulator", "Simulator", "Play"),
-    "data": ("table", "Every setting, and the data", "Play"),
-    "explore": ("explore", "In 3D", "Play"),
-    "lab": ("lab", "The laboratory", "Play"),
-    "learn": ("learn", "Learn by playing", "Play"),
-    "original": ("original", "Original viewer", "Play"),
-    "accelerators": ("world", "What an accelerator is", "Understand"),
-    "parts": ("parts", "Piece by piece", "Understand"),
-    "how-it-computes": ("computes", "How it computes", "Understand"),
-    "argonne": ("argonne", "Argonne", "Understand"),
-    "words": ("words", "Words", "Understand"),
-    "results": ("results", "What is it for, and the best beam", "Results"),
+    "simulator": ("simulator", "Simulator", "Simulate"),
+    "data": ("table", "Every setting, and the data", "Simulate"),
+    "lab": ("lab", "The laboratory in 3D", "Simulate"),
+    "explore": ("explore", "Ride along with the beam", "Simulate"),
+    "compare": ("compare", "Compare with your measurement", "Simulate"),
+    "original": ("original", "Original viewer", "Simulate"),
+    "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "research": ("research", "Other research", "Results"),
-    "notes": ("notes", "Notes", "For the team"),
-    "changes": ("changes", "What changed", "For the team"),
-    "how-it-was-made": ("made", "How it was made", "For the team"),
-    "photographs": ("photographs", "Photographs and who took them", "For the team"),
+    "better-machine": ("better", "A better machine", "Results"),
+    "research": ("research", "Compared with other research", "Analysis"),
+    "model": ("model", "The trained model", "Analysis"),
+    "next": ("next", "What to investigate next", "Analysis"),
+    "report": ("report", "The report", "Report"),
+    "learn": ("learn", "Lessons and riddles", "Learn"),
+    "accelerators": ("world", "What an accelerator is", "Learn"),
+    "parts": ("parts", "Piece by piece", "Learn"),
+    "how-it-computes": ("computes", "How it computes", "Learn"),
+    "argonne": ("argonne", "Argonne", "Learn"),
+    "words": ("words", "Words", "Learn"),
+    "notes": ("notes", "Notes for the team", "Resources"),
+    "continue": ("continue", "Continue this work", "Resources"),
+    "changes": ("changes", "What changed", "Resources"),
+    "how-it-was-made": ("made", "How it was made", "Resources"),
+    "photographs": ("photographs", "Photographs", "Resources"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
@@ -100,10 +108,13 @@ READING = (
     "research",
     "notes",
     "changes",
+    "continue",
     "how-it-was-made",
     "photographs",
 )
 # The pages that fill the window: without next and back, which would make them longer
+# The reports, which say when they were written
+DATED = ("research", "notes", "changes", "continue", "argonne", "results", "better-machine")
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
@@ -302,6 +313,8 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
+        if k in DATED:
+            p = p.replace("</h1>", "</h1>" + _dates(STATIC / n), 1)
         if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
@@ -350,6 +363,24 @@ def _photographs(page: str, shared, root: str) -> str:
         page,
     )
     return page.replace("{{credits}}", "\n".join(row(k, p) for k, p in c.items()))
+
+
+def _dates(page) -> str:
+    """When the page in the directory `page` first came and last changed, from git; nothing without git's history."""
+    t = subprocess.run(
+        ["git", "log", "--format=%cI", "--", "."],
+        cwd=page,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    if not t:
+        return ""
+    d = [datetime.datetime.fromisoformat(x) for x in (t[-1], t[0])]
+    a, b = (
+        f'<time datetime="{x.isoformat()}">{x.day} {x:%B %Y}, {x:%H:%M}</time>'
+        for x in d
+    )
+    return f'<p class="dated">First written {a}. Last changed {b} (Pacific time). Research by Claude, an AI, not peer reviewed.</p>'
 
 
 def _fixed(out):

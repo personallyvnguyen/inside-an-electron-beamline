@@ -21,27 +21,63 @@
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}stage.css">
 <link rel="stylesheet" href="home.css">
-{{run}}
 </head>
 <body>
 {{header}}
 <main>
 
-<!-- the first picture: a block of its own, so that the film can take its place -->
+<!-- the first picture: a still of the 3D scene, whose place the scene takes when it is there (hero.js) -->
 <section id="film" aria-labelledby="film-title">
+  <video id="reel" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
+  <script>
+    // one round of the scene as a film moves at once, long before the scene itself is here
+    function reel() {
+      const v = document.getElementById("reel"), n = `hall-${matchMedia("(max-aspect-ratio: 9/10)").matches ? "phone" : "wide"}-${document.documentElement.dataset.mode}`, at = v.currentTime || 0;
+      v.muted = true; v.replaceChildren(...[["webm", 'video/webm; codecs="av01.0.08M.08"'], ["mp4", "video/mp4"]].map(([x, type]) => Object.assign(document.createElement("source"), { src: `${n}.${x}`, type })));
+      v.load(); v.currentTime = at; return v.play();
+    }
+    document.getElementById("reel").addEventListener("playing", (e) => e.target.classList.add("on"));
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) reel().catch(() => {});
+  </script>
+  <canvas id="hall" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table with a scale in metres on the floor, and a green bunch of electrons flying through"></canvas>
   <div class="say">
-    <h1 id="film-title">This machine shoots electrons through a pipe</h1>
-    <p>18 metres in 59 billionths of a second. Its laboratory tests how to make such machines smaller. The green light is its beam, computed, and slowed down 110 million times.</p>
-    <p class="go"><a class="main" href="simulator/">Take the controls</a><a data-needs="story" href="story/">Watch the story</a><a data-needs="learn" href="learn/">Learn by playing</a></p>
+    <h1 id="film-title">Inside an Electron Beamline</h1>
+    <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Turn its magnets and see what the beam does.</p>
+    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">See the results</a><a data-needs="research" class="calm" href="research/">Read the research report</a><a data-needs="story" class="calm" href="story/">Watch the film</a></p>
+    <p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, drawn 4 times wider and 30 times longer.</p>
   </div>
-  <figure id="last"><canvas id="last-spot" role="img" aria-label="The green spot the beam makes on the last screen, about 14 millimetres across"></canvas><figcaption>What the last screen sees</figcaption></figure>
-  <div id="hall">
-    <p id="tags" aria-hidden="true"><span data-z="0.1">gun</span><span data-z="5.4">cavities <i>push</i></span><span data-z="13.1">magnets <i>steer and shape</i></span></p>
-    <canvas id="hall-machine" role="img" aria-label="The beamline cut open: the electron gun at the left, copper cavities, blue focusing coils, yellow steering magnets, red four-pole magnets and the last screen at the right, with a bunch of electrons flying through"></canvas>
-    <canvas id="hall-light" aria-hidden="true"></canvas>
-  </div>
-  <p id="scale-says"><b>18 metres from end to end.</b> Lengths are true to scale. The pipe is drawn wider than it is.</p>
-  <button type="button" id="still">Pause all motion</button>
+  <p id="hands"><span id="drag">Drag to turn it</span><button type="button" id="still">Pause</button></p>
+</section>
+
+<!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
+     charges), shared/live/ and the notes on it (seconds, the difference from RF-Track) -->
+<section id="facts" aria-label="In numbers">
+  <dl>
+    <div><dt>17.8 m</dt><dd>from the cathode to the last screen</dd></div>
+    <div><dt>63 settings</dt><dd>62 of them computed live in your browser</dd></div>
+    <div><dt>0.7 s a run</dt><dd>2,000 macroparticles on one thread, 1.4 to 1.9 s in a browser on an Apple M5 Pro</dd></div>
+    <div><dt>1.9 % from <span style="white-space: nowrap">RF-Track</span></dt><dd>or closer in half of 24 test settings: spot size at the last screen</dd></div>
+    <div><dt>50 to 3,000 pC</dt><dd>charge of one bunch</dd></div>
+  </dl>
+</section>
+
+<section id="ways">
+  <nav aria-labelledby="ways-work">
+    <h2 id="ways-work">For researchers</h2>
+    <a data-needs="data" href="data/"><b>Set all 63 values yourself</b><span>One table: type a number, see the beam at every screen</span></a>
+    <a data-needs="results" href="results/"><b>See the results</b><span>What this machine is for, and its best beam</span></a>
+    <a data-needs="research" href="research/"><b>Read the research report</b><span>Published measurements and codes beside our numbers, with sources</span></a>
+    <a data-needs="how-it-computes" href="how-it-computes/"><b>How it computes</b><span>The physics in the tracker, and what it leaves out</span></a>
+    <a data-needs="notes" href="notes/"><b>Notes for the team</b><span>What we found while reading the original code</span></a>
+    <a data-needs="continue" href="continue/"><b>Continue this work</b><span>A guide for people and for their AI tools</span></a>
+    <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website"><b>Code on GitHub</b><span>The website, the tracker and the stored runs' scripts</span></a>
+  </nav>
+  <nav aria-labelledby="ways-new">
+    <h2 id="ways-new">New to this?</h2>
+    <a data-needs="story" href="story/"><b>Watch the film</b><span>One bunch from the laser flash to the screen, a minute and a half</span></a>
+    <a data-needs="learn" href="learn/"><b>Learn by playing</b><span>Small tasks with one magnet at a time</span></a>
+    <a data-needs="parts" href="parts/"><b>See it piece by piece</b><span>Every part in 3D, beside photographs</span></a>
+  </nav>
 </section>
 
 <section id="push" aria-labelledby="push-title">
@@ -59,15 +95,13 @@
 
 <section id="parts" aria-labelledby="parts-title">
   <h2 id="parts-title">Six kinds of parts do all the work</h2>
-  <div id="strip"><canvas id="strip-machine" aria-hidden="true"></canvas><canvas id="strip-lead" aria-hidden="true"></canvas>
-    <div id="names" role="tablist" aria-label="Parts of the beamline">
-      <button type="button" role="tab" id="tab-gun" data-part="gun" data-at="Gun" aria-controls="part-gun"><b>The starter</b><span>RF gun and laser</span></button>
-      <button type="button" role="tab" id="tab-focusing-magnet" data-part="focusing-magnet" data-at="SolM" aria-controls="part-focusing-magnet"><b>The lens</b><span>focusing solenoid</span></button>
-      <button type="button" role="tab" id="tab-cavity" data-part="cavity" data-at="L2" aria-controls="part-cavity"><b>The pusher</b><span>RF cavity</span></button>
-      <button type="button" role="tab" id="tab-steering-magnet" data-part="steering-magnet" data-at="DT8" aria-controls="part-steering-magnet"><b>The steering</b><span>corrector</span></button>
-      <button type="button" role="tab" id="tab-four-pole-magnet" data-part="four-pole-magnet" data-at="DQ4" aria-controls="part-four-pole-magnet"><b>The squeezer</b><span>quadrupole</span></button>
-      <button type="button" role="tab" id="tab-screen" data-part="screen" data-at="YAG7" aria-controls="part-screen"><b>The eye</b><span>YAG screen</span></button>
-    </div>
+  <div id="names" role="tablist" aria-label="Parts of the beamline">
+    <button type="button" role="tab" id="tab-gun" data-part="gun" aria-controls="part-gun"><i></i><b>The starter</b><span>RF gun and laser</span></button>
+    <button type="button" role="tab" id="tab-focusing-magnet" data-part="focusing-magnet" aria-controls="part-focusing-magnet"><i></i><b>The lens</b><span>focusing solenoid</span></button>
+    <button type="button" role="tab" id="tab-cavity" data-part="cavity" aria-controls="part-cavity"><i></i><b>The pusher</b><span>RF cavity</span></button>
+    <button type="button" role="tab" id="tab-steering-magnet" data-part="steering-magnet" aria-controls="part-steering-magnet"><i></i><b>The steering</b><span>corrector</span></button>
+    <button type="button" role="tab" id="tab-four-pole-magnet" data-part="four-pole-magnet" aria-controls="part-four-pole-magnet"><i></i><b>The squeezer</b><span>quadrupole</span></button>
+    <button type="button" role="tab" id="tab-screen" data-part="screen" aria-controls="part-screen"><i></i><b>The eye</b><span>YAG screen</span></button>
   </div>
   <div id="bench">
     <figure><canvas id="toy" role="img" aria-label="The chosen part at work"></canvas><figcaption id="toy-says"></figcaption></figure>
@@ -174,9 +208,8 @@
 </section>
 </main>
 {{footer}}
-<noscript><style>canvas, .turn, #still, #names, #pair, #tags, #last, #push .note, #strip, #bench > figure { display: none !important; } #film { display: block !important; height: auto !important; min-height: 0 !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
+<noscript><style>canvas, .turn, #names, #pair, #hands, #push .note, #bench > figure { display: none !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
 <script src="{{root}}runs.js"></script>
-<script src="simulator/light.js"></script>
 <script src="{{root}}stage.js"></script>
 <script src="home.js"></script>
 </body>
