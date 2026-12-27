@@ -161,16 +161,15 @@
     "sources": "Each entry says how much we read and what we took."
   },
   "results": {
-    "top": "Everything is computed; none of our settings was tried for real.",
-    "answer": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
-    "what-we-found-and-how-sure-it-is": "Two programs give the tube and the spot, 6 percent apart at most.",
+    "top": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
+    "look": "Every page's question, its answer and how sure it is.",
+    "found-part": "Two programs give the tube and the spot, 6 percent apart at most.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
     "cases-h": "Ten settings from RF-Track, one from our own program.",
     "attack": "The spot stays small, unless the magnets drift by 1 percent.",
     "try": ["16", "settings; the simplest needs four magnets"],
-    "why": "Many electrons through a narrow tube, order, or a small spot.",
-    "which-wishes-fight-each-other": "No setting gives everything at once.",
+    "fights-part": "No setting gives everything at once.",
     "limits": "Expect the real machine to reach less than this."
   },
   "system": {
