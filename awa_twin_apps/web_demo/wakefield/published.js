@@ -29,9 +29,13 @@ export function compare() {
   { const h = 1e-5, lo = -3e-3, f = W.push(m, [{ q: 1e-8, at: 0, s: 5e-4 }], lo, h, 2000);
     add("Ridged metal tube designed for Argonne, hole 2 mm, 10 nC", ["NAPAC2022, MOPA74", "https://jacow.org/napac2022/papers/MOPA74.pdf"], false, [["frequency", "GHz", 110.2, m[0].f / 1e9], ["speed of its energy", "of light's", 0.261, m[0].v], ["strength r/Q", "k\u03a9/m", 36.5, rq(m[0])], ["push behind the bunch", "MV/m", 85.8, top(f, lo, h, 0, 0.016) / 1e6]]); }
   {
-    // the wave as published (11.7 GHz, 0.22 c, 3.9 kOhm/m); bunches 0.769 ns apart, 1.5 mm long, tube 0.3 m
-    const f = 11.7e9, v = 0.22, r = 3900, w = Math.PI * f * r / (1 - v), many = 0.3 * (1 - v) / v / W.C / 0.769e-9, F = Math.exp(-((2 * Math.PI * f / W.C * 1.5e-3) ** 2) / 2), P = (q) => (many * w * q * F) ** 2 * v * W.C / (2 * Math.PI * f * r) / 1e6;
-    add("Argonne's metal tube for the two-beam test, eight bunches", ["IPAC2017, WEPVA022", "https://accelconf.web.cern.ch/ipac2017/papers/wepva022.pdf"], true, [["power of the wave, 45 nC a bunch", "MW", 300, P(45e-9)], ["power of the wave, 25 nC a bunch", "MW", 80, P(25e-9)]]);
+    const a = W.two(45e-9), b = W.two(25e-9);
+    add("Argonne's two tubes, 2016 and 2017, eight bunches", ["IPAC2017, WEPVA022", "https://accelconf.web.cern.ch/ipac2017/papers/wepva022.pdf"], true, [["power of the wave, 45 nC a bunch", "MW", 300, a.power / 1e6], ["push on the second beam, set by the test with 25 nC", "MeV/m", 150, a.push / 1e6], ["power of the wave, 25 nC a bunch", "MW", 80, b.power / 1e6]]);
+  }
+  {
+    // one wave, 1 mm long: a ramp of two waves
+    const h = 2e-6, lo = -2e-3, n = 3000, L = 2e-3, b = { q: 1e-9, at: 0, s: L / Math.sqrt(18), ramp: true }, f = W.push([{ f: W.C / 1e-3, w: 1e15 }], [b], lo, h, n);
+    add("A bunch that grows evenly to its tail, two waves long", ["K. Bane, P. Chen, P. Wilson, 1985", "https://www.slac.stanford.edu/pubs/slacpubs/3500/slac-pub-3662.pdf"], false, [["transformer ratio, \u03c0 times the number of waves", "", 6.28, top(f, lo, h, 1e-3, 3.8e-3) / -W.felt(f, lo, h, b).least]]);
   }
   return res;
 }

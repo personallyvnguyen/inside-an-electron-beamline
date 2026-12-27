@@ -61,7 +61,7 @@ _NAMED = re.compile(
     + r"""))(?=["'`)])"""
 )
 # Where the new site is, for the old one's way to it
-SITE = "https://awa-twin-new.funplannrweb.workers.dev/"
+SITE = "https://pocketbeam.pages.dev/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
@@ -69,25 +69,26 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("simulator", "Simulator", "Simulate"),
+    "simulator": ("flight", "Simulator", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
-    "lab": ("lab", "The laboratory in 3D", "Simulate"),
-    "explore": ("explore", "Ride along with the beam", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
-    "original": ("original", "Original viewer", "Simulate"),
+    "original": ("original", "Original simulator", "Simulate"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "better-machine": ("better", "A better machine", "Results"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),
+    "tried": ("tried", "Three methods we tried", "Analysis"),
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
+    "play": ("play", "Try each part", "Learn"),
     "accelerators": ("world", "What an accelerator is", "Learn"),
     "parts": ("parts", "Piece by piece", "Learn"),
     "how-it-computes": ("computes", "How it computes", "Learn"),
+    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
     "argonne": ("argonne", "Argonne", "Learn"),
     "words": ("words", "Words", "Learn"),
     "notes": ("notes", "Notes for the team", "Resources"),
@@ -96,11 +97,27 @@ PAGES = {
     "how-it-was-made": ("made", "How it was made", "Resources"),
     "photographs": ("photographs", "Photographs", "Resources"),
 }
-# The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
+# Pages with an address and no place in the menu, the search, or next and back
+HIDDEN = {
+    # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
+    "ride": ("explore", "Forces, slices, one electron", "Simulate"),
+    "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
+    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
+    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    "system": ("system", "How this website looks", "Resources"),
+}
+# Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
+# files are here, for the scripts others take from there, the page it leads to)}
+MOVED = {
+    "lab": ("lab", "simulator"),
+    "explore": ("explore", "simulator"),
+}
+# The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
     "parts",
     "how-it-computes",
+    "from-pictures-to-twin",
     "argonne",
     "words",
     "next",
@@ -108,22 +125,53 @@ READING = (
     "best-settings",
     "findings",
     "research",
+    "better-machine",
     "notes",
     "changes",
     "continue",
     "how-it-was-made",
     "photographs",
+    "tried",
+    "report",
+    "system",
+)
+# The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
+ANSWERS = (
+    "results",
+    "better-machine",
+    "report",
+    "research",
+    "next",
+    "tried",
+    "argonne",
+    "wakefield",
+    "compare",
+    "how-it-computes",
+    "notes",
+    "changes",
+    "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine")
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
+DATED = (
+    "next",
+    "research",
+    "notes",
+    "changes",
+    "continue",
+    "argonne",
+    "results",
+    "better-machine",
+    "report",
+)
+WHOLE = ("ride", "laboratory", "story", "simulator", "simulator-before", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
-OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+OWN_PLACE = ("laboratory", "simulator", "simulator-before", "data", "original", "lab", "words")
 # The page of words: terms.json's groups, in this order
 WORDS = {
     "units": "Units",
     "beam": "The beam",
+    "graphs": "The graphs of the beam",
     "machine": "The machine",
     "computing": "Computing and code",
     "names": "Laboratories and programs",
@@ -296,32 +344,51 @@ def _pages(out, index):
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
     found, counts = [], _counts(here, index)
-    for k, (n, name, _) in here.items():
+    counts.update(_best(STATIC / "results" / "data.json"))
+    answers = _answers(here, counts)
+    for k, (n, name, _) in {**here, **HIDDEN}.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
         p = (out / k / "index.html").read_text()
-        found += _headings(k, name, p)
+        if k in here:
+            found += _headings(k, name, p)
         for x, t in (
             ("header", (s / "header.html").read_text()),
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
-            ("beside", " data-beside open" if k in READING else ""),
+            ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
+        # {{answers}} is the table of all, {{answers:PAGE,PAGE}} of some
+        p = re.sub(
+            r"\{\{answers:?([\w,-]*)\}\}",
+            lambda m: _table(answers, m[1].split(",") if m[1] else ANSWERS, k, root),
+            p,
+        )
         p = _photographs(p, s, root)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
-            lambda m: f"<a{m[2]}" if m[1] in here else "",
+            lambda m: f"<a{m[2]}" if m[1] in here or m[1] in MOVED else "",
             p,
             flags=re.DOTALL,
         )
+        p = p.replace(
+            '<html lang="en">', f'<html lang="en" data-kind="{_kind(k)}">', 1
+        )
+        p = p.replace(
+            "</head>", f'<link rel="stylesheet" href="{root}system.css">\n</head>', 1
+        )
         if k in DATED:
-            p = p.replace("</h1>", "</h1>" + _dates(STATIC / n), 1)
+            # under the conclusion, or under the title of a page without one
+            a = p.find('<section class="answer"')
+            end = "</section>" if a >= 0 else "</h1>"
+            i = p.index(end, max(a, 0)) + len(end)
+            p = p[:i] + _dates(STATIC / n) + p[i:]
         if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
@@ -329,11 +396,87 @@ def _pages(out, index):
                 1,
             )
         (out / k / "index.html").write_text(p)
+    for k, (n, to) in MOVED.items():
+        shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
+        (out / k / "index.html").write_text(_FORWARD.replace("simulator/", f"../{to}/"))
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _best(data) -> dict:
+    """The numbers of the best setting for a narrow tube at 2,000 pC, out of the results page's own data."""
+    if not data.is_file():
+        return {}
+    c = next(
+        x
+        for x in json.loads(data.read_text())["cases"]
+        if x["goal"] == "structure" and x["q"] == 2000
+    )
+    now, best = c["now"]["r95"], c["best"]["r95"]
+    return {
+        "tube-now": f"{now:.1f}",
+        "tube-best": f"{best:.1f}",
+        "tube-times": f"{now / best:.0f}",
+        "tube-state": "is-sure" if c["fine"] else "is-again",
+        "tube-sure": "Confirmed" if c["fine"] else "Being checked again",
+    }
+
+
+def _answer(page: str) -> dict:
+    """The conclusion that a page begins with, `<section class="answer" data-number="...">`: what is asked, the answer
+    in short, its number, and how sure it is: a class (is-sure, is-again or is-open) and its words. Nothing without one."""
+    m = re.search(
+        r'<section class="answer"[^>]*data-number="([^"]*)"[^>]*>(.*?)</section>',
+        page,
+        re.DOTALL,
+    )
+    if not m:
+        return {}
+    ask = re.search(r"<h[12][^>]*>(.*?)</h", m[2], re.DOTALL)[1]
+    say = re.search(r'<p class="answer-say">(.*?)</p>', m[2], re.DOTALL)[1]
+    state, words = re.search(
+        r'<p class="answer-sure is-(\w+)"><b>(.*?)\.?</b>', m[2], re.DOTALL
+    ).groups()
+    return {"ask": ask, "say": say, "number": m[1], "state": state, "words": words}
+
+
+def _answers(here: dict, counts: dict) -> dict:
+    """{address: its page's `_answer()`} for all of `ANSWERS` that have one."""
+    res = {}
+    for k in ANSWERS:
+        if k in here:
+            p = (STATIC / here[k][0] / "index.html").read_text()
+            for a, b in counts.items():
+                p = p.replace("{{count-" + a + "}}", b)
+            if a := _answer(p):
+                res[k] = a
+    return res
+
+
+def _table(answers: dict, pages, at: str, root: str) -> str:
+    """The table of the `answers` of `pages`, for the page `at`: each question leads to its page."""
+    rows = "".join(
+        f'<tr><td class="asked"><a href="{"#answer" if k == at else root + k + "/"}">{a["ask"]}</a></td>'
+        f'<td class="in-short">{a["say"]}</td><td class="number">{a["number"]}</td>'
+        f'<td class="state"><span class="sure-dot is-{a["state"]}">{a["words"]}</span></td></tr>\n'
+        for k in pages
+        if (a := answers.get(k))
+    )
+    head = "".join(
+        f"<th scope=col>{x}</th>"
+        for x in ("Question", "Answer", "Number", "How sure")
+    )
+    return f'<table class="all-answers"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>'
+
+
+def _kind(address: str) -> str:
+    """How a page stands on the window (shared/system.css): one that is read, a table, or a stage."""
+    if address in READING:
+        return "read"
+    return "table" if address == "data" else "stage"
 
 
 def _photographs(page: str, shared, root: str) -> str:
@@ -590,7 +733,7 @@ def _groups(page: str, here: dict) -> str:
     for k, (_, _, g) in here.items():
         first.setdefault(g, k)
     return "\n".join(
-        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == here[page][2] else ""}>{g}</a>'
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if page in here and g == here[page][2] else ""}>{g}</a>'
         for g, k in first.items()
         if g != "Start"
     )
@@ -621,7 +764,7 @@ def _headings(address: str, name: str, page: str) -> list:
 
 def _next(page: str, here: dict) -> str:
     """The way back and on at the end of `page`, in the order of `PAGES`."""
-    if page in WHOLE:
+    if page in WHOLE or page not in here:
         return ""
     o = list(here)
     i = o.index(page)

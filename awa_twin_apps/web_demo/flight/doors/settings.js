@@ -1,0 +1,92 @@
+// The door "Settings": all of them in one list in the order of the machine, each with its slider and a number to type; on
+// top what is changed now, and whole settings to begin with. A search finds any of them.
+import { shown } from "../gauge.js";
+import { gunSwitch } from "./gun.js";
+
+const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
+const GROUPS = [
+  ["Electron gun", ["charge_pC", "Gun_P_actual", "Gun_phid", "work_function_eV", "gun_pitch_mrad", "gun_yaw_mrad"]],
+  ["Laser", ["laser_sigma_mm", "laser_scale_x", "laser_scale_y", "laser_x_mm", "laser_y_mm", "laser_thin", "laser_thin_deg", "laser_length_ps", "laser_rise_ps"]],
+  ["Focusing coils", ["SolBF_current", "SolM_current", "SolL1_current", "SolL2_current", "SolL4_current"]],
+  ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
+  ["Steering magnets", ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"].flatMap(steer)],
+  ["Four-pole magnets", ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9", "DQ10"].map((n) => `${n}_K1`)],
+];
+const PRESETS = [
+  ["As it ran on 19 November", {}],
+  ["Small and round", { SolM_current: 460 }],
+  ["Flat and wide", { SolM_current: 430, DQ4_K1: -1 }],
+  ["Few electrons", { charge_pC: 100 }],
+  ["Very many electrons", { charge_pC: 3000 }],
+  ["Too strong a coil", { SolM_current: 490 }],
+];
+const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
+const partOf = (k) => (/^(charge|laser|work|gun_|Gun)/.test(k) ? "Gun" : k.split("_")[0]);
+
+export class SettingsDoor {
+  // `on.look(part)`: go there
+  constructor(box, machine, on) {
+    Object.assign(this, { box, machine, on, rows: new Map() });
+    this.find = make("input", { type: "search", placeholder: "Find a setting", className: "door-find" });
+    this.find.setAttribute("aria-label", "Find a setting");
+    this.find.addEventListener("input", () => this._search());
+    this.changed = make("div", { className: "door-changed" });
+    const presets = make("div", { className: "door-presets" }, ...PRESETS.map(([name, values]) => {
+      const b = make("button", { type: "button", className: "btn", textContent: name });
+      b.addEventListener("click", () => machine.many(values));
+      return b;
+    }));
+    this.presets = make("section", {}, make("h3", { textContent: "Begin with" }), presets);
+    this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...(name === "Electron gun" ? [gunSwitch(machine)] : []), ...knobs.map((k) => this._row(k))));
+    this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
+    const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
+    Setting.share(share);
+    box.append(this.find, this.changed, this.presets, ...this.groups, this.empty, make("nav", { className: "door-more" }, share));
+    machine.on("setting", () => this.show()).on("beam", () => this.show());
+  }
+
+  _row(k) {
+    const s = Settings.list[k], [lo, hi] = Setting.range(k), m = this.machine;
+    const name = make("button", { type: "button", className: "row-name", title: `Look at ${partOf(k)}` }, make("b", { textContent: s.label }), make("span", { textContent: s.called }));
+    name.addEventListener("click", () => this.on.look(partOf(k), k));
+    const value = make("input", { type: "text", inputMode: "decimal", className: "row-value" }), slide = make("input", { type: "range", className: "slider", step: "any", min: lo, max: hi });
+    value.setAttribute("aria-label", `${s.label}, value`);
+    slide.setAttribute("aria-label", s.label);
+    slide.addEventListener("input", () => m.turn(k, Number(Number(slide.value).toPrecision(4)), true));
+    slide.addEventListener("change", () => m.turn(k, Number(Number(slide.value).toPrecision(4))));
+    const typed = () => { const v = Number(value.value.replace(",", ".").replace("\u2212", "-")); if (value.value.trim() && Number.isFinite(v)) m.turn(k, v); this.show(); };
+    value.addEventListener("change", typed);
+    value.addEventListener("focus", () => value.select());
+    const row = make("div", { className: "row" }, name, slide, value, make("span", { className: "row-unit", textContent: s.unit }));
+    this.rows.set(k, { row, value, slide, words: `${s.label} ${s.called} ${k} ${s.plain}`.toLowerCase() });
+    return row;
+  }
+
+  show() {
+    if (this.box.hidden) return;
+    const { machine } = this, changed = machine.changed.filter((k) => this.rows.has(k));
+    for (const [k, r] of this.rows) {
+      const v = machine.get(k);
+      if (document.activeElement !== r.value) r.value.value = shown(v);
+      if (document.activeElement !== r.slide || !r.slide.matches(":active")) r.slide.value = v;
+      r.row.classList.toggle("changed", changed.includes(k));
+    }
+    const key = changed.join();
+    if (key === this.key) return;
+    this.key = key;
+    const back = (label, f) => { const b = make("button", { type: "button", className: "btn", textContent: label }); b.addEventListener("click", f); return b; };
+    this.changed.replaceChildren(...(changed.length ? [
+      make("h3", { textContent: changed.length === 1 ? "One setting is changed" : `${changed.length} settings are changed` }),
+      ...changed.slice(0, 8).map((k) => back(`Put ${Settings.list[k].label} back`, () => machine.turn(k, machine.start(k)))),
+      ...(changed.length > 1 ? [back("Put all back", () => machine.many({}))] : []),
+    ] : []));
+  }
+
+  _search() {
+    const words = this.find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const r of this.rows.values()) r.row.hidden = !words.every((w) => r.words.includes(w));
+    for (const g of this.groups) g.hidden = !g.querySelector(".row:not([hidden])");
+    this.presets.hidden = words.length > 0;
+    this.empty.hidden = this.groups.some((g) => !g.hidden);
+  }
+}

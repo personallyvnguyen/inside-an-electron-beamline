@@ -38,12 +38,19 @@ impl Map {
     }
 }
 
+static OTHER_MAPS: OnceLock<Vec<u8>> = OnceLock::new();
+
+/// Another machine's maps in place of the usual ones, in `maps.bin`'s form; before the first run
+pub fn use_maps(v: Vec<u8>) {
+    let _ = OTHER_MAPS.set(v);
+}
+
 /// The gun, SolBF, SolM, SolL1, SolL2 and SolL4, the linac
 pub fn maps() -> &'static [Map] {
     static M: OnceLock<Vec<Map>> = OnceLock::new();
     M.get_or_init(|| {
         let f: Vec<f64> =
-            include_bytes!("maps.bin").chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]) as f64).collect();
+            OTHER_MAPS.get().map_or(&include_bytes!("maps.bin")[..], |v| v).chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]) as f64).collect();
         let (mut i, mut res) = (0, vec![]);
         while i < f.len() {
             let (n, c, step) = (f[i] as usize, f[i + 1] as usize, f[i + 2]);
@@ -172,6 +179,50 @@ pub const TWO: [Two; 15] = [
     Two::Quad(5953.252, 76.2, DQ10_K1),
 ];
 
+/// The bending magnet EEX_D1, which sends the beam into the side line to the screen EYG1: its entrance from zone 2's start, its
+/// length, half its gap and the way from its exit to the screen [mm], its angle [rad] and its fringe integral, the twin's
+pub struct Side {
+    pub entrance: f64,
+    pub length: f64,
+    pub half_gap: f64,
+    pub to_screen: f64,
+    pub angle: f64,
+    pub fringe: f64,
+}
+pub const SIDE: Side = Side { entrance: 3902.774, length: 300.0, half_gap: 25.0, to_screen: 1000.0, angle: 0.3490658503988659, fringe: 0.5 };
+
+impl Side {
+    /// One electron from the magnet's entrance to the screen: x, y [mm], ux, uy, uz [m c], t [mm/c], in the end along the bent
+    /// line; the magnet's field bends the momentum `p` [m c] by its angle, towards +x. Exact between its two parallel
+    /// faces, whose fringes push along y. None if it does not come out
+    pub fn through(&self, v: &[f64; 6], p: f64) -> Option<[f64; 6]> {
+        let (sin, cos) = self.angle.sin_cos();
+        let across = v[2].hypot(v[4]);
+        let u = (across * across + v[3] * v[3]).sqrt();
+        let beta = u / (1.0 + u * u).sqrt();
+        let (h0, h) = (sin / self.length, sin / self.length * p / across);
+        let kick = |edge: f64| h * (edge - self.fringe * 2.0 * self.half_gap * h0 * (1.0 + edge.sin().powi(2)) / edge.cos()).tan();
+        let mut slope = v[3] / across - kick(0.0) * v[1];
+        let a = (v[2] / across).asin();
+        let out = v[2] / across + self.length * h;
+        if out.abs() >= 1.0 {
+            return None;
+        }
+        let b = out.asin();
+        let x = v[0] + (a.cos() - b.cos()) / h;
+        let mut path = (b - a) / h;
+        let mut y = v[1] + slope * path;
+        slope -= kick(self.angle) * y;
+        let d = b - self.angle;
+        let w = x - self.length * (1.0 - cos) / sin;
+        let l = (self.to_screen - w * sin) / d.cos();
+        y += slope * l;
+        path += l;
+        let n = across * (1.0 + (v[3] / across).powi(2)).sqrt() / (1.0 + slope * slope).sqrt();
+        Some([w * cos + l * d.sin(), y, n * d.sin(), n * slope, n * d.cos(), v[5] + path * (1.0 + slope * slope).sqrt() / beta])
+    }
+}
+
 /// Zone 1's cavities and solenoids at the settings `k`, the cavities' crests at the phases `crest`
 pub fn fields(k: &[f64], crest: &[f64; 7]) -> Vec<Field> {
     let mut res = vec![];
@@ -218,4 +269,31 @@ pub fn trims(k: &[f64]) -> Vec<Trim> {
 pub fn kick(k: &[f64], i: usize, length: f64) -> [f64; 2] {
     let f = -FIELD * C_MM_NS / length;
     [f * k[i], -f * k[i + 1]]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Where the twin's RF-Track 2.7.3 puts single electrons on EYG1, [x mm, x' mrad, y, y', pc MeV] -> [x, y]; near the
+    /// design momentum both are exact, further off its magnet is an expansion
+    #[test]
+    fn side_line() {
+        let m = crate::MASS_MEV;
+        for (v, want, within) in [
+            ([0.0, 0.0, 0.0, 0.0, 60.0], [0.0, 0.0], 1e-6),
+            ([1.0, 0.0, 0.0, 0.0, 60.0], [0.939693, 0.0], 1e-5),
+            ([0.0, 1.0, 0.0, 0.0, 60.0], [1.364178, 0.0], 3e-4),
+            ([0.0, 0.0, 1.0, 0.0, 60.0], [0.0, 0.667029], 1e-5),
+            ([0.0, 0.0, 0.0, 1.0, 60.0], [0.0, 1.192365], 3e-4),
+            ([0.0, 0.0, 0.0, 0.0, 60.6], [-4.126018, 0.0], 2e-3),
+            ([0.0, 0.0, 0.0, 0.0, 57.0], [21.979708, 0.0], 3e-2),
+        ] {
+            let (a, b, u) = (v[1] * 1e-3, v[3] * 1e-3, v[4] / m);
+            let z = u / (1.0f64 + a * a + b * b).sqrt();
+            let r = SIDE.through(&[v[0], v[2], a * z, b * z, z, 0.0], 60.0 / m).unwrap();
+            assert!((r[0] - want[0]).abs() < within && (r[1] - want[1]).abs() < within, "{v:?} {r:?} {want:?}");
+            assert!((r[2].hypot(r[3]).hypot(r[4]) / u - 1.0).abs() < 1e-9);
+        }
+    }
 }

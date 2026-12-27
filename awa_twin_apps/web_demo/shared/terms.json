@@ -1585,5 +1585,80 @@
    "tracker"
   ],
   "group": "computing"
+ },
+ "look-dots": {
+  "term": "Dots",
+  "plain": "each simulated electron by itself",
+  "text": "One dot is one simulated electron, which stands for some million real ones. Use it to see single electrons far outside. Where many lie on each other they cannot be counted.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><path style=\"stroke:var(--glow)\" stroke-width=\"3.5\" d=\"M20 15v0M27 12v0M32 18v0M24 21v0M18 24v0M29 26v0M34 28v0M22 30v0M27 33v0\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "look-camera": {
+  "term": "Camera",
+  "plain": "the beam as a screen's camera would see it",
+  "text": "The dots are smoothed into light: the brighter, the more electrons arrive there. Use it to compare with a real picture of a screen.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 14h9l3-5h14l3 5h9v26H5z\"/><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"26\" r=\"8\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "look-density": {
+  "term": "Density",
+  "plain": "how many electrons are close together",
+  "text": "Each line joins places that are equally crowded, like the lines of equal height on a map. The lines hold 25, 50 (thick), 75 and 95 of 100 electrons. Use it to find the dense middle.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"24\" cy=\"24\" rx=\"19\" ry=\"15\"/><ellipse cx=\"23\" cy=\"25\" rx=\"12\" ry=\"9\"/><ellipse style=\"stroke:var(--glow)\" cx=\"22\" cy=\"26\" rx=\"5\" ry=\"3.5\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "graph-shape": {
+  "term": "Shape",
+  "plain": "the beam seen from the front",
+  "text": "Across is left and right, up is up and down, both in mm. One dot is one simulated electron, where it would hit a screen here. The orange ring is one rms. Use it to see how large and how round the beam is.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><path style=\"stroke:var(--glow)\" stroke-width=\"3.5\" d=\"M20 15v0M27 12v0M32 18v0M24 21v0M18 24v0M29 26v0M34 28v0M22 30v0M27 33v0\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "graph-x": {
+  "term": "Phase space x",
+  "plain": "where the electrons are, and where they are heading",
+  "text": "Across is the place, left or right. Up is the direction x′: at 1 mrad an electron moves 1 mm to the right in each metre. Leaning to the right: the beam is getting wider. To the left: narrower. Upright: narrowest here. A thin cloud is an orderly beam.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><ellipse style=\"stroke:var(--glow)\" cx=\"26\" cy=\"22\" rx=\"14\" ry=\"4.5\" transform=\"rotate(-35 26 22)\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "graph-y": {
+  "term": "Phase space y",
+  "plain": "the same for up and down",
+  "text": "Across is the height of an electron in the pipe. Up is the direction y′ in which it is heading: at 1 mrad it climbs 1 mm in each metre. Leaning to the right: the beam is getting taller. To the left: flatter. A thin cloud is an orderly beam.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><ellipse style=\"stroke:var(--glow)\" cx=\"26\" cy=\"22\" rx=\"14\" ry=\"4.5\" transform=\"rotate(35 26 22)\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "graph-energy": {
+  "term": "Energy, time",
+  "plain": "who arrives when, and with how much energy",
+  "text": "Across is the time in ps: the early electrons are at the left. Up is the energy above or below the mean, in keV. A level cloud: all alike. A slope is a chirp: early and late electrons differ in energy. A bow comes from the round top of the radio wave.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><path style=\"stroke:var(--glow)\" d=\"M14 31q12-22 24-17\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
+ },
+ "chirp": {
+  "term": "chirp",
+  "plain": "early and late electrons differ in energy",
+  "text": "In the graph of energy and time it is a slope. With late electrons that have more energy, a row of bending magnets can make the bunch shorter.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><path style=\"stroke:var(--glow)\" d=\"M13 33 38 13\"/></svg>",
+  "lesson": "",
+  "words": [
+   "chirp"
+  ],
+  "group": "beam"
+ },
+ "look-marks": {
+  "term": "Marks",
+  "plain": "what the graph means, drawn into it",
+  "text": "Ten coloured electrons are the same ones in every graph and at every place. Arrows show where electrons go next. In phase space electrons in the orange corners head outwards, those in the blue ones back to the middle.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><circle style=\"stroke:var(--glow)\" cx=\"17\" cy=\"29\" r=\"3\"/><path d=\"M22 26l13-9m-7 0h7v7\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
  }
 }

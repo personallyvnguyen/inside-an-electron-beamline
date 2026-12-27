@@ -36,7 +36,7 @@
     <dl id="defined"></dl>
     <section id="files" aria-labelledby="files-title">
       <h2 id="files-title">Save and load</h2>
-      <div class="files"><p>Save this setting, to open it here again or to use it elsewhere.</p><button type="button" data-save="json">Setting and numbers, JSON</button><button type="button" data-save="csv">Setting, CSV table</button><button type="button" data-save="yaml">Machine state, YAML</button></div>
+      <div class="files"><p>Save this setting, to open it here again or to use it elsewhere.</p><button type="button" data-save="json">Setting and numbers, JSON</button><button type="button" data-save="csv">Setting, CSV table</button><button type="button" data-save="yaml">Machine state, YAML</button><button type="button" data-save="control">For the control room, CSV</button><a data-needs="from-pictures-to-twin" id="to-control" href="{{root}}from-pictures-to-twin/#use">What the control room's names and values mean</a></div>
       <div class="files"><p>Save the beam.</p><button type="button" data-save="numbers">Numbers at every screen, CSV</button><button type="button" data-save="particles"></button><button type="button" data-save="card">Picture of this result, PNG</button></div>
       <div class="files"><p><label for="paste">Load a setting: choose a file, or paste JSON, a CSV table, a YAML state or a link from this page.</label></p><textarea id="paste" rows="3" spellcheck="false" autocomplete="off"></textarea><button type="button" id="load">Load what is pasted</button><button type="button" id="choose">Choose a file</button><input type="file" id="file" accept=".json,.csv,.tsv,.txt,.yaml,.yml" hidden></div>
       <p id="files-say" role="status"></p>
@@ -52,6 +52,7 @@
 <script src="{{root}}setting.js"></script>
 <script src="{{root}}glow.js"></script>
 <script src="{{root}}files.js"></script>
+<script src="{{root}}control.js"></script>
 <script src="{{root}}spot.js"></script>
 <script src="{{root}}moments.js"></script>
 <script src="{{root}}terms.js"></script>

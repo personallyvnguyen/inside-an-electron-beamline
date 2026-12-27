@@ -16,14 +16,17 @@
 <body>
 {{header}}
 <main>
-<header id="top">
-  <h1>The beam that chases</h1>
-  <p>The simulator makes the first beam. This is what it is for: a dense bunch flies through a narrow tube and leaves a wave behind it. A second bunch rides that wave. Drag it. The numbers follow at once.</p>
-</header>
+  <section class="answer" id="answer" data-number="2 times">
+  <h1>How much energy can a second bunch win?</h1>
+  <p class="answer-say">Up to twice what the first bunch loses.</p>
+  <p class="answer-sure is-sure"><b>Checked against papers.</b> Counted for each electron. Specially shaped bunches have done better.</p>
+  </section>
 
 <section id="ride" aria-label="Two bunches in a tube">
   <div id="cases" role="group" aria-label="Start from"></div>
   <p id="case" aria-live="polite"></p>
+  <div id="views" role="group" aria-label="Seen from"><button type="button" value="side">From the side</button><button type="button" value="deep">In 3D</button></div>
+  <div id="deep" hidden></div>
   <canvas id="tube" role="img" aria-label="A tube cut open, two bunches in it and the wave between them. The slider under it moves the second bunch."></canvas>
   <div class="move"><label for="gap">Distance to the second bunch</label><output id="gap-now" for="gap"></output><input type="range" id="gap" min="0" max="1000" step="1">
     <div class="fly"><button type="button" id="play" aria-pressed="false">Pause</button><label for="speed">Speed of the film</label><input type="range" id="speed" min="0" max="100" value="45"><span id="slower"></span></div></div>
@@ -32,13 +35,27 @@
 </section>
 
 <section id="settings" aria-label="Change the first bunch and the tube">
-  <div><h2>The first bunch</h2><div class="knobs" id="bunch"></div><button type="button" class="act" id="mine">Take the beam from the simulator</button><p id="from" role="status"></p></div>
+  <div><h2>The first bunch</h2><div id="shapes" role="group" aria-label="Shape of the first bunch"></div><p id="shape-says"></p><div class="knobs" id="bunch"></div><button type="button" class="act" id="mine">Take the beam from the simulator</button><p id="from" role="status"></p></div>
   <div><h2>The tube</h2><div id="walls" role="group" aria-label="What the tube is made of"></div><p id="wall-says"></p><div class="knobs" id="hole"></div><button type="button" class="act" id="fit">Find the wall that gives this bunch the strongest wave</button></div>
 </section>
 
 <section id="ratio">
   <div class="lead"><h2>One electron can win more than another one loses</h2><p>Not more in all: the second bunch has fewer electrons. But each of them can win up to twice what the most braked electron of the first bunch loses. This number is called the transformer ratio.</p></div>
-  <p>It decides how far one can go. The first bunch is spent when its most braked electrons have no energy left; with a ratio of two, the second bunch has then won at most twice the energy the first one came with. Two is the limit for every first bunch that is the same at its front and its back. A bunch that starts thin and grows slowly to its tail is braked evenly, and then the ratio can be larger.</p>
+  <p>It decides how far one can go. The first bunch is spent when its most braked electrons have no energy left; with a ratio of two, the second bunch has then won at most twice the energy the first one came with. Two is the limit for every first bunch that is the same at its front and its back. A bunch that starts thin and grows slowly to its tail is braked evenly, and then the ratio can be larger. <button type="button" class="act" id="ramp">Try it with a long bunch that grows to its tail</button></p>
+  <h3>Who has beaten the two</h3>
+  <ul class="out">
+    <li><b>Two bunches, the second one denser.</b> At Argonne in 2007 the push grew by 1.31 &#177; 0.13 with the same braking (<a href="https://arxiv.org/abs/physics/0703012">Jing and others</a>). In 2011 a better matched train reached a ratio of 3.4 (<a href="https://doi.org/10.1103/PhysRevSTAB.14.021302">Jing and others</a>). The first of these can be chosen at the top of this page.</li>
+    <li><b>One bunch, cut to a ramp.</b> Argonne can turn the shape of a bunch across into its shape along. A bunch shaped this way reached up to 7.8 in 2020, in a plasma instead of a tube (<a href="https://arxiv.org/abs/1910.08601">Roussel and others</a>). A plasma follows other formulas, so it is not simulated here.</li>
+  </ul>
+</section>
+
+<section id="two">
+  <div class="lead"><h2>Argonne's other way: two tubes</h2><p>Eight dense bunches leave their wave in a wide tube. A pipe leads it to a narrow tube, where the second beam takes it. So the first beam needs no narrow hole, and each tube fits its own job.</p></div>
+  <div id="repeat" role="group" aria-label="Repeat an experiment"></div>
+  <canvas id="plant" role="img" aria-label="Bunches of the first beam cross a wide tube, their wave runs through a pipe into a narrow tube, and the second beam is pushed there"></canvas>
+  <div class="move"><label for="each">Charge of each of the eight bunches</label><output id="each-now" for="each"></output><input type="range" id="each" min="5" max="50" step="1" value="25"></div>
+  <dl id="plant-numbers"></dl>
+  <p id="plant-says" aria-live="polite"></p>
 </section>
 
 <section id="good">

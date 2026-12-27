@@ -1,0 +1,48 @@
+# What would make this machine better?
+
+The text of the web demo's page `better-machine/`, made by `studies/better_machine/gen.py`. Simulated or calculated, nothing measured.
+
+| Change | Brings | How we know | How sure | Takes |
+|---|---|---|---|---|
+| Other settings of laser, gun and main solenoid | Emittance 64 to 66 percent lower. The bunch gets 73 to 76 percent longer. | Simulated with RF-Track | Quite sure | No new part; beam time |
+| A quartz tube with a 2 mm hole instead of the metal structure with 17.6 mm | Wake of a 2 nC bunch from 0.4 to 12 MV/m | Formula, checked against published cases | Quite sure for the field, unknown whether the beam stays steady | A new small tube |
+| A bunch four times shorter | Wake from 12 to 38 MV/m | Formula | Unsure: the compressor is only simulated, at 100 pC | A bunch compressor |
+| All six linacs on, and permanent magnets before the tube | Beam 21 to 23 percent narrower; each alone 3 to 10 | Simulated with our small programs | Fairly sure; not checked with RF-Track | Radio power; three small magnets |
+| Another cathode: copper, or an antimonide | Emittance 10 to 11 percent lower for one like copper | Simulated with RF-Track | Fairly sure; a fresh cathode of today's kind may do as much | Copper: far more laser light. Antimonide: a better vacuum |
+| A gun with 120 MV/m instead of 80 | Bunch 22 to 23 percent shorter than with new settings alone; emittance the same | Simulated with RF-Track | Fairly sure; unknown whether a gun can hold it | 2.25 times the radio power, or a new gun |
+| A laser flash of up to 20 ps | Emittance 4 to 7 percent lower than with new settings alone | Simulated with RF-Track | Unsure: as small as the scatter of our searches | Laser optics |
+| Solenoids without lens errors | Emittance at most 2 to 3 percent lower | Simulated with our small tracker | Fairly sure | New magnets |
+
+| Case | nC | RF-Track, mm mrad | Our tracker | Bunch, ps | Kept |
+|---|---|---|---|---|---|
+| Today | 1 nC | 3.99 | 3.89 | 1.78 | 1.00 |
+| New settings, search 1 | 1 nC | 1.35 | 1.12 | 3.12 | 0.97 |
+| New settings, search 2 | 1 nC | not run | 1.19 | not run | not run |
+| Flash up to 20 ps, search 1 | 1 nC | not run | 0.97 | not run | not run |
+| Flash up to 20 ps, search 2 | 1 nC | 1.26 | 0.96 | 4.72 | 0.96 |
+| Gun 120 MV/m, search 1 | 1 nC | 1.35 | 1.11 | 2.45 | 0.98 |
+| Gun 120 MV/m, search 2 | 1 nC | not run | 1.16 | not run | not run |
+| New settings, cathode 0.55 | 1 nC | 1.20 | not run | 3.12 | 0.96 |
+| Today | 2 nC | 5.91 | 5.86 | 1.98 | 1.00 |
+| New settings, search 1 | 2 nC | 2.10 | 1.80 | 3.43 | 0.96 |
+| New settings, search 2 | 2 nC | 2.24 | 1.94 | 3.40 | 0.96 |
+| Flash up to 20 ps, search 1 | 2 nC | not run | 1.51 | not run | not run |
+| Flash up to 20 ps, search 2 | 2 nC | 2.03 | 1.51 | 4.64 | 0.96 |
+| Gun 120 MV/m, search 1 | 2 nC | not run | 1.92 | not run | not run |
+| Gun 120 MV/m, search 2 | 2 nC | 2.09 | 1.76 | 2.66 | 0.98 |
+| New settings, cathode 0.55 | 2 nC | 1.90 | not run | 3.42 | 0.95 |
+
+## Sources
+
+1. [J. Shi and others, Development of an X-band metallic power extractor for the Argonne Wakefield Accelerator](https://accelconf.web.cern.ch/IPAC2013/papers/wepfi031.pdf). IPAC 2013, WEPFI031. Read in parts. Bore 17.6 mm, 30 cm, 11.7 GHz.
+2. [B. D. O'Shea and others, Observation of acceleration and deceleration in gigaelectron-volt-per-metre gradient dielectric wakefield accelerators](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5027279/). Nature Communications 7, 12763, 2016. Read in parts. The published case for our formula.
+3. [M. E. Conde and others, dielectric loaded wakefield structures at this laboratory](https://accelconf.web.cern.ch/l06/PAPERS/THP065.PDF). LINAC 2006, THP065. Read in parts. Cordierite tubes, 14 and 10 GHz, up to 86 MV/m, no breakdown seen.
+4. [Preliminary simulations on chirp-less bunch compression](https://accelconf.web.cern.ch/ipac2017/papers/thpab062.pdf). IPAC 2017, THPAB062. Read in parts. Simulated at 100 pC: 3.5 times shorter, 0.2 mm.
+5. [L. Zheng and others, correction of coupled-transverse-dynamics aberration in an rf photoinjector](https://arxiv.org/abs/1902.05185). Phys. Rev. Accel. Beams 22, 072805, 2019. Read in full. This laboratory's cathode: 1.05 mm mrad for each millimetre of laser spot.
+6. [K2CsSb photocathodes in a radio-frequency gun above 100 MV/m](https://arxiv.org/abs/2610.01398). arXiv 2610.01398. Read in parts. Green light, 0.83 mm mrad for each millimetre at 65 MV/m; over 1 percent yield for more than two weeks.
+7. [Thermal emittance and quantum efficiency at the SwissFEL test injector](https://jacow.org/FEL2014/papers/THC02.pdf). FEL 2014, THC02. Read in parts. Copper 0.43 to 0.55; caesium telluride 0.55 and 0.71, with about 100 times the electrons for the same light.
+8. [Characterization and tuning of ultra high gradient permanent magnet quadrupoles](https://arxiv.org/abs/0902.2371). Phys. Rev. ST Accel. Beams, 2009. Read in parts. Up to 500 T/m in a 6 mm opening.
+9. [N. Neveu and others, Comparison of optimization algorithms applied to photoinjectors](https://doi.org/10.18429/JACoW-ICAP2018-SAPAF03). ICAP 2018, SAPAF03. Read in full. 65 MeV with all six linacs.
+10. [N. Neveu and others, Photoinjector optimization for the Argonne Wakefield Accelerator](https://accelconf.web.cern.ch/IPAC2017/papers/thpab155.pdf). IPAC 2017, THPAB155. Read in full. The laboratory's own search: 1.08 mm mrad at 1 nC, gun alone, main solenoid at most 440 A.
+11. [Cryogenic Copper Collider, technical page](https://web.slac.stanford.edu/c3/technical). SLAC. Page read. Copper at 77 K needs about 2.5 times less radio power; over 120 MeV per metre reached.
+12. [International Linear Collider, technical design report](https://arxiv.org/abs/1306.6328). arXiv 1306.6328, 2013. Summary read. Niobium cavities at 2 K: 31.5 MV/m on average.

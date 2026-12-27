@@ -9,7 +9,8 @@
 //     same: true,                             // x and y have one scale, as in a picture of the screen
 //     labels: ["x, mm", "y, mm"],
 //     size: [600, 500], ratio: 2,             // for a canvas that is not on the page
-//     ellipse: true })                        // the rms ellipse of the cloud
+//     ellipse: true,                         // the rms ellipse of the cloud
+//     over: (c, X, Y, { left, top, w, h }) => {} })   // draws on top, inside the axes: X and Y turn values into places (marks.js)
 //
 // returns { half, outside: how many macroparticles lie beyond the picture, smooth: [x, y], the smoothing's rms }. The canvas
 // is drawn in the pixels of the display at its size on the page; the colours of the axes are the page's own.
@@ -33,16 +34,17 @@ const Spot = (() => {
   function draw(canvas, o) {
     const r = o.ratio || Math.min(3, globalThis.devicePixelRatio || 1), [W, H] = o.size || [canvas.clientWidth, canvas.clientHeight], w = W - EDGE.left - EDGE.right, h = H - EDGE.top - EDGE.bottom, c = canvas.getContext("2d");
     if (w < 20 || h < 20) return null;
-    canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); c.setTransform(r, 0, 0, r, 0, 0);
-    const [fx, fy] = [fit(o.x), fit(o.y)], mid = o.mid || [fx[0], fy[0]], half = [...(o.half || [fx[1], fy[1]])];
+    const pw = Math.round(W * r), ph = Math.round(H * r); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; } c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W + 1, H + 1);
+    const [fx, fy] = o.mid && o.half ? [] : [fit(o.x), fit(o.y)], mid = o.mid || [fx[0], fy[0]], half = [...(o.half || [fx[1], fy[1]])];
     // one scale: the smaller side of the picture has what was asked for
     if (o.same) { const k = Math.min(w, h) / 2 / Math.max(...half); half[0] = w / 2 / k; half[1] = h / 2 / k; }
     const X = (v) => EDGE.left + w / 2 + (v - mid[0]) / half[0] * w / 2, Y = (v) => EDGE.top + h / 2 - (v - mid[1]) / half[1] * h / 2;
     let outside = 0, smooth = null;
     for (let i = 0; i < o.x.length; i++) if (Math.abs(o.x[i] - mid[0]) > half[0] || Math.abs(o.y[i] - mid[1]) > half[1]) outside++;
     c.save(); c.beginPath(); c.rect(EDGE.left, EDGE.top, w, h); c.clip(); c.fillStyle = "#040605"; c.fillRect(EDGE.left, EDGE.top, w, h);
-    if (o.how === "dots" || o.x.length < 30) dots(c, o, X, Y, r, w); else smooth = cloud(c, o, X, Y, mid, half, w, h);
+    if (o.how === "dots" || o.x.length < 30) dots(c, { ...o, high: h }, X, Y, r, w); else smooth = cloud(c, o, X, Y, mid, half, w, h);
     if (o.ellipse && o.x.length > 2) ellipse(c, o, X, Y);
+    if (o.over) o.over(c, X, Y, { left: EDGE.left, top: EDGE.top, w, h });
     c.restore(); axes(c, o, X, Y, mid, half, w, h);
     return { half, mid, outside, smooth };
   }
@@ -50,7 +52,10 @@ const Spot = (() => {
   // Small and round, and lighter where many lie on one another
   function dots(c, o, X, Y, r, w) {
     const n = o.x.length, size = Math.max(1 / r, Math.min(1.5, w / 260) * Math.min(1, (3000 / n) ** 0.25));
-    c.fillStyle = "#b4f57c"; c.globalAlpha = Math.min(0.9, Math.max(0.35, (2500 / n) ** 0.4 * 0.8));
+    const alpha = Math.min(0.9, Math.max(0.35, (2500 / n) ** 0.4 * 0.8)), box = [EDGE.left, EDGE.top, w, o.high];
+    // by the graphics chip where the page has cloud.js
+    if (globalThis.Cloud) { const at = new Float32Array(2 * n); for (let i = 0; i < n; i++) { at[2 * i] = X(o.x[i]); at[2 * i + 1] = Y(o.y[i]); } if (globalThis.Cloud(c, box, at, n, { r: size, color: [180 / 255, 245 / 255, 124 / 255, alpha] })) return; }
+    c.fillStyle = "#b4f57c"; c.globalAlpha = alpha;
     for (let i = 0; i < n; i++) { c.beginPath(); c.arc(X(o.x[i]), Y(o.y[i]), size, 0, 7); c.fill(); }
     c.globalAlpha = 1;
   }
@@ -130,5 +135,5 @@ const Spot = (() => {
     return `${size} because it has been about this size since ${p[k].z.toFixed(1)} m: its electrons fly nearly side by side${off(p[k].z).length ? "" : ", and no magnet on the way squeezes them"}.`;
   }
 
-  return { INSIDE, draw, fit, why };
+  return { INSIDE, EDGE, draw, fit, why };
 })();

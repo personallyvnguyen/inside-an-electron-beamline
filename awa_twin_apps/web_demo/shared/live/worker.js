@@ -76,6 +76,11 @@ function take(r, job, n) {
       wasm.ft_particles(r, i, p);
       res.particles.push(Float32Array.from(numbers(p, 6 * n)));
     }
+    // the side line behind the bending magnet: its screen EYG1
+    const q = wasm.ft_alloc(11);
+    wasm.ft_side(r, q, p);
+    res.side = { stats: Array.from(numbers(q, 11), (v) => (Number.isFinite(v) ? v : null)), particles: Float32Array.from(numbers(p, 6 * n)) };
+    wasm.ft_release(q, 11);
     if (job.planes) {
       const m = 96, at = new Float32Array(m), all = new Float32Array(m * 6 * n);
       for (let i = 0; i < m; i++) { at[i] = wasm.ft_plane_at(i) / 1000; wasm.ft_plane(r, i, p); all.set(numbers(p, 6 * n), i * 6 * n); }
