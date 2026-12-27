@@ -101,7 +101,6 @@ PAGES = {
     "words": ("words", "Words", "Learn"),
     "how-it-computes": ("computes", "Inside the simulators", "Learn"),
     "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
-    "model": ("model", "The trained model", "Learn"),
     "notes": ("notes", "Notes for the team", "Resources"),
     "continue": ("continue", "Continue this work", "Resources"),
     "changes": ("changes", "What changed", "Resources"),
@@ -126,6 +125,8 @@ MOVED = {
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
+# Addresses that became a part of a page: {address: where they lead}
+INSIDE = {"model": "how-it-computes/#emulator"}
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
@@ -498,6 +499,13 @@ def _pages(out, index):
     for k, (n, to) in MOVED.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         (out / k / "index.html").write_text(_FORWARD.replace("simulator/", f"../{to}/"))
+    for k, to in INSIDE.items():
+        (out / k).mkdir(exist_ok=True)
+        (out / k / "index.html").write_text(
+            _FORWARD.replace(
+                '"simulator/" + location.search + location.hash', f'"../{to}"'
+            ).replace("simulator/", f"../{to}")
+        )
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(

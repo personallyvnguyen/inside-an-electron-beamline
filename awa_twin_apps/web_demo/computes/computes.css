@@ -80,8 +80,7 @@ html[data-kind="read"] main > section#fast > article { max-width: none; }
   .errors thead { display: none; } .errors tr { display: block; padding: 12px 0; } .errors th, .errors td { display: block; padding: 0; } .errors td::before { content: attr(data-of) ": "; color: var(--ink-2); } .errors tr > td:first-child:empty { display: none; }
 }
 /* how each one thinks */
-html[data-kind="read"] main > section:is(#experts, #others) { max-width: none; }
-html[data-kind="read"] main > section#others { max-width: none; }
+html[data-kind="read"] main > section:is(#experts, #others, #out, #files) { max-width: none; }
 #rings, #net { background: #060807; } #rings { height: 260px; } #net { height: 330px; } .inside .slide { max-width: 420px; margin-top: var(--s2); }
 .versus { max-width: var(--column); } .versus tbody th { font-weight: 600; } .limits dt { font-weight: 600; margin-top: var(--s3); } .limits dd { margin: 2px 0 0; color: var(--ink-2); }
 .part + .part { margin-top: var(--s4); } #experts .part { max-width: var(--column); } .code-lines { min-width: 0; max-width: 100%; }
