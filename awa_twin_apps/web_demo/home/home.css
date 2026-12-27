@@ -158,3 +158,6 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
   #pairs { display: flex; flex-direction: column-reverse; gap: 10px; } #both { height: 330px; } #feeder { position: static; width: 100%; max-width: none; transform: none; }
   #try { gap: 18px; padding-top: 36px; } #try > a { justify-self: center; }
 }
+
+/* the three most important answers, taken from their pages (../export.py) */
+#answers { padding-top: 40px; padding-bottom: 34px; } #answers h2 { margin-bottom: 14px; } #answers > p { margin-top: 14px; }
