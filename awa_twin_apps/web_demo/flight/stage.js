@@ -70,6 +70,8 @@ export class Stage {
     if (this.phase) { this.go(this.z, this.phase); this.shine(this.phase); }
     s.start();
     this.held = false;
+    this.list?.end();
+    this.list = null;
     this.names?.end();
     this.names = null;
     if (this.name) this.name.hidden = !real;
@@ -82,6 +84,11 @@ export class Stage {
     const { switcher } = await import("../real/names.js");
     this.naming = switcher(() => this.call(), "off");
     this.name = this.naming.element;
+    // the list of all things (../real/inventory.js), beside it
+    this.lister = Object.assign(document.createElement("button"), { type: "button", textContent: "Inventory", onclick: () => this.call(!this.list?.on) });
+    this.lister.setAttribute("aria-pressed", "false");
+    this.lister.style.marginLeft = "10px";
+    this.name.append(this.lister);
     this.name.hidden = !this.real;
     this.view.element.querySelector("label").after(this.name);
     box.style.setProperty("--card-left", "calc(var(--mv-left) + 0px)");
@@ -89,18 +96,23 @@ export class Stage {
     this.on("press", (part, at) => { if (at && this.real && this.naming.now !== "off") this.names?.touch(...at); });
     this.call();
   }
-  async call() {
+  async call(listing = this.list?.on) {
     if (!this.real) return;
     const mode = this.naming.now, scene = this.scene, fly = (to, part) => {
       if (part) { this.held = false; scene.emit("press", part); return; }
       this.held = this.free = true; this.moved(true); scene.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; scene.camera(to, 1.4);
     };
-    if (mode !== "off" && !this.names) {
+    if ((mode !== "off" || listing) && !this.names) {
       const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, cut: (k) => { scene.cut(k); this.view.opened(k); }, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, #say, body > .head")] });
       if (scene !== this.scene || this.names) return n.end();
       this.names = n;
     }
-    this.names?.mode(this.naming.now);
+    if (this.names && this.names.now !== this.naming.now) this.names.mode(this.naming.now);
+    if (listing && !this.list) {
+      const { inventory } = await import("../real/inventory.js");
+      this.list ||= inventory(this.names, scene.canvas.parentElement, { button: this.lister, space: (px) => { this.taken = px; this.layout(); } });
+    }
+    if (this.list && this.list.on !== Boolean(listing)) this.list.show(Boolean(listing));
   }
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }
@@ -114,13 +126,16 @@ export class Stage {
     this.free_w = box.width / Math.max(1, box.height);
     this.scene.shift = (foot - (wide ? document.querySelector("body > .head")?.offsetHeight || 0 : 0)) / 2 / Math.max(1, box.height);
     this.aside = wide && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
+    this.aside -= (this.taken || 0) / 2 / Math.max(1, box.width);
     if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
     const style = this.scene.canvas.parentElement.style;
-    style.setProperty("--mv-left", `${wide ? 20 : 8}px`);
+    style.setProperty("--mv-left", `${wide ? 20 + (this.taken || 0) : 8}px`);
+    style.setProperty("--list-top", document.getElementById("flight").classList.contains("open") ? "56px" : "108px");
     // in "Show" above the sentence, on a phone above the round inset too
     const say = foot ? document.querySelector("#say b") : null;
     style.setProperty("--mv-bottom", say ? `${wide ? 64 + 26 + 46 + 2.24 * parseFloat(getComputedStyle(say).fontSize) : 60 + 178 + 172}px` : "12px");
+    style.setProperty("--list-bottom", say ? style.getPropertyValue("--mv-bottom") : "0px");
   }
 
   // The electrons of the machine's beam, each at its own place all along the line

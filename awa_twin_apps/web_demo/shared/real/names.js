@@ -49,7 +49,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   for (const [id, k] of Object.entries(kinds)) for (const at of k.at) things.push({ id, k, at, text: k.name, own: k.own?.[k.at.indexOf(at)] });
   for (const e of scene.index.elements) { const id = OWN[e.name] || e.kind, k = kinds[id]; if (k) things.push({ id, k, element: e, at: [e.z_m, k.top, 0], text: ["Gun", "SolBF"].includes(e.name) ? k.name : `${k.name} ${e.name}`, own: k.own[0], from: [e.z_m, 0, 0] }); }
   const eye = scene.eye.position;
-  let mode = "off", on = false, few = false, seen = "", chosen = null, pixels = 1;
+  let mode = "off", kept = false, on = false, few = false, seen = "", chosen = null, pixels = 1;
 
   const size = () => { pixels = Math.min(2, devicePixelRatio || 1); lines.width = Math.round(scene.cssw * pixels); lines.height = Math.round(scene.cssh * pixels); };
   const wide = (t) => { if (!t.w) { t.b ||= button(t); t.b.style.visibility = "hidden"; layer.append(t.b); t.w = t.b.offsetWidth; t.h = t.b.offsetHeight; t.b.remove(); t.b.style.visibility = ""; } return t.w; };
@@ -143,7 +143,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
 
   function place() {
     const W = scene.cssw, H = scene.cssh, spots = scene.projects(things.map((t) => t.at)), f = H / 2 / Math.tan(scene.eye.fov * Math.PI / 360), me = box.getBoundingClientRect();
-    const covered = [card, ...free()].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - me.left, y: r.top - me.top, w: r.width, h: r.height })).concat(taken());
+    const covered = [card, box.querySelector(".inventory"), document.querySelector(".whatis"), ...free()].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - me.left, y: r.top - me.top, w: r.width, h: r.height })).concat(taken());
     const near = []; things.forEach((t, i) => {
       const p = spots[i], d = Math.hypot(t.at[0] - eye.x, t.at[1] - eye.y, t.at[2] - eye.z); t.p = p; t.is = false;
       if (!p || t.hid || few && t.k.rank < 0.85 && t !== chosen || d > REACH || p[0] < 6 || p[0] > W - 6 || p[1] < 6 || p[1] > H - 6 || covered.some((r) => p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h)) return;
@@ -179,7 +179,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   }
   const watch = () => {
     const to = lit ? 1 : 0; if (light.lit.value !== to) { const v = light.lit.value + (to - light.lit.value) * 0.3; light.lit.value = Math.abs(v - to) < 0.02 ? to : v; scene.dirty = true; }
-    if (mode === "off") return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${scene.opened} ${document.documentElement.dataset.mode}`;
+    if (mode === "off" && !kept) return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${scene.opened} ${document.documentElement.dataset.mode}`;
     if (now !== seen) { if (seen) stale = true; seen = now; if (on) place(); }
     const there = scene.machine.pieces?.filter((p) => p.size).length || 0; if (there !== loaded) { loaded = there; stale = true; }
     if (stale && !looking && performance.now() - looked > (on || pointer ? 220 : 500)) look().catch((e) => { console.error(e); looking = false; stale = false; looked = Infinity; });
@@ -187,14 +187,17 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
 
   const words = (e) => { const id = OWN[e.name] || e.kind, k = kinds[id]; return { title: title(k, e), text: k.say }; };
   const title = (k, e) => { const t = terms[k.term]?.term, name = e && !["Gun", "SolBF"].includes(e.name) ? `${k.name} ${e.name}` : k.name; return t && !name.toLowerCase().includes(t.toLowerCase()) ? `${name} (${t})` : name; };
+  // the others of its kind that stand by themselves, along the beam; what runs on through the room is one thing
+  const same = (t) => (t.own ? things.filter((q) => q.id === t.id).sort((a, b) => a.at[0] - b.at[0]) : [t]), heard = new Set();
   function open(t) {
     hint(null); chosen?.b?.setAttribute("aria-pressed", "false"); chosen = t; shine(t); layer.dispatchEvent(new CustomEvent("names", { bubbles: true, detail: t.text })); t.b ||= button(t); t.b.setAttribute("aria-pressed", "true"); const k = t.k, h = make("h2", { textContent: title(k, t.element) }), text = make("div", {}, h, make("p", { textContent: k.say })), row = make("div", { className: "more" });
     if (k.more) { const a = make("a", { href: `${root}parts/#${k.more}`, textContent: "More about it" }); row.append(a); }
+    const all = same(t); if (all.length > 1) { const i = all.indexOf(t), step = (d, text) => make("button", { type: "button", textContent: text, onclick: () => { press(all[(i + d + all.length) % all.length]); [...card.querySelectorAll("button")].find((b) => b.textContent === text)?.focus({ preventScroll: true }); } }); row.append(make("span", { className: "step" }, step(-1, "Before"), ` ${i + 1} of ${all.length} `, step(1, "Next"))); }
     row.append(make("button", { type: "button", textContent: "Close", onclick: () => { close(); scene.canvas.focus({ preventScroll: true }); } })); text.append(row);
     const photo = k.pic.endsWith(".jpg"), pic = k.pic ? [make("img", { src: `${root}parts/pictures/${k.pic}${photo ? "" : ".webp"}`, alt: photo ? "A photograph that shows it, mirrored" : "Our model of it", className: photo ? "photo" : "" })] : [];
-    card.replaceChildren(...pic, text); card.hidden = false; seen = ""; onopen(t.element || null); scene.dirty = true;
+    card.replaceChildren(...pic, text); card.hidden = false; seen = ""; onopen(t.element || null); for (const f of heard) f(t); scene.dirty = true;
   }
-  function close() { chosen?.b?.setAttribute("aria-pressed", "false"); chosen = null; card.hidden = true; shine(null); seen = ""; scene.dirty = true; onopen(null); }
+  function close() { chosen?.b?.setAttribute("aria-pressed", "false"); chosen = null; card.hidden = true; shine(null); seen = ""; scene.dirty = true; onopen(null); for (const f of heard) f(null); }
   // The view of a thing: from where one stands now, or from another side where something stands before it. Each of these views is drawn
   // small and one looks how much of the thing is in it
   async function view(t) {
@@ -219,7 +222,11 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   const api = {
     get on() { return on; }, get now() { return mode; }, show(yes) { return api.mode(yes ? "all" : "off"); },
     mode(m) { mode = m; on = m === "all"; layer.hidden = !on; seen = ""; pointer = null; hint(null); if (!on) for (const t of things) { t.b?.remove(); t.was = t.is = false; t.off = null; } if (m === "off") close(); stale = true; scene.dirty = true; return api; },
+    // for the list (inventory.js): the groups in their order, the thing of a kind that is nearest and in view, the light on one thing
+    groups: [...new Set(["Makes and speeds up the beam", "Steers and focuses it", "Watches it", ...Object.values(kinds).map((k) => k.group)])].map((g) => [g, Object.entries(kinds).filter(([, k]) => k.group === g).sort((a, b) => a[1].order - b[1].order).map(([id, k]) => { const all = same(things.find((t) => t.id === id)); return { id, name: k.name, expert: terms[k.term] && !k.name.toLowerCase().includes(terms[k.term].term.toLowerCase()) ? terms[k.term].term : "", say: k.say, things: all, count: all.length }; })]),
+    nearest(id) { const l = things.filter((t) => t.id === id), p = scene.projects(l.map((t) => t.at)), cost = (t, i) => Math.hypot(t.at[0] - eye.x, t.at[1] - eye.y, t.at[2] - eye.z) + (chosen === t ? -99 : 0) + (t.hid ? 6 : 0) + (p[i] && p[i][0] > 0 && p[i][0] < scene.cssw && p[i][1] > 0 && p[i][1] < scene.cssh ? 0 : 20); return l.map((t, i) => [cost(t, i), t]).reduce((a, b) => (b[0] < a[0] ? b : a))[1]; },
+    point(t) { shine(t || chosen); }, get current() { return chosen; }, follow(f) { heard.add(f); return () => heard.delete(f); }, keep(yes) { kept = yes; stale = true; },
     touch(x, y) { const u = under(x, y); if (!u) { if (!card.hidden) close(); return false; } open(u.t); shine(u.t, u.p); return true; }, at: (x, y) => under(x, y)?.t.text || null,
-    words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, redraw() { seen = ""; }, few(yes) { few = Boolean(yes); seen = ""; }, press: (id) => { const t = things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { mode = "off"; on = false; lit = null; light.lit.value = 0; layer.remove(); card.remove(); tip.remove(); far.dispose(); small.dispose(); document.removeEventListener("keydown", keys); scene.canvas.removeEventListener("pointermove", move); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
+    words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, redraw() { seen = ""; }, few(yes) { few = Boolean(yes); seen = ""; }, press: (id) => { const t = typeof id === "object" ? id : things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { mode = "off"; on = false; lit = null; light.lit.value = 0; layer.remove(); card.remove(); tip.remove(); far.dispose(); small.dispose(); document.removeEventListener("keydown", keys); scene.canvas.removeEventListener("pointermove", move); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
   return api;
 }
