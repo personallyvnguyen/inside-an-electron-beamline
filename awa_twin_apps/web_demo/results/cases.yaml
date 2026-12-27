@@ -1,4 +1,52 @@
 # Simulated, not measured. Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml
+structure_500pC:
+  status: fast program only
+  knobs:
+    charge_pC: 500.0
+    laser_sigma_mm: 1.0006
+    laser_length_ps: 5.825
+    SolBF_current: 502.838
+    Gun_phid: -11.9164
+    SolM_current: 428.6103
+    L1_phid: 7.9459
+    SolL1_current: 10.6881
+    L2_phid: 1.5183
+    SolL2_current: 24.6311
+    SolL4_current: 133.268
+    DQ1_K1: -2.3691
+    DQ2_K1: -1.2804
+    DQ3_K1: 2.5915
+    DQ4_K1: 2.9553
+    DQ5_K1: 1.0823
+    DQ6_K1: -1.5725
+    DQ7_K1: -2.9782
+    DQ8_K1: 0.0
+    DQ9_K1: 0.0
+    DQ10_K1: 0.0
+spot7_500pC:
+  status: fast program only
+  knobs:
+    charge_pC: 500.0
+    laser_sigma_mm: 1.0006
+    laser_length_ps: 5.825
+    SolBF_current: 502.838
+    Gun_phid: -11.9164
+    SolM_current: 428.6103
+    L1_phid: 7.9459
+    SolL1_current: 10.6881
+    L2_phid: 1.5183
+    SolL2_current: 24.6311
+    SolL4_current: 133.268
+    DQ1_K1: -1.2753
+    DQ2_K1: 1.015
+    DQ3_K1: 1.2974
+    DQ4_K1: -0.048
+    DQ5_K1: 2.1416
+    DQ6_K1: -0.0968
+    DQ7_K1: -3.0
+    DQ8_K1: -2.7538
+    DQ9_K1: -2.9046
+    DQ10_K1: -0.6064
 structure_1000pC:
   status: confirmed in RF-Track
   knobs:
@@ -77,6 +125,20 @@ structure_3000pC:
     DQ8_K1: 0.0
     DQ9_K1: 0.0
     DQ10_K1: 0.0
+spot7_3000pC:
+  status: fast program only
+  knobs:
+    charge_pC: 3000.0
+    DQ1_K1: -0.617
+    DQ2_K1: 2.6952
+    DQ3_K1: -0.8591
+    DQ4_K1: -2.7471
+    DQ5_K1: -0.942
+    DQ6_K1: 0.8579
+    DQ7_K1: 2.7607
+    DQ8_K1: -2.9644
+    DQ9_K1: 2.8883
+    DQ10_K1: -1.5546
 emittance_3000pC:
   status: fast program only
   knobs:
