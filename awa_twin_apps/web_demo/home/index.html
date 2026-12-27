@@ -21,27 +21,21 @@
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}stage.css">
 <link rel="stylesheet" href="home.css">
-{{run}}
 </head>
 <body>
 {{header}}
 <main>
 
-<!-- the first picture: a block of its own, so that the film can take its place -->
+<!-- the first picture: a still of the 3D scene, whose place the scene takes when it is there (hero.js) -->
 <section id="film" aria-labelledby="film-title">
+  <canvas id="hall" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table, a person behind it for size, and a green bunch of electrons flying through"></canvas>
   <div class="say">
-    <h1 id="film-title">This machine shoots electrons through a pipe</h1>
-    <p>18 metres in 59 billionths of a second. Its laboratory tests how to make such machines smaller. The green light is its beam, computed, and slowed down 110 million times.</p>
-    <p class="go"><a class="main" href="simulator/">Take the controls</a><a data-needs="story" href="story/">Watch the story</a><a data-needs="learn" href="learn/">Learn by playing</a></p>
+    <h1 id="film-title">Inside an Electron Beamline</h1>
+    <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Look inside while it runs.</p>
+    <p class="go"><a class="main" data-needs="story" href="story/">Watch the film</a><a class="main other" href="simulator/">Turn the magnets</a></p>
+    <p id="scale-says">Machine and person are drawn to one scale, the machine after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, and drawn 4 times wider and 30 times longer.</p>
   </div>
-  <figure id="last"><canvas id="last-spot" role="img" aria-label="The green spot the beam makes on the last screen, about 14 millimetres across"></canvas><figcaption>What the last screen sees</figcaption></figure>
-  <div id="hall">
-    <p id="tags" aria-hidden="true"><span data-z="0.1">gun</span><span data-z="5.4">cavities <i>push</i></span><span data-z="13.1">magnets <i>steer and shape</i></span></p>
-    <canvas id="hall-machine" role="img" aria-label="The beamline cut open: the electron gun at the left, copper cavities, blue focusing coils, yellow steering magnets, red four-pole magnets and the last screen at the right, with a bunch of electrons flying through"></canvas>
-    <canvas id="hall-light" aria-hidden="true"></canvas>
-  </div>
-  <p id="scale-says"><b>18 metres from end to end.</b> Lengths and the person are true to scale. The pipe is drawn wider than it is.</p>
-  <button type="button" id="still">Pause all motion</button>
+  <p id="hands"><span id="drag">Drag to turn it</span><button type="button" id="still">Pause</button></p>
 </section>
 
 <section id="push" aria-labelledby="push-title">
@@ -178,9 +172,8 @@
 </section>
 </main>
 {{footer}}
-<noscript><style>canvas, .turn, #still, #names, #pair, .dots, #tags, #last, #push .note, #strip, #bench > figure { display: none !important; } #film { display: block !important; height: auto !important; min-height: 0 !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
+<noscript><style>canvas, .turn, #names, #pair, .dots, #hands, #push .note, #strip, #bench > figure { display: none !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
 <script src="{{root}}runs.js"></script>
-<script src="simulator/light.js"></script>
 <script src="{{root}}stage.js"></script>
 <script src="home.js"></script>
 </body>

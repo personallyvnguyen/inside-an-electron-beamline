@@ -4,42 +4,29 @@
 // touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
 // sketch is drawn from the plain law it shows.
 
-const FLIGHT_S = 6.5, REST_S = 1.2;
+// --- 1: the machine in 3D (hero.js), after everything else, in the place of its own first picture. Where it cannot run or
+// is not wanted (motion, data, a weak phone) the picture stays, and the button asks for it
 
-// --- 1: the machine with its beam, on its stands, with a metre scale
+const Hero = { it: null, asked: false };
 
-async function film() {
-  const b = await Runs.beam(Runs.find({})), s = await look({}, "YAG7", 9.5, 640), light = new Light($("hall-light"), false);
-  let line, threads, hit = -1;
-  const a = act($("film"), (t) => {
-    if (!line || a.resized) {
-      line = hall(); for (const e of document.querySelectorAll("#tags span")) e.style.left = `${line.px(Number(e.dataset.z))}px`; threads = line.threads(b, line.small ? 240 : 420);
-      const e = $("last-spot"), n = Math.round(e.clientWidth * Math.min(2, devicePixelRatio || 1)); e.width = e.height = n; e.getContext("2d").drawImage(s.picture, 0, 0, n, n);
-    }
-    const u = calm ? 3 : t % (FLIGHT_S + REST_S), z = u / FLIGHT_S * line.end;
-    light.draw({ points: line.bunch(b, z), threads, each: EACH, z0: z });
-    const v = u >= FLIGHT_S ? 1 - (u - FLIGHT_S) / REST_S : 0, f = Math.round(v * 20) / 20;
-    if (f !== hit) { hit = f; $("last-spot").style.filter = `brightness(${1 + 0.45 * f})`; $("last-spot").style.boxShadow = f ? `0 0 ${Math.round(46 * f)}px rgba(150,240,100,${0.6 * f})` : ""; }
-  });
+function hero() {
+  const c = navigator.connection, gl = document.createElement("canvas").getContext("webgl2"), phone = Math.min(screen.width, screen.height) < 600;
+  if (!gl) { Hero.gone = Hero.asked = true; label(); return; }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  if (calm || c?.saveData || /2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { label(); return; }
+  const start = () => (window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200));
+  if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
 }
-
-// The machine as an object: closed at both ends, on a rail with legs, a person beside it. Lengths and the person are true to
-// the scale; the pipe is drawn wider than it is
-const FLOOR = () => ($("hall").clientWidth < 700 ? 58 : 92);
-function hall() {
-  const { c, w, h } = size($("hall-machine")), small = w < 700, H = h - FLOOR(), l = new Line(d, w, H, small ? -0.7 : -0.95, small ? 19.9 : 20.1), a = l.px(-0.36), b = l.px(17.98), floor = h - (small ? 22 : 34), m = l.px(1) - l.px(0);
-  // the rail and its legs, behind
-  const rail = H + 3, legs = [0.75, 3.35, 6.45, 9.68, 12.1, 14.9, 17.4];
-  for (const z of legs) { const x = l.px(z), k = small ? 3 : 7; c.fillStyle = shade(c, rail, floor, "#6d757b", "#454b50"); c.fillRect(x - k / 2, rail, k, floor - rail); c.fillStyle = shade(c, floor - 4, floor, "#a9b1b6", "#5a6166"); c.fillRect(x - k * 1.4, floor - (small ? 2 : 4), k * 2.8, small ? 2 : 4); c.fillStyle = "#7d858b"; c.fillRect(x - k * 0.9, H - 2, k * 1.8, 6); }
-  c.fillStyle = shade(c, rail, rail + (small ? 4 : 9), "#cfd6da", "#7c848a", "#474d52"); c.fillRect(a + 4, rail, b - a - 8, small ? 4 : 9);
-  c.save(); c.beginPath(); c.rect(a, 0, b - a, H); c.clip(); l.draw(c); c.restore();
-  for (const x of [a, b]) { const k = small ? 4 : 9, o = small ? 3 : 7; c.fillStyle = shade(c, l.top - l.t - o, H - l.top + l.t + o, "#f4f7f8", "#8b9196", "#6b7176", "#3b3f42"); c.beginPath(); c.roundRect(x - k / 2, l.top - l.t - o, k, l.ph + 2 * l.t + 2 * o, 2); c.fill(); }
-  person(c, l.px(small ? 19 : 18.95), floor, 1.75 * m);
-  // the floor is the scale: a tick a metre
-  const ink = css("--ink-2"); c.fillStyle = css("--edge"); c.fillRect(0, floor, w, 1.5);
-  for (let i = 0; i <= 18; i++) { const x = l.px(i), long = i % 3 === 0; c.fillStyle = ink; c.fillRect(x - 0.75, floor, 1.5, long ? 9 : 5); if (i % (small ? 6 : 3) === 0) text(c, i ? `${i} m` : "0", x, floor + (small ? 20 : 27), { px: small ? 14 : 15, color: ink, align: "center" }); }
-  return l;
+async function enter() {
+  if (Hero.asked) return; Hero.asked = true; label();
+  try {
+    const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
+    const it = Hero.it = await hero($("hall"), Runs); it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned"));
+    $("film").classList.add("live"); label(); setTimeout(() => it.go(moving), calm ? 0 : 900);
+  } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
+function leave() { Hero.it?.go(false); Hero.it?.scene.stop(); Hero.it = null; Hero.gone = true; $("film").classList.remove("live"); label(); }
+function label() { $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? (Hero.gone ? "Pause all motion" : "Pause") : "Start the motion"; }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
 // turns the swarm at sqrt(k), as a solenoid does
@@ -231,7 +218,7 @@ function sizes() {
     c.globalAlpha = 1;
     // this line: the machine itself, then a line of its length, never thinner than one can see
     const L = 17.8 * k, H = clamp(3.6 * k, 0, 104), near = clamp((90 - m) / 45, 0, 1);
-    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); person(c, X(18.75), base - 14, 1.75 * k); c.globalAlpha = 1; }
+    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); c.globalAlpha = 1; }
     c.fillStyle = light ? "#1c7427" : GLOW; c.fillRect(x0, base - 8, Math.max(4, L), 6); if (L < 12) { c.strokeStyle = light ? "#1c7427" : GLOW; c.lineWidth = 2; c.beginPath(); c.arc(x0 + 2, base - 5, 11, 0, TAU); c.stroke(); }
     say(m < 1500 ? "this beamline, 18 m" : "this beamline", L < 12 ? x0 + 20 : x0, m < 900 ? base + 22 : base - 14);
     c.restore();
@@ -315,13 +302,13 @@ function door() {
 
 async function init() {
   hundred();
-  $("still").addEventListener("click", () => { moving = !moving; $("still").textContent = moving ? "Pause all motion" : "Start the motion"; again(); });
-  if (calm) $("still").textContent = "Start the motion";
+  $("still").addEventListener("click", () => { if ($("still").textContent === "Show it in 3D") { enter(); return; } moving = !moving; Hero.it?.go(moving); label(); again(); });
   document.addEventListener("mode", again);
   Runs.root = "./";
   d = await Runs.open();
+  hero();
   if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
-  for (const f of [film, push, parts, sizes, wake, twin, door]) try { await f(); } catch (e) { console.error(f.name, e); }
+  for (const f of [push, parts, sizes, wake, twin, door]) try { await f(); } catch (e) { console.error(f.name, e); }
   requestAnimationFrame(tick);
 }
-init().catch((e) => { const p = document.createElement("p"); p.textContent = `The pictures could not load their stored results. ${e.message}`; $("film").querySelector(".say").append(p); });
+init().catch((e) => { const p = document.createElement("p"); p.textContent = `The pictures could not load their stored results. ${e.message}`; $("push").querySelector(".say").append(p); });
