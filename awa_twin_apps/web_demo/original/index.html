@@ -23,10 +23,22 @@
     <p><a id="same" href="{{root}}simulator/">Open this setting in our simulator</a></p>
   </div>
   <p id="carried" role="status" hidden></p>
-  <iframe id="viewer" title="RadiaSoft's twin viewer"></iframe>
+  <div id="both">
+    <iframe id="viewer" title="RadiaSoft's twin viewer"></iframe>
+    <aside id="panel" aria-labelledby="panel-h">
+      <h2 id="panel-h">What this setting is</h2>
+      <button type="button" id="grow" aria-expanded="false" aria-controls="panel">Explain more, or search</button>
+      <form role="search"><input type="search" id="seek" placeholder="Search all settings" aria-label="Search all settings" autocomplete="off"></form>
+      <p id="how">Press any setting, part or number in the viewer.</p>
+      <ul id="hits" aria-live="polite" hidden></ul>
+      <div id="told" aria-live="polite"></div>
+    </aside>
+  </div>
 </main>
 {{footer}}
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}settings.js"></script>
 <script src="original.js"></script>
+<script src="panel.js"></script>
 </body>
 </html>
