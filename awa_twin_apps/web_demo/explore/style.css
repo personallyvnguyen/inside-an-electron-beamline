@@ -46,3 +46,5 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--ink); }
 /* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
 #ride:empty { min-height: 86px; } #tabs:empty { min-height: 32px; } #space:not(:has(button)) { min-height: 132px; }
 @media (max-width: 860px) { #ride:empty { min-height: 307px; } #now[hidden] { display: block; visibility: hidden; } }
+/* until the machine is there: how far it is */
+#load { position: absolute; inset: 0; display: grid; place-content: center; font-weight: 600; } #load i { position: absolute; inset: 0 0 auto; height: 3px; } #load b { display: block; width: 0; height: 100%; background: var(--ink); }

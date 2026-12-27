@@ -18,6 +18,7 @@
 <body>
 {{header}}
 <main id="flight">
+<script>if (new URLSearchParams(location.search).get("way") === "show") document.getElementById("flight").dataset.way = "show"; /* it stands higher than the other ways: from the first picture on */</script>
   <div id="stage"><canvas role="img" aria-label="The machine, cut open, with the beam flying through it"></canvas><div class="stage-load" role="status"><span>Loading the machine</span><i><b></b></i></div></div>
   <nav id="doors" class="tabs" aria-label="More of the simulator"><button type="button" aria-controls="panel">Settings</button><button type="button" aria-controls="panel">Beam</button><button type="button" aria-controls="panel">Compare</button></nav>
   <button type="button" id="shut" title="Key Esc"><span aria-hidden="true">&times;</span> Close</button>
