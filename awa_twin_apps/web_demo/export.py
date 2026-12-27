@@ -944,14 +944,14 @@ ERRORS = (
     ("Pocketbeam, fine", "Hard to see", "1", (0.5, 1.2), (0.9, 4.9), "0.6 s"),
     ("Pocketbeam, quick", "Visible at times", "2", (1.7, 7.6), (10, 25), "0.4 ms"),
     ("Pocketbeam, coarse", "Visible at times", "1", (2.7, 8.4), (4.7, 24), "0.1 s"),
-    ("RF-Track", "3 percent apart: we do not know who is right", "3", (3.0, 3.9), (0.8, 2.7), "3 min"),
+    ("RF-Track", "3 percent apart: we do not know who is right", "3", (2.9, 4.2), (0.8, 6.4), "3 min"),
     ("The trained emulator", "Clearly off", "4", (6.9, 24), (7.9, 19), "0.5 ms"),
     ("The real beam of 2021 beside ours", "Clearly off", "5", (None, 34), None, ""),
 )
 ERROR_NOTES = {
     "1": "Nine settings and four screens, against 50,000 particles of the same program. The line ends at the worst.",
     "2": "415 new settings, at YAG4, against Pocketbeam, fine. 90 of 100 lie within the line.",
-    "3": "62 settings, at YAG7, both programs with 10,000 particles. The line ends at the worst.",
+    "3": "130 settings, at YAG7, both programs with 10,000 particles. The line ends at the worst.",
     "4": "1,672 new runs, at YAG4, against the coarse Pocketbeam it learned from. 90 of 100 lie within the line.",
     "5": "Beam heights in published measurements with the older gun: 17 to 34 percent away.",
 }

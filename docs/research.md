@@ -45,8 +45,8 @@ Sources 1 and 2 find 1.16 and 1.08 mm mrad for the older gun at 1 nC. Our tracke
 | OPAL and Impact-T, 10 nC | 3 |  | End of the line. |  [4] |
 | OPAL and GPT, 10 nC | 16 |  | End of the line. |  [4] |
 | All three, 0.1 nC, small laser spot |  | 30 | Behind the gun. The paper gives only the largest difference. |  [4] |
-| Our tracker and RF-Track, first screen | 3.7 | 9.4 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
-| Our tracker and RF-Track, last screen | 2.7 | 15.3 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
+| Our tracker and RF-Track, first screen | 0.4 | 6.8 | 130 runs, each with one setting changed or one part moved, 10,000 macroparticles in both. | ours |
+| Our tracker and RF-Track, last screen | 0.8 | 6.4 | 130 runs, each with one setting changed or one part moved, 10,000 macroparticles in both. | ours |
 
 ## Seconds for one setting
 

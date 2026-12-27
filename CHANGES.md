@@ -4,7 +4,7 @@ What the website adds to awa-twin-apps and how it is done, newest first within e
 
 ## The tracker in the browser
 
-### A full run in 0.2 seconds on one thread: beam sizes 3 to 4 percent smaller than RF-Track's.
+### A full run in 0.2 seconds on one thread: beam sizes about 6 percent smaller than RF-Track's, 3 when we compute finely.
 
 *Usable without the website*
 

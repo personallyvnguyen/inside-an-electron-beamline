@@ -28,9 +28,9 @@ flowchart LR
 
 | Statement | Evidence | How sure |
 |---|---|---|
-| The small tracker's beam sizes are about 3 percent from RF-Track's in the middle, 11 percent at worst | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both | good for size; the reference itself is not converged |
-| Its beam position is within 0.32 mm and its energy within about 0.02 percent | the same 24 settings | good |
-| Its emittance differs by 2 percent in the middle, 8 percent at worst | the same 24 settings | open: both programs change with the number of macroparticles |
+| The small tracker's beam sizes at the last screen are 2.9 percent smaller than RF-Track's in the middle, 4.2 percent at worst | 130 settings, one knob changed at a time, 10,000 macroparticles and a fine grid in both | good for size; why they differ is still being checked |
+| Its beam position is within 0.32 mm and its energy within about 0.02 percent | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both | good |
+| Its emittance differs by 0.8 percent in the middle, 6.4 percent at worst | the same 130 settings | good at these settings; with 2,000 macroparticles and a coarse grid it is 2.8 and 22 percent |
 | 2,000 macroparticles are a quick look only | at small spots they overstate emittance by 30 to 40 percent in our tracker | good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance |
 | Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
