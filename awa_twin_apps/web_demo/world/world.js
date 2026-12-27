@@ -119,6 +119,7 @@ function choose(k) {
   const e = (n, s, ...x) => { const o = document.createElement(n); if (s) o.textContent = s; o.append(...x); return o; };
   const src = e("dd"); m[9].forEach(([n, u], i) => { const a = e("a", n); a.href = u; src.append(i ? ", " : "", a); });
   $("about").replaceChildren(e("h3", m[2]), e("p", m[7]), e("dl", "", e("dt", "Where"), e("dd", m[3]), ...Object.entries(m[8]).flatMap(([a, b]) => [e("dt", a), e("dd", b)]), e("dt", "Read at"), src));
+  for (const f of $("views").children) f.hidden = f.dataset.k !== k;
   for (const a of [map, sizes]) a.stale = true;
 }
 for (const m of MACHINES) { const b = document.createElement("button"); b.type = "button"; b.dataset.k = m[0]; b.textContent = m[1]; b.addEventListener("click", () => choose(m[0])); $("names").append(b); }
