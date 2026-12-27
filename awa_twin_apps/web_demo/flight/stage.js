@@ -1,8 +1,10 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. REAL is the one switch
-// between the drawn machine and the photorealistic one (../beam3d/hall.js); until it is the standard, ?machine=photo has it.
+// between the drawn machine and the photorealistic one (../beam3d/hall.js), the standard; ?machine=drawn has the other. The viewer of the
+// real one stands in the aisle, as the photographers did: the beam runs from right to left there, and the line below with it.
 import { open, possible } from "../beam3d/beam3d.js";
 
-export const REAL = new URLSearchParams(location.search).get("machine") === "photo";
+const asked = new URLSearchParams(location.search);
+export const REAL = asked.get("machine") !== "drawn";
 // How the camera stands at a phase: metres away, degrees round and above
 const VIEWS = {
   Gun: { d: 1.35, az: 14, el: 10 }, solenoid: { d: 1.4, az: 12, el: 9 }, cavity: { d: 1.95, az: 10, el: 9 },
@@ -18,7 +20,9 @@ export class Stage {
   constructor(machine) { this.machine = machine; this.z = 0; this.free = false; this.moved = () => {}; }
 
   async open(canvas, mode) {
-    this.scene = await open(canvas, { index: Runs.index, mode, real: REAL });
+    const real = REAL && ({ full: "full", light: "light" }[asked.get("detail")] || true);
+    // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
+    this.scene = await open(canvas, { index: Runs.index, mode, real, first: Number(asked.get("at")) || 0.4 });
     this.scene.on("turn", () => { this.free = true; this.moved(true); });
     this.scene.on("frame", (dt) => this._follow(dt));
     this.layout();
