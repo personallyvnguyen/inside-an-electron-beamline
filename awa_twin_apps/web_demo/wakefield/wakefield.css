@@ -36,3 +36,6 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22p
   .move { gap: 0 12px; } .move output { text-align: right; } .fly input[type="range"] { flex: 1; min-width: 110px; width: auto; } #says { min-height: 7em; } #numbers dd, #plant-numbers dd { font-size: 1.45em; }
 }
 main > .answer { padding-top: 16px; margin-bottom: 0; } .answer + section { padding-top: 24px; }
+/* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
+#cases:empty, #walls:empty, #shapes:empty, #repeat:empty { min-height: 44px; } #numbers:empty { min-height: 84px; } #plant-numbers:empty { min-height: 61px; } #bunch:empty { min-height: 497px; } #hole:empty { min-height: 248px; } #gap-now:empty, #each-now:empty { min-height: 26px; }
+@media (max-width: 480px) { #cases:empty { min-height: 176px; } #walls:empty, #shapes:empty, #repeat:empty { min-height: 94px; } #numbers:empty { min-height: 253px; } #plant-numbers:empty { min-height: 164px; } #bunch:empty { min-height: 610px; } #hole:empty { min-height: 292px; } }

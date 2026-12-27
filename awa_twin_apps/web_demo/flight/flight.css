@@ -282,3 +282,4 @@ body > .head, body > .siblings, #doors, #ways, #corner, .machine-view { transiti
 
 /* the card of a thing (shared/real/names.js): on a phone over the console, so that the picture stays free */
 @media (max-width: 860px) { #flight #stage .name-card { position: fixed; z-index: 8; bottom: calc(var(--bar) + 10px); } }
+@media (max-width: 860px) { .stage-load span { top: 196px; } } /* below the buttons of the views */

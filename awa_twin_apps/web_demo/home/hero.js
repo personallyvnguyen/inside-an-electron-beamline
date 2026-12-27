@@ -55,7 +55,7 @@ export async function hero(canvas, Runs) {
     slow = s.took > 0.055 && s.ratio <= 0.8 ? slow + dt : 0; if (slow > 2.5) { slow = 0; s.emit("weak"); }
   });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
-  s.size(); state(0); await s.warm();
+  s.size(); state(0); await s.seen(); await s.warm();
   new ResizeObserver(() => { s.size(); state(t); if (!s.running) s.render(); }).observe(canvas.parentElement);
   let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? s.start() : s.stop(); }).observe(canvas);
   if (seen) s.start();

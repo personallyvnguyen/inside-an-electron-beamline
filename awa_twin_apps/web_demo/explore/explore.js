@@ -113,15 +113,15 @@ function ruler() {
   e.innerHTML = `<path class="under" d="${d}"/><path d="${d}"/><text x="${(p[0][0] + p[1][0]) / 2}" y="${(p[0][1] + p[1][1]) / 2 + 27}" text-anchor="middle">${short(b)} mm along the flight</text><text ${p[2][0] + 118 > free ? `x="${free - 12}" y="${Math.max(p[2][1], p[3][1]) + 27}" text-anchor="end"` : `x="${Math.max(p[2][0], p[3][0]) + 13}" y="${(p[2][1] + p[3][1]) / 2 + 6}"`}>${short(a)} mm across</text>`;
 }
 
-function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
+function fail(why) { $("load")?.remove(); $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
 
 async function begin() {
   if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
   const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
   Setting.open({}); Setting.read(q); views($("ways"), { here: "ride", place: () => (s ? Math.min(17.79, Math.max(0, s.z)) : null) });
   for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true, real: { full: "full", light: "light" }[q.get("detail")] || true, first: Number(q.get("z")) || 1.5 }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
-  s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true, real: { full: "full", light: "light" }[q.get("detail")] || true, first: Number(q.get("z")) || 1.5, progress: (k) => { if (!$("load")) return; const n = Math.round(10 + 85 * k); $("load").firstChild.textContent = `Loading the machine, ${n} %`; $("load").querySelector("b").style.width = `${n}%`; } }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
+  $("load").remove(); s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of s.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.name === "SolBF" ? 0.09 : e.width_m) / end * 100}%${e.name === "SolBF" ? ";margin-left:-6px" : ""}`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
   $("open").addEventListener("input", () => s.cut(Number($("open").value))); $("open").addEventListener("change", address); if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   $("detail").value = q.get("detail") || "auto"; $("detail").addEventListener("change", () => { const u = new URLSearchParams(location.search), v = $("detail").value; v === "auto" ? u.delete("detail") : u.set("detail", v); location.search = u; });

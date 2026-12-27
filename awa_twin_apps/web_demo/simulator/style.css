@@ -243,3 +243,5 @@ body { max-width: none; }
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
+/* the room that the script's own texts and pictures will take, so that nothing below them moves when they come */
+@media (min-width: 1000px) { #sim[data-view="one"] #happens { min-height: 153px; } }

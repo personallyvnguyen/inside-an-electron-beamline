@@ -244,8 +244,8 @@ class Beam3D {
 
   // Only with the baked machine: `wiring(true)` shows all cables and hoses, the rest as thin glass; `wires(name)` lights the wires of one
   // part and gives their way, {way: [[x, y, z], ...], to: "A" to "D"}, or null
-  wiring(yes) { this.machine.wiring?.(yes); this.dirty = true; return this; }
-  wires(name) { this.dirty = true; return this.machine.follow?.(name) || null; }
+  wiring(yes) { this.machine.whole?.(); this.machine.wiring?.(yes); this.dirty = true; return this; }
+  wires(name) { if (name) this.machine.whole?.(); this.dirty = true; return this.machine.follow?.(name) || null; }
 
   // --- the camera
 
@@ -259,7 +259,7 @@ class Beam3D {
     }[to];
     if (!v) throw new Error(`no camera called ${to}`);
     const full = { ...this.view, ...v }, from = this._held(); from.az = full.az + ((from.az - full.az + 180) % 360 + 360) % 360 - 180; this.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; this.dirty = true;
-    if (!seconds) { this.view = full; this.fly = null; } else { this.view = from; this.fly = { from: { ...from }, to: full, t0: performance.now(), ms: seconds * 1000 }; }
+    if (!seconds) { this.view = full; this.fly = null; } else { this.machine.whole?.(); this.view = from; this.fly = { from: { ...from }, to: full, t0: performance.now(), ms: seconds * 1000 }; }
     return this;
   }
   // The view as it is held now: the scene's own with what the hands have added
@@ -301,16 +301,17 @@ class Beam3D {
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
-  turn(az, el) { const t = this.turned; t.az += this.baked && !this.mirrored ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  turn(az, el) { this.machine.whole?.(); const t = this.turned; t.az += this.baked && !this.mirrored ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
   // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
   // Not further than the hall
   slide(dx, dy) {
+    this.machine.whole?.();
     const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az); dx *= this.hand;
     const go = { x: -dx * k * c - dy * k * s * Math.sin(el), y: dy * k * Math.cos(el), z: dx * k * s - dy * k * c * Math.sin(el) };
     for (const [n, lo, hi] of [["x", -1.5, 19.5], ["y", FLOOR, 1.2], ["z", -2, 2]]) t[n] = clamp(v[n] + (t[n] || 0) + go[n], Math.min(lo, v[n]), Math.max(hi, v[n])) - v[n];
     this.dirty = true;
   }
-  nearer(f) { this.turned.d = clamp(this.turned.d * f, 0.06, 8); this.dirty = true; }
+  nearer(f) { this.machine.whole?.(); this.turned.d = clamp(this.turned.d * f, 0.06, 8); this.dirty = true; }
   // Gives the turned camera back, by `k` of what is left; true when it is there
   settle(k) { const t = this.turned; t.az = ((t.az + 180) % 360 + 360) % 360 - 180; t.az *= 1 - k; t.el *= 1 - k; t.d = Math.exp(Math.log(t.d) * (1 - k)); for (const n of ["x", "y", "z"]) t[n] = (t[n] || 0) * (1 - k); this.dirty = true; if (Math.abs(t.az) + Math.abs(t.el) + Math.abs(Math.log(t.d)) * 40 + Math.hypot(t.x, t.y, t.z) / (this.focus || 1) * 60 < 0.15) { this.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; return true; } return false; }
 
@@ -574,10 +575,17 @@ class Beam3D {
     this.ready = true; this.render(); await done(); return this;
   }
 
+  // The baked machine loads what is in the picture (hall.js)
+  _near() { this.machine.near(this.view.x + (this.turned.x || 0), this.h / (2 * (this.focus || 2) * Math.tan(this.view.fov * RAD / 2)), new T.Matrix4().multiplyMatrices(this.eye.projectionMatrix, this.eye.matrixWorldInverse)); }
+  // When all of the machine that is in the picture is there: until then a page leaves its still picture in front. With `ms` not longer than that
+  async seen(ms = 15000) {
+    if (!this.baked) return this; if (!this.w) this.size(); const end = new Promise((ok) => setTimeout(ok, ms, true));
+    for (let i = 0; i < 4; i++) { this._place(); this._near(); if (await Promise.race([this.machine.settled(), end])) break; } this.dirty = true; return this;
+  }
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
-    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0), this.h / (2 * (this.focus || 2) * Math.tan(this.view.fov * RAD / 2))); }
+    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; this._near(); }
     this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.baked && (this.machine.only || this.machine.veiled)) this.scene.background.setRGB(0.012, 0.018, 0.022); else if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
