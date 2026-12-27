@@ -1,6 +1,6 @@
 # Simulated, not measured. Every other knob as in lattices/state_2026-11-19.yaml
 today:
-  name: "Today's setting"
+  name: "Start setting of 19 November 2026"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
@@ -14,7 +14,7 @@ quads:
     DQ6_K1: 1.4817
     DQ7_K1: 2.9115
 tube:
-  name: "The best setting for the narrow tube"
+  name: "The narrowest tube found"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
@@ -33,7 +33,7 @@ tube:
     DQ6_K1: 0.0003
     DQ7_K1: 2.1738
 spot:
-  name: "The best setting for a small spot on YAG7"
+  name: "The smallest spot found on YAG7"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
@@ -54,7 +54,7 @@ solm460:
     charge_pC: 2000.0
     SolM_current: 460.0
 charge100:
-  name: "Today's setting with only 100 pC"
+  name: "Start setting with only 100 pC"
   status: RF-Track
   knobs:
     charge_pC: 100.0
@@ -104,7 +104,7 @@ phase1:
     L2_P_actual: 0.0
     DT1_strength_x: 0.1
 phase2:
-  name: "Gun phase check, step 2 of 3: today's phase"
+  name: "Gun phase check, step 2 of 3: the start phase"
   status: fast program only
   knobs:
     charge_pC: 2000.0

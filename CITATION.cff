@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use the data, the tracker or the 3D models, please cite this repository, and RadiaSoft's awa-twin-apps and RF-Track, on which it rests. Simulated, not measured. Data CC BY 4.0 (DATA-LICENSE), programs Apache 2.0 (LICENSE)."
+title: "Inside an Electron Beamline: a website, a small tracker, 3D models and simulated data of the Argonne Wakefield Accelerator's drive beamline"
+type: dataset
+authors:
+  - alias: personallyvnguyen
+date-released: "2026-12-27"
+url: "https://pocketbeam.pages.dev"
+repository-code: "https://github.com/personallyvnguyen/inside-an-electron-beamline"
+license: Apache-2.0
+keywords:
+  - particle accelerator
+  - photoinjector
+  - beam dynamics
+  - simulation
+  - emulator
+references:
+  - type: software
+    title: awa-twin-apps
+    authors:
+      - name: RadiaSoft LLC
+    repository-code: "https://github.com/radiasoft/awa-twin-apps"
+  - type: software
+    title: RF-Track
+    authors:
+      - family-names: Latina
+        given-names: Andrea

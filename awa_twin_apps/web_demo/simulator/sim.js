@@ -53,7 +53,7 @@ let data, beams, sets, beam, first, deep, wall, big, why, story, cards, mixer, b
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
 const reach = (b, m = 2.1) => { const l = b.line(); let r = 0; for (let i = 0; i < l.z.length; i++) r = Math.max(r, Math.abs(l.x_mm[i]) + m * l.rms_x_mm[i], Math.abs(l.y_mm[i]) + m * l.rms_y_mm[i]); return r; };
-const FROM_LIVE = "Computed in your browser by Pocketbeam, our own small tracker, not RF-Track (sizes within 6 % in 95 of 100 checks).";
+const FROM_LIVE = "Computed in your browser by Pocketbeam, our own small tracker, not RF-Track (sizes within 8 % in 95 of 100 checks).";
 // Setting asks this for each change. A stored setting, or one between two stored ones while it is dragged, is there at once
 async function resolve(values, moving) {
   if (moving) { follower.move(values); return; } if (!beams.known(values)) { page.busy = true; text($("source"), "Computing this setting in your browser."); } await follower.rest(values);
@@ -67,7 +67,7 @@ async function following() {
     failed: (e) => { page.busy = false; text($("source"), `This setting could not be computed here. ${e.message}`); },
   });
 }
-const within = (e) => { const v = Math.max(e.numbers.rms_x[1], e.numbers.rms_y[1]); return v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0); }, estimate = (e) => `${e ? "Estimate" : "Rough estimate"}${e ? `, within ${within(e)} % of a run in 9 of 10 checks` : ""}: from stored runs of Pocketbeam. Let go to compute it.`;
+const within = (v) => (v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0)), estimate = (v) => `Estimate, within ${within(v)} % of the run: from stored runs of Pocketbeam. Let go to compute it.`;
 function put(b, values, about = {}) {
   if (!b.arrives) { text($("source"), "Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
   beam = page.beam = b; page.values = values; source = about.how === "estimate" && b.instant ? estimate(about.error) : b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track."}${b.ready ? " Dots: 2,000 of our own tracker, fitted to it." : ""}`;
@@ -381,7 +381,7 @@ async function begin() {
   scales = new Scales(data.end); press($("zoom"), page.zoom = q.has("fit"));
   press($("marking"), page.marks = q.get("marks") !== "0"); $("marking").addEventListener("click", () => { page.marks = !page.marks; press($("marking"), page.marks); page.stale = true; later(); });
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
-  await following(); first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link")); views($("ways"), { here: "bench", place: () => page.z });
+  await following(); first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link")); views($("ways"), { here: "side", place: () => page.z });
   big = page.bigView = new Big(page, data.end); page.to = data.end; stations = new Stations(data.index.elements);
   sizes = page.sizes = new Sizes($("sizes"), {
     beam: beamOf, named, sets: () => sets, now: () => Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])),

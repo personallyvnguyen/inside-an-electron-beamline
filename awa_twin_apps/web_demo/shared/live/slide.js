@@ -6,16 +6,18 @@
 // there the magnets' formulas are what the tracker itself uses (../lab/carry.js), exact while the electrons do not push each
 // other there (the tracker's default, as in the twin).
 //
-// More than one setting changed: the electrons of the nearest beam that was computed, moved by what the sweeps say. That is
-// an estimate, and it says so: `beam.how` is "stored" (one sweep; its measured error in `beam.error`) or "estimate".
+// Shown only where it is known to be right: one setting before YAG4 away from the start, and its measured error under LIMIT
+// there (sweeps.json `checked`, against the runs of this tracker). Anywhere else the tracker itself runs, one run after another
+// while the slider moves, and the last picture stays until the next run is there.
 import { Beam } from "../beams.js";
-import { Way, between, fromLive } from "../lab/data.js";
+import { Way, between } from "../lab/data.js";
 import { Flight, START_M, behind } from "../lab/carry.js";
 import { calmed } from "../scale.js";
 
 const LOG = ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev", "energy_mev"];
 const LINE = ["rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev", "emit_x_um", "emit_y_um", "length_ps", "spread_kev", "charge_pc"];
 const SCREENS = ["YAG1", "YAG2", "YAG3", "YAG4"], COLUMNS = ["x", "y", "xp", "yp", "dt", "dk"], END = 17.7927, POINTS = 90;
+const LIMIT = 5; // percent: a worse estimate is not shown
 const same = (a, b) => Math.abs(a - b) < 1e-7 * Math.max(1, Math.abs(a));
 
 const wide = (map, v) => (map === "sqrt" ? Math.sqrt(Math.max(0, v)) : v);
@@ -32,8 +34,7 @@ function row(at, map, table, slopes, n, v, offset = 0) {
 class Sweep {
   constructor(buffer) {
     const d = new DataView(buffer), size = d.getUint32(0, true), h = this.h = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size)));
-    const b = new Uint8Array(buffer, 4 + size), ends = h.at ? [h.at[0], h.at.at(-1)].map((x) => (h.map === "sqrt" ? x * x : x)) : [0, 1];
-    h.wide = ends[1] - ends[0];
+    const b = new Uint8Array(buffer, 4 + size);
     let o = 0;
     for (const { name, shape, steps, of } of h.parts) {
       const n = shape.reduce((a, x) => a * x, 1), v = new Float32Array(n), q = new Int16Array(1);
@@ -86,19 +87,6 @@ class Sweep {
   }
 }
 
-// Three settings against each other, with everything else at the start: the same, only that its few numbers come from a small
-// product of three rows, one of each setting. A value is [v, v, v]
-class Grid extends Sweep {
-  has(v) { return v.every((x, i) => inside(this.h.axes[i], this.h.maps[i], x)); }
-  _product(v, core, rows) {
-    const shape = this.h.parts.find((p) => p.name === core).shape, [A, B, C, n] = shape, [a, b, c] = v.map((x, i) => row(this.h.axes[i], this.h.maps[i], this[rows + i], this[`${rows}${i}d`], shape[i], x)), t = this[core], o = new Float32Array(n);
-    for (let i = 0, k = 0; i < A; i++) for (let j = 0; j < B; j++) for (let l = 0; l < C; l++) { const w = a[i] * b[j] * c[l]; for (let f = 0; f < n; f++) o[f] += w * t[k++]; }
-    return o;
-  }
-  forms(v) { return this._product(v, "VC", "B"); }
-  lines(v) { return this._product(v, "EC", "F"); }
-}
-
 // Behind YAG4: every electron to the two screens, and the line's numbers from every fourth one, put right at YAG4 and at both
 // screens by what all of them give there. Adds the two screens and their stats; returns the line
 function behindYag4(screens, stats, back, where) {
@@ -127,24 +115,19 @@ function behindYag4(screens, stats, back, where) {
   return out;
 }
 
-// Its electrons are a sum: of what a computed beam has (`ground`, planes), and of sweeps, each {sweep, planes, by: 1 or -1}
+// Its electrons before YAG4 come from a sweep: `planes`, the strengths of its shapes at each place
 class SlideWay extends Way {
-  constructor(beam, where, sum, n) { super(beam, where); this.sum = sum; this.n = n; }
+  constructor(beam, where, sweep, planes) { super(beam, where); Object.assign(this, { sweep, planes }); }
   at(z) {
     if (z > START_M + 1e-9) return super.at(z);
     const raw = this.raw(z);
     return { x: raw.x, y: raw.y, raw, exact: null, how: "planes", from: null };
   }
   raw(z) {
-    const { n } = this, out = Object.fromEntries(COLUMNS.map((c) => [c, new Float32Array(n)]));
-    for (const { sweep, planes, by } of this.sum) {
-      const s = between(planes, z), R = planes.n;
-      for (const c of COLUMNS) {
-        const o = out[c], f = s[c];
-        if (!sweep) { for (let i = 0; i < n; i++) o[i] += by * f[i]; continue; }
-        const U = sweep.U;
-        for (let i = 0, k = 0; i < n; i++) { let q = 0; for (let r = 0; r < R; r++) q += U[k++] * f[r]; o[i] += by * q; }
-      }
+    const { n, R, U } = this.sweep, s = between(this.planes, z), out = {};
+    for (const c of COLUMNS) {
+      const o = out[c] = new Float32Array(n), f = s[c];
+      for (let i = 0, k = 0; i < n; i++) { let q = 0; for (let r = 0; r < R; r++) q += U[k++] * f[r]; o[i] = q; }
     }
     return out;
   }
@@ -157,7 +140,7 @@ class SlideBeam extends Beam {
 
 export class Slide {
   // `beams`: the page's Beams (../beams.js), whose stored runs and computed beams are the ground of an estimate
-  constructor(beams) { this.beams = beams; this.sweeps = new Map(); this.rough = []; this.root = new URL("sweeps/", import.meta.url); }
+  constructor(beams) { this.beams = beams; this.sweeps = new Map(); this.root = new URL("sweeps/", import.meta.url); }
   async open() {
     const r = await fetch(new URL("sweeps.json", this.root));
     if (!r.ok) throw new Error(`the stored sweeps did not load (${r.status})`);
@@ -172,7 +155,7 @@ export class Slide {
       const p = fetch(new URL(`${knob}.pack?v=${this.list.sweeps[knob].v}`, this.root)).then(async (r) => {
         if (!r.ok) throw new Error(`the sweep of ${knob} did not load (${r.status})`);
         const b = await r.arrayBuffer(), packed = new DataView(b).getUint16(0) === 0x1f8b;
-        const s = new (this.list.sweeps[knob].knobs ? Grid : Sweep)(packed ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b);
+        const s = new Sweep(packed ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b);
         this.sweeps.set(knob, s);
         return s;
       });
@@ -183,106 +166,46 @@ export class Slide {
   }
   _start(k) { return this.list.start[k] ?? this.beams.data.index.base[k]; }
 
-  // The grid that holds at least two of the settings `changed`: [its name, the knobs of its three axes], or null
-  _grid(changed) { for (const [name, { knobs }] of Object.entries(this.list.sweeps)) if (knobs && knobs.filter((k) => changed.includes(k)).length > 1) return [name, knobs]; return null; }
+  // The one setting before YAG4 that is off the start, with its measured error at that value [percent]; null where there is none
+  // or several, or where the estimate is not good enough
+  // `swept`: the setting under the hand, whose sweep goes on through its start value
+  _one(values, swept) {
+    const changed = Object.keys(values).filter((k) => !behind(k) && !same(values[k], this._start(k)));
+    if (!changed.length && swept) changed.push(swept);
+    if (changed.length !== 1 || !this.has(changed[0])) return null;
+    const [k] = changed, v = values[k] ?? this._start(k), rows = this.list.sweeps[k].checked, i = rows.findIndex((r) => r[0] >= v);
+    if (i < 0 || (i === 0 && !same(rows[0][0], v))) return null;
+    const error = Math.max(rows[i][1], rows[Math.max(0, i - 1)][1]);
+    return error < LIMIT && rows.length > 1 ? { k, v, error } : null;
+  }
   // Loads what now() lacks for `values`; false when there is nothing to load
-  need(values) {
-    const changed = Object.keys(values).filter((k) => !behind(k) && !same(values[k], this._start(k))), grid = this._grid(changed);
-    const lack = [...changed.filter((k) => !grid?.[1].includes(k)), ...(grid ? [grid[0]] : [])].filter((k) => this.has(k) && !(this.sweeps.get(k) instanceof Sweep));
-    return lack.length ? Promise.all(lack.map((k) => this.take(k))) : false;
-  }
-  // What the stored runs say of a front: a sum of [sweep or grid, value, how often]; null where they say nothing
-  _terms(front) {
-    const at = (k) => front[k] ?? this._start(k), changed = Object.keys(front).filter((k) => !same(front[k], this._start(k))), out = [], grid = this._grid(changed);
-    let rest = changed;
-    const take = (name, v, by) => {
-      if (!this.has(name)) return false;
-      const s = this.sweeps.get(name);
-      if (!(s instanceof Sweep)) { this.take(name); return false; }
-      if (!s.has(v)) return false;
-      out.push([s, v, by]);
-      return true;
-    };
-    if (grid && take(grid[0], grid[1].map(at), 1)) rest = changed.filter((k) => !grid[1].includes(k));
-    else { const first = changed[0] || "SolM_current"; if (!take(first, at(first), 1)) return null; rest = changed.slice(1); }
-    for (const k of rest) if (!take(k, at(k), 1) || !take(k, this._start(k), -1)) return null;
-    return out;
-  }
+  need(values) { const one = this.list && this._one(values); return one && !(this.sweeps.get(one.k) instanceof Sweep) ? this.take(one.k) : false; }
 
-  // The beam at `values` now, or null: what it needs is not there yet, or not stored
-  now(values) {
-    if (!this.list) return null;
-    const front = {}, back = {};
-    for (const [k, v] of Object.entries(values)) (behind(k) ? back : front)[k] = v;
-    let terms = this._terms(front), ground = null;
-    if (!terms) return null;
-    if (terms.length > 1) {
-      ground = this._ground(front);
-      const was = ground && this._terms(ground.front);
-      if (!was) ground = null;
-      else {
-        const all = new Map();
-        for (const [list, sign] of [[terms, 1], [was, -1]]) for (const [s, v, by] of list) { const key = `${s.h.knob || "grid"}${v}`, t = all.get(key) || [s, v, 0]; t[2] += sign * by; all.set(key, t); }
-        terms = [...all.values()].filter((t) => t[2]);
-      }
-    }
-    return this._made(terms, ground, back, values);
-  }
-  _differ(a, b) { return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !same(a[k] ?? this._start(k), b[k] ?? this._start(k))); }
-  // The computed beam that is nearest: each setting's way as a part of its sweep's range, only over settings with a sweep
-  _ground(front) {
-    let best = null;
-    const near = (f, beam) => {
-      let far = 0;
-      for (const k of this._differ(front, f)) { if (!this.has(k)) return; const h = this.sweeps.get(k).h; far += h ? Math.abs((front[k] ?? this._start(k)) - (f[k] ?? this._start(k))) / Math.abs(h.wide) : 1; }
-      if (!best || far < best.far) best = { front: f, beam, far };
-    };
-    for (const [key, b] of this.beams.live) if (b.planes) near({ ...this.beams.data.start(), ...Object.fromEntries(JSON.parse(key)) }, b);
-    for (const { front: f, beam } of this.rough) near(f, beam);
-    return best;
-  }
-  // A coarse run made while the slider moves: ground for the next estimates, never an answer
-  lay(values, r) { this.rough.push({ front: Object.fromEntries(Object.entries(values).filter(([k]) => !behind(k))), beam: fromLive(r) }); if (this.rough.length > 6) this.rough.shift(); }
-
-  _made(terms, ground, back, values) {
-    const cavities = this.beams.cavities, sum = terms.map(([sweep, v, by]) => ({ sweep, planes: calmed(sweep.shapes(v), cavities), by })), m = 160, z1 = { z: Float32Array.from({ length: m }, (_, i) => START_M * i / (m - 1)) }, base = ground?.beam, n = base ? base.planes.n : terms[0][0].n;
-    if (terms.some(([s]) => s.n !== n)) return null;
-    if (base) { base.calm ||= calmed(base.planes, cavities); sum.push({ planes: base.calm, by: 1 }); }
-    // sizes and the charge go by ratios, places by differences
-    const lines = terms.map(([s, v]) => s.line(v)), charge = (v) => Math.log(Math.max(1e-6, v));
-    for (const k of LINE) {
-      const o = z1[k] = new Float32Array(m), log = LOG.includes(k), q = k === "charge_pc";
-      terms.forEach(([, , by], j) => { const l = lines[j][k]; for (let i = 0; i < m; i++) o[i] += by * (q ? charge(l[i]) : l[i]); });
-      for (let i = 0; i < m; i++) o[i] = log || q ? Math.exp(o[i]) * (base ? base.z1[k][i] : 1) : o[i] + (base ? base.z1[k][i] : 0);
-    }
-    const where = this.beams.data.where, way = new SlideWay({ z1, screens: {}, stats: {}, values: back }, where, sum, n), id = Uint32Array.from({ length: n }, (_, i) => i), screens = {}, stats = {};
-    const lost = ground && ground.beam.screens.YAG4.x.length < n, seen = (name) => this._screen(way.raw(Math.min(where[name], START_M)), stats[name], id, lost);
+  // The beam at `values` now, or null: see _one(), or its sweep is not there yet
+  now(values, swept) {
+    const one = this.list && this._one(values, swept), s = one && this.sweeps.get(one.k);
+    if (!(s instanceof Sweep) || !s.has(one.v)) return null;
+    const back = Object.fromEntries(Object.entries(values).filter(([k]) => behind(k))), m = s.h.points, z1 = { z: Float32Array.from({ length: m }, (_, i) => START_M * i / (m - 1)) }, line = s.line(one.v);
+    for (const k of LINE) z1[k] = LOG.includes(k) ? line[k].map(Math.exp) : line[k];
+    const { n } = s, planes = calmed(s.shapes(one.v), this.beams.cavities), where = this.beams.data.where, way = new SlideWay({ z1, screens: {}, stats: {}, values: back }, where, s, planes), id = Uint32Array.from({ length: n }, (_, i) => i), screens = {}, stats = {};
+    const seen = (name) => this._screen(way.raw(Math.min(where[name], START_M)), stats[name], id);
     for (const name of SCREENS) stats[name] = { macroparticles: n, ...way.numbers(where[name]) };
     screens.YAG4 = seen("YAG4");
-    const z2 = behindYag4(screens, stats, back, where), whole = new SlideWay({ z1, z2, screens, stats, values: back }, where, sum, n);
+    const z2 = behindYag4(screens, stats, back, where), whole = new SlideWay({ z1, z2, screens, stats, values: back }, where, s, planes);
     // the screens before are made when somebody looks
-    for (const name of SCREENS.slice(0, 3)) { let s = null; Object.defineProperty(screens, name, { enumerable: true, get: () => s ||= seen(name) }); }
-    const one = !ground && terms.length === 1;
-    return new SlideBeam(this.beams, whole, n, { how: one ? "stored" : "estimate", error: one ? terms[0][0].h.error : null, tracker: this.list.tracker, values });
+    for (const name of SCREENS.slice(0, 3)) { let q = null; Object.defineProperty(screens, name, { enumerable: true, get: () => q ||= seen(name) }); }
+    return new SlideBeam(this.beams, whole, n, { knob: one.k, error: one.error, values });
   }
   // A screen's electrons with the size and middle of the line's numbers there
-  _screen(at, q, id, lost) {
-    const out = { id: lost ? id.filter((i) => at.x[i] === at.x[i]) : id };
-    for (const [c, mid, rms, turn] of [["x", q.x_mm, q.rms_x_mm, "xp"], ["y", q.y_mm, q.rms_y_mm, "yp"]]) {
-      const v = lost ? at[c].filter((x) => x === x) : at[c];
-      let s = 0, w = 0;
-      for (const x of v) { s += x; w += x * x; }
-      s /= v.length; w = Math.sqrt(Math.max(1e-12, w / v.length - s * s));
-      const k = rms / w;
-      out[c] = v.map((x) => mid + (x - s) * k);
-      out[turn] = lost ? at[turn].filter((x) => x === x) : at[turn];
-    }
-    for (const c of ["dt", "dk"]) { const v = lost ? at[c].filter((x) => x === x) : at[c]; let s = 0; for (const x of v) s += x; s /= v.length; out[c] = v.map((x) => x - s); }
+  _screen(at, q, id) {
+    const out = { id }, middle = (v) => { let s = 0, w = 0; for (const x of v) { s += x; w += x * x; } s /= v.length; return [s, Math.sqrt(Math.max(1e-12, w / v.length - s * s))]; };
+    for (const [c, mid, rms, turn] of [["x", q.x_mm, q.rms_x_mm, "xp"], ["y", q.y_mm, q.rms_y_mm, "yp"]]) { const [m, w] = middle(at[c]); out[c] = at[c].map((x) => mid + (x - m) * rms / w); out[turn] = at[turn]; }
+    for (const c of ["dt", "dk"]) { const [m] = middle(at[c]); out[c] = at[c].map((x) => x - m); }
     return out;
   }
 }
 
-const PAUSE = 80, GLIDE = 150; // ms: a slider that rests so long is computed; one beam goes over into the next
+const PAUSE = 80, GLIDE = 150, GLIDE_RUNS = 100, LONG = 250; // ms: a slider that rests so long is computed; one beam goes over into the next; a run is spoken of after that
 
 // On the way from the beam that was shown, `a`, to `b`, `k` from 0 to 1: a Beam as every other for who draws it
 function over(a, b, k) {
@@ -306,84 +229,83 @@ function over(a, b, k) {
 /** What live.js calls follow(). `answer(beam, {how, error, ms, values})`: how is "estimate" (of this moment) or "computed" */
 export class Follow {
   constructor(run, beams, answer, { working = () => {}, failed = () => {} } = {}) {
-    Object.assign(this, { run, beams, answer, working, failed, turn: 0, shown: null, job: null, slide: new Slide(beams) });
+    Object.assign(this, { run, answer, working, failed, turn: 0, shown: null, next: null, slide: new Slide(beams) });
+    this.on(beams);
     this.ready = this.slide.open().catch((e) => { console.warn("no instant answers:", e.message); });
   }
+  // The beams of another gun (Beams.of()): the sweeps are of the gun of today, so there every answer is a run
+  on(beams, machine = "today") { this.turn++; clearTimeout(this.late); this.next = null; this.job?.cancel(); Object.assign(this, { beams, machine }); }
   // A slider is touched: what it needs is fetched before it has moved far
   take(knob) { return this.ready.then(() => this.slide.take(knob)).catch(() => null); }
   get busy() { return Boolean(this.job); }
 
-  // The slider moved to `values` {knob: value}: true when an answer was there at once
-  move(values) {
-    const turn = this._next(), began = performance.now(), front = this.beams.key(values), at = this.beams.key(this.beams.data.start());
-    // what is set only behind YAG4 is exact on any beam that is known
-    if (front === at || this.beams.live.has(front)) { this.beams.at(values, true).then((b) => { if (b && turn === this.turn) this._give(b, { how: "computed", values, began }); }); this._pause(values, turn); return true; }
-    const beam = this.slide.now(values);
-    if (beam) {
-      this._give(beam, { how: "estimate", error: beam.error, values, began });
-      if (beam.how === "estimate") this._chase(values);
-    } else if (!this._later(values, turn, began)) this.beams.at(values, true).then((b) => { if (b && turn === this.turn) this._give(b, { how: "estimate", values, began }); });
-    this._pause(values, turn);
-    return Boolean(beam);
-  }
-  // More than one setting off the start: coarse runs go along, each finished one is nearer ground for the estimates
-  async _chase(values) {
-    this.next = values;
-    if (this.chasing) return;
-    this.chasing = true;
-    try {
-      while (this.next) {
-        const now = this.next;
-        this.next = null;
-        this.slide.lay(now, await this.run(now, { particles: 2000, rough: true, planes: true, worker: 31 }));
-        if (this.shown?.about.how === "estimate" && this.next) { const values = this.shown.about.values, beam = this.slide.now(values); if (beam) this._give(beam, { how: "estimate", error: beam.error, values, began: performance.now() }); }
-      }
-    } catch (e) { if (e.name !== "AbortError") console.warn(e.message); }
-    this.chasing = false;
-  }
-  _pause(values, turn) { this.late = setTimeout(() => { if (turn === this.turn) this._whole(values, turn); }, PAUSE); }
+  // The slider moved to `values` {knob: value}
+  move(values) { this._ask(values, true); }
+  // Let go, or typed: settles when the run is through
+  rest(values) { return this._ask(values, false); }
 
-  // Let go, or typed: the estimate at once, and the run as soon as it is through
-  async rest(values) {
-    const turn = this._next(), began = performance.now();
-    if (!this.beams.known(values)) { const beam = this.slide.now(values); if (beam) this._give(beam, { how: "estimate", error: beam.error, values, began }); else this._later(values, turn, began); }
-    return this._whole(values, turn);
-  }
-  // The sweeps are still on their way: the answer comes with them, unless the run is there first
-  _later(values, turn, began) {
-    const p = this.slide.list ? this.slide.need(values) : this.ready.then(() => this.slide.need(values));
-    if (p) p.then(() => { const b = turn === this.turn && this.shown?.about.values !== values && this.slide.now(values); if (b) this._give(b, { how: "estimate", error: b.error, values, began }); }).catch((e) => console.warn(e.message));
-    return Boolean(p);
-  }
-  _next() { clearTimeout(this.late); this.job?.cancel(); this.job = null; return ++this.turn; }
-
-  async _whole(values, turn) {
-    const began = performance.now();
-    if (!this.beams.known(values)) {
-      this.beams.hush();
-      this.working(0);
-      const job = this.job = this.run(values, { particles: 2000, planes: true }, ({ progress }) => { if (turn === this.turn) this.working(progress); });
-      try { this.beams.keep(values, await job); } catch (e) { if (turn === this.turn) { this.working(null); if (e.name !== "AbortError") this.failed(e); } return; } finally { if (this.job === job) this.job = null; }
-      if (turn !== this.turn) return;
+  async _ask(values, moving) {
+    const turn = ++this.turn, began = performance.now(), wish = { values, turn, began };
+    clearTimeout(this.late);
+    this.next = null;
+    // stored or computed before; what is set only behind YAG4 is exact on any beam that is known. While the slider moves over a
+    // stored value of the swept setting, the sweep goes on
+    const front = this.beams.key(values), still = front === this.front && !this.swept, beam = this.machine === "today" && !(moving && still && this.beams.known(values)) ? this.slide.now(values, moving && this.swept) : null;
+    this.front = front;
+    this.swept = moving && beam ? beam.knob : null;
+    if (this.beams.known(values) && !(moving && beam)) {
+      const b = await this.beams.at(values, moving);
+      if (turn === this.turn) { if (b) this._give(b, { how: "computed", values, began }); this.working(null); }
+      return;
     }
-    const beam = await this.beams.at(values, false);
-    if (turn !== this.turn) return;
-    if (beam) this._give(beam, { how: "computed", values, began }); else this.failed(new Error("Almost no electron gets through at this setting."));
-    this.working(null);
+    if (beam) this._give(beam, { how: "estimate", error: beam.error, values, began });
+    else if (this.machine === "today") this._later(wish);
+    if (beam && moving) this.late = setTimeout(() => { if (turn === this.turn) this._run(wish); }, PAUSE);
+    else await this._run(wish);
+  }
+  // The sweep is still on its way: the answer comes with it, unless the run is there first
+  _later({ values, turn, began }) {
+    Promise.resolve(this.slide.list ? this.slide.need(values) : this.ready.then(() => this.slide.need(values))).then((s) => {
+      const b = s && turn === this.turn && this.shown?.about.values !== values && this.slide.now(values);
+      if (b) this._give(b, { how: "estimate", error: b.error, values, began });
+    }).catch((e) => console.warn(e.message));
+  }
+
+  // One run after another, always the newest wish. Without an estimate each is shown as it comes, so the picture follows
+  _run(wish) { this.next = wish; return this.loop ||= this._loop().finally(() => { this.loop = null; }); }
+  async _loop() {
+    while (this.next) {
+      const { values, turn, began } = this.next, { beams, machine } = this, start = performance.now();
+      this.next = null;
+      beams.hush();
+      const job = this.job = this.run(values, { particles: 2000, planes: true, machine }, ({ progress }) => { if (turn === this.turn && performance.now() - start > LONG) this.working(progress); });
+      try {
+        beams.keep(values, await job);
+        if (this.job === job) this.job = null;
+        if (beams !== this.beams) continue;
+        const beam = await beams.at(values, false), last = turn === this.turn;
+        if (beam && (last || (this.shown?.about.how !== "estimate" && turn > (this.shown?.about.turn || 0)))) this._give(beam, { how: "computed", values, began, turn });
+        if (last) { this.working(null); if (!beam) this.failed(new Error("Almost no electron gets through at this setting.")); }
+      } catch (e) {
+        if (this.job === job) this.job = null;
+        if (e.name !== "AbortError" && turn === this.turn) { this.working(null); this.failed(e); }
+      }
+    }
   }
 
   // Shown now; where the kind of answer changes, it goes over within GLIDE instead of jumping
   _give(beam, about) {
     const kind = beam.instant ? "estimate" : `${about.how}${beam.live}`, was = this.shown;
-    if (was && was.kind !== kind && was.beam.arrives && beam.arrives && !matchMedia("(prefers-reduced-motion: reduce)").matches) this.glide = { from: was.beam, began: performance.now() };
+    if (was && (was.kind !== kind || about.turn) && was.beam.arrives && beam.arrives && !matchMedia("(prefers-reduced-motion: reduce)").matches) this.glide = { from: this.glide && !this.glide.from.over ? this.last : was.beam, began: performance.now(), long: about.turn && was.kind === kind ? GLIDE_RUNS : GLIDE };
     this.shown = { beam, kind, about };
     about.ms = performance.now() - about.began;
     this._tell();
   }
   _tell() {
-    const { beam, about } = this.shown, g = this.glide, k = g ? (performance.now() - g.began) / GLIDE : 1;
-    if (k >= 1) { this.glide = null; this.answer(beam, about); return; }
-    this.answer(over(g.from, beam, k * k * (3 - 2 * k)), about);
+    const { beam, about } = this.shown, g = this.glide, k = g ? (performance.now() - g.began) / g.long : 1;
+    if (k >= 1) { this.glide = null; this.last = beam; this.answer(beam, about); return; }
+    this.last = over(g.from, beam, k * k * (3 - 2 * k));
+    this.answer(this.last, about);
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(() => { if (this.glide) this._tell(); });
   }

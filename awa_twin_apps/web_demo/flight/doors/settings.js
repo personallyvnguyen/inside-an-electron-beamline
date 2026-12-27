@@ -1,7 +1,7 @@
 // The door "Settings": all of them in one list in the order of the machine, each with its slider and a number to type; on
 // top what is changed now, and whole settings to begin with. A search finds any of them.
 import { shown } from "../gauge.js";
-import { gunSwitch } from "./gun.js";
+import { gunNotes } from "./gun.js";
 
 const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const GROUPS = [
@@ -31,19 +31,22 @@ export class SettingsDoor {
     this.find.setAttribute("aria-label", "Find a setting");
     this.find.addEventListener("input", () => this._search());
     this.changed = make("div", { className: "door-changed" });
-    const presets = make("div", { className: "door-presets" }, ...PRESETS.map(([name, values]) => {
+    const presets = make("div", { className: "door-presets" }), begin = () => presets.replaceChildren(...(machine.gun.id === "today" ? PRESETS : [["The start setting of this gun", {}], ...machine.gun.cases.map((c) => [c.name, c.state])]).map(([name, values]) => {
       const b = make("button", { type: "button", className: "btn", textContent: name });
       b.addEventListener("click", () => machine.many(values));
       return b;
     }));
+    begin();
+    machine.on("gun", () => { begin(); for (const [k, r] of this.rows) [r.slide.min, r.slide.max] = Setting.range(k); this.show(); });
     this.presets = make("section", {}, make("h3", { textContent: "Begin with" }), presets);
-    this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...(name === "Electron gun" ? [gunSwitch(machine)] : []), ...knobs.map((k) => this._row(k))));
+    this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...knobs.map((k) => this._row(k))));
+    this.gun = make("section", {}, make("h3", { textContent: "Which electron gun" }), gunNotes(machine));
     this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
     const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
     Setting.share(share);
     const open = make("button", { type: "button", className: "btn main", textContent: "All settings, on the workbench" });
     open.addEventListener("click", () => on.bench());
-    box.append(...(on.bench ? [open] : [this.find]), this.changed, this.presets, ...(on.bench ? [this.groups[0]] : [...this.groups, this.empty]), make("nav", { className: "door-more" }, share));
+    box.append(...(on.bench ? [open] : []), this.find, this.gun, this.changed, this.presets, ...this.groups, this.empty, make("nav", { className: "door-more" }, share));
     machine.on("setting", () => this.show()).on("beam", () => this.show());
   }
 
@@ -73,7 +76,7 @@ export class SettingsDoor {
       if (document.activeElement !== r.slide || !r.slide.matches(":active")) r.slide.value = v;
       r.row.classList.toggle("changed", changed.includes(k));
     }
-    const key = changed.join();
+    const key = [machine.gun.id, ...changed].join();
     if (key === this.key) return;
     this.key = key;
     const back = (label, f) => { const b = make("button", { type: "button", className: "btn", textContent: label }); b.addEventListener("click", f); return b; };
@@ -88,7 +91,7 @@ export class SettingsDoor {
     const words = this.find.value.toLowerCase().split(/\s+/).filter(Boolean);
     for (const r of this.rows.values()) r.row.hidden = !words.every((w) => r.words.includes(w));
     for (const g of this.groups) g.hidden = !g.querySelector(".row:not([hidden])");
-    this.presets.hidden = words.length > 0;
+    this.presets.hidden = this.gun.hidden = words.length > 0;
     this.empty.hidden = this.groups.some((g) => !g.hidden);
   }
 }

@@ -53,7 +53,7 @@ export async function open(canvas, options = {}) {
   const rest = pace(options.quiet); await rest(true);
   const index = middles(options.index), M = materials(), small = Math.min(screen.width, screen.height) < 600 || (navigator.deviceMemory || 8) < 4;
   // `real`: the machine and its bunker with light computed ahead of time (hall.js); "light" or a weak device takes the smaller files
-  const shapes = options.real ? import("./hall.js").then((h) => h.baked(index, { light: options.real === "light" || (options.real !== "full" && small), first: options.first })) : machine(index, M, rest);
+  const shapes = options.real ? import("./hall.js").then((h) => h.baked(index, { light: options.real === "light" || (options.real !== "full" && small), first: options.first, progress: options.progress })) : machine(index, M, rest);
   const [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), shapes]);
   await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
@@ -65,6 +65,10 @@ class Beam3D {
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.real ? false : options.blur ?? !small; this.baked = Boolean(options.real);
+    // `aisle`: the drawn machine is built the other way round, open towards the aisle, so that one stands where one stands in the baked
+    // room and the beam flies from right to left. The beam, its fields and the numbers are never mirrored, only the hardware
+    this.aisle = Boolean(options.aisle) && !this.baked; this.near = this.aisle ? -1 : 1;
+    if (this.aisle) { m.all.scale.z = -1; const seen = new Set(); m.all.traverse((o) => { for (const k of [o.material].flat()) for (const p of k?.clippingPlanes || []) if (p !== m.sawn.plane && !seen.has(p)) { seen.add(p); p.normal.z *= -1; } }); }
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
     this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
@@ -217,7 +221,7 @@ class Beam3D {
   cut(k) {
     if (this.baked) { this.opened = clamp(k, 0, 1); this.machine.close(1 - this.opened); this.dirty = true; return this; }
     const { plane, covers, cut } = this.machine.sawn, a = mix(230, 45, (1 - (this.opened = clamp(k, 0, 1))) ** 1.7) * RAD, shut = this.opened < 0.004, open = this.opened > 0.996;
-    plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
+    plane.normal.set(0, Math.cos(a), Math.sin(a) * this.near); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
     this.renderer.shadowMap.needsUpdate = this.dirty = true; return this;
   }
 
@@ -260,7 +264,7 @@ class Beam3D {
   // The view as it is held now: the scene's own with what the hands have added
   _held() { const v = this.view, t = this.turned; return { ...v, x: v.x + (t.x || 0), y: v.y + (t.y || 0), z: v.z + (t.z || 0), az: v.az + t.az, el: clamp(v.el + t.el, -80, 89), d: v.d * t.d }; }
   look(view) { this.view = view; this.fly = null; this.dirty = true; return this; }
-  _side(az) { return this.baked ? 180 - az : az; }
+  _side(az) { return this.baked || this.aisle ? 180 - az : az; }
   _place() {
     const v = this.view, t = this.turned, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
     const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); if (this.baked) e.position.set(clamp(e.position.x, -6, 20.4), Math.min(e.position.y, 1.3), clamp(e.position.z, -3.0, 0.3)); e.lookAt(X, Y, Z);
@@ -296,7 +300,7 @@ class Beam3D {
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
-  turn(az, el) { const t = this.turned; t.az += this.baked ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  turn(az, el) { const t = this.turned; t.az += this.baked || this.aisle ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
   // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
   // Not further than the hall
   slide(dx, dy) {
@@ -375,14 +379,14 @@ class Beam3D {
 
   async _hall() {
     const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
-    this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
-    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72);
-    this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75); s.add(this.rule);
-    const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2); key.target.position.set(9, -0.3, 0); key.castShadow = true;
+    this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6 * this.near);
+    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -1.72 * this.near); if (this.aisle) this.wall.rotation.y = Math.PI;
+    this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75 * this.near); if (this.aisle) this.rule.rotation.z = Math.PI; s.add(this.rule);
+    const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2 * this.near); key.target.position.set(9, -0.3, 0); key.castShadow = true;
     Object.assign(key.shadow.camera, { left: -11, right: 11, top: 2.6, bottom: -2.6, near: 1, far: 20 }); key.shadow.mapSize.set(4096, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; s.add(key, key.target);
     this.fill = new T.HemisphereLight(0xdfe9ff, 0x4a3c2e, 1); s.add(this.fill);
     this.glow = new T.PointLight(0x9cff60, 0, 0.4, 1.4); s.add(this.glow); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.flash.position.set(0.05, 0.015, 0.02); s.add(this.flash);
-    this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3); s.add(this.sweep);
+    this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3 * this.near); s.add(this.sweep);
     // the lamps the metal mirrors: long tubes overhead, a bright side, dark between
     const e = new T.Scene(), lamp = (x, y, z, w, h, d, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(k, k * 0.95, k * 0.88) })); m.position.set(x, y, z); e.add(m); };
     lamp(0, 0, 0, 1, 1, 1, 0); e.children[0].visible = false;
@@ -398,9 +402,9 @@ class Beam3D {
 
   // Metres, written on the floor
   _rule(color) {
-    const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
-    for (let i = 0; i <= 180; i++) { const x = (0.5 + i / 10) * k, m = i % 10 === 0; g.globalAlpha = m ? 1 : 0.5; g.fillRect(x - (m ? 2 : 1), 0, m ? 4 : 2, m ? 26 : 12); }
-    g.globalAlpha = 1; for (let i = 0; i <= 18; i++) g.fillText(i === 18 ? "18 m" : i, (0.5 + i) * k, 72); g.fillRect(0.5 * k, 0, 18 * k, 3);
+    const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19, X = (q) => (this.aisle ? 18.5 - q : 0.5 + q) * k; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
+    for (let i = 0; i <= 180; i++) { const x = X(i / 10), m = i % 10 === 0; g.globalAlpha = m ? 1 : 0.5; g.fillRect(x - (m ? 2 : 1), 0, m ? 4 : 2, m ? 26 : 12); }
+    g.globalAlpha = 1; for (let i = 0; i <= 18; i++) g.fillText(i === 18 ? "18 m" : i, X(i), 72); g.fillRect(0.5 * k, 0, 18 * k, 3);
     this.rule.material.map?.dispose(); const t = this.rule.material.map = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; this.rule.material.needsUpdate = true;
   }
 
@@ -481,7 +485,7 @@ class Beam3D {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
         this.lines.set(e.name, this._ribbon(out, [0.22, 0.52, 1.5], 1.5));
-        const rings = [], r0 = e.name === "SolBF" ? 0.142 : 0.054, arc = (r, x, back) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (140 + 245 * (back ? 80 - j : j) / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
+        const rings = [], r0 = e.name === "SolBF" ? 0.142 : 0.054, arc = (r, x, back) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (140 + 245 * (back ? 80 - j : j) / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a) * this.near); } return o; };
         const wide = 0.04 * (e.name === "SolM" ? 0.8 : 1), x0 = e.name === "SolBF" ? 0.034 : z - wide, x1 = e.name === "SolBF" ? 0.096 : z + wide;
         for (let k = 0; k < 9; k++) { rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8), e.name === "SolM" || e.name === "SolBF")]); if (e.name === "SolBF") rings.push([arc(r0 - 0.003, -mix(x0, x1, k / 8), false)]); }
         this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 }));
@@ -530,7 +534,7 @@ class Beam3D {
       vec3 film(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       void main() { vec3 c = (texture2D(t, at).rgb + texture2D(b, at).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
-        if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(0.985, 1.0, 0.965), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
+        if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(1.045, 1.0, 1.03), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
         c = film(c * 0.8); c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0); }`);
     this.sheet = new T.Mesh(new T.PlaneGeometry(2, 2), this.pEnd); this.sheet.frustumCulled = false; this.flat = new T.Scene(); this.flat.add(this.sheet); this.lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
@@ -572,7 +576,7 @@ class Beam3D {
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
-    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0)); }
+    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0), this.h / (2 * (this.focus || 2) * Math.tan(this.view.fov * RAD / 2))); }
     this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.baked && (this.machine.only || this.machine.veiled)) this.scene.background.setRGB(0.012, 0.018, 0.022); else if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;

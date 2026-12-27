@@ -154,8 +154,11 @@ function shaped(r, job, seconds) {
     const [stats, p] = i < 6 ? [r.stats[i], r.particles[i]] : [r.side.stats, r.side.particles], id = [];
     res.stats[s] = Object.fromEntries(STATS.map((k, j) => [k, stats[j]]));
     for (let j = 0; j < p.length / 6; j++) if (Number.isFinite(p[6 * j])) id.push(j);
-    const c = { id: Uint32Array.from(id) };
-    PARTICLE.forEach((k, a) => { c[k] = Float32Array.from(id, (j) => p[6 * j + a]); });
+    const c = { id: Uint32Array.from(id) }, n = id.length;
+    PARTICLE.forEach((k, a) => {
+      const v = c[k] = new Float32Array(n);
+      for (let j = 0; j < n; j++) v[j] = p[6 * id[j] + a];
+    });
     res.screens[s] = { ...c, x: c.x_mm, y: c.y_mm };
   });
   if (r.planes) res.planes = r.planes;

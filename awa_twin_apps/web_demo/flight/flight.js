@@ -1,5 +1,5 @@
 // The simulator: the beam flies through the machine; for the part it is in the page says what that part does, how strong it
-// is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `at` [m], `door`, `expand`.
+// is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `gun`, `at` [m], `door`, `expand`.
 import { recenter } from "../recenter.js";
 import { sizes } from "../size.js";
 import { address, chosen, views } from "../views.js";
@@ -7,12 +7,15 @@ import { Bar } from "./bar.js";
 import { Eye } from "./eye.js";
 import { Gauge, shown } from "./gauge.js";
 import { Machine } from "./machine.js";
+import { Show } from "./show.js";
 import { called, isOff, phaseAt, phaseOf, phases, sign, verdict } from "./phases.js";
 import { Stage } from "./stage.js";
-import { BeamDoor } from "./doors/beam.js";
+import { BeamDoor, NUMBERS, few } from "./doors/beam.js";
 import { CompareDoor } from "./doors/compare.js";
+import { edge } from "./doors/edge.js";
 import { SettingsDoor } from "./doors/settings.js";
 import { READY, mount } from "./bench/bench.js";
+import { mount as analysis } from "./analyse/analyse.js";
 
 const $ = (id) => document.getElementById(id);
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
@@ -33,7 +36,7 @@ const query = new URLSearchParams(location.search);
 const page = window.flight = { z: 0, playing: false, speed: 1, phase: null, picked: null, knob: "", door: "", ready: false };
 let machine, stage, bar, gauge, eye, end, row, doors, scale, task;
 
-// --- two ways of working with one state: "bench" (./bench/bench.js) and "watch" (this page's stage)
+// --- four ways of working with one state: "bench" (./bench/bench.js), "analyse" (./analyse/analyse.js), "watch" and "show" (this page's stage; ./show.js)
 
 const hears = { place: [], way: [] };
 export const shared = window.flight.shared = {
@@ -48,14 +51,20 @@ export const shared = window.flight.shared = {
   on(name, f) { hears[name].push(f); return shared; }, // "place": f(z), in each frame in which it changed; "way": f(way)
   half: () => scale.now,                    // from the middle to the edge of a round picture of the beam [mm], for an Eye
 };
-let bench, ways;
+let bench, analyse, ways, showing;
+const WAYS = ["show", "watch", "analyse", "bench"];
 function show(way) {
   if (way === page.way) return;
   page.way = way;
+  const from = $("flight").dataset.way;
   $("flight").dataset.way = way;
+  if (way === "show") { if (from === "bench" && page.z > machine.end - 0.02) go(0); showing.begin(); showing.say(page.phase); if (!calm && !page.playing && !page.still) fly(true); } else showing.end();
   $("bench").hidden = way !== "bench";
+  $("analyse").hidden = way !== "analyse";
+  // the graphs run from left to right, and the line below them with them
+  bar.turn(way !== "analyse");
   ways?.mark(way);
-  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; }
+  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else if (way === "analyse") { bench?.hide(); stage?.scene.stop(); analyse ||= analysis($("analyse"), shared); page.stale = true; } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
   remember();
 }
@@ -101,7 +110,7 @@ function fly(yes) {
   if (!yes) remember();
 }
 function pace(z) {
-  const first = page.touched || page.flown ? 1 : FIRST_FLIGHT.find(([to]) => z < to)[1];
+  const first = page.way === "show" ? 0.7 : page.touched || page.flown ? 1 : FIRST_FLIGHT.find(([to]) => z < to)[1];
   return first * usual(z);
 }
 function usual(z) {
@@ -122,6 +131,7 @@ function turnTo(p) {
 }
 function choose(knob) { page.knob = knob; story(); }
 function story() {
+  showing.say(page.phase);
   const p = page.phase, knob = page.knob, v = verdict(p, knob, machine);
   if (page.signed !== `${p.kind}${p.name}${isOff(p, machine)}` || p.kind === "corrector" || p.kind === "quadrupole") { page.signed = `${p.kind}${p.name}${isOff(p, machine)}`; const s = sign(p, machine); if (s !== page.drawn) { page.drawn = s; $("sign").innerHTML = s; } }
   $("sign").classList.toggle("off", isOff(p, machine) || p.kind === "free" || p.kind === "screen");
@@ -146,6 +156,7 @@ function story() {
     put($("verdict"), v.word);
     $("verdict").classList.toggle("good", Boolean(v.good));
   }
+  $("facts").hidden = Boolean(knob);
   $("back-to-start").hidden = !knob || !machine.changed.includes(knob);
   gauge.show(p, knob, machine);
   $("seek").hidden = !(p.kind === "solenoid" && !machine.spots(knob));
@@ -160,6 +171,14 @@ function drift(p) {
 function idle(z) {
   const e = machine.elements.find((q) => ["cavity", "solenoid", "quadrupole", "corrector"].includes(q.kind) && q.name !== "SolBF" && Math.abs(q.z_m - z) <= q.width_m / 2);
   return e ? `Through the ${EXPERT[e.kind]} ${e.name}, which is switched off.` : "";
+}
+// Where there is nothing to turn the console has the numbers of the beam instead
+const FACTS = ["Width, rms", "Height, rms", "Emittance x", "Energy", "Energy spread", "Charge"].map((name) => NUMBERS.find(([n]) => n === name));
+function facts(n) {
+  const box = $("facts");
+  if (box.hidden) return;
+  if (!box.children.length) box.append(...FACTS.map(([name, , unit]) => { const d = document.createElement("div"); d.innerHTML = `<dt>${name}</dt><dd><b></b> ${unit}</dd>`; return d; }));
+  box.querySelectorAll("b").forEach((b, i) => put(b, few(FACTS[i][1](n))));
 }
 // What came into the part and what is there now
 function effect(now) {
@@ -188,6 +207,7 @@ function draw(now) {
     const [change, unit] = effect(at.numbers || beam.numbers(page.z));
     put($("change"), change);
     put($("change-unit"), unit);
+    facts(beam.numbers(page.z));
     if (p.kind === "free") put($("now"), idle(page.z) || drift(p));
     bar.show(page.z, page.playing, true);
   } else bar.show(page.z, page.playing, false);
@@ -199,12 +219,12 @@ function last() {
   end.draw(at, { half: scale.now, marks: false });
   // how sure it is: a quiet word, only while the run is not through
   const { how, error } = machine.about || {};
-  put($("sure"), how === "estimate" ? (error ? `estimate, within ${within(error)} %` : "rough estimate") : "");
+  put($("sure"), how === "estimate" ? `estimate, within ${within(error)} %` : "");
   put($("end-size"), `${size < 10 ? size.toFixed(1) : size.toFixed(0)} mm`);
   if (task) { const done = task[1](n); $("task").classList.toggle("done", done); put($("task-text"), done ? "Done. " + task[0] : task[0]); }
 }
-// Nine of ten test settings were nearer to their run than this, in width and height
-const within = ({ numbers: n }) => { const v = Math.max(n.rms_x[1], n.rms_y[1]); return v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0); };
+// The width of the beam, all along the line, was no further from the run than this at the measured settings beside this one
+const within = (v) => (v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0));
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - (page.last || now)) / 1000);
@@ -215,11 +235,16 @@ function frame(now) {
   }
   if (Math.abs(scale.now - scale.to) > 0.02) { scale.now += (scale.to - scale.now) * (1 - Math.exp(-dt * 7)); page.stale = page.ended = true; } else if (scale.now !== scale.to) { scale.now = scale.to; page.stale = page.ended = true; }
   if (page.way === "bench") return;
+  if (page.way === "analyse") {
+    if (page.stale) { page.stale = false; const still = !page.playing && !page.gliding; analyse.show(page.z); bar.show(page.z, page.playing, true); doors.Beam.show(page.z, still); }
+    return;
+  }
   if (page.stale) { page.stale = false; draw(now); }
   if (page.ended) { page.ended = false; last(); }
 }
 // The first flight is over: back to the part that is worth turning
 function landed() {
+  if (page.way === "show") { showing.landed(); return; }
   if (page.touched || query.has("at")) return;
   page.wait = setTimeout(() => { if (!page.touched && !page.playing) { look(FIRST); invite(true); } }, 2200);
 }
@@ -240,6 +265,7 @@ function door(name) {
   $("panel").scrollTop = 0;
   if (page.door) doors[page.door].show(page.z, true);
   stage?.layout();
+  page.stale = page.ended = true;
   remember();
 }
 
@@ -250,7 +276,7 @@ function remember() {
     for (const k of ["mode", "expand", "task", "machine"]) if (old.has(k)) q.set(k, old.get(k));
     if (!page.playing && page.touched) q.set("at", page.z.toFixed(2));
     if (page.door) q.set("door", page.door.toLowerCase());
-    if (READY && page.way === "watch") q.set("way", "watch");
+    if (READY && page.way !== "bench") q.set("way", page.way);
     history.replaceState(null, "", `${location.pathname}${`${q}` ? `?${q}` : ""}`);
   }, 400);
 }
@@ -273,6 +299,7 @@ function hands() {
     story();
   });
   for (const b of $("doors").children) b.addEventListener("click", () => { touched(); door(b.textContent); });
+  $("shut").addEventListener("click", () => { if (page.door) door(page.door); });
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, dialog, a, #line") || e.ctrlKey || e.metaKey || e.altKey) return;
     const act = { " ": () => fly(!page.playing), k: () => fly(!page.playing), ArrowLeft: () => next(-1), ArrowRight: () => next(1), j: () => next(-1), l: () => next(1) }[e.key];
@@ -289,15 +316,35 @@ function next(way) {
   if (p.name) look(p.name); else { fly(false); glide(p.z, p); }
 }
 
+// The 3D machine: made when Watch is first shown, so that the workbench does not wait for it
+let made = null;
+const open3d = () => made ||= (async () => {
+  // no WebGL 2, or the files do not come: the picture of the stage stays, all else works
+  const made3d = Stage.possible() && await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark").catch((e) => { console.warn("the 3D machine:", e.message); return null; });
+  if (made3d) {
+    stage = made3d;
+    window.flight.stage = stage;
+    stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
+    document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
+    const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
+    stage.moved = () => middle.show();
+    // said once to each visitor, with an arrow at the start of the line
+    let said = false;
+    try { said = Boolean(localStorage.getItem("aisle-said")); localStorage.setItem("aisle-said", "1"); } catch { /* a browser that keeps nothing */ }
+    if (!said && !task) { $("aisle").hidden = false; $("flight").classList.add("tells-way"); setTimeout(() => { $("aisle").hidden = true; $("flight").classList.remove("tells-way"); }, 12000); }
+  } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+})();
+
 async function begin() {
   Runs.root = "../";
   // whoever took the workbench last time gets it again, unless the link is one into the machine
-  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand"].some((k) => query.has(k))) {
+  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand", "gun"].some((k) => query.has(k))) {
     await Runs.open();
     Setting.read(query);
     location.replace(address("bench"));
     return;
   }
+  if (["show", "watch"].includes(query.get("way") || chosen()) || (query.has("at") && !query.has("way"))) Stage.ahead();
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -308,12 +355,18 @@ async function begin() {
   bar = new Bar($("bar"), machine, {
     play: () => { touched(); fly(!page.playing); }, hold: () => { touched(); fly(false); }, go: (z) => go(z), pick: look, speed: (k) => { page.speed = k; },
   });
+  showing = new Show($("say"), { drift, expert: (p) => [EXPERT[p.kind], p.kind === "Gun" || p.kind === "free" ? "" : p.name].filter(Boolean).join(" "), again: () => { if (!page.playing) fly(true); } });
   gauge = new Gauge($("gauge"), { hold: (knob) => machine.hold(knob), turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
     Settings: new SettingsDoor($("settings"), machine, { look, bench: READY ? () => show("bench") : null }),
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),
     Compare: new CompareDoor($("compare"), machine),
   };
+  // which gun computes, always under the part's name: a press leads to the choice
+  const gun = () => put($("which-gun"), `With ${machine.gun.name[0].toLowerCase()}${machine.gun.name.slice(1)}`);
+  gun();
+  machine.on("gun", gun);
+  $("which-gun").addEventListener("click", () => { touched(); if (page.playing) fly(false); if (page.door !== "Settings") door("Settings"); $("gun-choice").scrollIntoView({ block: "start" }); });
   machine.on("setting", () => { story(); remember(); });
   machine.on("beam", () => {
     row = phases(machine);
@@ -329,14 +382,11 @@ async function begin() {
   hands();
   machine.tell("setting");
 
-  if (Stage.possible()) {
-    stage = await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark");
-    window.flight.stage = stage;
-    stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
-    document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
-    const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
-    stage.moved = () => middle.show();
-  } else { $("flight").classList.add("flat"); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+  // links to a task, a door, a comparison or a control are links into the machine
+  const into = ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
+  const first = !READY ? "watch" : known(query.get("way")) || (into ? "watch" : known(chosen()) || "bench");
+  page.still = query.has("at");
+  edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
   sizes($("flight"), { name: "simulator", put: $("corner") });
   new ResizeObserver(() => { stage?.layout(); page.stale = page.ended = true; }).observe($("flight"));
 
@@ -353,10 +403,8 @@ async function begin() {
   if (compare) doors.Compare.first(compare);
   const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
-  // links to a task, a door, a comparison or a control are links into the machine
-  const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k));
-  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch") { show(id); return true; } return false; } });
-  show(READY && !watch && chosen() !== "watch" ? "bench" : "watch");
+  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show" || id === "analyse") { page.still = false; show(id); return true; } return false; } });
+  show(first);
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");

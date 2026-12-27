@@ -46,6 +46,11 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 | `points` | the envelope's points, `{z1: 160, z2: 90}` |
 | `signal` | an `AbortSignal` |
 
+How long it takes, 2,000 macroparticles on a Mac mini (M5 Pro): about 0.1 s. A run starts where the one before it in the same
+`worker` was still the same, so a setting far down the line costs less: 0.04 s for the first linac, 0.02 s for the fifth, 0.016 s
+for a quadrupole after YAG4; the numbers are those of a whole run. For this, move one setting at a time and keep to one
+`worker`, `particles`, `grid` and `planes`. The laser, the charge, the gun, SolBF and SolM always take a whole run.
+
 The promise has a `cancel()`; a cancelled run rejects with an `AbortError`. For a slider, cancel the run before and start
 the next. `stop()` ends the worker.
 
@@ -70,17 +75,21 @@ slider.oninput = () => f.move({ ...state, SolM_current: v });     // an answer i
 slider.onchange = () => f.rest({ ...state, SolM_current: v });    // the same, and then the run
 ```
 
-`beams`: the page's `Beams` (`../beams.js`). `beam.at(z)`: every electron there with `numbers`; `beam.line()`, `beam.numbers(z)`,
-`beam.stats`. `how` is `"estimate"` or `"computed"`; a page says "estimate" beside the first. `error`: the measured error of the
-sweep, `{particles, numbers: {rms_x: [half of the tests, nine of ten, ..., worst]}}` in percent, at values that were not used to
-make it; without it several settings are changed at once and the estimate is rough. A slider that rests over 80 ms is computed.
-Where the kind of answer changes, the beam goes over within 150 ms; for that `answer` is called in each frame with `beam.over`.
+`beams`: the page's `Beams` (`../beams.js`); `f.on(beams.of("gun-2016"), "gun-2016")` for another gun. `beam.at(z)`: every
+electron there with `numbers`; `beam.line()`, `beam.numbers(z)`, `beam.stats`.
+
+`how` is `"estimate"` or `"computed"`; a page says "estimate" beside the first, with `error`: how far, in percent, the beam's
+width or height was at most from the run of this tracker, anywhere along the line, at the measured values beside this one.
+An estimate comes only while one setting before YAG4 is off the start and its `error` is under 5. With several settings changed,
+near the few values where the error is larger, or with another gun, the tracker runs one time after another while the slider
+moves, and the last picture stays until the next run is there. A slider that rests over 80 ms is computed. One answer goes over
+into the next within 150 ms (100 ms from run to run); for that `answer` is called in each frame, with `beam.over`.
 
 Behind YAG4 nothing is estimated: the magnets' formulas carry the electrons, as the tracker does. This holds while their own
 push is left out there (`spaceChargeAfterYAG4: false`, the default); with it, use `run()`.
 
 The sweeps (`sweeps/`, `sweeps.json` with the tracker's version they belong to) are for today's gun. After a change of the
-tracker's results they are made anew: `sweeps/make/`.
+tracker their errors are to be measured again (`checked`), and if those grew, the sweeps are made anew: `sweeps/make/`.
 
 ## What it leaves out
 
