@@ -39,7 +39,18 @@ HEADERS = {
     ),
 }
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
-_FIXED = (".js", ".css", ".json", ".woff2", ".jpg", ".png", ".svg", ".wasm", ".glb")
+_FIXED = (
+    ".js",
+    ".css",
+    ".json",
+    ".woff2",
+    ".jpg",
+    ".webp",
+    ".png",
+    ".svg",
+    ".wasm",
+    ".glb",
+)
 _AT_ONCE = ("data/index.json", "terms.json", "beam3d/fields.json")
 # A file's name in quotes or in `url()`, after a place that a script puts in or a relative one: `${root}terms.json`
 _NAMED = re.compile(
@@ -258,7 +269,10 @@ def _fixed(out):
     text = {f: b.decode() for f, b in raw.items() if f.suffix in (".js", ".css")}
     needs = {f: named(f, t) for f, t in text.items()}
 
-    def closure(files):
+    # without what a script fetches only when it is wanted
+    first = {f: named(f, re.sub(r"\bimport\([^)]*\)", "", t)) for f, t in text.items()}
+
+    def closure(files, needs=needs):
         res, todo = set(), list(files)
         while todo:
             f = todo.pop()
@@ -287,7 +301,9 @@ def _fixed(out):
         )
     for p in sorted(out.rglob("index.html")):
         t = p.read_text()
-        t = t.replace("</head>", _ahead(out, p, closure(named(p, t)), t) + "</head>", 1)
+        t = t.replace(
+            "</head>", _ahead(out, p, closure(named(p, t), first), t) + "</head>", 1
+        )
         t = re.sub(r"\{\{run[^}]*\}\}\n?", "", t)
         p.write_text(renamed(p, _within(out, p, t)))
 
