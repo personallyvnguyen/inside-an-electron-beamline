@@ -4,6 +4,10 @@
 //      What only acts behind YAG4 needs no estimate: there the magnets' formulas (../../lab/carry.js) are what the tracker uses
 //   2  500 particles in coarse steps, 3  2,000 particles, 4  10,000 on a grid twice as fine: Pocketbeam (../../live/)
 //
+// Few particles in coarse steps make the emittance too large (at today's setting 500 give 7.9 and 2,000 give 6.3 mm mrad where
+// 10,000 give 5.9). So the numbers of steps 2 and 3 are put right by what the same step was off at the setting before, where all
+// steps are known (`_right`). The particles themselves are shown as they came.
+//
 //   const engine = await new Engine().open(root);
 //   engine.show = (beam, how) => {};      // a beam came: {level, count, screens, stats, line, seconds}; how: {ms since the wish}
 //   engine.ask(values, { moving, push }); // values: Setting.state()
@@ -13,13 +17,17 @@ import { Sketch } from "./sketch.js";
 
 export const LEVELS = [null, { count: 0, name: "Estimate" }, { count: 500, name: "500 particles, coarse" }, { count: 2000, name: "2,000 particles" }, { count: 10000, name: "10,000 particles" }];
 const RUNS = { 2: { particles: 500, rough: true, worker: 21 }, 3: { particles: 2000, worker: 22 }, 4: { particles: 10000, grid: 2, worker: 23 } };
+const STRAYS = ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev"]; // what the number of particles acts on
 const KEPT = 24; // beams whose particles stay in memory
 
 export class Engine {
   constructor() { this.known = new Map(); this.jobs = new Map(); this.turn = 0; this.fill = []; this.show = () => {}; this.work = () => {}; this.fail = () => {}; }
 
   // `today`: the beam of the start setting as make/today.mjs stored it
-  async open(live, today) {
+  // and `ref`, its numbers at every step: {level: {stats, line}}
+  async open(live, today, ref) {
+    this.ref = ref;
+    this.raw = {};
     this.live = live;
     this.sketch = new Sketch();
     this.keep(today);
@@ -50,7 +58,7 @@ export class Engine {
     if (want.turn !== this.turn) return;
     this.anchor = front;
     const beam = want.push && front.push ? front.whole : behindYag4(front, want.values, want.moving);
-    beam.level = beam.like = front.level;
+    beam.level = front.level;
     this._tell(beam, want);
   }
 
@@ -58,8 +66,7 @@ export class Engine {
     const front = this.sketch.move(this.anchor, want.values);
     if (!front) return;
     const beam = behindYag4(front, want.values, true);
-    // `like`: the run it was moved from, whose small errors it shares
-    Object.assign(beam, { level: 1, like: this.anchor.level, unsure: front.unsure });
+    Object.assign(beam, { level: 1, unsure: front.unsure });
     this._tell(beam, want);
   }
   _tell(beam, want) {
@@ -89,26 +96,24 @@ export class Engine {
 
   _stop() { this.next = null; for (const job of this.jobs.values()) job.cancel(); this.jobs.clear(); }
 
-  // The three runs side by side, each shown when it is better than what is there
-  _well(want, have) {
+  // 500 and 2,000 particles side by side, then 10,000; each is shown when it is better than what is there
+  async _well(want, have) {
     this._stop();
-    let left = 0;
-    for (let level = have + 1; level <= this.most; level++) {
-      if (level < 2) continue;
-      left++;
-      this._run(level, want, (part) => { if (want.turn === this.turn && level === this.most) this.work(part); }).then((front) => {
-        this.keep(front);
-        if (want.turn === this.turn && front.level >= (this.shown?.level || 0)) this._give(front, want);
-      }).catch((e) => { if (e.name !== "AbortError") { console.error(e); this.fail(e); } }).finally(() => {
-        if (--left === 0 && want.turn === this.turn) { this.work(null); this._filling(); }
-      });
-    }
+    const one = (level) => this._run(level, want, (part) => { if (want.turn === this.turn && level > 2) this.work(part); }).then((front) => {
+      this.keep(front);
+      if (want.turn === this.turn && front.level >= (this.shown?.level || 0)) this._give(front, want);
+    });
+    try {
+      await Promise.all([2, 3].filter((l) => l > have).map(one));
+      if (want.turn === this.turn && this.most > 3) await one(4);
+    } catch (e) { if (e.name !== "AbortError") { console.error(e); this.fail(e); } }
+    if (want.turn === this.turn) { this.work(null); this._filling(); }
   }
 
   async _run(level, { values, push }, told) {
     const { particles, ...how } = RUNS[level], job = this.live.run(values, { particles, ...how, spaceChargeAfterYAG4: push }, ({ progress }) => told(progress));
     this.jobs.set(level, job);
-    try { return fromRun(await job, { values, push, level, count: particles }); } finally { if (this.jobs.get(level) === job) this.jobs.delete(level); }
+    try { return this._right(fromRun(await job, { values, push, level, count: particles }), true); } finally { if (this.jobs.get(level) === job) this.jobs.delete(level); }
   }
 
   // Lines of the list whose number was changed on before 2,000 particles had been through
@@ -127,12 +132,28 @@ export class Engine {
     this.filling = false;
   }
 
-  whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = b.like = front.level; return b; }
+  // `front` with its numbers put right; `note`: it is one of the steps of the present setting, the next reference
+  _right(front, note) {
+    const { level, push } = front, key = keyOf(front.values, push);
+    if (note && !push && this.most > 3) {
+      if (this.raw.key !== key) this.raw = { key };
+      this.raw[level] = { stats: front.stats, line: front.line };
+    }
+    const good = this.ref[4], same = this.ref[level];
+    if (level < 4 && !push && same) {
+      const by = (k, a, b, v) => (STRAYS.includes(k) && a > 0 && b > 0 ? v * Math.min(1.5, Math.max(0.5, a / b)) : v);
+      front = { ...front, stats: Object.fromEntries(Object.entries(front.stats).map(([s, n]) => [s, Object.fromEntries(Object.entries(n).map(([k, v]) => [k, by(k, good.stats[s][k], same.stats[s][k], v)]))])), line: Object.fromEntries(Object.entries(front.line).map(([k, v]) => [k, STRAYS.includes(k) ? v.map((x, i) => by(k, good.line[k][i], same.line[k][i], x)) : v])) };
+    }
+    if (note && level === 4 && this.raw.key === key && this.raw[2] && this.raw[3]) this.ref = this.raw;
+    return front;
+  }
+
+  whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = front.level; return b; }
 
   // One run by itself in a worker of its own, for a search or a scan: its beam at `level`
   async alone(values, push, level, worker) {
     const known = this.known.get(keyOf(values, push));
-    const front = known?.level >= level ? known : fromRun(await this.live.run(values, { ...RUNS[level], worker, spaceChargeAfterYAG4: push }), { values, push, level, count: RUNS[level].particles });
+    const front = known?.level >= level ? known : this._right(fromRun(await this.live.run(values, { ...RUNS[level], worker, spaceChargeAfterYAG4: push }), { values, push, level, count: RUNS[level].particles }));
     return this.whole(front, { values, push });
   }
 }

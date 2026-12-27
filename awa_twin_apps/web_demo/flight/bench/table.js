@@ -1,8 +1,8 @@
 // The table of settings: name, value, unit, today's value. In a cell one types, goes on with Tab or Enter, changes by steps
 // with the arrow keys (Shift ten, Alt a tenth), drags across the number to scrub it, or pastes a column.
 //
-//   new Table(box, { turn(key, value, moving), many({key: value}), back(key), tell(key), point(key | null) }); table.show()
-import { FIRST, GROUPS, NAMES, brief, make, minus, nameOf, put, unitOf } from "./words.js";
+//   new Table(box, { turn(key, value, moving), add({key: value}, what), back(key), tell(key), point(key | null) }); table.show()
+import { FIRST, GROUPS, NAMES, brief, make, nameOf, put, unitOf } from "./words.js";
 
 const PULL = 3; // pixels before a press on a number becomes a scrub
 const read = (text) => { const t = text.trim().replace(/\u2212/g, "-").replace(/^(-?\d+),(\d+)$/, "$1.$2"); return t === "" ? null : Number(t); };
@@ -15,7 +15,7 @@ export class Table {
     box.append(...list, this.none);
     box.addEventListener("keydown", (e) => this._keys(e));
     box.addEventListener("paste", (e) => this._paste(e));
-    box.addEventListener("pointerover", (e) => on.point(e.target.closest?.(".row")?.dataset.key || null));
+    box.addEventListener("pointerover", (e) => on.point(e.target.closest?.(".set")?.dataset.key || null));
     box.addEventListener("pointerleave", () => on.point(null));
   }
 
@@ -34,7 +34,7 @@ export class Table {
     const name = make("span", { className: "name" }, first, second && make("small", { textContent: second }));
     const value = make("input", { type: "text", inputMode: "decimal", autocomplete: "off", spellcheck: false, className: "value" }), mark = make("i", { className: "span" }, make("s")), was = make("button", { type: "button", className: "was", tabIndex: -1 });
     value.setAttribute("aria-label", `${nameOf(k)}${unitOf(k) ? `, ${unitOf(k)}` : ""}`);
-    const row = make("div", { className: "row" }, name, make("span", { className: "cell" }, value, mark), make("span", { className: "unit", textContent: unitOf(k) }), was);
+    const row = make("div", { className: "set" }, name, make("span", { className: "cell" }, value, mark), make("span", { className: "unit", textContent: unitOf(k) }), was);
     row.dataset.key = k;
     was.title = "Put it back to today's value";
     was.addEventListener("click", () => this.on.back(k));
@@ -58,8 +58,8 @@ export class Table {
     let from = null;
     field.addEventListener("input", () => { field.dataset.typed = "yes"; });
     field.addEventListener("pointerdown", (e) => {
-      if (e.button || document.activeElement === field) return;
-      e.preventDefault();
+      if (e.button) return;
+      if (document.activeElement !== field) e.preventDefault();
       from = { x: e.clientX, v: Setting.get(k), moved: false };
       field.setPointerCapture(e.pointerId);
     });
@@ -67,7 +67,7 @@ export class Table {
       if (!from) return;
       const d = e.clientX - from.x;
       if (!from.moved && Math.abs(d) < PULL) return;
-      if (!from.moved) { from.moved = true; document.activeElement?.blur?.(); field.closest(".row").classList.add("scrubbed"); this.on.tell(k); }
+      if (!from.moved) { from.moved = true; document.activeElement?.blur?.(); field.closest(".set").classList.add("scrubbed"); this.on.tell(k); }
       const fine = e.shiftKey || e.altKey ? 0.1 : 1, step = Setting.step(k) * fine, v = Setting.clean(Math.round((from.v + d / 2 * step) / step) * step);
       if (v !== Setting.get(k) && !Setting.refused(k, v)) this.on.turn(k, v, true);
     });
@@ -75,7 +75,7 @@ export class Table {
       if (!from) return;
       const moved = from.moved;
       from = null;
-      field.closest(".row").classList.remove("scrubbed");
+      field.closest(".set").classList.remove("scrubbed");
       if (moved) this.on.turn(k, Setting.get(k), false); else if (e.type === "pointerup") field.focus();
     };
     field.addEventListener("pointerup", end);
@@ -85,7 +85,7 @@ export class Table {
   _keys(e) {
     const field = e.target.closest?.(".value");
     if (!field) return;
-    const k = field.closest(".row").dataset.key, way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    const k = field.closest(".set").dataset.key, way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
     if (way) {
       e.preventDefault();
       const step = Setting.step(k) * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1), v = read(field.value);
@@ -111,8 +111,14 @@ export class Table {
     if (lines.every((l) => Number.isFinite(read(l) ?? NaN) || !l.trim())) {
       const seen = this.rows.filter((r) => r.row.offsetParent), i = seen.findIndex((r) => r.value === field), values = {};
       lines.forEach((l, j) => { const r = seen[i + j]; if (r && l.trim()) values[r.k] = read(l); });
-      this.on.many(values, `${Object.keys(values).length} values pasted`);
+      this.on.add(values, `${Object.keys(values).length} values pasted`);
     } else this.on.paste(text);
+  }
+
+  // The groups that are open at first: as many as have room without scrolling
+  begin() {
+    this.lay();
+    for (const name of ["Focusing coils", "Electron gun", "Accelerating cavities", "Four-pole magnets", "Laser and charge"]) { this.open.add(name); this.lay(); if (this.box.scrollHeight > this.box.clientHeight + 1) { this.open.delete(name); this.lay(); } }
   }
 
   // Which rows are there: open groups, or what is searched for, or only what is changed
@@ -160,10 +166,9 @@ export class Table {
   show() {
     for (const { rows, count, name } of this.groups) {
       const n = rows.filter((r) => this._write(r)).length;
-      put(count, name === "What matters most" ? (n ? `${n} changed` : "today") : n ? `${n} of ${rows.length} changed` : `${rows.length}`);
+      put(count, name === "What matters most" ? (n ? `${n} changed` : "") : n ? `${n} of ${rows.length} changed` : `${rows.length}`);
     }
     if (this.only) this.lay();
   }
   mark(k) { for (const r of this.rows) r.row.classList.toggle("shown", r.k === k); }
 }
-export { minus };

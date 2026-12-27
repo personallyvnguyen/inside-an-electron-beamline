@@ -44,14 +44,17 @@ function change(a, b) {
   };
 }
 
-const charge = (a, b) => a.charge_pC / b.charge_pC;
+// A setting that is not named stands at its base value
+const of = (values, k) => values[k] ?? Runs.index.base[k];
+const charge = (a, b) => of(a, "charge_pC") / of(b, "charge_pC");
 
 // Between the screens the change goes over from one to the next; at the cathode it is that of the laser spot
 function along(from, ratios, stats, values) {
   const z = from.line.z, at = FRONT.map((s) => Runs.index.positions[s]), line = { z }, log = Math.log;
-  const spot = log((values.laser_sigma_mm * values.laser_scale_x) / (from.values.laser_sigma_mm * from.values.laser_scale_x)), tall = log((values.laser_sigma_mm * values.laser_scale_y) / (from.values.laser_sigma_mm * from.values.laser_scale_y));
-  const by = { rms_x_mm: [spot, (r) => log(r.X.size)], rms_y_mm: [tall, (r) => log(r.Y.size)], emit_x_um: [spot, (r) => log(r.X.emit)], emit_y_um: [tall, (r) => log(r.Y.emit)], length_ps: [log(values.laser_length_ps / from.values.laser_length_ps), (r) => log(r.length)], charge_pc: [log(charge(values, from.values)), () => log(charge(values, from.values))], spread_kev: [0, (r) => log(r.spread)] };
-  const plus = { x_mm: [values.laser_x_mm - from.values.laser_x_mm, (r) => r.X.dx], y_mm: [values.laser_y_mm - from.values.laser_y_mm, (r) => r.Y.dx], energy_mev: [0, (r) => r.energy] };
+  const more = (...keys) => log(keys.reduce((p, k) => p * of(values, k) / of(from.values, k), 1)), shift = (k) => of(values, k) - of(from.values, k);
+  const spot = more("laser_sigma_mm", "laser_scale_x"), tall = more("laser_sigma_mm", "laser_scale_y");
+  const by = { rms_x_mm: [spot, (r) => log(r.X.size)], rms_y_mm: [tall, (r) => log(r.Y.size)], emit_x_um: [spot, (r) => log(r.X.emit)], emit_y_um: [tall, (r) => log(r.Y.emit)], length_ps: [more("laser_length_ps"), (r) => log(r.length)], charge_pc: [log(charge(values, from.values)), () => log(charge(values, from.values))], spread_kev: [0, (r) => log(r.spread)] };
+  const plus = { x_mm: [shift("laser_x_mm"), (r) => r.X.dx], y_mm: [shift("laser_y_mm"), (r) => r.Y.dx], energy_mev: [0, (r) => r.energy] };
   for (const k of LINE) {
     const v = from.line[k], o = line[k] = new Float32Array(v.length), rule = by[k] || plus[k];
     if (!rule) { o.set(v); continue; }

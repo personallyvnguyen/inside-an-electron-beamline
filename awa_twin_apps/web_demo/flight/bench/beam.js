@@ -34,8 +34,9 @@ export function fromRun(r, { values, push, level, count }) {
   return front;
 }
 
-// Every `n`th of the particles
-const few = (s, most) => { const n = Math.ceil(s.x.length / most); return n < 2 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => i % n === 0)])); };
+// Some of the particles, the same ones each time and drawn by lot: they were laid out evenly, so every third would be a pattern
+export const lot = (i) => { let h = Math.imul(i + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+const few = (s, most) => { const part = most / s.x.length; return part >= 1 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => lot(i) < part)])); };
 
 // The whole beam: `front`, and from its particles on YAG4 the way to the end with the magnets of `values`
 export function behindYag4(front, values, quick) {
@@ -44,7 +45,7 @@ export function behindYag4(front, values, quick) {
   if (start.x.length > 2) {
     const flight = new Flight(quick ? few(start, 4000) : start, at4.energy_mev, values), thin = new Flight(few(start, SOME), at4.energy_mev, values), step = quick ? 2 : 1;
     // the numbers of a sample begin as the whole beam's on YAG4 and change as the sample does
-    const like = (n, s, from) => { for (const k of ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev"]) { const r = at4[k] / from[k]; if (r > 0.7 && r < 1.4) n[k] *= r; } n.charge_pc = at4.charge_pc * s; return n; };
+    const like = (n, s, from) => { for (const k of ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev"]) { const r = at4[k] / from[k]; if (r > 0.4 && r < 2.5) n[k] *= r; } n.x_mm += at4.x_mm - from.x_mm; n.y_mm += at4.y_mm - from.y_mm; n.charge_pc = at4.charge_pc * s; return n; };
     const first = flight.to(START_M).numbers(1), firstThin = thin.to(START_M).numbers(1);
     for (const s of BACK) {
       const p = flight.to(Runs.index.positions[s]).now(), here = [], n = flight.numbers(1);

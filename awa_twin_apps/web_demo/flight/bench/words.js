@@ -39,7 +39,7 @@ export const minus = (s) => String(s).replace("-", "\u2212");
 export const brief = (v) => minus(Number(Number(v).toPrecision(Math.abs(v) >= 1000 ? 5 : 4)));
 // A result: three digits
 export const three = (v) => { if (!Number.isFinite(v)) return ""; const a = Math.abs(v); return minus(a >= 999.5 ? Math.round(v).toString() : a >= 99.95 ? v.toFixed(0) : a >= 9.995 ? v.toFixed(1) : a >= 0.0995 || a < 5e-4 ? v.toFixed(2) : v.toFixed(3)); };
-export const unitOf = (k) => { const u = Setting.about(k).unit; return u; };
+export const unitOf = (k) => Settings.list[k.replace(".steering", "")].unit;
 export const withUnit = (k, v) => { const u = unitOf(k); return brief(v) + (u === "\u00b0" ? u : u && ` ${u}`); };
 
 // The numbers at a screen: [the key in a beam's stats, name, unit, of terms.json, "part" of the old value or a "step" in its unit]
