@@ -360,7 +360,7 @@ const live = {
   // [the term of terms.json, where the beam `b` comes from in two words, and more of it]
   where(b) {
     if (!b.at.stats) return ["stored", "RF-Track, stored", ""];
-    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.push ? "the electrons push each other after YAG4 too, which the twin leaves out" : this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : b.at.many ? "10,000 macroparticles, not yet compared with an RF-Track run as fine" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
+    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.push ? "the electrons push each other after YAG4 too, which the twin leaves out" : this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : b.at.many ? "10,000 macroparticles, not yet compared with an RF-Track run as fine" : "sizes within 8 % of RF-Track in 95 of 100 checks"];
   },
 };
 const HERE = document.currentScript.src;

@@ -34,7 +34,7 @@ Normalized, rms, whole bunch; two planes as their geometric mean. Ours: the smal
 | This website, best of 13 focusing currents | simulated on this website, best focusing | 2 | 3.34 | Focusing coil SolM at 475 A. | ours |
 | This website, best of 13 focusing currents | simulated on this website, best focusing | 3 | 4.09 | Focusing coil SolM at 490 A. | ours |
 
-Not reproduced: sources 1 and 2 find 1.08 to 1.16 mm mrad for the gun at 1 nC, our tracker 1.37 and 1.48 with their inputs and 50,000 macroparticles, about 30 percent more. The cause is unknown; RF-Track has not been run on it. Emittances of small laser spots are therefore not absolute numbers.
+Sources 1 and 2 find 1.16 and 1.08 mm mrad for the older gun at 1 nC. Our tracker gives 1.05 and 1.00 with that gun's fields, rebuilt from a figure of source 1, and 50,000 macroparticles: 9 and 7 percent less. One degree of gun phase changes it by about 5 percent. Emittances of small laser spots are therefore not absolute numbers.
 
 ## Difference in emittance between programs, percent
 
@@ -45,8 +45,8 @@ Not reproduced: sources 1 and 2 find 1.08 to 1.16 mm mrad for the gun at 1 nC, o
 | OPAL and Impact-T, 10 nC | 3 |  | End of the line. |  [4] |
 | OPAL and GPT, 10 nC | 16 |  | End of the line. |  [4] |
 | All three, 0.1 nC, small laser spot |  | 30 | Behind the gun. The paper gives only the largest difference. |  [4] |
-| Our tracker and RF-Track, first screen | 3.5 | 9.4 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
-| Our tracker and RF-Track, last screen | 3.9 | 18.2 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
+| Our tracker and RF-Track, first screen | 3.6 | 9.4 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
+| Our tracker and RF-Track, last screen | 2.9 | 15.0 | 130 runs, each with one setting changed or one part moved. Ours with 10,000 macroparticles, RF-Track with 2,000. | ours |
 
 ## Seconds for one setting
 

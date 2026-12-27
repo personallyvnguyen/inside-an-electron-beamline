@@ -28,11 +28,11 @@ flowchart LR
 
 | Statement | Evidence | How sure |
 |---|---|---|
-| The small tracker follows RF-Track's beam size to about 2 percent in the middle, 10 percent at worst | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both | good for size; the reference itself is not converged |
+| The small tracker's beam sizes are about 3.5 percent from RF-Track's in the middle, 12 percent at worst; with 10,000 macroparticles 1.4 and 15 | 24 settings with up to 46 knobs changed, 2,000 macroparticles in both unless said | good for size; the reference itself is not converged |
 | Its beam position is within 0.32 mm and its energy within about 0.02 percent | the same 24 settings | good |
-| Its emittance differs by 2 percent in the middle, 10 percent at worst | the same 24 settings | open: both programs change with the number of macroparticles |
+| Its emittance differs by 2 percent in the middle, 8 percent at worst | the same 24 settings | open: both programs change with the number of macroparticles |
 | 2,000 macroparticles are a quick look only | at small spots they overstate emittance by 30 to 40 percent in our tracker | good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance |
-| Our tracker does not reach the published emittance of the gun at 1 nC | 2.2 to 2.5 mm mrad against 1.08 to 1.16 ([research.md](research.md)) | newer runs with the papers' own inputs and more macroparticles come nearer, not published yet; the rest is **not explained** |
+| Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.05 and 1.00 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
 | Which knobs matter most | being computed | not published yet |
 | Best settings | being confirmed | not published yet |

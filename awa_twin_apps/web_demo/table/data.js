@@ -20,27 +20,27 @@ const SPACES = [["x", "xp_mrad", ["x, mm", "x', mrad"], "Horizontal phase space"
 
 // How far the live tracker was from RF-Track at each screen [%]: 95 of 100 comparisons stayed within the first, the second is
 // the worst. Sizes, emittance, length and spread: 24 settings with up to 46 knobs changed at once; Twiss parameters (alpha as
-// a part of sqrt(1 + alpha^2)): 125 settings with one knob changed. Both with 2,000 macroparticles
+// a part of sqrt(1 + alpha^2)): 131 settings with one knob changed. Both with 2,000 macroparticles
 const ERROR = {
-  YAG1: { size: [4.8, 9.8], emit: [5.7, 7.3], length: [6.5, 7.4], spread: [7.8, 11.4], beta: [8.7, 12.2], alpha: [9.9, 12.8], gamma: [10.9, 15.3] },
-  YAG2: { size: [3.4, 3.8], emit: [6, 9.8], length: [6.4, 7.3], spread: [8, 9.7], beta: [7.6, 10.4], alpha: [8.8, 13.5], gamma: [8.3, 20.2] },
-  YAG3: { size: [4.9, 5.5], emit: [6.4, 9.8], length: [6.3, 7.3], spread: [7.8, 8.7], beta: [7.1, 9.9], alpha: [6.3, 23.1], gamma: [7.3, 9.1] },
-  YAG4: { size: [4.4, 5.7], emit: [6.6, 9.5], length: [6.3, 7.3], spread: [7.8, 8.3], beta: [6.9, 9.7], alpha: [6.7, 25.1], gamma: [7.1, 9.6] },
-  YAG5: { size: [5, 6.7], emit: [6.3, 9.7], length: [6.3, 7.2], spread: [7.7, 8.3], beta: [6.9, 10.8], alpha: [6.7, 25.2], gamma: [7.1, 9.6] },
-  YAG7: { size: [5.8, 6.9], emit: [6.3, 9.7], length: [6.3, 7.2], spread: [7.7, 8.3], beta: [6.9, 11.3], alpha: [6.6, 25.2], gamma: [7.1, 9.6] },
+  YAG1: { size: [7.5, 11.9], emit: [6.1, 7.9], length: [2.5, 3.5], spread: [4, 4.6], beta: [10.9, 13.7], alpha: [13.1, 19.9], gamma: [14.6, 23.7] },
+  YAG2: { size: [7.8, 12], emit: [5, 6.6], length: [2.5, 3.4], spread: [3, 4.5], beta: [10.2, 12.3], alpha: [14.7, 20.5], gamma: [16.2, 21.1] },
+  YAG3: { size: [6.8, 8.5], emit: [4.7, 5.5], length: [2.5, 3.4], spread: [2.7, 4.5], beta: [10.2, 12.1], alpha: [12.4, 21.7], gamma: [13.6, 19.2] },
+  YAG4: { size: [6.8, 7.6], emit: [4.7, 5.5], length: [2.5, 3.4], spread: [2.7, 4.3], beta: [10.2, 13], alpha: [12.6, 20.5], gamma: [12.2, 18.1] },
+  YAG5: { size: [6.9, 9.4], emit: [4.8, 5.7], length: [2.5, 3.4], spread: [2.7, 4.3], beta: [11.1, 13.6], alpha: [12.5, 20.4], gamma: [12.2, 18.1] },
+  YAG7: { size: [7.8, 7.9], emit: [4.8, 5.7], length: [2.5, 3.3], spread: [2.7, 4.3], beta: [11, 13.5], alpha: [12.4, 20.4], gamma: [12.2, 18.1] },
 };
 
 // `beam` is what the pictures show; `full` the live beam of the same setting, which has directions and energies too: the
 // same one, or computed beside a stored one, or null while it is on its way
 // The same of the fuller run, 10,000 macroparticles on a grid twice as fine, against the same runs of RF-Track with 2,000 on
-// the usual grid. It is farther from them: both programs' coarse runs err alike, so this is no measure of the truth
+// the usual grid. Sizes are nearer to them, emittance farther: the reference is coarse, so this is no measure of the truth
 const ERROR_MANY = {
-  YAG1: { size: [4.6, 6.9], emit: [9.2, 16.4], length: [6.3, 7.2], spread: [10.9, 11.2], beta: [5.1, 9], alpha: [5.1, 9.4], gamma: [4.9, 10.7] },
-  YAG2: { size: [8, 12.4], emit: [14.3, 18.9], length: [6.2, 7.1], spread: [8.9, 9.2], beta: [5.1, 12.4], alpha: [9.3, 24.3], gamma: [12.6, 35.5] },
-  YAG3: { size: [5.8, 8.4], emit: [15.2, 18], length: [6.1, 7], spread: [8.7, 9.4], beta: [8.4, 23.5], alpha: [18.9, 35.5], gamma: [15.3, 19.4] },
-  YAG4: { size: [9.2, 10.8], emit: [17, 18.9], length: [6.1, 7], spread: [9.2, 9.2], beta: [10.6, 29.8], alpha: [20.2, 38.6], gamma: [18.7, 23.3] },
-  YAG5: { size: [12.6, 17.4], emit: [17.2, 19], length: [6.1, 6.9], spread: [9.2, 9.2], beta: [13.8, 33.4], alpha: [20.3, 38.7], gamma: [18.7, 23.3] },
-  YAG7: { size: [15.2, 20.4], emit: [17.3, 19.1], length: [6, 6.9], spread: [9.2, 9.2], beta: [12.4, 34], alpha: [20.3, 38.8], gamma: [18.7, 23.3] },
+  YAG1: { size: [4.4, 9], emit: [6.8, 14.3], length: [3.2, 4.4], spread: [3.7, 4.1], beta: [6.7, 9.6], alpha: [7, 9.8], gamma: [7.5, 10.2] },
+  YAG2: { size: [3.8, 4.6], emit: [11.3, 16.6], length: [3.1, 4.3], spread: [3.1, 3.5], beta: [4.3, 9.2], alpha: [4, 8.9], gamma: [3.9, 9.9] },
+  YAG3: { size: [3.5, 4.3], emit: [14.1, 15], length: [3.1, 4.2], spread: [3.3, 5], beta: [5, 14.8], alpha: [7.5, 11.8], gamma: [5.2, 11.7] },
+  YAG4: { size: [3.5, 6.2], emit: [14.5, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [5.7, 18.4], alpha: [8.5, 12], gamma: [7.3, 11.1] },
+  YAG5: { size: [9.8, 11.7], emit: [14.6, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [6.2, 19.5], alpha: [8.6, 12.2], gamma: [7.3, 11.1] },
+  YAG7: { size: [8.4, 14.8], emit: [14.6, 18.9], length: [3.1, 4.2], spread: [3.8, 4.7], beta: [6.3, 19.6], alpha: [8.6, 12.6], gamma: [7.3, 11.1] },
 };
 const errorOf = (k) => (page.full && page.full.at.many ? ERROR_MANY : ERROR)[page.screen][k];
 
@@ -243,7 +243,7 @@ function define() {
     ["Normalized emittance", `\u03b5<sub>n</sub> = ${root("x", px)} / mc`, `The averages \u27e8 \u27e9 run over every macroparticle that arrives, about their mean: the whole bunch, not a slice or a core of it. This is the definition of openPMD-beamphysics. Compared with RF-Track at ${page.screen}: ${says("emit")}. ${many ? "With SolM at 460 A this tracker gave 4.16 mm\u00b7mrad at YAG7 with 2,000 macroparticles, 3.57 with 10,000 and 3.45 with 20,000." : "Where the beam is focused to a small spot, 2,000 macroparticles give 30 to 40 % too much."}`],
     ["Twiss parameters", `\u03b2 = ${by("x")} / \u03b5, \u03b1 = \u2212${by("x", "x'")} / \u03b5, \u03b3 = ${by("x'")} / \u03b5`, `Here x' is p<sub>x</sub> / p<sub>z</sub>, and \u03b5 = ${root("x", "x'")} is the emittance that is not normalized. \u03b2 was ${says("beta")}; \u03b1, as a part of \u221a(1 + \u03b1\u00b2), ${says("alpha")}; \u03b3 ${says("gamma")}.`],
     ["Bunch length and energy spread", `\u221a${by("t")}, \u221a${by("E")}`, `Rms values about the mean, over the whole bunch. The length was ${says("length")}, the energy spread ${says("spread")}.`],
-    ["Error", "\u00b1", `The column has the distance from RF-Track that 95 of 100 comparisons at ${page.screen} stayed within, ${many ? "this tracker with 10,000 macroparticles on a fine grid, RF-Track with 2,000 on the usual one" : "both with 2,000 macroparticles on the same grid"}. Sizes, emittance, length and energy spread were compared at 24 settings with up to 46 knobs changed at once, the Twiss parameters at 125 settings with one knob changed. ${many ? "The fuller run is farther from those runs than the quick one with 2,000. That does not say which is nearer to the truth: RF-Track with so few macroparticles is not exact itself, and a finer comparison is still to come." : "RF-Track with so few macroparticles is not exact itself."}`],
+    ["Error", "\u00b1", `The column has the distance from RF-Track that 95 of 100 comparisons at ${page.screen} stayed within, ${many ? "this tracker with 10,000 macroparticles on a fine grid, RF-Track with 2,000 on the usual one" : "both with 2,000 macroparticles on the same grid"}. Sizes, emittance, length and energy spread were compared at 24 settings with up to 46 knobs changed at once, the Twiss parameters at 131 settings with one knob changed. ${many ? "The fuller run is nearer to those runs in size than the quick one with 2,000, and farther in emittance. That does not say which is nearer to the truth: RF-Track with so few macroparticles is not exact itself, and a finer comparison is still to come." : "RF-Track with so few macroparticles is not exact itself."}`],
   ].map(([n, f, t]) => `<dt>${n} <span class="formula">${f}</span></dt><dd>${t}</dd>`).join("");
 }
 
