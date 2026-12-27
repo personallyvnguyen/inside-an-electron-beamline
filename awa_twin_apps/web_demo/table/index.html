@@ -23,8 +23,11 @@
   <section id="beam" aria-label="The beam at this setting">
     <div class="bar"><p id="where" role="status">Loading</p><button type="button" id="reset" disabled>Nothing changed</button><button type="button" id="share">Share</button><a id="fly" href="../simulator/">See it in the simulator</a></div>
     <div id="views"></div>
+    <p id="wide"></p>
     <section id="near" aria-labelledby="near-title">
-      <div class="bar"><h2 id="near-title"></h2></div>
+      <div class="bar"><h2 id="near-title"></h2><button type="button" id="whole"></button></div>
+      <p id="why"></p>
+      <div id="how" role="group" aria-label="How the beam is drawn"><button type="button" data-how="camera">As a camera sees it</button><button type="button" data-how="dots">Every particle as a dot</button><button type="button" data-how="density">Density with contour lines</button></div>
       <div id="spots"></div>
       <p id="spots-say"></p>
     </section>
@@ -34,7 +37,6 @@
     <h2>Along the line</h2>
     <p class="legend"><span class="rx">rms x, mm</span><span class="ry">rms y, mm</span><span class="en">mean energy, MeV, right scale</span></p>
     <canvas id="graph" role="img" aria-label="Width, height and energy of the beam along the line"></canvas>
-    <p id="wide"></p>
   </section>
 </main>
 {{footer}}

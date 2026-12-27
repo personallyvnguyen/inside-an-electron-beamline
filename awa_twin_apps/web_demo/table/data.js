@@ -32,7 +32,7 @@ const ERROR = {
 
 // `beam` is what the pictures show; `full` the live beam of the same setting, which has directions and energies too: the
 // same one, or computed beside a stored one, or null while it is on its way
-const page = { beam: null, full: null, start: null, screen: "YAG7" };
+const page = { beam: null, full: null, start: null, screen: "YAG7", how: "dots", whole: false };
 let d;
 
 const screens = () => [...d.screens.z1, ...d.screens.z2];
@@ -65,7 +65,9 @@ function build() {
   $("seek").addEventListener("input", filter); $("changed").addEventListener("change", filter);
   $("reset").addEventListener("click", () => { Setting.reset(); numbers(); Setting.go(); });
   $("views").replaceChildren(...screens().map((s) => { const b = el("button", { type: "button", id: `view-${s}`, onclick: () => { page.screen = s; draw(); carry(); } }, el("canvas", { width: 160, height: 160 }), s); return b; }));
-  $("spots").replaceChildren(...SPACES.map(([a, , , name]) => el("figure", {}, el("figcaption", { textContent: name }), el("canvas", { id: `space-${a}` }))));
+  $("spots").replaceChildren(el("figure", {}, el("figcaption", { textContent: "Picture at the screen" }), el("canvas", { id: "picture" })), ...SPACES.map(([a, , , name]) => el("figure", {}, el("figcaption", { textContent: name }), el("canvas", { id: `space-${a}` }))));
+  for (const b of $("how").querySelectorAll("[data-how]")) b.addEventListener("click", () => { page.how = b.dataset.how; near(); carry(); });
+  $("whole").addEventListener("click", () => { page.whole = !page.whole; near(); });
   const again = () => { if (page.beam) { graph(); near(); } };
   new ResizeObserver(again).observe($("beam"));
   document.addEventListener("mode", again);
@@ -112,7 +114,7 @@ function draw() {
   // one scale for all pictures, in which the widest beam has room
   let mm = 9.5; for (const s of screens()) for (const v of [b.screens[s].x, b.screens[s].y]) for (const x of v) mm = Math.max(mm, 1.04 * Math.abs(x));
   for (const [s, v] of all) { const e = $(`view-${s}`); drawGlow(e.firstChild, b.screens[s], mm, [v[4] || 1, v[5] || 1]); e.setAttribute("aria-pressed", String(s === page.screen)); }
-  $("wide").textContent = `Each picture is ${digits(2 * mm, 0)} mm wide.`;
+  $("wide").textContent = `Each of these small pictures is ${digits(2 * mm, 0)} mm wide. Press one to see the beam there.`;
   const zone = (s) => (d.screens.z1.includes(s) ? b.z1 : b.z2), energy = (s) => { const e = zone(s), z = d.positions[s], n = e.z.length, i = Math.max(0, Math.min(n - 1, Math.round((z - e.z[0]) / (e.z[n - 1] - e.z[0]) * (n - 1)))); return e.energy_mev[i]; };
   const on = (s) => (s === page.screen ? "on" : ""), full = page.full, m = Object.fromEntries(screens().map((s) => [s, moments(s)]));
   const line = (t, name, u, value, error = "") => el("tr", {}, el("th", { scope: "row" }, Terms.mark(t, name), u && ` ${u}`), ...all.map(([s, v]) => el("td", { className: on(s), textContent: value(s, v) })), el("td", { className: "error", textContent: error }));
@@ -136,12 +138,23 @@ function draw() {
 
 const moments = (s) => page.full && page.full.screens[s].x.length > 2 && Moments.of(page.full.screens[s], page.full.at.stats[s][9]);
 
-// Phase space at the chosen screen
+// The beam at the chosen screen: its picture, drawn as `page.how` says, and phase space
 function near() {
-  const s = page.screen, p = page.full && page.full.screens[s], m = moments(s);
+  const s = page.screen, b = page.beam.screens[s], p = page.full && page.full.screens[s], m = moments(s), n = b.x.length, count = (v) => v.toLocaleString("en-US");
   $("near-title").textContent = `The beam at ${s}`;
-  for (const [a, b, labels] of SPACES) { const cv = $(`space-${a}`); cv.classList.toggle("late", !p); if (p) Spot.draw(cv, { x: p[a], y: p[b], how: "dots", labels, ellipse: a !== "t_ps" }); }
-  $("spots-say").textContent = !p ? "The directions and energies are being computed in your browser." : m ? `Each dot is one of ${m.n.toLocaleString("en-US")} macroparticles. The white line is the rms ellipse: its area is \u03c0 times the emittance that is not normalized.` : `Too few macroparticles arrive at ${s}.`;
+  $("why").textContent = Spot.why([page.beam.z1, page.beam.z2], d.positions[s], d.elements, (name) => Setting.get(`${name}_K1`) ?? Setting.get(`${name}_current`), s);
+  for (const e of $("how").querySelectorAll("[data-how]")) e.setAttribute("aria-pressed", String(e.dataset.how === page.how));
+  $("whole").textContent = page.whole ? "Fit to the beam" : "Show the whole screen";
+  let reach = 9.5; if (page.whole) for (const v of [b.x, b.y]) for (const a of v) reach = Math.max(reach, 1.04 * Math.abs(a));
+  const seen = Spot.draw($("picture"), { x: b.x, y: b.y, how: page.how, same: true, labels: ["x, mm", "y, mm"], ...(page.whole ? { mid: [0, 0], half: [reach, reach] } : {}) });
+  for (const [a, c, labels] of SPACES) { const cv = $(`space-${a}`); cv.classList.toggle("late", !p); if (p) Spot.draw(cv, { x: p[a], y: p[c], how: page.how === "density" ? "density" : "dots", labels, ellipse: a !== "t_ps" }); }
+  if (!seen || !n) { $("spots-say").textContent = n ? "" : `No macroparticle arrives at ${s}.`; return; }
+  const each = Runs.stats(page.beam.at, s)[1] / n * 6.2415, smooth = seen.smooth && `${digits(Math.max(...seen.smooth), 2)} mm`;
+  $("spots-say").textContent = [
+    { dots: `Each dot is one of ${count(n)} macroparticles and stands for ${digits(each, 1)} million electrons.`, camera: `A camera sees every electron. Here ${count(n)} macroparticles stand for them, so the drawing is smoothed over ${smooth}: the soft edge and the mottles come from that, not from the beam.`, density: `The lines hold 25, 50 (thick), 75 and 95 % (faint) of the electrons. The density of ${count(n)} macroparticles is smoothed over ${smooth}.` }[seen.smooth ? page.how : "dots"],
+    `The picture is ${digits(2 * seen.half[0], 1)} mm wide${seen.outside ? `, and ${count(seen.outside)} macroparticle${seen.outside > 1 ? "s lie" : " lies"} outside it` : ""}.`,
+    !p ? "Phase space is being computed in your browser." : m ? "In phase space the orange ellipse has the rms size, and its area is \u03c0 times the emittance that is not normalized." : "",
+  ].join(" ");
 }
 
 // What each number is, and how near it was to RF-Track at the chosen screen
@@ -177,6 +190,7 @@ const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)), q = v / p; retu
 function carry() {
   const q = Setting.write(new URLSearchParams()), was = new URLSearchParams(location.search);
   if (page.screen !== "YAG7") q.set("screen", page.screen);
+  if (page.how !== "dots") q.set("picture", page.how);
   if (was.has("mode")) q.set("mode", was.get("mode"));
   const t = String(q) ? `?${q}` : "";
   history.replaceState(null, "", t || location.pathname); $("fly").href = `../simulator/${t}`;
@@ -197,6 +211,7 @@ async function init() {
     page.start = Runs.find({});
     Setting.read(new URLSearchParams(location.search));
     if (screens().includes(new URLSearchParams(location.search).get("screen"))) page.screen = new URLSearchParams(location.search).get("screen");
+    const how = new URLSearchParams(location.search).get("picture"); if (["camera", "density"].includes(how)) page.how = how;
     build(); numbers(); Setting.share($("share")); filter(); await Setting.go();
     if (Setting.read.older) $("hint").replaceChildren(el("b", { textContent: "This link was made with an older live tracker. " }), "Its numbers may have been a little different.");
   } catch (e) { $("where").textContent = `The page could not load its stored results. ${e.message}`; }
