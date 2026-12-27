@@ -92,3 +92,4 @@ html[data-kind="read"] main > section:is(#experts, #others, #out, #files) { max-
 #net-errors { display: block; width: 100%; height: 210px; } #net-errors .grid { stroke: var(--raised); } #net-errors .line { stroke: var(--c); stroke-width: 3; } #net-errors .dot { fill: var(--c); }
 .sims .inside ol { display: grid; } .sims .inside ol li { display: block; border-top: 0; }
 @media (max-width: 760px) { .sims .inside { grid-row: 4; } .inside #stage { height: 300px; } .plan { width: 720px; max-width: none; } .inside { overflow-x: auto; min-width: 0; } }
+html[data-kind="read"] main > section#experts > details[open] { width: auto; max-width: none; margin-right: 0; }
