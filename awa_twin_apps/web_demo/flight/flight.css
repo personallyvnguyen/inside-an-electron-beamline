@@ -87,7 +87,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
 #line svg { display: block; width: 100%; height: 100%; }
 #line::before, #passed { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--edge); }
-#passed { background: var(--glow); transform-origin: 0 0; height: 3px; } .turned #passed { transform-origin: 100% 0; }
+#passed { background: var(--glow); transform-origin: 0 0; height: 3px; }
 #line svg { position: relative; }
 #line rect { fill: color-mix(in srgb, var(--ink-2) 62%, var(--panel)); }
 #line rect.screen { fill: var(--ink-2); }
@@ -258,11 +258,6 @@ body > .head, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
 /* too low for the machine's buttons above the sentence: beside the doors */
 @media (min-width: 861px) and (max-height: 560px) { [data-way="show"] .machine-view { display: flex; align-items: center; left: 340px; top: 56px; bottom: auto; } [data-way="show"].expanded .machine-view { top: 12px; } [data-way="show"].open .machine-view { display: none; } }
 
-/* said once: from which side one looks */
-#aisle { position: absolute; z-index: 4; top: 112px; left: calc((100% + var(--left) - var(--right)) / 2); transform: translateX(-50%); width: max-content; max-width: calc(100% - var(--left) - var(--right) - 24px); padding: 7px 16px; border-radius: 20px; background: var(--panel); font-size: var(--t2); line-height: 1.35; text-align: center; }
-#line #way-of-beam { display: none; position: absolute; right: 0; top: -3px; width: 34px; height: 12px; color: var(--ink); } .tells-way #line #way-of-beam { display: block; }
-:is([data-way="bench"], [data-way="analyse"]) #aisle { display: none; }
-@media (max-width: 860px) { #aisle { top: auto; bottom: 502px; } .open #aisle { display: none; } }
 @media (max-width: 860px) { #how:has(#facts:not([hidden])) ~ #end { display: none; } #facts { gap: 6px 16px; } }
 /* the side panel's way out */
 #shut { display: none; position: absolute; z-index: 9; left: calc(var(--panel-w) - 116px); top: 60px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--hover); color: var(--ink); font-weight: 600; white-space: nowrap; }

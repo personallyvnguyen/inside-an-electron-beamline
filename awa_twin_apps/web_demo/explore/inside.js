@@ -42,8 +42,8 @@ export function inside(s, page, more, hold) {
   }
   function arrows(b) {
     const f = forces(b), { q, rm, e, m } = f, unit = s.focus * 0.13, out = [], W = s.wide / 1000, half = 1.25, heads = [];
-    const add = (p, d, len, c) => { const l = Math.hypot(...d) || 1, u = d.map((v) => v / l * len * unit), away = d[1] * (p[1] - q.y_mm * W) + d[2] * (p[2] + q.x_mm * W) >= -1e-12, a = away ? p : p.map((v, i) => v - u[i]), z = a.map((v, i) => v + u[i]); heads.push([a, z, c]); };
-    const ring = (n, turn, k, F, c, x = 0) => { for (let i = 0; i < n; i++) { const t = (i + turn) / n * 2 * Math.PI, X = k * rm[0] * Math.cos(t), Y = k * rm[1] * Math.sin(t), [a, d] = F(X, Y), v = Math.hypot(a, d); if (v > 5e-6) add(s.spot3(q.x_mm + X, q.y_mm + Y, x), [0, d, -a], long(v), c); } };
+    const add = (p, d, len, c) => { const l = Math.hypot(...d) || 1, u = d.map((v) => v / l * len * unit), away = d[1] * (p[1] - q.y_mm * W) + d[2] * (p[2] + q.x_mm * W * s.hand) >= -1e-12, a = away ? p : p.map((v, i) => v - u[i]), z = a.map((v, i) => v + u[i]); heads.push([a, z, c]); };
+    const ring = (n, turn, k, F, c, x = 0) => { for (let i = 0; i < n; i++) { const t = (i + turn) / n * 2 * Math.PI, X = k * rm[0] * Math.cos(t), Y = k * rm[1] * Math.sin(t), [a, d] = F(X, Y), v = Math.hypot(a, d); if (v > 5e-6) add(s.spot3(q.x_mm + X, q.y_mm + Y, x), [0, d, -a * s.hand], long(v), c); } };
     for (const x of [-half, 0, half]) ring(8, 0.5, 2, (X, Y) => [e.x * X, e.y * Y], "own", x);
     if (f.lens > 0.0003) for (const x of [-half / 2, half / 2]) ring(8, 0, 2, (X, Y) => m.at(q.x_mm + X, q.y_mm + Y), "lens", x);
     if (Math.abs(f.push) > 0.3) for (const [a, c] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) add(s.spot3(q.x_mm + a * rm[0], q.y_mm + c * rm[1], f.push > 0 ? 1.8 : -1.8), [Math.sign(f.push), 0, 0], long(Math.abs(f.push)) * 0.25, "wave");
