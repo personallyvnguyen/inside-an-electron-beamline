@@ -35,7 +35,7 @@ function names(stage, g, k) {
   const c = stage.canvas, w = c.clientWidth, h = c.clientHeight, v = stage.view, a = v.az * Math.PI / 180, b = v.el * Math.PI / 180, d = stage.size() / 2 / Math.tan(12 * Math.PI / 180), q = stage.scale();
   g.save(); g.scale(k, k);
   if (stage.home.ruler && !window.bare) { const [x, y] = stage.home.ruler; ruler(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("20 cm", w * x, h * y + 19); }
-  g.font = "600 17px Barlow, sans-serif"; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
+  g.font = `600 ${w < 500 ? 14 : 17}px Barlow, sans-serif`; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
   for (const [text, node, x, y, z, side, only, at] of NAMES[stage.name] || []) {
     if (window.bare || ((only === "cut") !== stage.cut && only)) continue;
     const e = node && stage.model.children.find((n) => n.name === node), p = e ? [x + e.position.x, y + e.position.y, z + e.position.z] : [x, y, z];
@@ -50,7 +50,8 @@ function names(stage, g, k) {
 function stages() {
   for (const f of $$(".stage")) {
     const c = $("canvas", f), s = new Stage(c, f.dataset.model, JSON.parse(f.dataset.view), names); f.stage = s;
-    if (c.clientWidth < 500) { s.view.size *= 1.12; s.home.size = s.view.size; }
+    // a piece that is not on view has no width yet
+    if (innerWidth <= 860) { s.view.size *= 1.12; s.home.size = s.view.size; }
     // a piece is fetched when the visitor comes near it
     new IntersectionObserver((e, o) => { if (e[e.length - 1].isIntersecting) { o.disconnect(); s.load().then(() => f.classList.add("ready"), (x) => console.warn(x.message)); } }, { rootMargin: "1200px" }).observe(c);
     const r = $("input", f); r?.addEventListener("input", () => { if (f.dataset.how === "cut") s.open(r.value > 50); else s.apart(r.value / 100); });
@@ -163,7 +164,7 @@ function field(g, C, p, s, back) {
 
 // --- the shelf: everything at one scale, from a ruler to the longest magnet of the LHC
 const SHELF = [
-  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["measuring staff", 0.3, null], ["cavity", 0.923, "cavity"],
+  ["steering magnet", 0.086, "steering-magnet"], ["four-pole magnet", 0.168, "quadrupole"], ["focusing coil", 0.2, "solenoid"], ["measuring staff", 0.3, null], ["cavity", 0.923, "cavity"],
   ["hospital linac's tube", 0.32, 0.05, "away"], ["light source's quadrupole", 0.484, 0.1, "away"], ["LHC dipole", 15, 0.3, "away"],
 ];
 async function shelf() {
@@ -174,7 +175,7 @@ async function shelf() {
     if (q > 260) { ruler(g, w / 2 + (0.02 - st.cx) * q, c.clientHeight * 0.8, q); }
     g.restore();
   });
-  s.group = new T.Group(); s.model = { children: [] }; s.turn = []; let x = 0.22;
+  s.group = new T.Group(); s.turn = []; let x = 0.22;
   const mat = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide, ...more });
   for (const it of SHELF) {
     const [name, l, m, look] = it, wide = Math.max(l, 0.3); x += wide / 2; it[4] = x; const h = new T.Group(); h.position.x = x; s.group.add(h);
@@ -184,8 +185,10 @@ async function shelf() {
     x += wide / 2 + (l > 1 ? 0.3 : 0.24);
   }
   const look = () => { const t = range.value / 100, a = c.clientWidth / c.clientHeight; s.view.size = Math.max(0.62 * Math.pow(24 / a / 0.62, t), 0.62); const half = s.view.size * a / 2; s.cx = half - 0.12; s.group.position.set(-s.cx, -s.view.size * 0.3, 0); s.view.el = 6; s.view.az = 0; };
-  const draw = s.draw.bind(s); s.draw = (...a) => { const d = s.view.az; if (d) for (const p of s.turn) p.rotation.y += d * Math.PI / -180; look(); draw(...a); };
-  range.addEventListener("input", () => s.ask()); s.ask();
+  const draw = s.draw.bind(s); s.draw = (...a) => { if (!c.clientWidth) return; const d = s.view.az; if (d) for (const p of s.turn) p.rotation.y += d * Math.PI / -180; look(); draw(...a); };
+  range.addEventListener("input", () => s.ask());
+  // only now is it ready to be drawn
+  s.model = { children: [] }; s.ask();
 }
 
 if (possible()) { stages(); shelf().catch((e) => console.warn(e.message)); } else document.documentElement.classList.add("flat");

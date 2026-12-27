@@ -1,78 +1,194 @@
-/* The missions: the machine across the page, under it the task, the screen and the controls that this mission needs */
-body { max-width: none; overflow-x: clip; }
-:root { --side: clamp(16px, 3.2vw, 56px); }
-main { font-size: var(--t3); line-height: 1.38; }
+/* The steps: under the frozen row and machine (shared/sheets.css) the task, the screen and the controls that this step
+   needs, and beside them the lesson when one asks why. Type and distances are those of shared/system.css. */
+:root { --side: clamp(16px, 3.2vw, 56px); --machine: 104px; --room-left: calc(100dvh - var(--head) - var(--frozen) - var(--go)); }
+body { overflow-x: clip; }
+main { font-size: var(--t3); line-height: 1.45; }
 canvas { display: block; }
-#top { display: flex; align-items: baseline; gap: 6px 34px; flex-wrap: wrap; padding: 6px var(--side) 8px; }
-h1 { font-size: var(--t5); line-height: 1.15; }
-#route ol { display: flex; flex-wrap: wrap; gap: 2px 20px; list-style: none; padding: 0; }
-#route a { display: block; padding: 5px 0; color: var(--ink-2); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
-#route a:hover { color: var(--ink); border-color: var(--edge); }
-#route [aria-current] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
-#route .done span { display: inline-block; width: 1em; color: transparent; background: no-repeat center / 14px url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M1.5 7.5l4 4 7-9' fill='none' stroke='%23629f3a' stroke-width='2.6'/></svg>"); }
+p { text-wrap: pretty; }
+h2 { font-size: var(--t5); line-height: 1.15; letter-spacing: -.005em; }
+h3 { font-size: var(--t3); font-weight: 600; }
 
-.js #play { display: grid; grid-template: "band band band" 168px "text seen desk" auto / minmax(0, 1fr) clamp(330px, 31vw, 460px) minmax(0, 1fr); column-gap: 3.4vw; }
-#band { grid-area: band; position: relative; } #band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#missions { grid-area: text; padding: 22px 0 20px var(--side); }
-.js .mission { display: none; } .js .mission.on { display: block; }
-.mission h2 { font-size: var(--t6); line-height: 1.05; letter-spacing: -.01em; } .mission h2 span { color: var(--ink-2); font-weight: 400; margin-right: 6px; }
-.mission p { margin-top: 10px; max-width: 36em; text-wrap: pretty; }
-.goals { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 8px; }
-.goals li { font-weight: 600; font-size: var(--t4); line-height: 1.28; padding-left: 28px; position: relative; }
-.goals li::before { content: ""; position: absolute; left: 0; top: 5px; width: 13px; height: 13px; border: 2.5px solid var(--ink); border-radius: 50%; }
-.goals .got { color: var(--ink-2); font-weight: 400; } .goals .got::before { background: var(--glow); border-color: var(--glow); }
-.hints { margin-top: 12px; } .hints .hints, .hints details { margin-top: 4px; } .hints summary { cursor: pointer; color: var(--ink-2); padding: 4px 0; width: fit-content; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; list-style: none; } .hints summary::-webkit-details-marker { display: none; } .hints summary:hover { color: var(--ink); } .hints p { margin: 0; }
-.js .after { display: none; } .js .won .after { display: block; } .js .won .why, .js .won .hints { display: none; }
-.after p { margin-top: 10px; max-width: 36em; }
-.after h3 { font-size: var(--t4); font-weight: 600; margin-top: 16px; }
-.next { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-weight: 600; } .next a { padding: 10px 0; }
-.next .main { background: var(--ink); color: var(--room); padding: 10px 20px; border-radius: 4px; text-decoration: none; } .next .main:hover { background: var(--ink-2); }
+/* --- the frozen row: a step's number, or that it is done */
+#route i {
+  display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--edge); border-radius: 50%;
+  font-style: normal; font-size: var(--t1); font-weight: 600; line-height: 1;
+}
+#route [aria-current] i { border-color: var(--ink); }
+#route .done i { font-size: 0; background: var(--ink); border-color: var(--ink); }
+#route .done i::after {
+  content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--room); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+#route .more { margin-left: auto; }
+#route .more b { display: none; font-weight: inherit; }
+#band { position: relative; height: var(--machine); }
+#band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.js body:not([data-at="more"]) #after-steps, [data-at="more"] #band { display: none; }
 
-#seen { grid-area: seen; padding-top: 20px; } #spot { width: 100%; aspect-ratio: 1; border-radius: 50%; }
-#where { text-align: center; color: var(--ink-2); padding: 6px 0 14px; }
-#desk { grid-area: desk; padding: 22px var(--side) 16px 0; }
-#controls { display: grid; gap: 18px; }
-.knob { display: grid; grid-template-columns: 48px 1fr; gap: 0 14px; } .knob svg { width: 48px; height: 48px; } .knob .turn { grid-column: 1 / -1; margin-top: 4px; max-width: none; }
-.knob b { font-size: var(--t4); line-height: 1.2; } .knob p { line-height: 1.3; } .knob p span { color: var(--ink-2); }
-.flash { min-height: 52px; width: 100%; background: var(--ink); color: var(--room); font-weight: 600; font-size: var(--t4); border-radius: 26px; margin-top: 12px; } .flash:hover { background: var(--ink-2); }
-.pull { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; } .pull input { width: 24px; height: 24px; accent-color: var(--copper); }
-#desk .after { display: block; padding-bottom: 10px; }
-#measures { margin-top: 20px; display: grid; gap: 12px; } .measure { display: grid; grid-template-columns: 1fr auto; } .measure b { font-size: var(--t4); line-height: 1.1; } .measure span { color: var(--ink-2); align-self: end; } .measure canvas { grid-column: 1 / -1; width: 100%; height: 38px; }
-#says { margin-top: 10px; min-height: 2.8em; font-weight: 600; }
+/* --- a step */
+.js [data-at="more"] #play { display: none; }
+.js #play {
+  display: grid; padding: var(--s3) var(--side);
+  grid-template: "text seen desk" auto / minmax(0, 1fr) var(--spot) minmax(0, 1fr); column-gap: 3.4vw;
+  --spot: min(34vw, var(--room-left) - 170px, 900px);
+}
+#missions { grid-area: text; }
+.mission h2 span { color: var(--ink-2); font-weight: 400; margin-right: 6px; }
+.mission p { margin-top: var(--s2); max-width: 36em; }
+.goals { list-style: none; padding: 0; margin-top: var(--s3); display: grid; gap: var(--s2); }
+.goals li { position: relative; padding-left: 28px; font-size: var(--t4); font-weight: 600; line-height: 1.3; }
+.goals li::before { content: ""; position: absolute; left: 0; top: .4em; width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; }
+.goals .got { color: var(--ink-2); font-size: var(--t3); font-weight: 400; }
+.goals .got::before { left: 5px; top: .2em; width: 6px; height: 12px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; border-radius: 0; transform: rotate(45deg); }
+.hints { margin-top: var(--s2); }
+.hints .hints, .hints details { margin-top: 0; }
+.hints p { margin: 0; }
+summary { width: fit-content; padding: 10px 0; color: var(--ink-2); cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: var(--ink); }
+.js .after { display: none; }
+.js .won .after, #desk .after { display: block; }
+.js .won :is(.why, .hints) { display: none; }
+.after h3 { margin-top: var(--s3); }
 
-/* read a beam like an expert */
-#read-a-beam { padding: 34px var(--side) 40px; max-width: 1560px; margin: 0 auto; border-top: 1px solid var(--edge); scroll-margin-top: 10px; }
-#read-a-beam h2 { font-size: var(--t6); line-height: 1.08; letter-spacing: -.01em; } #read-a-beam h3 { font-size: var(--t5); line-height: 1.15; } #read-a-beam p { margin-top: 8px; max-width: 40em; text-wrap: pretty; }
-.how ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 3vw; padding: 0; list-style: none; margin-top: 14px; } .how li b { display: block; }
-.riddle, #graphs-know { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--edge); }
-.riddle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 4vw; } .riddle > * { grid-column: 1; } .riddle > .clouds { grid-column: 2; grid-row: 1 / -1; }
-.clouds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 2vw; align-content: start; } .clouds canvas { width: 100%; height: 320px; } .clouds div p { margin: 2px 0 0 66px !important; font-weight: 600; } .answer .clouds { grid-template-columns: minmax(0, 420px); margin-top: 12px; } .answer .clouds canvas { height: 240px; }
-.choose { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; } .choose button { padding: 10px 16px; min-height: 46px; font-weight: 600; background: var(--raised); border: 2px solid var(--edge); border-radius: 4px; text-align: left; } .choose button:hover { background: var(--hover); } .choose [aria-pressed="true"] { border-color: var(--ink); } .solved .choose [data-right] { border-color: var(--glow); }
-.verdict { min-height: 1.4em; margin-top: 10px; font-weight: 600; } .js .riddle:not(.solved) .answer { display: none; }
-#graphs-know ul { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 4vw; margin: 12px 0 18px; } #graphs-know li b { display: block; }
+#seen { grid-area: seen; }
+#spot { width: 100%; aspect-ratio: 1; border-radius: 50%; }
+#where { margin-top: var(--s2); text-align: center; color: var(--ink-2); font-size: var(--t2); }
 
-/* why it works */
-.lesson { padding: 34px var(--side) 40px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px 4vw; max-width: 1560px; margin: 0 auto; scroll-margin-top: 10px; }
-.js .lesson { display: none; } .js .lesson.on { display: grid; }
-.js .lesson.all { display: grid; border-top: 1px solid var(--edge); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4vw; }
-.lesson.wide { grid-template-columns: minmax(0, 1fr); } .lesson.wide .read { grid-template-columns: 1fr 1fr; gap: 12px 4vw; } .lesson.wide figure > canvas { height: 380px; }
-#learn-more { padding: 34px var(--side) 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 4vw; max-width: 1560px; margin: 0 auto; border-top: 1px solid var(--edge); }
-#learn-more h2 { grid-column: 1 / -1; font-size: var(--t6); line-height: 1.1; } #learn-more h3 { font-size: var(--t4); font-weight: 600; margin-bottom: 8px; } #learn-more ul { list-style: none; padding: 0; display: grid; gap: 13px; } #learn-more li a { font-weight: 600; } #learn-more li span { display: block; color: var(--ink-2); font-size: var(--t3); line-height: 1.32; }
-.lesson h2 { grid-column: 1 / -1; font-size: var(--t6); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
-.lesson figure > canvas { width: 100%; height: 400px; } .lesson .turn { max-width: none; }
-.read { display: grid; gap: 12px; align-content: start; } .read p { max-width: 36em; text-wrap: pretty; }
-.formula { font-size: var(--t5); font-weight: 600; } .letters { color: var(--ink-2); font-size: var(--t3); } .letters b { color: var(--ink); }
+#desk { grid-area: desk; display: flex; flex-direction: column; }
+#controls { display: grid; gap: var(--s3); }
+.knob { display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; }
+.knob svg { width: 44px; height: 44px; }
+.knob .what { display: block; }
+.knob b { font-size: var(--t4); line-height: 1.2; }
+.knob p { font-size: var(--t2); line-height: 1.35; }
+/* the last step says "you know", so its three controls do not say again what they do */
+.knob:nth-last-child(n + 3) .what, .knob:nth-last-child(n + 3) ~ .knob .what { display: none; }
+.flash { width: 100%; }
+#measures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2) var(--s3); align-items: end; margin-top: var(--s3); }
+.measure { display: grid; grid-template-columns: 1fr auto; font-size: var(--t2); line-height: 1.2; }
+.measure:nth-last-child(n + 3), .measure:nth-last-child(n + 3) ~ .measure { grid-template-columns: 1fr; }
+.measure b { font-size: var(--t4); line-height: 1.1; }
+.measure span { align-self: end; color: var(--ink-2); }
+.measure canvas { grid-column: 1 / -1; width: 100%; height: 38px; }
+#says { margin-top: var(--s2); min-height: 2.8em; font-weight: 600; }
 
-@media (max-width: 1150px) and (min-width: 861px) { .mission h2 { font-size: var(--t5); } main { font-size: var(--t3); } }
-@media (max-height: 800px) and (min-width: 861px) { .js #play { grid-template-rows: 128px auto; } #spot { max-width: 400px; margin: 0 auto; } #seen { padding-top: 12px; } }
-@media (max-width: 860px) { .how ul, .riddle, #graphs-know ul { grid-template-columns: minmax(0, 1fr); } .riddle > .clouds { grid-column: 1; grid-row: auto; margin-top: 12px; } #read-a-beam h3 { font-size: var(--t4); } } @media (max-width: 600px) { .clouds { grid-template-columns: minmax(0, 1fr); } .clouds canvas { height: 260px; } }
+/* a slider as everywhere on the site */
+.turn { max-width: none; margin-top: 0; font-size: var(--t2); }
+.turn label { font-weight: 400; color: var(--ink-2); }
+.turn input::-webkit-slider-runnable-track { border: 0; border-radius: 4px; }
+.turn input::-moz-range-track { border: 0; border-radius: 4px; }
+.turn input::-webkit-slider-thumb { width: 16px; height: 32px; margin-top: -12px; border-radius: 8px; background: var(--ink); box-shadow: 0 0 0 3px var(--room); }
+.turn input::-moz-range-thumb { width: 16px; height: 32px; border-radius: 8px; background: var(--ink); box-shadow: 0 0 0 3px var(--room); }
+
+/* --- why: the lesson of the step */
+.js #deeper, .js .lesson:not(.on) { display: none; }
+.js [data-why] #deeper { display: block; grid-area: why; }
+.lesson h2 { margin-bottom: var(--s3); text-wrap: balance; }
+.lesson figure > canvas { width: 100%; height: clamp(300px, 34vh, 460px); }
+.lesson.wide figure > canvas { height: clamp(350px, 40vh, 520px); }
+.js :is(.lesson, #riddle-1) { scroll-margin-top: 100vh; }
+.read { display: grid; gap: var(--s2); margin-top: var(--s2); align-content: start; }
+.read p { max-width: 40em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+.formula { font-size: var(--t4); font-weight: 600; }
+.expert p { margin-top: var(--s2); }
+.letters { color: var(--ink-2); font-size: var(--t2); }
+.letters b { color: var(--ink); }
+@media (min-width: 861px) {
+  .js [data-why] #play {
+    grid-template: "text seen why" auto "desk seen why" 1fr / minmax(250px, 1fr) var(--spot) minmax(0, 1.9fr);
+    --spot: min(20vw, var(--room-left) - 100px, 520px);
+  }
+  .js [data-why] #play:has(.lesson.wide.on) { grid-template-columns: minmax(240px, .55fr) 17vw minmax(0, 1.5fr); column-gap: 2.4vw; }
+  [data-why] #measures { grid-auto-flow: row; }
+  [data-why] #desk { margin-top: var(--s3); }
+  [data-why] :is(.why, .knob p) { font-size: var(--t2); }
+  .js #deeper { max-height: calc(var(--room-left) - 2 * var(--s3)); overflow-y: auto; overscroll-behavior: contain; padding-right: var(--s2); }
+}
+.between { display: flex; align-items: center; gap: var(--s2); }
+
+/* --- the riddles and the rest: one sheet a view */
+.sheet { width: 100%; max-width: 1560px; margin: 0 auto; padding: var(--s3) var(--side) var(--s4); }
+.sheet > h2 { max-width: 30em; }
+.sheet p { margin-top: var(--s2); max-width: 40em; }
+.how ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s4); margin-top: var(--s3); padding: 0; list-style: none; font-size: var(--t2); }
+.how li b { display: block; }
+.how summary { font-size: var(--t2); }
+@media (min-width: 861px) { .how summary { display: none; } }
+#riddle-1 { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--edge); }
+.riddle { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 4vw; }
+#riddle-1, .riddle.on { display: grid; }
+.riddle h3 { font-size: var(--t4); }
+.riddle > * { grid-column: 1; }
+.riddle > .clouds { grid-column: 2; grid-row: 1 / -1; }
+.clouds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) 2vw; align-content: start; }
+.clouds canvas { width: 100%; height: clamp(240px, 36vh, 460px); }
+.clouds div p { margin: 2px 0 0 66px; font-weight: 600; }
+.answer { display: block; margin: 0; }
+.answer .clouds { grid-template-columns: minmax(0, 420px); margin-top: var(--s2); }
+.answer .clouds canvas { height: 220px; }
+.js .riddle:not(.solved) .answer { display: none; }
+.choose { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.choose button { min-height: var(--press); padding: 8px 20px; border: 2px solid transparent; border-radius: 22px; background: var(--raised); font-size: var(--t2); font-weight: 600; text-align: left; }
+.choose button:hover { background: var(--hover); }
+.choose [aria-pressed="true"] { border-color: var(--ink); }
+.solved .choose [data-right] { background: var(--ink); color: var(--room); }
+.verdict { min-height: 1.4em; margin-top: var(--s2); font-weight: 600; }
+#graphs-know.on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 4vw; }
+#graphs-know > :is(h2, .letters) { grid-column: 1 / -1; max-width: none; }
+#graphs-know ul { display: grid; gap: var(--s3); align-content: start; margin-top: var(--s3); padding: 0; list-style: none; font-size: var(--t2); }
+#graphs-know li b { display: block; font-size: var(--t3); }
+#graphs-know .clouds { margin-top: var(--s3); }
+#meaning figure { margin-top: var(--s3); }
+#meaning figure > canvas { width: 100%; height: clamp(240px, 31vh, 520px); }
+#meaning .read { grid-template-columns: 1fr 1fr; gap: 0 4vw; }
+#learn-more.on { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) 4vw; }
+#learn-more h2 { grid-column: 1 / -1; }
+#learn-more ul { display: grid; gap: var(--s2); margin-top: var(--s2); padding: 0; list-style: none; }
+#learn-more li a { font-weight: 600; }
+#learn-more li > span { display: block; color: var(--ink-2); font-size: var(--t2); line-height: 1.32; }
+
+/* --- a narrow or a low window */
+@media (max-width: 1150px) { #route { gap: 0 var(--s3); } #route .more span { display: none; } #route .more b { display: inline; } }
+@media (max-height: 760px) { :root { --machine: 72px; } }
 @media (max-width: 860px) {
-  main { font-size: var(--t3); } h1 { font-size: var(--t4); } #top { padding-bottom: 4px; }
-  #route { width: 100%; } #route ol { gap: 0 4px; justify-content: space-between; flex-wrap: nowrap; } #route a { font-size: 0; min-width: 40px; text-align: center; padding: 7px 0; } #route a span { font-size: var(--t3); } #route .done span { width: 18px; height: 20px; }
-  .js #play { grid-template: "band" 104px "text" auto "seen" auto "desk" auto / minmax(0, 1fr); }
-  #missions { padding: 12px var(--side) 0; } .mission h2 { font-size: var(--t5); } .goals li { font-size: var(--t3); }
-  #seen { padding: 12px var(--side) 0; } #spot { width: min(74vw, 330px); margin: 0 auto; } #where { padding-bottom: 6px; } #desk { padding: 4px var(--side) 20px; }
-  .lesson { grid-template-columns: minmax(0, 1fr); padding-top: 22px; } .lesson figure > canvas { height: 280px; }
-  .two, .lesson.wide .read, #learn-more { grid-template-columns: minmax(0, 1fr); } #toy-quadrupole { height: 540px !important; } #toy-meaning { height: 310px !important; } #route .more { display: none; }
+  :root { --machine: 60px; }
+  #route { gap: 0; }
+  #route a:not(.more) { justify-content: center; min-width: 38px; }
+  #route a:not(.more) span { display: none; }
+  #after-steps { flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--s3); }
+  .js #play { grid-template: "text" auto "seen" auto "desk" auto / minmax(0, 1fr); gap: var(--s2); padding: var(--s2) var(--side); }
+  #seen { display: grid; grid-template: "spot measures" auto "where measures" auto / 44% minmax(0, 1fr); gap: 0 var(--s3); }
+  #measures { grid-area: measures; grid-auto-flow: row; margin: 0; align-content: center; }
+  .measure { grid-template-columns: 1fr; }
+  /* what happened stands under the screen, and what one learned from it above the controls */
+  #says { order: -2; margin: 0 0 var(--s2); min-height: 1.45em; }
+  #desk .after { order: -1; margin-bottom: var(--s3); }
+  /* several controls: name and value in one line */
+  .knob:nth-last-child(n + 2), .knob ~ .knob { display: block; }
+  :is(.knob:nth-last-child(n + 2), .knob ~ .knob) :is(svg, .what, label) { display: none; }
+  :is(.knob:nth-last-child(n + 2), .knob ~ .knob) .turn { margin-top: -24px; }
+  :is(.knob:nth-last-child(n + 2), .knob ~ .knob) output { grid-column: 2; }
+  .knob ~ .knob, .knob:nth-last-child(n + 2) { margin-bottom: calc(-1 * var(--s2)); }
+  .two { grid-template-columns: 1fr; }
+  .goals { margin-top: var(--s2); }
+  /* the hint is asked for beside the title, and unfolds under the goal */
+  .mission { position: relative; }
+  .hints { margin-top: 0; }
+  .mission > .hints > summary { position: absolute; right: 0; top: -8px; }
+  /* its goal says the same, and three controls need the room */
+  #shift .why { display: none; }
+  #where { margin-top: var(--s1); font-size: var(--t1); line-height: 1.2; }
+  /* the lesson in the place of the task */
+  .js [data-why] #play { display: block; }
+  .js [data-why] #play > :not(#deeper) { display: none; }
+  .lesson figure > canvas { height: 300px; }
+  #toy-quadrupole { height: 470px !important; }
+  #toy-meaning { height: 310px !important; }
+  #restart { display: none; }
+  .how ul, .riddle, #graphs-know.on, #meaning .read, #learn-more.on { grid-template-columns: minmax(0, 1fr); }
+  .riddle > .clouds { grid-column: 1; grid-row: auto; margin-top: var(--s2); }
+  .clouds { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .clouds canvas { height: 165px; }
+  .clouds div p { margin-left: 0; text-align: center; font-size: var(--t2); }
 }
