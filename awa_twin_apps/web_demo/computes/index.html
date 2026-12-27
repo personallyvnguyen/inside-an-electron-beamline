@@ -47,13 +47,69 @@
 <section id="off">
 <h2>How far off is each one?</h2>
 <div class="scroll"><table class="errors"><thead><tr><td></td><th scope="col">Beam size</th><th scope="col">Emittance</th><th scope="col">Compared with</th><th scope="col">Good for</th></tr></thead><tbody>
-<tr><th scope="row">Fast Pocketbeam</th><td data-of="Beam size">being tested</td><td data-of="Emittance">being tested</td><td data-of="Compared with">Pocketbeam with 10,000 particles, at 512 new settings</td><td data-of="Good for">A first look, and a search through thousands of settings</td></tr>
+<tr><th scope="row">Fast Pocketbeam</th><td data-of="Beam size">half within 1.7 %, 90 of 100 within 7.6 %</td><td data-of="Emittance">half within 10 %, 90 of 100 within 25 %</td><td data-of="Compared with">Pocketbeam with 10,000 particles, at 415 new settings where nearly all electrons arrive</td><td data-of="Good for">A first look, and a search through thousands of settings</td></tr>
 <tr><th scope="row">The trained emulator</th><td data-of="Beam size">half within 6.9 %, 90 of 100 within 24 %</td><td data-of="Emittance">half within 7.9 %, 90 of 100 within 19 %</td><td data-of="Compared with">Pocketbeam, 1,672 runs it has not seen, all settings changed at once</td><td data-of="Good for">Seeing which settings matter</td></tr>
 <tr><th scope="row">Pocketbeam, quick</th><td data-of="Beam size">usually 2.7 %, 8.4 % at worst</td><td data-of="Emittance">usually 4.7 %, 24 % at worst</td><td data-of="Compared with">Pocketbeam with 50,000 particles, nine settings</td><td data-of="Good for">Moving a slider and seeing the beam</td></tr>
 <tr><th scope="row">Pocketbeam, fine</th><td data-of="Beam size">usually 0.5 %, 1.2 % at worst</td><td data-of="Emittance">usually 0.9 %, 4.9 % at worst</td><td data-of="Compared with">the same nine runs</td><td data-of="Good for">Comparing settings when the emittance counts</td></tr>
 <tr><th scope="row">RF-Track</th><td data-of="Beam size">not known</td><td data-of="Emittance">not known</td><td data-of="Compared with">Its sizes are about 3 % larger than Pocketbeam&rsquo;s. Why is still being checked.</td><td data-of="Good for">The project&rsquo;s own answer, which we compare with</td></tr>
 </tbody></table></div>
-<p>The first four rows say how far a quick answer is from a slow one of Pocketbeam, not how far it is from the real beam. <a href="{{root}}real-beam/">Beside measurements of 2021</a> our beam heights are 17 to 34 percent off.</p>
+<p>The first two rows are for the screen YAG4. The first four say how far a quick answer is from a slower one of Pocketbeam, not how far it is from the real beam. <a href="{{root}}real-beam/">Beside measurements of 2021</a> our beam heights are 17 to 34 percent off.</p>
+</section>
+
+<section id="think">
+<h2>How each one thinks</h2>
+<article id="loop"><h3>Pocketbeam pushes particles, step by step</h3>
+<p>Press <b>Next</b> and look at one thing at a time. The thin squares over the dots are the <b>boxes</b>: the space around the bunch is cut into small cells, like graph paper, so that the computer can count what lies where.</p>
+<div class="bench">
+<canvas id="stage" role="img" aria-label="A bunch of dots goes through four phases: counted on a grid, pushed apart, squeezed by a magnet, moved"></canvas>
+<ol id="phases">
+<li><button type="button"><b>1 Count.</b> How many electrons lie in each box? The number stands in it; a brighter box holds more. Experts call it the charge on a grid.</button></li>
+<li><button type="button"><b>2 Push.</b> Electrons push each other away. The full boxes push the dots outwards: longer arrow, harder push. That is the space charge.</button></li>
+<li><button type="button"><b>3 Machine.</b> The ring magnet pushes back, towards the middle. Real cavities also push forwards.</button></li>
+<li><button type="button"><b>4 Move.</b> Both pushes together change each dot's speed, and the speed takes it to a new place. Then again from 1.</button></li>
+</ol>
+</div>
+<div class="keys"><button type="button" id="back">Back</button><button type="button" id="one" class="main">Next</button><button type="button" id="run">Play</button><label class="pace">Pace <input type="range" id="pace" min="0" max="100" value="25" aria-label="Pace, from slow to fast"></label><button type="button" id="own" aria-pressed="true">Own push on</button><button type="button" id="lens" aria-pressed="true">Magnet on</button><button type="button" id="again">Start again</button><output id="say"></output></div>
+<p class="small">A sketch in a plane, computed here by these same four phases with 500 dots. The real run has 2,000 in space. Switch the push off and the magnet squeezes the dots far smaller.</p>
+<div class="lines">{{code:shared/live/rust/src/flock.rs|let e = e.map(|e| t * e)|uz = uz + e[2]}}<p><b>Half of the electric push.</b> <code>u</code> is the momentum of four electrons. <code>e</code> holds the machine&rsquo;s field and the bunch&rsquo;s own.</p></div>
+<div class="lines">{{code:shared/live/rust/src/flock.rs|let g = t / (one|let (vx, vy, vz)}}<p><b>The magnetic field turns the momentum.</b> It changes the direction and gives no energy.</p></div>
+<div class="lines">{{code:shared/live/rust/src/flock.rs|ux = ux + q * (vy|uz = uz + q * (vx}}<p><b>The turn is finished</b> and the other half of the electric push is added. This is Boris&rsquo; scheme.</p></div>
+<div class="lines">{{code:shared/live/rust/src/flock.rs|let (x, y, s) = (x + g * ux|let (x, y, s) = (x + g * ux}}<p><b>Fly on</b> with the new momentum for the second half of the step.</p></div>
+<details><summary>For experts</summary>
+<p>Each macroparticle stands for about 6 million electrons at 2,000 pC. Its momentum <i>u</i> = &gamma;&beta; follows the Lorentz force:</p>
+<p class="math">d<i>u</i>/d<i>t</i> = (<i>q</i>/<i>mc</i>) (<i>E</i> + <i>v</i> &times; <i>B</i>), &emsp; d<i>x</i>/d<i>t</i> = <i>cu</i>/&gamma;</p>
+<p>RF-Track integrates this with a Runge-Kutta method of order 4 and 5 that chooses its own step (tolerance 10<sup>&minus;6</sup>). Our tracker drifts half a step, takes the fields there, pushes with Boris' scheme (half the electric kick, the magnetic turn, the other half) and drifts the second half. Its steps grow from 0.05 to 2 mm of flight at the speed of light.</p>
+</details>
+</article>
+
+<article id="slices"><h3>Fast Pocketbeam follows 12 slices, no particles</h3>
+<p>It cuts the bunch into slices, one behind another. Each slice swells by its own push and shrinks in a magnet. The slices do so at a different pace, and that is what makes the emittance grow.</p>
+<figure><canvas id="rings" role="img" aria-label="Twelve rings fly through two solenoids: they swell between them and shrink inside"></canvas><figcaption>A sketch by the same rule: rings with more charge swell faster. The program uses the same physics and the same machine file as Pocketbeam.</figcaption></figure>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = &self.r[j];|(r[0] * r[0] * WEIGHT}}<p><b>How wide is a slice?</b> Three rays that start at different radii, and one for the heat of the electrons, stand for all its electrons.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let amp = self.q[i] * part[i]|let side = amp}}<p><b>How hard does it push?</b> More charge <code>q</code> pushes harder, a wider slice pushes less.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let even = er - beta * bt|let even = er - beta * bt}}<p><b>What the machine does:</b> the cavity&rsquo;s field, and the solenoids&rsquo; <code>bb</code>, which always pull inwards.</p></div>
+<div class="lines">{{code:shared/live/rust/src/envelope.rs|let r = b.r[j][i];|b.p[j][i] += d[j] * (f + push}}<p><b>Machine and own push together</b> change the momentum <code>p</code> of each ray in proportion to its radius <code>r</code>.</p></div>
+</article>
+
+<article id="network"><h3>The emulator is a net of numbers</h3>
+<p>It knows no physics before YAG4. It has seen 4,096 finished runs of Pocketbeam and learned to imitate them. Behind YAG4 it uses the exact formulas of the magnets.</p>
+<figure><canvas id="net" role="img" aria-label="The settings go in on the left, light up three layers of 128 numbers, and 52 numbers about the beam come out on the right"></canvas>
+<label class="slide" for="net-amps"><span>Solenoid SolM</span><output id="net-say" for="net-amps">399 A</output><input type="range" id="net-amps" min="280" max="490" step="1" value="399"></label>
+<figcaption>These are the real numbers inside one of its three copies. Bright squares are large, orange above zero and grey below. Move the solenoid and see what it wakes up.</figcaption></figure>
+<div class="lines">{{code:shared/quick/quick.js|const a = x.length, y = new|for (let i = 0; i < y.length; i++) { let s}}<p><b>One layer:</b> each new number is a sum of all numbers before it, times weights <code>w</code> found by training. Then the sum is bent, so that it can follow a curve.</p></div>
+<div class="lines">{{code:shared/quick/quick.js|if (n && !last) for|if (n && !last) for}}<p><b>The layer before is added,</b> so each layer only learns a correction.</p></div>
+</article>
+
+<article id="rf-track"><h3>RF-Track pushes particles too, for any machine</h3>
+<div class="scroll"><table class="versus"><thead><tr><td></td><th scope="col">RF-Track, as the project runs it</th><th scope="col">Pocketbeam</th></tr></thead><tbody>
+<tr><th scope="row">Made for</th><td>any accelerator, by CERN</td><td>this beamline, as text files</td></tr>
+<tr><th scope="row">A step</th><td>chooses its own length by its error</td><td>long where little happens, by a rule</td></tr>
+<tr><th scope="row">The bunch&rsquo;s own field</th><td>every 1 mm</td><td>the farther from the cathode, the less often</td></tr>
+<tr><th scope="row">Solenoids beside the axis</th><td>first order</td><td>with the next order</td></tr>
+<tr><th scope="row">Runs in</th><td>Python on a computer</td><td>your browser</td></tr>
+</tbody></table></div>
+<p><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py">Read how the project sets up RF-Track on GitHub</a></p>
+</article>
 </section>
 
 <section id="fast">
@@ -100,38 +156,38 @@
 <details><summary>How it was timed</summary><p>Each step was timed against the version before it, in turns, in headless Chromium 161 on a Mac mini (Apple M5 Pro): the middle of 5 to 15 runs. The second gain was measured on another Mac mini, where the version before needed 0.38 seconds, not 0.48. The error from the steps is the largest at nine settings and four screens, against a run with much finer steps. The error of following only 2,000 particles comes on top and is larger. Pocketbeam&rsquo;s own checks in Rust have not been run again since these changes.</p></details>
 </section>
 
-<section id="loop">
-<h2>One small step, over and over</h2>
-<p>Press <b>Next</b> and look at one thing at a time. The thin squares over the dots are the <b>boxes</b>: the space around the bunch is cut into small cells, like graph paper, so that the computer can count what lies where.</p>
-<div class="bench">
-<canvas id="stage" role="img" aria-label="A bunch of dots goes through four phases: counted on a grid, pushed apart, squeezed by a magnet, moved"></canvas>
-<ol id="phases">
-<li><button type="button"><b>1 Count.</b> How many electrons lie in each box? The number stands in it; a brighter box holds more. Experts call it the charge on a grid.</button></li>
-<li><button type="button"><b>2 Push.</b> Electrons push each other away. The full boxes push the dots outwards: longer arrow, harder push. That is the space charge.</button></li>
-<li><button type="button"><b>3 Machine.</b> The ring magnet pushes back, towards the middle. Real cavities also push forwards.</button></li>
-<li><button type="button"><b>4 Move.</b> Both pushes together change each dot's speed, and the speed takes it to a new place. Then again from 1.</button></li>
-</ol>
-</div>
-<div class="keys"><button type="button" id="back">Back</button><button type="button" id="one" class="main">Next</button><button type="button" id="run">Play</button><label class="pace">Pace <input type="range" id="pace" min="0" max="100" value="25" aria-label="Pace, from slow to fast"></label><button type="button" id="own" aria-pressed="true">Own push on</button><button type="button" id="lens" aria-pressed="true">Magnet on</button><button type="button" id="again">Start again</button><output id="say"></output></div>
-<p class="small">A sketch in a plane, computed here by these same four phases with 500 dots. The real run has 2,000 in space. Switch the push off and the magnet squeezes the dots far smaller.</p>
-<details><summary>For experts</summary>
-<p>Each macroparticle stands for about 6 million electrons at 2,000 pC. Its momentum <i>u</i> = &gamma;&beta; follows the Lorentz force:</p>
-<p class="math">d<i>u</i>/d<i>t</i> = (<i>q</i>/<i>mc</i>) (<i>E</i> + <i>v</i> &times; <i>B</i>), &emsp; d<i>x</i>/d<i>t</i> = <i>cu</i>/&gamma;</p>
-<p>RF-Track integrates this with a Runge-Kutta method of order 4 and 5 that chooses its own step (tolerance 10<sup>&minus;6</sup>). Our tracker drifts half a step, takes the fields there, pushes with Boris' scheme (half the electric kick, the magnetic turn, the other half) and drifts the second half. Its steps grow from 0.05 to 2 mm of flight at the speed of light.</p>
-</details>
+<section id="out">
+<h2>What they cannot do</h2>
+<dl class="limits">
+<dt>Fast Pocketbeam</dt><dd>It has no particles, so it cannot show the picture on a screen or a single electron. It takes every slice as round about its middle, and it is not made for beams that lose many electrons on the way.</dd>
+<dt>The emulator</dt><dd>It is wrong outside the settings it learned, and it learned from an older version of Pocketbeam. At YAG7 one size in ten is off by more than 58 percent.</dd>
+<dt>Pocketbeam, quick</dt><dd>2,000 particles are too few for an exact emittance.</dd>
+<dt>All of them</dt><dd>They leave out:
+<ul>
+<li>The wake: fields the bunch leaves behind in cavities and pipe.</li>
+<li>Single electrons that hit each other.</li>
+<li>Electrons the bunch did not bring: dark current, and those knocked out of the wall.</li>
+<li>The bunch's own push after YAG4.</li>
+<li>Whatever is not as drawn: real magnets sit a little off, real laser spots are uneven.</li>
+</ul></dd>
+</dl>
+<p>So a simulated beam is not a measurement. <a data-needs="notes" href="{{root}}notes/#numbers">Read how far to trust the numbers</a></p>
 </section>
 
-<section id="start">
-<h2>The start: a flash on metal</h2>
+<section id="experts">
+<h2>Details for experts</h2>
+<details id="physics"><summary>The physics of Pocketbeam, one part at a time</summary>
+<div class="part" id="start">
+<h3>The start: a flash on metal</h3>
 <p>A laser pulse knocks electrons out of the cathode for about 6 picoseconds. The computer places them evenly. At 2,000 pC those 2,000 dots stand for about 12.5 billion electrons.</p>
 <div class="pair"><figure><canvas id="dice" role="img" aria-label="400 dots placed by dice: clumps and holes"></canvas><figcaption>By dice: clumps and holes</figcaption></figure><figure><canvas id="even" role="img" aria-label="400 dots placed in a quasi-random order: even"></canvas><figcaption>Quasi-random: even, without a pattern</figcaption></figure></div>
 <details><summary>For experts</summary>
 <p>A uniform disk of 1.875 mm rms, a plateau of 6 ps with edges of 0.3 ps, photons of 4.73 eV on a work function of 3.5 eV (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L430-L458">the settings</a>). Our tracker draws from Halton sequences, so the same settings always give the same bunch. Clumps would act as a real force between macroparticles; that is why the even start matters.</p>
 </details>
-</section>
+</div>
 
-<section id="machine">
-<h2>The machine's own fields</h2>
+<div class="part" id="machine">
+<h3>The machine's own fields</h3>
 <p>Every coil and cavity comes with a table of its field, often only along the middle of the pipe. What acts beside the middle then follows from the laws of electricity and magnetism.</p>
 <div class="wide"><canvas id="field" role="img" aria-label="Field lines of a coil spread where the field on the axis changes"></canvas></div>
 <p class="keys"><label for="off">Distance from the middle</label><input type="range" id="off" min="0" max="20" value="8"><output id="offsay" for="off"></output></p>
@@ -141,10 +197,10 @@
 <p>The one-dimensional map in RF-Track 2.7.3 stops at the first order: <i>B<sub>z</sub></i> is the same at every radius. Our tracker takes the next terms too. How much of the difference between the two comes from this is being measured.</p>
 <p>The gun is expanded from its field on the axis as well, the linacs use AWA's two-dimensional map. Their fields in the two programs agree to 0.13 and 0.02 percent of the peak. Each cavity's phase is first searched for the highest energy; the settings are counted from there.</p>
 </details>
-</section>
+</div>
 
-<section id="push">
-<h2>The push among themselves</h2>
+<div class="part" id="push">
+<h3>The push among themselves</h3>
 <p>Asking every electron about every other would take 2 million pairs a step, even for 2,000 dots. Instead the dots are counted in 8,192 boxes, and the boxes are asked.</p>
 <div class="pair"><figure><canvas id="pairs" role="img" aria-label="Lines from every dot to every other"></canvas><figcaption>Every pair</figcaption></figure><figure><canvas id="boxes" role="img" aria-label="The same dots counted in boxes"></canvas><figcaption>Counted in boxes</figcaption></figure></div>
 <p>It is solved in a frame that flies with the bunch, where the electrons are nearly at rest and only the electric push is left. Seen from the laboratory, a fast bunch hardly pushes itself apart any more: its magnetic field pulls back.</p>
@@ -156,26 +212,27 @@
 <p>Near the cathode the metal answers with an image of the bunch behind it, of opposite charge. It is added as a second convolution with a shifted kernel.</p>
 <p>This describes our tracker. RF-Track is set to a grid of the same size, solved every 1 mm of flight, with a mirror at the cathode (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L460-L486">its settings</a>).</p>
 </details>
-</section>
+</div>
 
-<section id="after">
-<h2>After 11 metres it gets easier</h2>
+<div class="part" id="after">
+<h3>After 11 metres it gets easier</h3>
 <p>Behind the screen YAG4 the bunch is fast, and its own push is left out. Each magnet is then one formula, not hundreds of steps. That is why turning DQ4 or DT8 costs a fraction of a second.</p>
 <details><summary>For experts</summary>
 <p>A quadrupole of strength <i>k</i> and length <i>l</i>, with &phi; = &radic;<i>k l</i>, in the plane it focuses:</p>
 <p class="math"><i>x</i> &rarr; <i>x</i> cos &phi; + <i>x</i>&prime; sin &phi; / &radic;<i>k</i>, &emsp; <i>x</i>&prime; &rarr; &minus;<i>x</i> &radic;<i>k</i> sin &phi; + <i>x</i>&prime; cos &phi;</p>
 <p>In the other plane sin and cos become sinh and cosh. <i>k</i> is scaled by each particle's own momentum.</p>
 </details>
-</section>
+</div>
 
-<section id="screen">
-<h2>A screen catches them</h2>
+<div class="part" id="screen">
+<h3>A screen catches them</h3>
 <p>When a dot passes a screen's place, its position is written down. The spot you see is all of them together, and the width is their typical distance from the middle.</p>
 <p><a href="{{root}}simulator/">See it in the simulator</a></p>
-</section>
+</div>
 
-<section id="good">
-<h2>How good is it?</h2>
+</details>
+<details id="checks"><summary>The checks of Pocketbeam against formulas and RF-Track</summary>
+<div class="part" id="good">
 <p>The stored beams come from RF-Track. Pocketbeam, our own tracker, computes the beam for 62 knobs in the simulator and on the data page when there is no stored run. It also computes the colours and the phase space in the 3D page. These are its checks.</p>
 <h3>Against formulas from the textbook</h3>
 <table class="nums"><tbody>
@@ -188,24 +245,23 @@
 </tbody></table>
 <h3>Against RF-Track, 130 settings</h3>
 <p>We changed one setting at a time in 130 runs with 2,000 macroparticles. At the last screen, YAG7, our beam sizes were about 4 percent smaller than RF-Track's. The difference was within 4.2 percent in 95 of 100 runs and 4.9 percent at worst. Emittances differed by up to 8 percent. RF-Track used 2,000 as well, which is too few. In the 62 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3 percent smaller (3.9 at worst) and emittances are within 2.7 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is. The mean energy agrees within 0.03 percent.</p>
-<p>A quick run is also less exact than a slow one of the same program. The table compares it with 50,000 macroparticles on a grid of 64 x 64 x 128, worst case of nine settings:</p>
-<div class="wide"><table><thead><tr><th scope="col">Macroparticles and grid</th><th scope="col">Seconds, on a Mac mini (Apple M5 Pro)</th><th scope="col">Beam size, worst</th><th scope="col">Emittance, worst</th></tr></thead><tbody><tr><td data-head="Macroparticles and grid">2,000 on 16 x 16 x 32, as the pages answer first</td><td data-head="Seconds">0.09</td><td data-head="Beam size, worst">8.4 percent</td><td data-head="Emittance, worst">24 percent</td></tr><tr><td data-head="Macroparticles and grid">4,000 on 32 x 32 x 32</td><td data-head="Seconds">0.31</td><td data-head="Beam size, worst">5.6 percent</td><td data-head="Emittance, worst">16 percent</td></tr><tr><td data-head="Macroparticles and grid">20,000 on 32 x 32 x 32</td><td data-head="Seconds">0.90</td><td data-head="Beam size, worst">1.4 percent</td><td data-head="Emittance, worst">4.9 percent</td></tr></tbody></table></div>
-<p>The seconds are measured outside the browser, which is a little slower.</p>
 <h3>With finer steps</h3>
 <p>A grid of 32 &times; 32 &times; 64 changes the size by 1 to 2 percent. The emittance moves by up to 6 percent at the usual steps; the cause is being looked for.</p>
 <p class="wait"><b>Being measured:</b> sizes and emittance against a finer reference.</p>
+</div>
+
+</details>
 </section>
 
-<section id="out">
-<h2>What is left out</h2>
-<ul>
-<li>The wake: fields the bunch leaves behind in cavities and pipe.</li>
-<li>Single electrons that hit each other.</li>
-<li>Electrons the bunch did not bring: dark current, and those knocked out of the wall.</li>
-<li>The bunch's own push after YAG4.</li>
-<li>Whatever is not as drawn: real magnets sit a little off, real laser spots are uneven.</li>
-</ul>
-<p>So a simulated beam is not a measurement. Beside <a href="{{root}}real-beam/">measurements of 2021</a>, made with the older gun, our beam heights are 17 to 34 percent off. <a data-needs="notes" href="{{root}}notes/#numbers">How far to trust the numbers</a></p>
+<section id="others">
+<h2>The same program for another machine</h2>
+<p>Yes, as long as the other machine is also a straight line for electrons with the same kinds of parts. The older gun of this beamline already runs this way: <a href="{{root}}simulator/">choose it in the simulator</a>.</p>
+<dl class="limits three">
+<dt>Only a text file changes</dt><dd>Where the cavities, solenoids, steering magnets, quadrupoles and screens stand, and how long the magnets are. The strongest field of each cavity. The field along the axis of the gun and of the solenoids. <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/machines/gun-2016.txt">Open the older gun&rsquo;s file on GitHub</a></dd>
+<dt>Computed or trained anew</dt><dd>The emulator, because it only knows runs of this machine. The stored runs behind the sliders. The best settings, by a new search. The range in which each setting may move.</dd>
+<dt>Needs new code</dt><dd>More parts than this beamline has, or other kinds of parts. Linacs with another shape of field. A bend in the main line: there is one bending magnet, and it leads to a side screen. Rings and undulators. Protons: the mass of the electron is written into the program.</dd>
+</dl>
+<div class="lines">{{code:shared/live/rust/src/line.rs|let known: &[&str] = match kind {|"map" => &["step"],}}<p><b>All that a machine file can say,</b> one thing a line. What it does not name stays as in today&rsquo;s beamline.</p></div>
 </section>
 
 <section id="files">
@@ -223,5 +279,6 @@
 <script src="computes.js"></script>
 <script type="module" src="beside.js"></script>
 <script src="quicker.js"></script>
+<script type="module" src="think.js"></script>
 </body>
 </html>
