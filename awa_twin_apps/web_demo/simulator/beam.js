@@ -6,13 +6,19 @@
 import { Data, Way, fromLive } from "../lab/data.js";
 import { behind, redo } from "../lab/carry.js";
 import { Clock } from "../clock.js";
+import { calmed } from "./scale.js";
 
 const COLUMNS = ["x", "y", "xp", "yp", "dt", "dk"], same = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a)), mix = (a, b, t) => a + (b - a) * t;
 const split = (v) => { const front = {}, back = {}; for (const [k, x] of Object.entries(v)) (behind(k) ? back : front)[k] = x; return [front, back]; };
 
 export class Beams {
   constructor(root) { this.data = new Data(root); this.live = new Map(); this.tracks = new Map(); this.wish = []; this.most = matchMedia("(pointer: coarse)").matches ? 9 : 16; }
-  async open() { await this.data.open(); return this; }
+  async open() {
+    await this.data.open();
+    // from before to behind the field of each accelerating cavity [m]
+    this.cavities = this.data.index.elements.filter((e) => e.kind === "cavity" && e.name !== "Gun").map((e) => [e.z_m - e.width_m / 2 - 0.11, e.z_m + e.width_m / 2 + 0.11]);
+    return this;
+  }
   // The name of all that is set before YAG4
   key(values) { const d = this.data, [f] = split(values); return JSON.stringify(Object.entries(f).filter(([k, x]) => !same(x, d.start()[k] ?? d.index.base[k])).map(([k, x]) => [k, Number(x.toPrecision(9))]).sort()); }
   // The one or two known fronts that `values` lies on or between: [[front, ...], how far from the first to the second]; or null
@@ -59,7 +65,7 @@ export class Beam {
   // The tracker's macroparticles of each front, once they are there
   _dots() {
     if (this.dots) return this.dots; const T = this.keys.map((k) => this.all.tracks.get(k)); if (!T.every((x) => x?.planes)) return null;
-    this.n = Math.max(...T.map((x) => x.planes.n)); return this.dots = T.map((b) => { const screens = { ...b.screens }; delete screens.YAG5; delete screens.YAG7; return new Way({ ...b, screens, values: this.back }, this.all.data.where); });
+    this.n = Math.max(...T.map((x) => x.planes.n)); return this.dots = T.map((b) => { const screens = { ...b.screens }; delete screens.YAG5; delete screens.YAG7; b.calm ||= calmed(b.planes, this.all.cavities); return new Way({ ...b, planes: b.calm, screens, values: this.back }, this.all.data.where); });
   }
   get ready() { return Boolean(this._dots()); }
   line() { return this.ways.length < 2 ? this.ways[0].line : this._line ||= Object.fromEntries(Object.keys(this.ways[0].line).map((k) => [k, this.ways[0].line[k].map((v, i) => mix(v, this.ways[1].line[k][i], this.t))])); }

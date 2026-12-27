@@ -17,10 +17,7 @@ function fit(canvas) {
   if (canvas.width !== Math.round(W * k)) canvas.width = Math.round(W * k); if (canvas.height !== Math.round(H * k)) canvas.height = Math.round(H * k);
   const g = canvas.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; return { g, W, H };
 }
-// The beam at a place, `at` of Beam.at(): the sharp picture of ../shared/spot.js. The shape reaches `half` mm; the other
-// kinds keep their scale until the beam has outgrown it or is far smaller, so that a change is seen as one
-const held = {}, NICE = [1, 1.5, 2, 3, 4, 5, 6, 8, 10];
-function hold(k, v) { let m = 0; const s = []; for (let i = 0; i < v.length; i += 3) if (v[i] === v[i]) s.push(Math.abs(v[i])); s.sort((a, b) => a - b); m = (s[Math.floor(s.length * 0.99)] || 1e-3) * 1.15; if (!held[k] || m > held[k] || m < held[k] / 3) { const e = 10 ** Math.floor(Math.log10(m)); held[k] = NICE.find((q) => q * e >= m) * e; } return held[k]; }
+// The beam at a place, `at` of Beam.at(): the sharp picture of ../shared/spot.js
 // How the beam is drawn: each macroparticle sharp (the start), smoothed as a camera sees it, or as density with contour lines
 const LOOKS = [["dots", "Dots"], ["camera", "Camera"], ["density", "Density"]]; let look = "dots";
 {
@@ -31,12 +28,11 @@ const LOOKS = [["dots", "Dots"], ["camera", "Camera"], ["density", "Density"]]; 
   }
   document.getElementById("drawn")?.prepend(box);
 }
-// `pan`: the graph's hold (../pan.js), `over`: what is drawn on top (../marks.js)
-export function spot(canvas, at, kind, half, pan, over) {
+// `reach`: how far across and up (scale.js), `pan`: the graph's hold (../pan.js), `over`: what is drawn on top (../marks.js)
+export function spot(canvas, at, kind, reach, pan, over) {
   const [, across, up] = KINDS[kind], a = at[across[0]], b = at[up[0]], shape = kind === "shape", x = [], y = [];
   for (let i = 0; i < a.length; i++) if (a[i] === a[i] && b[i] === b[i]) { x.push(a[i]); y.push(b[i]); }
   const labels = [across, up].map(([, name, unit]) => `${name}, ${unit}`);
-  const reach = shape ? [half, half] : [hold(across[0], a), hold(up[0], b)];
   const seen = Spot.draw(canvas, { x, y, how: look, ...pan.view([0, 0], reach), same: shape, labels, ellipse: true, over });
   if (seen) pan.drawn(seen, x, y, labels);
 }

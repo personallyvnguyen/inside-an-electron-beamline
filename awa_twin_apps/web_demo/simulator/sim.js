@@ -10,6 +10,7 @@ import { ALL, Cards, Mixer, longer, partOf } from "./controls.js";
 import { KINDS, along, small, spot, step } from "./pictures.js";
 import { Bunches, LONGER } from "./bunches.js";
 import { Words } from "./words.js";
+import { Scales } from "./scale.js";
 import { Pan } from "../pan.js";
 import { recenter } from "../recenter.js";
 import { AHEAD, follow, marks as drawMarks } from "../marks.js";
@@ -42,7 +43,7 @@ const TASKS = {
 };
 const MOST = 7, FROM = -0.45, TO = 18.25;
 const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", knob: "charge_pC", set: "charge", speed: 5, from: 0, to: 99, loop: true, back: false, quiet: false, focus: false, marks: true, kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
-let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, bar, words, reader, pan, recenters = [], half = 10, wide = 10, last = 0, source = "";
+let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, bar, words, reader, pan, scales, drawnAt = 0, recenters = [], half = 10, wide = 10, last = 0, source = "";
 
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
@@ -182,6 +183,23 @@ function said(t) { text($("keep"), t); clearTimeout(said.t); said.t = setTimeout
 
 // --- drawing: one frame, one beam
 
+// How far the graph reaches: the whole flight's scale, or fitted to the beam; it glides, frame after frame, never steps
+function reaches(at, q) {
+  const now = performance.now(), dt = Math.min(0.1, (now - drawnAt) / 1000), fit = 1.2 * 2.1;
+  drawnAt = now;
+  const size = page.zoom ? Math.max(0.3, fit * Math.max(q.rms_x_mm, q.rms_y_mm) + Math.hypot(q.x_mm, q.y_mm)) : half;
+  page.near = page.near ? page.near * (size / page.near) ** (1 - Math.exp(-dt / 0.3)) : size;
+  if (Math.abs(Math.log(size / page.near)) < 0.004) page.near = size;
+  let wish = [size, size], reach = [page.near, page.near];
+  if (page.kind !== "shape") {
+    // while a control is dragged the scale stays
+    wish = page.zoom ? scales.fit(at, page.kind) : page.held && scales.shown.kind === page.kind ? scales.shown.reach : scales.flight(beam, page.kind, page.z);
+    reach = scales.glide(page.kind, wish, dt);
+  }
+  if (page.near !== size || reach.some((r, i) => r !== wish[i])) page.stale = true;
+  return reach;
+}
+page.reachAt = (kind, z) => scales.flight(beam, kind, z);
 // Ten electrons of `b` that one can follow from graph to graph; chosen again when its macroparticles have come
 const followed = new WeakMap();
 function ten(b) {
@@ -217,8 +235,8 @@ function paint() {
   if (shown.length) label(along($("along").firstChild, { lines: shown.map((t) => t.beam.line()), lit: many ? Math.max(0, shown.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first.line() : null, X, half: many ? wide : half, focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end, clock: clock() }));
   $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; const [metres, time, after] = $("place").children, [late, long] = after.querySelectorAll("i"); text(metres.firstChild, page.z.toFixed(2)); text(time.firstChild, ns.toFixed(1)); text(late, C.behind(page.z).toFixed(3)); text(long, ps.toFixed(2)); { const b = flight().brief(page.z), n = b.next; page.much = b.much; bar.tell(b, n ? Math.max(0, C.at(n.z) - ns) : 0); bar.show(ns, n ? clamp((page.z - b.since) / Math.max(0.01, n.z - b.since), 0, 1) : 1); } $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
   if (many) { wall.draw(page.tiles.map((t) => t.beam ? t.beam.at(page.z) : null), { half: wide, ring: ringOf(wide), ...page.turn }); for (const x of page.tiles) if (x.beam) { const q = x.beam.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } const t = page.tiles[page.lit]; if ($("mini").offsetWidth && t?.beam) small($("mini"), t.beam.at(page.z), wide); return; }
-  const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), near = page.zoom ? step(2.4 * Math.max(q.rms_x_mm + Math.abs(q.x_mm) / 2.4, q.rms_y_mm + Math.abs(q.y_mm) / 2.4)) : half;
-  spot(document.querySelector("#flat canvas"), at, page.kind, near, pan, page.marks ? drawMarks(page.kind, at, { halves: true, arrows: true, ten: ten(beam) }) : null); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn }); if ($("mini").offsetWidth) small($("mini"), at, half);
+  const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), reach = reaches(at, q), near = page.near;
+  spot(document.querySelector("#flat canvas"), at, page.kind, reach, pan, page.marks ? drawMarks(page.kind, at, { halves: true, arrows: true, ten: ten(beam) }) : null); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn }); if ($("mini").offsetWidth) small($("mini"), at, half);
   const edited = Setting.changes().length; NUMBERS.forEach(([, , , k], i) => { const d = $("numbers").children[i], dv = q[k] - was[k]; text(d.querySelector("b"), few(q[k])); text(d.querySelector("em"), !edited ? "start setting" : Math.abs(dv) < 0.005 ? "as at the start" : `${dv > 0 ? "+" : "\u2212"}${few(Math.abs(dv))} from start`); });
 }
 function tick(now) {
@@ -230,7 +248,7 @@ function tick(now) {
 let timer; function later() { clearTimeout(timer); timer = setTimeout(address, 250); }
 function address() {
   const q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode"); $("every").href = `../data/?${q}`; if (Math.abs(page.z - data.end) > 0.005) q.set("z", page.z.toFixed(2)); if (page.kind !== "shape") q.set("picture", page.kind); if (page.view === "many") q.set("compare", page.set);
-  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (cards.names !== FIRST.join(",")) q.set("cards", cards.names); if (page.all) q.set("all", "1"); if (page.from > 0) q.set("from", page.from.toFixed(2)); if (page.to < data.end - 0.001) q.set("to", page.to.toFixed(2)); if (Math.abs(page.speed - 5) > 0.01) q.set("speed", page.speed.toPrecision(2)); if (!page.loop) q.set("loop", "0"); if (page.quiet) q.set("quiet", "1"); if (!page.marks) q.set("marks", "0"); if (page.focus) q.set("focus", "1"); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
+  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (cards.names !== FIRST.join(",")) q.set("cards", cards.names); if (page.all) q.set("all", "1"); if (page.from > 0) q.set("from", page.from.toFixed(2)); if (page.to < data.end - 0.001) q.set("to", page.to.toFixed(2)); if (Math.abs(page.speed - 5) > 0.01) q.set("speed", page.speed.toPrecision(2)); if (!page.loop) q.set("loop", "0"); if (page.quiet) q.set("quiet", "1"); if (!page.marks) q.set("marks", "0"); if (page.zoom) q.set("fit", "1"); if (page.focus) q.set("focus", "1"); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
 }
 
 // One drag turns every bunch; the wheel with Ctrl (a pinch on a trackpad) or two fingers go nearer
@@ -258,15 +276,16 @@ async function begin() {
   const hold = q.get("hold"), wanted = (q.get("cards") || "").split(",").map((x) => ({ k: x.replace("*", ""), kept: x.endsWith("*") })).filter((c) => ALL.includes(c.k)).slice(0, 8); cards.open(wanted.length ? wanted : FIRST.map((k) => ({ k }))); if (ALL.includes(hold)) { cards.knob(hold); page.part = partOf(hold); page.knob = hold; } strip(); mixer.snap = JSON.stringify(Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])));
   for (const s of (q.get("keep") || "").split(";").filter(Boolean).slice(0, MOST - 1)) page.kept.push(s === "start" ? {} : Object.fromEntries(s.split(",").map((x) => x.split(":")).filter(([k, v]) => Setting.known(k) && v && !Setting.refused(k, Number(v))).map(([k, v]) => [k, Number(v)]))); if (q.get("compare") in sets && (q.get("compare") !== "mine" || page.kept.length)) page.set = q.get("compare");
   $("numbers").append(...NUMBERS.map(([a, b, u, , term]) => el("div", {}, el("dt", {}, a, el("small", {}, el("span", { "data-term": term, tabIndex: 0, textContent: b }))), el("dd", {}, el("b"), " ", unitOf(u)), el("em"))));
-  for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); b.dataset.term = `graph-${k}`; b.dataset.act = ""; if (k === "x") b.innerHTML = "Phase <span>space </span>x"; if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; pan.reset(); words.axes($("flat"), k); for (const o of $("kinds").children) press(o, o === b); page.owed = true; $("zoom").classList.toggle("off", k !== "shape"); page.stale = true; tell(); later(); }); $("kinds").append(b); } $("zoom").classList.toggle("off", page.kind !== "shape");
+  for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); b.dataset.term = `graph-${k}`; b.dataset.act = ""; if (k === "x") b.innerHTML = "Phase <span>space </span>x"; if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; pan.reset(); words.axes($("flat"), k); for (const o of $("kinds").children) press(o, o === b); page.owed = true; page.stale = true; tell(); later(); }); $("kinds").append(b); }
   pan = page.pan = new Pan(document.querySelector("#flat canvas"), { changed: () => { page.stale = true; } }); middle();
+  scales = new Scales(data.end); press($("zoom"), page.zoom = q.has("fit"));
   press($("marking"), page.marks = q.get("marks") !== "0"); $("marking").addEventListener("click", () => { page.marks = !page.marks; press($("marking"), page.marks); page.stale = true; later(); });
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
   first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link"));
   page.to = data.end; bar = page.bar = new Bar($("bar"), { page, end: data.end, screens: data.stops.map((n) => [n, data.where[n]]), play: () => fly(!page.flying), go: (z) => go(z, "hand"), part: onward, by: (d) => { fly(false); go(page.z + d, "keys"); }, hold: (yes) => { page.grab = yes ? "bar" : null; page.rest = 0; page.stale = true; }, speed: pace, back: (yes) => { page.back = yes; bar.state(); }, loop: (yes) => { page.loop = yes; bar.state(); later(); }, trim, quiet: (yes) => { page.quiet = yes; bar.state(); later(); }, focus });
   page.loop = q.get("loop") !== "0"; page.quiet = q.has("quiet"); pace(Number(q.get("speed")) || 5); trim(Number(q.get("from")) || 0, Number(q.get("to")) || data.end); if (q.has("focus")) focus(true, true);
   for (const w of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(w, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) focus(false); });
-  $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("faders").addEventListener("click", () => all(!page.all)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
+  $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("faders").addEventListener("click", () => all(!page.all)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); page.stale = true; later(); }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
   const line = $("along"), to = (ev) => go(FROM + (ev.clientX - line.getBoundingClientRect().left) / page.W * (TO - FROM), "hand"); line.addEventListener("contextmenu", (ev) => ev.preventDefault());
   // the bunch is held by one pointer; if it was flying it flies on when that one lets go, however it lets go
   line.addEventListener("pointerdown", (ev) => { if (ev.button || page.grab) return; page.grab = ev.pointerId; page.rest = 0; try { line.setPointerCapture(ev.pointerId); } catch { /* it is gone already */ } to(ev); });

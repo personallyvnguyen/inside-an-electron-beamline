@@ -120,7 +120,7 @@ body { max-width: none; }
 #drawn button:hover { color: #fff; }
 #drawn [aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
 #looks { display: flex; gap: .7rem; }
-#drawn #zoom { margin-left: auto; color: #fff; font-weight: 400; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+#drawn #zoom { margin-left: auto; }
 #flat, #deep { --above: 3.8rem; }
 #deep figcaption { height: 3.8rem; }
 #deep figcaption span { display: block; }
