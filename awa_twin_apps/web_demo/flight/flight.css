@@ -26,6 +26,10 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   body:has(> .siblings) > .head { background: var(--room); }
   body > .siblings { position: absolute; z-index: 20; left: 0; right: 0; top: 45px; }
   body:has(> .siblings) #flight { flex: none; margin-top: var(--row); height: calc(100dvh - var(--row)); }
+  /* Show fills the window: head and row lie over the picture and leave it together */
+  body:has(> .siblings):has([data-way="show"]) > :is(.head, .siblings) { background: none; }
+  body:has(> .siblings):has([data-way="show"]) > .head::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -60px; background: linear-gradient(color-mix(in srgb, var(--room) 92%, transparent) 45%, transparent); pointer-events: none; }
+  body:has(> .siblings) #flight[data-way="show"], [data-way="show"] body:has(> .siblings) #flight, body[data-way="show"]:has(> .siblings) #flight { margin-top: 0; height: 100dvh; }
 }
 @media (max-width: 860px) { body > .siblings { display: none; } }
 
