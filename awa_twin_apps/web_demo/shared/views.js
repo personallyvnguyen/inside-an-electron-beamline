@@ -6,6 +6,7 @@
 //                                                                         // when the page shows that view by itself
 // A new view is a line in VIEWS; `off` keeps it from the visitors until its page is there.
 const VIEWS = [
+  { id: "show", name: "Show", page: "simulator/", place: "at", more: { way: "show" } },
   { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
   { id: "bench", name: "Workbench", page: "simulator/", place: "", more: { way: "bench" } },
   { id: "room", name: "The room", page: "room/", place: "at", off: true },

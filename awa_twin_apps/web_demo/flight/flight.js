@@ -7,6 +7,7 @@ import { Bar } from "./bar.js";
 import { Eye } from "./eye.js";
 import { Gauge, shown } from "./gauge.js";
 import { Machine } from "./machine.js";
+import { Show } from "./show.js";
 import { called, isOff, phaseAt, phaseOf, phases, sign, verdict } from "./phases.js";
 import { Stage } from "./stage.js";
 import { BeamDoor, NUMBERS, few } from "./doors/beam.js";
@@ -34,7 +35,7 @@ const query = new URLSearchParams(location.search);
 const page = window.flight = { z: 0, playing: false, speed: 1, phase: null, picked: null, knob: "", door: "", ready: false };
 let machine, stage, bar, gauge, eye, end, row, doors, scale, task;
 
-// --- two ways of working with one state: "bench" (./bench/bench.js) and "watch" (this page's stage)
+// --- three ways of working with one state: "bench" (./bench/bench.js), "watch" and "show" (this page's stage; ./show.js)
 
 const hears = { place: [], way: [] };
 export const shared = window.flight.shared = {
@@ -49,14 +50,18 @@ export const shared = window.flight.shared = {
   on(name, f) { hears[name].push(f); return shared; }, // "place": f(z), in each frame in which it changed; "way": f(way)
   half: () => scale.now,                    // from the middle to the edge of a round picture of the beam [mm], for an Eye
 };
-let bench, ways;
+let bench, ways, showing;
+const WAYS = ["show", "watch", "bench"];
 function show(way) {
   if (way === page.way) return;
   page.way = way;
+  const from = $("flight").dataset.way;
   $("flight").dataset.way = way;
+  if (way === "show") { if (from === "bench" && page.z > machine.end - 0.02) go(0); showing.begin(); showing.say(page.phase); if (!calm && !page.playing && !page.still) fly(true); } else showing.end();
+  $("to-room").href = address("room", null);
   $("bench").hidden = way !== "bench";
   ways?.mark(way);
-  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
+  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
   remember();
 }
@@ -102,7 +107,7 @@ function fly(yes) {
   if (!yes) remember();
 }
 function pace(z) {
-  const first = page.touched || page.flown ? 1 : FIRST_FLIGHT.find(([to]) => z < to)[1];
+  const first = page.way === "show" ? 0.7 : page.touched || page.flown ? 1 : FIRST_FLIGHT.find(([to]) => z < to)[1];
   return first * usual(z);
 }
 function usual(z) {
@@ -123,6 +128,7 @@ function turnTo(p) {
 }
 function choose(knob) { page.knob = knob; story(); }
 function story() {
+  showing.say(page.phase);
   const p = page.phase, knob = page.knob, v = verdict(p, knob, machine);
   if (page.signed !== `${p.kind}${p.name}${isOff(p, machine)}` || p.kind === "corrector" || p.kind === "quadrupole") { page.signed = `${p.kind}${p.name}${isOff(p, machine)}`; const s = sign(p, machine); if (s !== page.drawn) { page.drawn = s; $("sign").innerHTML = s; } }
   $("sign").classList.toggle("off", isOff(p, machine) || p.kind === "free" || p.kind === "screen");
@@ -226,6 +232,7 @@ function frame(now) {
 }
 // The first flight is over: back to the part that is worth turning
 function landed() {
+  if (page.way === "show") { showing.landed(); return; }
   if (page.touched || query.has("at")) return;
   page.wait = setTimeout(() => { if (!page.touched && !page.playing) { look(FIRST); invite(true); } }, 2200);
 }
@@ -257,7 +264,8 @@ function remember() {
     for (const k of ["mode", "expand", "task", "machine"]) if (old.has(k)) q.set(k, old.get(k));
     if (!page.playing && page.touched) q.set("at", page.z.toFixed(2));
     if (page.door) q.set("door", page.door.toLowerCase());
-    if (READY && page.way === "watch") q.set("way", "watch");
+    if (READY && page.way !== "bench") q.set("way", page.way);
+    $("to-room").href = address("room", page.z);
     history.replaceState(null, "", `${location.pathname}${`${q}` ? `?${q}` : ""}`);
   }, 400);
 }
@@ -328,6 +336,7 @@ async function begin() {
   bar = new Bar($("bar"), machine, {
     play: () => { touched(); fly(!page.playing); }, hold: () => { touched(); fly(false); }, go: (z) => go(z), pick: look, speed: (k) => { page.speed = k; },
   });
+  showing = new Show($("say"), { drift, expert: (p) => [EXPERT[p.kind], p.kind === "Gun" || p.kind === "free" ? "" : p.name].filter(Boolean).join(" "), again: () => { if (!page.playing) fly(true); } });
   gauge = new Gauge($("gauge"), { turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
     Settings: new SettingsDoor($("settings"), machine, { look, bench: READY ? () => show("bench") : null }),
@@ -350,8 +359,10 @@ async function begin() {
   machine.tell("setting");
 
   // links to a task, a door, a comparison or a control are links into the machine
-  const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), first = READY && !watch && (query.get("way") === "bench" || chosen() !== "watch") ? "bench" : "watch";
-  if (first === "watch") await open3d();
+  const into = ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
+  const first = !READY ? "watch" : known(query.get("way")) || (into ? "watch" : known(chosen()) || "bench");
+  page.still = query.has("at");
+  if (first !== "bench") await open3d();
   edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
   sizes($("flight"), { name: "simulator", put: $("corner") });
   new ResizeObserver(() => { stage?.layout(); page.stale = page.ended = true; }).observe($("flight"));
@@ -369,7 +380,7 @@ async function begin() {
   if (compare) doors.Compare.first(compare);
   const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
-  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch") { show(id); return true; } return false; } });
+  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show") { page.still = false; show(id); return true; } return false; } });
   show(first);
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;

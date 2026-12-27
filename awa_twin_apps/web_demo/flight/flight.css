@@ -211,3 +211,30 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   #flight #panel { padding-top: 104px; } #flight.expanded #panel { padding-top: 62px; } #compare section:first-of-type h3, #compare .tile-large + .door-says + .btn + section:empty + section h3 { margin-top: 0; }
   #facts { grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 }
+
+/* --- the way "Show": the picture over the whole window, one sentence, the beam in a round inset, the line at the foot */
+#say, #to-room { display: none; }
+#flight[data-way="show"] { --right: 0px !important; --low: calc(0px - var(--bar)); --eye: clamp(170px, 27vh, 320px) !important; }
+[data-way="show"] :is(#console, #edge) { display: none !important; }
+[data-way="show"].open #edge { display: block !important; }
+[data-way="show"]::after { content: ""; position: absolute; left: var(--left); right: 0; bottom: 0; height: min(320px, 46vh); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--room) 62%, transparent) 46%, var(--room)); }
+[data-way="show"] :is(#bar, #here, #say, #simulated) { z-index: 3; }
+[data-way="show"] #bar { background: none; left: var(--left); }
+[data-way="show"] #say { display: block; position: absolute; left: calc(var(--left) + var(--side)); right: calc(var(--eye) + 70px); bottom: calc(var(--bar) + 26px); pointer-events: none; }
+#say span { display: block; margin-bottom: 6px; font-size: var(--t3); color: var(--ink-2); }
+#say b { display: block; max-width: 24em; font-size: clamp(28px, 2.9vw, 58px); line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+#flight[data-way="show"] #here { right: 28px; bottom: calc(var(--bar) + 38px); box-shadow: none; background: none; }
+#flight[data-way="show"] #here figcaption { top: 100%; left: 50%; right: auto; width: max-content; transform: translateX(-50%); padding: 0; background: none; color: var(--ink-2); font-size: var(--t2); }
+#flight[data-way="show"] #here b { color: var(--ink); }
+[data-way="show"] #panel { bottom: 0; z-index: 5; }
+[data-way="show"] #to-room { display: inline-flex; position: absolute; z-index: 4; right: 136px; top: 58px; min-height: 40px; background: var(--panel); }
+[data-way="show"].expanded #to-room { top: 16px; }
+body > .head, #doors, #ways, #corner, #to-room { transition: opacity .5s; }
+.rests :is(body > .head, #doors, #ways, #corner, #to-room) { opacity: 0; pointer-events: none; }
+.rests #flight { cursor: none; } .rests #stage canvas { cursor: none; }
+@media (max-width: 860px) {
+  #flight[data-way="show"] { --eye: 150px !important; }
+  [data-way="show"] #say { right: var(--side); bottom: calc(var(--bar) + 16px); } #say b { font-size: 25px; min-height: 3.36em; }
+  #flight[data-way="show"] #here { right: 12px; bottom: calc(var(--bar) + 178px); }
+  [data-way="show"] #to-room { right: auto; left: var(--side); top: 104px; padding: 0 13px; } [data-way="show"].open :is(#to-room, #say, #here) { display: none; }
+}
