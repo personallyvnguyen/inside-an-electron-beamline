@@ -14,13 +14,15 @@
 //   engine.ask(values, { moving, push, gun }); // values: Setting.state(); gun: its id. A beam is never shown for another gun
 //   await engine.front(wish, level, worker, signal)  // one run by itself; engine.whole(front, wish): its beam
 //   engine.fill = [{ values, push, gun, done }] // earlier settings that still wait for step 3; computed when nothing else is
-import { behindYag4, fromRun, keyOf } from "./beam.js";
+import { behindYag4, finish, fromRun, keyOf } from "./beam.js";
 import { Sketch } from "./sketch.js";
 
 export const LEVELS = [null, { count: 0, name: "Estimate" }, { count: 500, name: "500 particles" }, { count: 2000, name: "2,000 particles" }, { count: 10000, name: "10,000 particles" }];
 const RUNS = { 2: { particles: 500, rough: true, worker: 21 }, 3: { particles: 2000, worker: 22 }, 4: { particles: 10000, grid: 2, worker: 23 } };
 const STRAYS = ["rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "spread_kev"]; // what the number of particles acts on
 const KEPT = 24; // beams whose particles stay in memory
+
+const chargeOf = (values) => values.charge_pC ?? Runs.index.base.charge_pC;
 
 export class Engine {
   constructor() { this.known = new Map(); this.jobs = new Map(); this.turn = 0; this.fill = []; this.show = () => {}; this.work = () => {}; this.wait = () => {}; this.fail = () => {}; }
@@ -76,6 +78,7 @@ export class Engine {
     return true;
   }
   _tell(beam, want) {
+    finish(beam, chargeOf(want.values));
     this.shown = beam;
     this.show(beam, { ms: performance.now() - want.began, moving: want.moving, values: want.values, push: want.push });
   }
@@ -154,7 +157,7 @@ export class Engine {
     return front;
   }
 
-  whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = front.level; return b; }
+  whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = front.level; return finish(b, chargeOf(values)); }
 
   // A front by itself in a worker of its own, for a search or a scan
   async front({ values, push, gun = "today" }, level, worker, signal) {

@@ -21,7 +21,8 @@ const DRAWN = {
   wide: `<ellipse class="beam" cx="32" cy="28" rx="18" ry="13"/>${both}`, high: turned(-90, `<ellipse class="beam" cx="32" cy="28" rx="18" ry="13"/>${both}`),
   mess: `<ellipse class="beam" cx="26" cy="32" rx="12" ry="15"/><path d="M40 22l16-10m-7 0h7v7M42 32h17m-5-5 5 5-5 5M40 42l13 11m0-7v7h-7"/>`,
   unlike: `${beam(12, 14, 5)}${beam(12, 32, 5)}${beam(12, 50, 5)}<path d="M23 14h34m-5-5 5 5-5 5M23 32h22m-5-5 5 5-5 5M23 50h12m-5-5 5 5-5 5"/>`,
-  bunch: `<ellipse class="beam" cx="32" cy="28" rx="21" ry="8"/>${both}`, arrive: `<path d="M4 14h40M4 50h40"/><path class="faint" d="M54 8v48"/>${beam(16, 32, 5)}${beam(32, 26, 5)}${beam(47, 34, 5)}`,
+  bunch: `<ellipse class="beam" cx="32" cy="28" rx="21" ry="8"/>${both}`, narrows: `<path class="beam" d="M4 14 60 27v10L4 50Z"/><path d="M14 6l18 4m-5-5 5 5-6 3M14 58l18-4m-6-3 6 3-5 5"/>`,
+  spray: `<ellipse class="beam" cx="12" cy="32" rx="7" ry="10"/><path d="M24 26 56 10m-8-1 8 1-4 7M24 32h34m-6-5 6 5-6 5M24 38l32 16m-4-7 4 7-8 1"/>`, arrive: `<path d="M4 14h40M4 50h40"/><path class="faint" d="M54 8v48"/>${beam(16, 32, 5)}${beam(32, 26, 5)}${beam(47, 34, 5)}`,
   steps: '<path class="step" d="M6 28h11v10H6zM21 28h11v10H21zM36 28h11v10H36z"/><path class="faint" d="M51 28h9v10h-9z"/>', frame: `<path d="M8 20V8h12M44 8h12v12M56 44v12H44M20 56H8V44"/>${beam(32, 32, 12)}`,
 };
 export const sign = (name) => `<svg viewBox="0 0 64 64" aria-hidden="true">${DRAWN[name] || DRAWN.steps}</svg>`;

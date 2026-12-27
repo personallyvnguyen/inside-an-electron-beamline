@@ -40,12 +40,12 @@ export class Flight {
     const { n, there } = this, col = (f) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = there[i] ? f(i) : NaN; return o; }; let m = 0, c = 0; for (let i = 0; i < n; i++) if (there[i]) { m += this.t[i]; c++; } m /= c || 1;
     return { id: this.id, x: col((i) => this.x[i]), y: col((i) => this.y[i]), xp: col((i) => this.a[i] * 1000), yp: col((i) => this.b[i] * 1000), dt: col((i) => (this.t[i] - m) / C), dk: col((i) => this.dk[i]) };
   }
-  // The bunch's numbers here, under the names of the envelope's columns
+  // The bunch's numbers here, under the names of the envelope's columns; xp_mm, yp_mm: <x p>, <y p> for ../twiss.js
   numbers(charge) {
     const { n, there, x, y, a, b, u, t, dk } = this, s = new Float64Array(15); let c = 0;
     for (let i = 0; i < n; i++) if (there[i]) { const uz = u[i] / Math.sqrt(1 + a[i] * a[i] + b[i] * b[i]), px = a[i] * uz, py = b[i] * uz; c++; s[0] += x[i]; s[1] += y[i]; s[2] += px; s[3] += py; s[4] += x[i] * x[i]; s[5] += y[i] * y[i]; s[6] += px * px; s[7] += py * py; s[8] += x[i] * px; s[9] += y[i] * py; s[10] += t[i]; s[11] += (t[i] - t[0]) ** 2; s[12] += dk[i]; s[13] += dk[i] * dk[i]; }
     if (!c) return null; const m = (k) => s[k] / c, xx = m(4) - m(0) ** 2, yy = m(5) - m(1) ** 2, pp = m(6) - m(2) ** 2, qq = m(7) - m(3) ** 2, xp = m(8) - m(0) * m(2), yp = m(9) - m(1) * m(3), root = (v) => Math.sqrt(Math.max(0, v));
-    return { rms_x_mm: root(xx), rms_y_mm: root(yy), x_mm: m(0), y_mm: m(1), energy_mev: this.mean + m(12) / 1000, emit_x_um: 1000 * root(xx * pp - xp * xp), emit_y_um: 1000 * root(yy * qq - yp * yp), length_ps: root(m(11) - (m(10) - t[0]) ** 2) / C, spread_kev: root(m(13) - m(12) ** 2), charge_pc: charge * c / n };
+    return { rms_x_mm: root(xx), rms_y_mm: root(yy), x_mm: m(0), y_mm: m(1), energy_mev: this.mean + m(12) / 1000, emit_x_um: 1000 * root(xx * pp - xp * xp), emit_y_um: 1000 * root(yy * qq - yp * yp), length_ps: root(m(11) - (m(10) - t[0]) ** 2) / C, spread_kev: root(m(13) - m(12) ** 2), charge_pc: charge * c / n, xp_mm: xp, yp_mm: yp };
   }
 }
 

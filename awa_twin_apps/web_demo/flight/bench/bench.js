@@ -9,7 +9,7 @@ import { Find } from "./find.js";
 import { Scan } from "./scan.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
-import { KINDS, Line } from "./line.js";
+import { FIRST_KIND, KINDS, Line } from "./line.js";
 import { begins, guns, menu, save, saves } from "./menus.js";
 import { Numbers } from "./numbers.js";
 import { Pictures, shapesOf } from "./pictures.js";
@@ -67,7 +67,7 @@ export function mount(box, shared) {
   const list = new RunList($(".list"), { go: back, over: paint, link, gun: gunOf });
   list.open();
   const kinds = $(".kinds");
-  KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
+  KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(i === FIRST_KIND)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
 
   // --- the engine
   const engine = new Engine();

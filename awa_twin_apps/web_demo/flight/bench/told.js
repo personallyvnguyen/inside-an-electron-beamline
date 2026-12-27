@@ -28,11 +28,12 @@ const SETTINGS = [
 ];
 // The numbers and the controls: [name, picture, line, the word of terms.json behind "More" or its text]
 const OTHERS = {
-  rms_x_mm: ["Width, rms x", "wide", "How far electrons typically are from the middle.", "rms"], rms_y_mm: ["Height, rms y", "high", "How far electrons typically are from the middle.", "rms"],
-  x_mm: ["Off centre x", "side", "How far the beam's middle is off, sideways.", "centroid"], y_mm: ["Off centre y", "over", "How far the beam's middle is off, upwards.", "centroid"],
-  emit_x_um: ["Emittance x", "mess", "How disorderly the beam is. Smaller is better.", "emittance"], emit_y_um: ["Emittance y", "mess", "How disorderly the beam is. Smaller is better.", "emittance"],
+  rms_x_mm: ["Size, rms", "wide", "How far electrons typically are from the middle.", "rms"],
+  x_mm: ["Off centre", "side", "How far the beam's middle is off.", "centroid"],
+  emit_x_um: ["Emittance", "mess", "How disorderly the beam is. Smaller is better.", "emittance"],
+  alpha_x: ["Twiss alpha", "narrows", "Above 0 the beam narrows, below 0 it widens.", "twiss"], beta_x: ["Twiss beta", "wide", "How wide the beam is for its emittance.", "twiss"], gamma_x: ["Twiss gamma", "spray", "How far directions differ, for its emittance.", "Gamma belongs to alpha and beta: gamma = (1 + alpha\u00b2) / beta. The emittance times gamma is the spread of the electrons' directions, squared."],
   energy_mev: ["Energy", "forward", "The energy of an average electron.", "energy"], spread_kev: ["Energy spread", "unlike", "How much the electrons differ in energy.", "spread"],
-  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], arriving: ["Electrons arriving", "arrive", "How many electrons reach this screen.", ""],
+  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], lost: ["Lost", "arrive", "Electrons that do not reach this screen.", "The place is where half of them were gone. An electron counts as lost when it falls back to the cathode or is 60 mm from the middle, as in the digital twin. The real pipe is narrower and its size is not known to us, so more may be lost there."],
   push: ["Push after YAG4", "apart", "Electrons push there too. The twin ignores it.", "The digital twin leaves out the electrons' push behind YAG4, and so do the numbers here until you tick this. With it, every change of a magnet there is computed anew, which takes seconds."],
   fit: ["Fit each picture", "frame", "Gives every picture a scale of its own.", ""],
 };

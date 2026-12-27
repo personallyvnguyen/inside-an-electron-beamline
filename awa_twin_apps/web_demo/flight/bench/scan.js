@@ -5,7 +5,7 @@ import { keyOf } from "./beam.js";
 
 const ALONE = 11, MAP = 8;
 // [name, its columns, unit, one number of both columns for the map]
-const SHOWS = [["Width and height", ["rms_x_mm", "rms_y_mm"], "mm", (a, b) => Math.sqrt(a * b)], ["Emittance x and y", ["emit_x_um", "emit_y_um"], "mm\u00b7mrad", (a, b) => Math.sqrt(a * b)], ["Off centre x and y", ["x_mm", "y_mm"], "mm", Math.hypot], ["Energy", ["energy_mev"], "MeV"], ["Energy spread", ["spread_kev"], "keV"], ["Bunch length", ["length_ps"], "ps"], ["Electrons arriving", ["arriving"], "%"]];
+const SHOWS = [["Width and height", ["rms_x_mm", "rms_y_mm"], "mm", (a, b) => Math.sqrt(a * b)], ["Emittance x and y", ["emit_x_um", "emit_y_um"], "mm\u00b7mrad", (a, b) => Math.sqrt(a * b)], ["Off centre x and y", ["x_mm", "y_mm"], "mm", Math.hypot], ["Energy", ["energy_mev"], "MeV"], ["Energy spread", ["spread_kev"], "keV"], ["Bunch length", ["length_ps"], "ps"], ["Lost", ["lost"], "%"], ["Twiss alpha x and y", ["alpha_x", "alpha_y"], ""], ["Twiss beta x and y", ["beta_x", "beta_y"], "m", (a, b) => Math.sqrt(a * b)], ["Twiss gamma x and y", ["gamma_x", "gamma_y"], "1/m", (a, b) => Math.sqrt(a * b)]];
 const EDGE = { left: 62, right: 34, top: 16, bottom: 44 };
 
 export class Scan {
@@ -66,7 +66,7 @@ export class Scan {
     this.on.told(null);
   }
 
-  _of(p, k) { const v = p.stats?.[this.on.screen()]?.[k]; return v === undefined ? NaN : k === "arriving" ? 100 * v : v; }
+  _of(p, k) { const v = p.stats?.[this.on.screen()]?.[k]; return v === undefined ? NaN : k === "lost" ? 100 * v : v; }
   _one(p) { const [, columns, , both] = SHOWS[this.shows.value], v = columns.map((k) => this._of(p, k)); return both ? both(...v) : v[0]; }
 
   draw() {
@@ -88,7 +88,7 @@ export class Scan {
     const Y = (v) => F - (v - lo) / (hi - lo) * (F - T);
     c.fillStyle = color("--ink-2"); c.strokeStyle = color("--slot"); c.lineWidth = 1; c.textAlign = "right"; c.textBaseline = "middle";
     for (let i = 0; i <= 3; i++) { const v = lo + (hi - lo) * i / 3, y = Math.round(Y(v)) + 0.5; c.beginPath(); c.moveTo(EDGE.left, y); c.lineTo(W - EDGE.right, y); c.stroke(); c.fillText(three(v), EDGE.left - 8, y); }
-    c.textAlign = "left"; c.fillText(`${name} at ${this.on.screen()}, ${unit}`, EDGE.left, 9);
+    c.textAlign = "left"; c.fillText(`${name} at ${this.on.screen()}${unit && `, ${unit}`}`, EDGE.left, 9);
     c.textAlign = "center"; for (const [i, v] of xs.entries()) if (W > 600 || i % 2 === 0) c.fillText(brief(v), X(v), F + 14);
     c.fillStyle = color("--ink"); c.fillText(nameOf(this.keys[0]) + (unitOf(this.keys[0]) && `, ${unitOf(this.keys[0])}`), EDGE.left + w / 2, F + 34);
     const now = Setting.get(this.keys[0]);
@@ -106,7 +106,7 @@ export class Scan {
 
   _map(c, W, H) {
     const { color, points } = this, [, , unit] = SHOWS[this.shows.value], [xs, ys] = this.lines, left = 86, right = 20, F = H - EDGE.bottom, T = 26, w = (W - left - right) / MAP, h = (F - T) / MAP, all = points.map((p) => this._one(p)), known = all.filter(Number.isFinite), lo = Math.min(...known), hi = Math.max(...known);
-    c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = color("--ink-2"); c.fillText(`${SHOWS[this.shows.value][0].replace(/ and .*/, (t) => (/x and y/.test(SHOWS[this.shows.value][0]) ? "" : t))} at ${this.on.screen()}, ${unit}. The smallest is framed.`, left, 10);
+    c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = color("--ink-2"); c.fillText(`${SHOWS[this.shows.value][0].replace(/ and .*/, (t) => (/x and y/.test(SHOWS[this.shows.value][0]) ? "" : t))} at ${this.on.screen()}${unit && `, ${unit}`}. The smallest is framed.`, left, 10);
     points.forEach((p, i) => {
       const x = left + xs.indexOf(p.at[0]) * w, y = F - (ys.indexOf(p.at[1]) + 1) * h, v = all[i], t = !Number.isFinite(v) ? null : hi > lo ? (lo > 0 ? Math.log(hi / v) / Math.log(hi / lo) : (hi - v) / (hi - lo)) : 0;
       c.fillStyle = color("--panel"); c.fillRect(x + 1, y + 1, w - 2, h - 2);

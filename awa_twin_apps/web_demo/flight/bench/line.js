@@ -5,14 +5,19 @@ import { reach } from "./glow.js";
 import { make, put, three } from "./words.js";
 
 // What the curve can show: [name, its columns, unit, from zero]
-export const KINDS = [["Width", ["rms_x_mm", "rms_y_mm"], "mm", true], ["Emittance", ["emit_x_um", "emit_y_um"], "mm\u00b7mrad", true], ["Off centre", ["x_mm", "y_mm"], "mm", false], ["Energy", ["energy_mev"], "MeV", true], ["Energy spread", ["spread_kev"], "keV", true], ["Bunch length", ["length_ps"], "ps", true]];
+export const KINDS = [["Emittance", ["emit_x_um", "emit_y_um"], "mm\u00b7mrad", true], ["Energy", ["energy_mev"], "MeV", true], ["Alpha", ["alpha_x", "alpha_y"], "", false], ["Beta", ["beta_x", "beta_y"], "m", true], ["Gamma", ["gamma_x", "gamma_y"], "1/m", true], ["Lost", ["lost"], "%", true], ["Size", ["rms_x_mm", "rms_y_mm"], "mm", true], ["Off centre", ["x_mm", "y_mm"], "mm", false], ["Spread", ["spread_kev"], "keV", true], ["Length", ["length_ps"], "ps", true]];
+export const FIRST_KIND = 6;
+// These are many times larger for a moment in the field at the gun: the scale is for what comes after it [m]
+const AFTER = { emit_x_um: 1, alpha_x: 1, gamma_x: 1 };
+// A column of the line as it is shown
+const percent = new WeakMap(), of = (line, k) => { if (k !== "lost" || !line.lost) return line[k] || []; if (!percent.has(line.lost)) percent.set(line.lost, Float32Array.from(line.lost, (v) => 100 * v)); return percent.get(line.lost); };
 const TOP = 26, PARTS = 16, LEFT = 42, RIGHT = 8, FOOT = 20, HEAD = 36, GLIDE = 170;
 const PAINT = { solenoid: "--solenoid", cavity: "--copper", quadrupole: "--quadrupole", corrector: "--corrector" };
 
 export class Line {
   // on.part(name): a part was pressed; ties(): the middle of each picture [px from the left of the box]
   constructor(box, { on, ties }) {
-    this.kind = 0;
+    this.kind = FIRST_KIND;
     this.top = 0;
     this.canvas = make("canvas");
     this.canvas.setAttribute("role", "img");
@@ -31,12 +36,13 @@ export class Line {
     this.began = this.from ? performance.now() : 0;
     Object.assign(this, { beam, over, shownKind: this.kind });
     let need = 0;
-    for (const l of [beam.line, ...over.map((o) => o.line)]) for (const c of columns) for (const v of l[c]) if (Math.abs(v) > need) need = Math.abs(v);
+    for (const l of [beam.line, ...over.map((o) => o.line)]) for (const c of columns) of(l, c).forEach((v, i) => { if (l.z[i] >= (AFTER[columns[0]] || 0) && Math.abs(v) > need) need = Math.abs(v); });
+    if (columns[0] === "lost") need = Math.max(need, 1);
     this.top = reach(need * 1.04, this.lastKind === this.kind ? this.top : 0, moving);
     this.lastKind = this.kind;
     this.paint();
   }
-  _curves() { const [, columns] = KINDS[this.kind], t = this.began ? Math.min(1, (performance.now() - this.began) / GLIDE) : 1; return columns.map((c, i) => (this.from && t < 1 ? together(this.from[i], this.beam.line[c], t) : this.beam.line[c])); }
+  _curves() { const [, columns] = KINDS[this.kind], t = this.began ? Math.min(1, (performance.now() - this.began) / GLIDE) : 1; return columns.map((c, i) => (this.from && t < 1 ? together(this.from[i], of(this.beam.line, c), t) : of(this.beam.line, c))); }
   tick() { if (!this.began) return false; const more = performance.now() - this.began < GLIDE; this.paint(); if (!more) { this.began = 0; this.from = null; } return more; }
 
   // The settings' part that is shown in the row of parts, or null
@@ -52,8 +58,8 @@ export class Line {
     this.canvas.style.cursor = p ? "pointer" : "";
     if (!this.beam || z < 0 || z > 17.7927) return;
     this.at = p ? null : z;
-    const l = this.beam.line, i = l.z.findIndex((v) => v >= z), n = (c) => three(l[c][i < 0 ? l.z.length - 1 : i]);
-    put(this.read, p ? `${{ solenoid: "Focusing coil", cavity: p.name === "Gun" ? "Electron gun" : "Accelerating cavity", quadrupole: "Four-pole magnet", corrector: "Steering magnet" }[p.kind]} ${p.name === "Gun" ? "" : p.name} at ${p.z_m.toFixed(1)} m` : `${z.toFixed(1)} m: ${n("rms_x_mm")} \u00d7 ${n("rms_y_mm")} mm, ${n("energy_mev")} MeV`);
+    const l = this.beam.line, i = l.z.findIndex((v) => v >= z), [name, columns, unit] = KINDS[this.kind], n = (c) => three(of(l, c)[i < 0 ? l.z.length - 1 : i]);
+    put(this.read, p ? `${{ solenoid: "Focusing coil", cavity: p.name === "Gun" ? "Electron gun" : "Accelerating cavity", quadrupole: "Four-pole magnet", corrector: "Steering magnet" }[p.kind]} ${p.name === "Gun" ? "" : p.name} at ${p.z_m.toFixed(1)} m` : `${z.toFixed(1)} m: ${name.toLowerCase()} ${columns.map(n).join(" / ")} ${unit}`);
     this.read.hidden = false;
     const wide = this.canvas.clientWidth, x = p ? this._x(p.z_m) : e.offsetX;
     this.read.style.left = `${Math.max(LEFT, Math.min(wide - this.read.offsetWidth - 4, x - this.read.offsetWidth / 2))}px`;
@@ -89,7 +95,7 @@ export class Line {
     for (let z = 0; z <= 16; z += 2) c.fillText(z ? String(z) : "0 m", X(z) + (z ? 0 : 6), H - 4);
     c.save(); c.beginPath(); c.rect(LEFT, T - 3, W - LEFT - RIGHT, F - T + 6); c.clip();
     const draw = (z, v, style, width, dash) => { c.strokeStyle = style; c.lineWidth = width; c.setLineDash(dash); c.beginPath(); for (let i = 0; i < z.length; i++) i ? c.lineTo(X(z[i]), Y(v[i])) : c.moveTo(X(z[i]), Y(v[i])); c.stroke(); c.setLineDash([]); };
-    for (const o of this.over) columns.forEach((k, i) => { c.globalAlpha = i ? 0.55 : 1; draw(o.line.z, o.line[k], o.color, 1.5, i ? [2, 4] : []); });
+    for (const o of this.over) columns.forEach((k, i) => { c.globalAlpha = i ? 0.55 : 1; draw(o.line.z, of(o.line, k), o.color, 1.5, i ? [2, 4] : []); });
     c.globalAlpha = 1;
     this._curves().forEach((v, i) => draw(beam.line.z, v, color("--glow"), i ? 1.75 : 2.5, i ? [4, 4] : []));
     c.restore();

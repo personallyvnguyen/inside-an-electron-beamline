@@ -118,7 +118,7 @@ export class Table {
   // The groups that are open at first: as many as have room without scrolling
   begin() {
     this.lay();
-    for (const name of ["Focusing coils", "Electron gun", "Accelerating cavities", "Four-pole magnets", "Laser and charge"]) { this.open.add(name); this.lay(); if (this.box.scrollHeight > this.box.clientHeight + 1) { this.open.delete(name); this.lay(); } }
+    for (const name of ["Focusing coils", "Laser and charge", "Electron gun", "Accelerating cavities", "Four-pole magnets"]) { this.open.add(name); this.lay(); if (this.box.scrollHeight > this.box.clientHeight + 1) { this.open.delete(name); this.lay(); } }
   }
 
   // Which rows are there: open groups, or what is searched for, or only what is changed

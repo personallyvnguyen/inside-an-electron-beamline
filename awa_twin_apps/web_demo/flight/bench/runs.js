@@ -3,12 +3,13 @@
 //
 //   const list = new Runs_(box, { go(run), over(runs), save(kind) });
 //   list.add({ values, push, what }) -> run;  list.better(run, beam, shape);  list.now = run
-import { SCREENS } from "./beam.js";
+import { lostAlong, twissAlong } from "../../twiss.js";
+import { LINE, SCREENS } from "./beam.js";
 import { NUMBERS, brief, make, nameOf, put, three, withUnit } from "./words.js";
 
 const KEY = "pocketbeam-runs-3", MOST = 150;
 export const COLORS = ["#ffb454", "#6db7ff", "#ff8fb8", "#c9a6ff"]; // of the runs that are laid over, in the order they were ticked
-const SHOWN = ["rms_x_mm", "rms_y_mm", "emit_x_um", "energy_mev", "spread_kev", "arriving"], HEADS = ["Width", "Height", "Emittance", "Energy", "Spread", "Arriving"];
+const SHOWN = ["emit_x_um", "energy_mev", "lost", "alpha_x", "beta_x", "rms_x_mm", "rms_y_mm"], HEADS = ["Emittance", "Energy", "Lost", "Alpha", "Beta", "Width", "Height"];
 const round = (v) => (Number.isFinite(v) ? Number(v.toPrecision(5)) : 0);
 const all = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 
@@ -37,7 +38,7 @@ export class RunList {
     });
   }
 
-  open() { try { const kept = JSON.parse(localStorage.getItem(KEY) || "[]"); this.runs = kept.filter((r) => r.id && r.values && r.stats); } catch { this.runs = []; } }
+  open() { try { const kept = JSON.parse(localStorage.getItem(KEY) || "[]"); this.runs = kept.filter((r) => r.id && r.values && r.stats); for (const r of this.runs) for (const s of Object.values(r.stats)) s.lost ??= Math.max(0, 1 - s.arriving); } catch { this.runs = []; } }
   keep() {
     clearTimeout(this.late);
     this.late = setTimeout(() => {
@@ -61,11 +62,14 @@ export class RunList {
     run.count = beam.count;
     run.stats = all(beam.stats, (s) => all(s, round));
     run.shape = all(shape, (s) => all(s, (e) => all(e, round)));
-    run.line = all(beam.line, (v) => Array.from(v).filter((_, i) => i % 2 === 0).map(round));
+    run.line = Object.fromEntries(["z", ...LINE].map((k) => [k, Array.from(beam.line[k]).filter((_, i) => i % 2 === 0).map(round)]));
     if (small) run.small = small;
     this.keep();
   }
-  over() { return this.ticked.map((id, i) => { const r = this.runs.find((x) => x.id === id); return r?.line && { run: r, color: COLORS[i], shape: r.shape, line: r.line }; }).filter(Boolean); }
+  over() { return this.ticked.map((id, i) => { const r = this.runs.find((x) => x.id === id); return r?.line && { run: r, color: COLORS[i], shape: r.shape, line: this._whole(r) }; }).filter(Boolean); }
+
+  // The line of a kept run with its Twiss parameters and its loss, which are worked out from the rest and not kept
+  _whole(r) { if (this.lined?.get(r.line)) return this.lined.get(r.line); const l = { ...r.line, ...twissAlong(r.line), lost: lostAlong(r.line, r.values.charge_pC ?? this.on.gun(r.gun).start?.charge_pC ?? Runs.index.base.charge_pC) }; (this.lined ||= new WeakMap()).set(r.line, l); return l; }
 
   _tick(run) {
     const i = this.ticked.indexOf(run.id);
@@ -100,7 +104,7 @@ export class RunList {
     if (r.small && l.small.src !== r.small) l.small.src = r.small;
     l.what.replaceChildren(...(r.name ? [make("b", { textContent: r.name }), ` ${r.what}`] : [r.what]), ...(r.gun && r.gun !== "today" && !r.what.startsWith(this.on.gun(r.gun).name) ? [make("small", { textContent: ` ${this.on.gun(r.gun).name.replace(/^The /, "")}` })] : []), ...(r.push ? [make("small", { textContent: " push after YAG4" })] : []));
     l.what.title = r.what;
-    SHOWN.forEach((k, j) => put(l.cells[j], s ? (r.level ? "" : "~") + (k === "arriving" ? `${three(100 * s[k])} %` : three(s[k])) : "\u2026"));
+    SHOWN.forEach((k, j) => put(l.cells[j], s ? (r.level ? "" : "~") + (k === "lost" ? `${three(100 * s[k])} %` : three(s[k])) : "\u2026"));
     l.row.classList.toggle("now", r === this.now);
     l.what.setAttribute("aria-current", String(r === this.now));
     return l.row;
