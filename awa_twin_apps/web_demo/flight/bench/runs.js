@@ -25,7 +25,7 @@ export function said(from, to) {
 export class RunList {
   constructor(box, on) {
     Object.assign(this, { box, on, runs: [], ticked: [], picked: "YAG7", now: null });
-    this.head = make("div", { className: "run titles" }, make("span"), make("span", { textContent: "Run" }), make("span"), this.title = make("span", { textContent: "What was changed" }), ...HEADS.map((h, i) => make("span", { className: "n", textContent: h, title: NUMBERS.find((n) => n[0] === SHOWN[i]).slice(1, 3).join(", ") })), make("span"));
+    this.head = make("div", { className: "run titles" }, make("span"), make("span", { textContent: "Run" }), make("span"), this.title = make("span", { textContent: "What was changed" }), ...HEADS.map((h, i) => make("span", { className: `n c${i}`, textContent: h, title: NUMBERS.find((n) => n[0] === SHOWN[i]).slice(1, 3).join(", ") })), make("span"));
     this.body = make("div", { className: "lines" });
     box.append(this.head, this.body);
     this.body.addEventListener("keydown", (e) => {
@@ -82,7 +82,7 @@ export class RunList {
     this.lines ||= new Map();
     let l = this.lines.get(r.id);
     if (!l) {
-      const tick = make("input", { type: "checkbox" }), n = make("span", { className: "count" }), small = make("img", { alt: "", width: 24, height: 24 }), what = make("button", { type: "button", className: "what" }), cells = SHOWN.map(() => make("span", { className: "n" }));
+      const tick = make("input", { type: "checkbox" }), n = make("span", { className: "count" }), small = make("img", { alt: "", width: 24, height: 24 }), what = make("button", { type: "button", className: "what" }), cells = SHOWN.map((_, i) => make("span", { className: `n c${i}` }));
       const does = make("span", { className: "does" }, ...[["Name", "name"], ["Link", "link"], ["Remove", "remove"]].map(([t, k]) => { const b = make("button", { type: "button", textContent: t, tabIndex: -1 }); b.addEventListener("click", () => this[`_${k}`](r, b)); return b; }));
       const row = make("div", { className: "run" }, tick, n, small, what, ...cells, does);
       row.dataset.id = r.id;

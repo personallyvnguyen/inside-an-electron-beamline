@@ -90,7 +90,7 @@ export function mount(box, shared) {
     for (const [k, v] of Object.entries(set)) Setting.set(k, v, true);
     settle(what);
   }
-  function ask(moving) { table.show(); engine.ask(Setting.state(), { moving, push: page.push }); }
+  function ask(moving) { table.show(); slide(); engine.ask(Setting.state(), { moving, push: page.push }); }
   function settle(what) {
     cancelAnimationFrame(page.waits); page.waits = 0;
     clearTimeout(page.late);
@@ -180,7 +180,20 @@ export function mount(box, shared) {
     e.dataset.of = n;
     const steer = Setting.isKick(n) && make("label", {}, "Steering part ", make("input", { type: "text", inputMode: "decimal", value: Setting.typed(Setting.get(Setting.steeringOf(n))) }), ` ${a.unit}, added to it`);
     if (steer) steer.querySelector("input").addEventListener("change", (ev) => { const v = Number(ev.target.value.replace(",", ".")); if (Number.isFinite(v)) turn(Setting.steeringOf(n), v, false); });
-    e.replaceChildren(make("p", {}, make("b", { textContent: `${nameOf(n)}. ` }), s.plain), steer || make("p", { className: "usual" }, `Usual: ${brief(a.lo)} to ${withUnit(n, a.hi)}. An arrow key changes it by ${brief(Setting.step(n))}.`, ...(a.part ? [" ", make("a", { href: Setting.source(a.part), textContent: "In the lattice" })] : [])));
+    // one slider, for the setting in hand: everything at the right follows while it moves
+    page.slider = make("input", { type: "range", className: "slider", min: a.lo, max: a.hi, step: Setting.step(n) / 5 });
+    page.slider.setAttribute("aria-label", nameOf(n));
+    page.slider.addEventListener("input", (ev) => turn(n, Setting.clean(Number(ev.target.value)), true));
+    page.slider.addEventListener("change", (ev) => turn(n, Setting.clean(Number(ev.target.value)), false));
+    e.replaceChildren(make("p", { className: "hand" }, make("b", { textContent: nameOf(n) }), make("output")), page.slider, make("p", { textContent: s.plain }), steer || make("p", { className: "usual" }, `Usual: ${brief(a.lo)} to ${withUnit(n, a.hi)}. An arrow key changes it by ${brief(Setting.step(n))}.`, ...(a.part ? [" ", make("a", { href: Setting.source(a.part), textContent: "In the lattice" })] : [])));
+    slide();
+  }
+  function slide() {
+    const n = $(".about").dataset.of, e = page.slider;
+    if (!n || !e) return;
+    const v = Setting.get(n);
+    if (Number(e.value) !== v) e.value = v;
+    put($(".about output"), withUnit(n, v));
   }
   function say(text) { const e = $(".about"); delete e.dataset.of; e.replaceChildren(make("p", { className: "no", role: "alert", textContent: text })); }
   function buttons() {
@@ -251,7 +264,7 @@ export function mount(box, shared) {
 
   return {
     begin,
-    show() { machine.rests = true; begin.then(() => { page.push = Boolean(Setting.live.push); if (page.ready && !list.find(values(), page.push)) settle(); else table.show(); }); },
+    show() { machine.rests = true; begin.then(() => { slide(); page.push = Boolean(Setting.live.push); if (page.ready && !list.find(values(), page.push)) settle(); else table.show(); }); },
     hide() { machine.rests = false; machine.ask(false); },
   };
 }
