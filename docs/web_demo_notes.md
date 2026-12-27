@@ -88,7 +88,7 @@ The twin uses 60 mm everywhere, on purpose wider than the machine, so that it ne
 
 ## What was built, and why
 
-The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-old.funplannrweb.workers.dev).
+The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-old.funplannrweb.workers.dev). How each piece is made: [what changed](https://awa-twin-new.funplannrweb.workers.dev/changes/).
 
 ### The twin runs ahead of time, and the page shows the stored runs.
 
@@ -284,15 +284,15 @@ Suggestions from working with it, the most useful first. Take what helps.
 
 If you want it, it is yours.
 
-### Everything is on one branch, `web-demo`, which starts from your main.
+### Everything is on one branch, `website`, which starts from your main.
 
-[See the branch](https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
+[See the branch](https://github.com/personallyvnguyen/awa-twin-apps/tree/website). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
 
 **Get it**
 
 ```bash
-git fetch https://github.com/personallyvnguyen/awa-twin-apps.git web-demo
-git switch -c web-demo FETCH_HEAD
+git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git switch -c website FETCH_HEAD
 ```
 
 **Changes to your own programs.** The ideas above are not in this branch. If they become code, each gets a branch of its own from your main, so that you can take one without the others.
