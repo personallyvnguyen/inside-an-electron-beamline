@@ -81,7 +81,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
 #line svg { display: block; width: 100%; height: 100%; }
 #line::before, #passed { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--edge); }
-#passed { background: var(--glow); transform-origin: 0 0; height: 3px; }
+#passed { background: var(--glow); transform-origin: 0 0; height: 3px; } .turned #passed { transform-origin: 100% 0; }
 #line svg { position: relative; }
 #line rect { fill: color-mix(in srgb, var(--ink-2) 62%, var(--panel)); }
 #line rect.screen { fill: var(--ink-2); }
@@ -184,7 +184,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 /* --- the console below the stage, with the panel open beside it: less room, so the small spot goes and the round window shrinks */
 @media (min-width: 861px) and (max-width: 1899px) { .open { --eye: 280px !important; } .open #end { display: none; } .open #console { grid-template-columns: minmax(180px, 260px) minmax(220px, 1fr); gap: 0 24px; padding-right: calc(var(--eye) + 44px); } }
 @media (min-width: 861px) and (max-width: 1300px) { .open #console { grid-template-columns: 1fr; } .open #does, .open #now { display: none; } .open #sign { width: 34px; height: 34px; } .open #what { grid-template-columns: 34px 1fr; } }
-@media (min-width: 861px) and (max-width: 1180px) { .open { --eye: 190px !important; } .open #console { padding-top: 12px; padding-right: calc(var(--eye) + 40px); } .open #title { font-size: var(--t4); } .open #here figcaption { top: calc(100% - 30px); width: max-content; left: 50%; right: auto; transform: translateX(-50%); padding: 0 10px; border-radius: 14px; background: var(--panel); } }
+@media (min-width: 861px) and (max-width: 1180px) { .open, .open #console { --eye: 180px !important; } .open #console { padding-top: 12px; padding-right: calc(var(--eye) + 40px); } .open #title { font-size: var(--t4); } .open #here { bottom: calc(var(--bar) + 30px); } .open #here figcaption { top: 100%; left: auto; white-space: nowrap; color: var(--ink-2); } .open #here b { color: var(--ink); font-size: var(--t3); } }
 @media (min-width: 861px) and (max-width: 1100px) { .head .code { font-size: 0; } #ways { right: 112px; } }
 
 /* --- a low, wide window: the console stands beside the stage, so that the picture keeps the height */
@@ -208,6 +208,6 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   #compare:not([hidden]):not(.one-large) { display: flex; flex-direction: column; } #compare > :is(.door-says, .btn, .door-more) { order: 1; align-self: flex-start; } #compare .door-says { margin: 20px 0 10px; }
   #flight .tile canvas { margin-bottom: 2px; } #flight .tile { line-height: 1.2; }
   #flight .tile-large { display: grid; grid-template-columns: 200px 1fr; gap: 0 20px; align-content: start; } #flight .tile-large[hidden] { display: none; } #flight .tile-large canvas { grid-row: 1 / 4; width: 200px; min-width: 0; margin: 0; } #flight .tile-large p { font-size: var(--t2); margin: 6px 0; } #flight .tile-large div { grid-column: 1 / -1; margin-top: 8px; }
-  #flight #panel { padding-top: 100px; } #flight.expanded #panel { padding-top: 62px; } #compare section:first-of-type h3, #compare .tile-large + .door-says + .btn + section:empty + section h3 { margin-top: 0; }
+  #flight #panel { padding-top: 104px; } #flight.expanded #panel { padding-top: 62px; } #compare section:first-of-type h3, #compare .tile-large + .door-says + .btn + section:empty + section h3 { margin-top: 0; }
   #facts { grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 }
