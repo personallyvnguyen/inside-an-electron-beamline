@@ -587,6 +587,435 @@ def gun_pair(apart, turns):
     return nodes
 
 
+def cavity(length):
+    """A linac tank. Inside as published for this machine (J. G. Power and others, IPAC10, THPD016, table 1): seven cells
+    115.305 mm long, iris radius 46 mm, iris 32.755 mm thick with a round tip, cell radius 97 to 98 mm. Outside as on the
+    photographs: polished copper, tuning studs, wider end discs, a grey sheet cover, red and green hoses.
+    """
+    cell, iris, thick, radius, n = 0.115305, 0.046, 0.032755, 0.0975, 7
+    half, wall, out = length / 2, n * cell / 2, 0.12
+    # half of the inside, from the first cell's wall on, then mirrored walls between the cells
+    inner = [(-half, iris)]
+    for k in range(n):
+        a, b = -wall + k * cell + thick / 2, -wall + (k + 1) * cell - thick / 2
+        o = 0.012
+        if k == 0:
+            inner += _tip(-wall, iris, thick, True)
+        inner += [
+            (a, iris + thick / 2),
+            (a, radius - o),
+            (a + o * 0.3, radius - o * 0.3),
+            (a + o, radius),
+            (b - o, radius),
+            (b - o * 0.3, radius - o * 0.3),
+            (b, radius - o),
+            (b, iris + thick / 2),
+        ]
+        inner += _tip(-wall + (k + 1) * cell, iris, thick, k == n - 1, k == n - 1)
+    inner.append((half, iris))
+    disc = wall + thick / 2 + 0.012
+    outer = [
+        (half, 0.056),
+        (disc, 0.056),
+        (disc, 0.142),
+        (disc - 0.01, 0.142),
+        (disc - 0.01, out),
+        (-disc + 0.01, out),
+        (-disc + 0.01, 0.142),
+        (-disc, 0.142),
+        (-disc, 0.056),
+        (-half, 0.056),
+    ]
+    nodes = {}
+    for show, a, b in (("whole", 0, 360), ("cut", CUT[1], 360 + CUT[0])):
+        m = Mesh()
+        m.lathe("copper", [*inner, *outer], a, b, 72, "copper")
+        for s in (-1, 1):
+            m.lathe(
+                "steel",
+                [
+                    (p, q)
+                    for p, q in sorted([(s * half, 0.05)])
+                    for p, q in (
+                        (s * (half - 0.02), 0.0565),
+                        (s * half, 0.0565),
+                        (s * half, 0.082),
+                        (s * (half - 0.02), 0.082),
+                    )
+                ],
+                a,
+                b,
+                48,
+            )
+            for deg in range(0, 360, 30):
+                if show == "whole" or not CUT[0] - 8 < deg < CUT[1] + 8:
+                    p = diagonal(deg)(0, 0, 0.071)
+                    bolt(m, s * half, p[1], p[2], 0.0055, s, "dark")
+        for k in range(1, n):
+            m.lathe(
+                "copper",
+                [
+                    (-wall + k * cell - 0.0012, out - 0.001),
+                    (-wall + k * cell + 0.0012, out - 0.001),
+                    (-wall + k * cell + 0.0012, out + 0.0016),
+                    (-wall + k * cell - 0.0012, out + 0.0016),
+                ],
+                a,
+                b,
+                72,
+            )
+        for k in range(n):
+            for deg in (62, 118, 242, 298):
+                if show == "whole" or not CUT[0] - 4 < deg < CUT[1] + 4:
+                    put = diagonal(deg)
+                    x = -wall + (k + 0.5) * cell
+                    m.rod(
+                        "copper",
+                        put(x, 0, out - 0.002),
+                        put(x, 0, out + 0.012),
+                        0.0075,
+                        12,
+                    )
+        nodes[f"body_{show}"] = (m, (0, 0, 0), show)
+    cover = Mesh()
+    ang = np.radians(np.linspace(-88, 88, 33))
+    arc = [(0.158 * math.sin(u), 0.158 * math.cos(u)) for u in ang] + [
+        (0.1565 * math.sin(u), 0.1565 * math.cos(u)) for u in ang[::-1]
+    ]
+    cover.prism(
+        "aluminium", arc, lambda x, p, q: (x, q, p), -disc + 0.03, disc - 0.03, 0
+    )
+    nodes["cover"] = (cover, (0, 0.17, 0))
+    m = Mesh()
+    # the guide for the radio wave comes in at the middle cell, from behind
+    m.box("copper", (0, 0, -0.2), (0.17, 0.085, 0.17), 0.002)
+    m.box("steel", (0, 0, -0.288), (0.225, 0.14, 0.012), 0.002)
+    for deg, k, x in (
+        (40, "hose_red", -0.3),
+        (52, "hose_green", -0.24),
+        (40, "hose_red", 0.2),
+        (52, "hose_green", 0.26),
+    ):
+        put = diagonal(180 + deg)
+        e = np.array(put(x, 0, out))
+        m.rod("wire", e, np.array(put(x, 0, out + 0.02)), 0.007, 10)
+        m.tube(
+            k,
+            _curve(
+                [
+                    put(x, 0, out + 0.016),
+                    put(x, 0, out + 0.06),
+                    (x + 0.05, -0.24, -0.16),
+                    (x + 0.08, -0.33, -0.17),
+                ]
+            ),
+            0.008,
+            10,
+        )
+    for x in (-0.28, 0.28):
+        m.box("aluminium", (x, -0.155, 0), (0.05, 0.05, 0.1))
+        m.box("aluminium", (x, -0.215, 0), (0.03, 0.08, 0.06))
+        m.box("aluminium", (x, -0.262, 0), (0.08, 0.014, 0.24))
+    nodes["feed_and_feet"] = (m, (0, 0, 0))
+    return nodes
+
+
+def _tip(x, iris, thick, last=False, end=False):
+    """The round tip of the wall between two cells, at `x`."""
+    r = thick / 2
+    f = np.linspace(math.pi, 0, 13)
+    if last:
+        f = (
+            np.linspace(math.pi / 2, 0, 7)
+            if not end
+            else np.linspace(math.pi, math.pi / 2, 7)
+        )
+    return [(x + r * math.cos(u), iris + r - r * math.sin(u)) for u in f]
+
+
+def gun(length):
+    """The electron gun: a copper body with one cell and a half, the cathode at its closed end. Field length and the
+    place of the wall between the cells are the machine's (the gun's field map); the copper cylinder, its flange and the
+    box the radio wave comes in by are after the photograph of 2009. The origin is the middle, the cathode at -length/2.
+    """
+    x0, wall = -length / 2, -length / 2 + 0.0688
+    r, iris, t, out = 0.09, 0.028, 0.02, 0.125
+    e = wall + 0.1153
+    inner = [
+        (x0, 0.0165),
+        (x0, r - 0.012),
+        (x0 + 0.0036, r - 0.0036),
+        (x0 + 0.012, r),
+        (wall - t / 2 - 0.012, r),
+        (wall - t / 2 - 0.0036, r - 0.0036),
+        (wall - t / 2, r - 0.012),
+        (wall - t / 2, iris + t / 2),
+    ]
+    inner += _tip(wall, iris, t) + [
+        (wall + t / 2, iris + t / 2),
+        (wall + t / 2, r - 0.012),
+        (wall + t / 2 + 0.0036, r - 0.0036),
+        (wall + t / 2 + 0.012, r),
+        (e - 0.012, r),
+        (e - 0.0036, r - 0.0036),
+        (e, r - 0.012),
+        (e, iris + 0.012),
+        (e + 0.0036, iris + 0.0036),
+        (e + 0.012, iris),
+        (length / 2 + 0.05, iris),
+    ]
+    outer = [
+        (length / 2 + 0.05, 0.036),
+        (e + 0.02, 0.036),
+        (e + 0.02, out),
+        (x0 - 0.045, out),
+        (x0 - 0.045, 0.0165),
+    ]
+    nodes = {}
+    for show, a, b in (("whole", 0, 360), ("cut", CUT[1], 360 + CUT[0])):
+        m = Mesh()
+        m.lathe("copper", [*inner, *outer], a, b, 80, "copper")
+        m.lathe(
+            "steel",
+            [
+                (length / 2 + 0.032, 0.0365),
+                (length / 2 + 0.05, 0.0365),
+                (length / 2 + 0.05, 0.057),
+                (length / 2 + 0.032, 0.057),
+            ],
+            a,
+            b,
+            48,
+        )
+        m.lathe(
+            "steel",
+            [
+                (x0 - 0.063, 0.02),
+                (x0 - 0.0455, 0.02),
+                (x0 - 0.0455, 0.1),
+                (x0 - 0.063, 0.1),
+            ],
+            a,
+            b,
+            64,
+        )
+        for deg in range(0, 360, 30):
+            if show == "whole" or not CUT[0] - 8 < deg < CUT[1] + 8:
+                p, q = diagonal(deg)(0, 0, 0.048), diagonal(deg)(0, 0, 0.088)
+                bolt(m, length / 2 + 0.05, p[1], p[2], 0.0045, 1, "dark")
+                bolt(m, x0 - 0.063, q[1], q[2], 0.006, -1, "dark")
+        nodes[f"body_{show}"] = (m, (0, 0, 0), show)
+    c = Mesh()
+    # the plug with the thin film the light falls on, 31 mm across
+    c.lathe(
+        "steel",
+        [
+            (x0 - 0.11, 0.0002),
+            (x0 - 0.0002, 0.0002),
+            (x0 - 0.0002, 0.0155),
+            (x0 - 0.012, 0.0162),
+            (x0 - 0.11, 0.0162),
+        ],
+        steps=48,
+    )
+    c.lathe(
+        "crystal",
+        [
+            (x0 - 0.0002, 0.0002),
+            (x0 + 0.0005, 0.0002),
+            (x0 + 0.0005, 0.0152),
+            (x0 - 0.0002, 0.0152),
+        ],
+        steps=48,
+    )
+    c.rod("steel", (x0 - 0.17, 0, 0), (x0 - 0.11, 0, 0), 0.008, 16)
+    nodes["cathode"] = (c, (-0.12, 0, 0))
+    g = Mesh()
+    x = wall + 0.058
+    g.box("copper", (x, 0, -0.17), (0.085, 0.17, 0.12), 0.002)
+    g.box("steel", (x, 0, -0.236), (0.14, 0.225, 0.012), 0.002)
+    for k, z in (("hose_red", -0.05), ("hose_green", 0.0)):
+        y = math.sqrt(out**2 - z * z)
+        g.rod("wire", (x, y - 0.004, z), (x, y + 0.018, z), 0.007, 10)
+        g.tube(
+            k,
+            _curve(
+                [
+                    (x, y + 0.014, z),
+                    (x, y + 0.06, z),
+                    (x + 0.02, y + 0.13, z - 0.05),
+                    (x + 0.02, y + 0.15, z - 0.12),
+                ]
+            ),
+            0.008,
+            10,
+        )
+    nodes["feed"] = (g, (0, 0, 0))
+    return nodes
+
+
+def _stand(mesh, axis, at=(0, 0, 0)):
+    """`mesh`, made along x, stood up along `axis` ("y" or "z") and moved to `at`."""
+    turn = {
+        "y": lambda p: np.stack([-p[..., 1], p[..., 0], p[..., 2]], -1),
+        "z": lambda p: np.stack([-p[..., 2], p[..., 1], p[..., 0]], -1),
+    }[axis]
+    res = Mesh()
+    for m, ts in mesh.t.items():
+        for x in ts:
+            res.tri(m, turn(x) + np.asarray(at))
+    return res
+
+
+def _join(mesh, *others):
+    for o in others:
+        for m, ts in o.t.items():
+            for x in ts:
+                mesh.tri(m, x)
+    return mesh
+
+
+def screen():
+    """A screen as on the photographs of 2012: a steel cross with a many-bolted window, above it a tall polished tube with
+    a black head that moves the plate. Inside, after the project's notes on cameras (hints.yaml): the glowing plate, a
+    mirror behind it, a camera at the window. Sizes guessed."""
+    ring = lambda x0, x1, r0, r1: [(x0, r0), (x1, r0), (x1, r1), (x0, r1)]
+    nodes = {}
+
+    def port(reach, r, window, bolts=14):
+        m = Mesh().lathe("steel", ring(0, reach - 0.018, r - 0.003, r), steps=48)
+        m.lathe("steel", ring(reach - 0.018, reach, r - 0.003, r + 0.024), steps=56)
+        for k in range(bolts):
+            a = 2 * math.pi * k / bolts
+            bolt(
+                m,
+                reach,
+                (r + 0.012) * math.cos(a),
+                (r + 0.012) * math.sin(a),
+                0.0042,
+                1,
+                "dark",
+            )
+        if window:
+            m.lathe(
+                "glass", ring(reach - 0.012, reach - 0.007, 0.0002, r - 0.002), steps=48
+            )
+        return m
+
+    body = Mesh()
+    for s in (-1, 1):
+        p = Mesh().lathe(
+            "steel",
+            ring(min(s * 0.05, s * 0.095), max(s * 0.05, s * 0.095), 0.026, 0.029),
+            steps=40,
+        )
+        p.lathe(
+            "steel",
+            ring(min(s * 0.08, s * 0.095), max(s * 0.08, s * 0.095), 0.026, 0.05),
+            steps=48,
+        )
+        _join(body, p)
+    shell = Mesh().lathe("steel", ring(-0.09, 0.09, 0.055, 0.058), steps=64)
+    cutshell = Mesh().lathe(
+        "steel", ring(-0.09, 0.09, 0.055, 0.058), 60 - 90 + 360, 330 + 360 - 90, 64
+    )
+    for q in (-1, 1):
+        _join(
+            body,
+            _stand(
+                Mesh().lathe(
+                    "steel",
+                    ring(
+                        q * 0.09 if q < 0 else 0.075,
+                        0.09 if q > 0 else -0.075,
+                        0.058,
+                        0.082,
+                    ),
+                    steps=56,
+                ),
+                "y",
+            ),
+        )
+    nodes["cross"] = (body, (0, 0, 0))
+    nodes["shell_whole"] = (
+        _join(_stand(shell, "y"), _stand(port(0.105, 0.05, True), "z")),
+        (0, 0, 0),
+        "whole",
+    )
+    nodes["shell_cut"] = (
+        _stand(
+            Mesh().lathe(
+                "steel", ring(-0.09, 0.09, 0.055, 0.058), 90 + 70, 90 + 290, 64
+            ),
+            "y",
+        ),
+        (0, 0, 0),
+        "cut",
+    )
+    up = Mesh().lathe("steel", ring(0.09, 0.106, 0.0002, 0.082), steps=56)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        bolt(up, 0.106, 0.07 * math.cos(a), 0.07 * math.sin(a), 0.0045, 1, "dark")
+    up.lathe("steel", ring(0.106, 0.36, 0.0002, 0.03), steps=48).lathe(
+        "dark",
+        [
+            (0.36, 0.0002),
+            (0.48, 0.0002),
+            (0.48, 0.034),
+            (0.474, 0.04),
+            (0.366, 0.04),
+            (0.36, 0.034),
+        ],
+        steps=48,
+    )
+    up.lathe("dark", ring(0.48, 0.505, 0.0002, 0.012), steps=24)
+    nodes["mover"] = (_stand(up, "y"), (0, 0.1, 0))
+    p = Mesh()
+    # the plate stands across the beam; behind it the mirror sends its light to the window
+    p.lathe("crystal", ring(-0.0004, 0.0004, 0.0002, 0.0235), steps=48)
+    p.lathe("steel", ring(-0.002, 0.002, 0.0236, 0.0275), steps=48)
+    p.box("steel", (0.006, 0.034, 0), (0.05, 0.012, 0.016), 0.001)
+    p.rod("steel", (0, 0.04, 0), (0, 0.1, 0), 0.005, 16)
+    c = math.sqrt(0.5)
+    mirror = [
+        (0.024 * math.cos(u), 0.033 * math.sin(u))
+        for u in np.arange(40) * 2 * math.pi / 40
+    ]
+    place = lambda x, y, z: (0.032 + c * (z + x), y, c * (z - x))
+    p.prism("glass", mirror, lambda x, a, b: place(x, a, b), 0, 0.003, 0.0004)
+    nodes["plate"] = (p, (0, 0.17, 0))
+    cam = Mesh()
+    cam.box("dark", (0.032, 0, 0.33), (0.05, 0.05, 0.08), 0.003)
+    lens = (
+        Mesh()
+        .lathe("dark", ring(0.23, 0.292, 0.012, 0.021), steps=32)
+        .lathe("glass", ring(0.236, 0.239, 0.0002, 0.012), steps=32)
+    )
+    _join(cam, _stand(lens, "z", (0.032, 0, 0)))
+    cam.rod("aluminium", (0.032, -0.025, 0.33), (0.032, -0.2, 0.33), 0.008, 14)
+    cam.tube(
+        "rubber",
+        _curve(
+            [
+                (0.032, 0, 0.37),
+                (0.032, 0.01, 0.41),
+                (0.05, -0.08, 0.43),
+                (0.06, -0.2, 0.4),
+            ]
+        ),
+        0.004,
+        8,
+    )
+    nodes["camera"] = (cam, (0, 0, 0.1))
+    f = (
+        Mesh()
+        .box("aluminium", (0, -0.155, 0), (0.08, 0.1, 0.08))
+        .box("aluminium", (0.01, -0.208, 0.14), (0.14, 0.012, 0.5))
+    )
+    nodes["foot"] = (f, (0, 0, 0))
+    return nodes
+
+
 CUT = (25, 140)
 
 
@@ -693,6 +1122,9 @@ def pieces():
         "steering-magnet": lambda: steering(0.085852, "DT8"),
         "quadrupole": lambda: quadrupole(0.168402, "DQ4"),
         "solenoid": lambda: drum(0.2, 111),
+        "cavity": lambda: cavity(0.923462),
+        "gun": lambda: gun(0.20917),
+        "screen": screen,
         "gun-solenoids": lambda: gun_pair(0.13, 48),
     }
 
