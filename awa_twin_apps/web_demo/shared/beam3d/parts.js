@@ -124,7 +124,7 @@ function profile(s, x, y, z, w, h, d) {
 }
 
 export async function machine(index, M) {
-  const sawn = saw(); M.lid = M.steel;
+  const sawn = saw(), halved = new Map(); M.lid = M.steel;
   const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.16;
   const names = ["gun", "gun-solenoids", "cavity", "solenoid", "steering-magnet", "quadrupole", "screen"], got = await Promise.all(names.map((n) => piece(T, n, MODELS))), models = Object.fromEntries(names.map((n, i) => [n, got[i]])), taken = [], last = index.elements.filter((e) => e.kind === "screen").pop().name;
   for (const m of got) m.traverse((o) => { if (!o.material) return; o.material.side = T.DoubleSide; if (o.material.name === "iron" || o.material.name === "steel") o.material.roughness = Math.max(o.material.roughness, 0.55); if (o.material.name === "copper") { o.material.roughness = 0.52; o.material.color.setRGB(0.52, 0.24, 0.12); } });
@@ -142,7 +142,7 @@ export async function machine(index, M) {
       // the sheet over the tanks is taken off, and of the magnets the pieces that stand between the viewer and the beam
       if (["cover", "iron_front", "coil_front", "pole_top_front", "coil_top_front"].includes(c.name)) c.visible = false;
       const whole = (name === "quadrupole" && c.name === "frame_top") || (e.name === last && c.name === "cross") ? c.clone(true) : null;
-      if (name === "quadrupole" && c.name === "frame_top") c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0.012)]; } });
+      if (name === "quadrupole" && c.name === "frame_top") c.traverse((o) => { if (o.material) { const k = o.material; if (!halved.has(k)) { const m = k.clone(); m.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0.012)]; halved.set(k, m); } o.material = halved.get(k); } });
       if (c.name === "leads") c.visible = false;
       // the last screen is looked at from behind: what of its housing stands behind the plate is cut off
       if (e.name === last && ["cross", "shell_cut"].includes(c.name)) c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(-1, 0, 0), x + 0.003)]; } });
