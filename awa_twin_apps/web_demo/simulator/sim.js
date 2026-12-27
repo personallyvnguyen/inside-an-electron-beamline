@@ -99,7 +99,13 @@ function go(z, by) { z = clamp(z, 0, data.end); if (by === "hand") for (const n 
 // [its button, ns there for each second here]
 const SPEEDS = { "very slow": 0.5, slow: 2, normal: 5, fast: 15 }, clock = () => (page.view === "many" && page.tiles[page.lit]?.beam || beam).clock;
 // Play goes on from where the bunch is; only from the end of the line it starts again
-function fly(yes) { page.flying = yes; page.glide = null; if (yes) { page.tour = null; touring(); } page.rest = 0; $("play").classList.toggle("on", yes); text($("play").lastChild, yes ? "Stop" : "Play"); if (yes && page.z > data.end - 0.001) go(0); page.stale = true; if (!yes) later(); }
+function fly(yes) { page.flying = yes; fold(yes); page.glide = null; if (yes) { page.tour = null; touring(); } page.rest = 0; $("play").classList.toggle("on", yes); text($("play").lastChild, yes ? "Stop" : "Play"); if (yes && page.z > data.end - 0.001) go(0); page.stale = true; if (!yes) later(); }
+// While it plays the settings give way to one row of names and values, so that all that changes is in view; pressing one
+// brings the settings back, it flies on
+function fold(yes) {
+  yes &&= page.view === "one" && innerWidth >= 1000; if ($("sim").classList.contains("fly") === yes) return; $("sim").classList.toggle("fly", yes); page.stale = true; if (!yes) return; const top = $("line").getBoundingClientRect().top; if (top < 0 || top > 90) scrollTo({ top: 0 });
+  const ks = [...new Set([...Setting.changes(), ...cards.list.map((c) => c.k)])]; $("fold").replaceChildren(el("span", { textContent: "Settings:" }), ...ks.map((k) => { const b = el("button", { type: "button" }, `${longer(k)} `, el("b", { textContent: `${short(Setting.get(k))} ${Settings.list[k].unit}` })); b.classList.toggle("edited", Setting.edited(k)); b.addEventListener("click", () => { fold(false); pick(partOf(k)); cards.knob(k); cards.effects(page.values); }); return b; }));
+}
 function pace(k) { page.speed = k; for (const b of $("speeds").children) press(b, b.textContent === k); text($("rate"), `1 second here is ${SPEEDS[k]} ns there`); }
 function onward(d) { fly(false); const e = data.order.filter((x) => d > 0 ? x.z_m > page.z + 0.02 : x.z_m < page.z - 0.02); if (e.length) { const x = d > 0 ? e[0] : e.at(-1); go(x.z_m, "step"); choose(x.name); } }
 function whereabouts() { const e = inside(page.z); if (page.flying) return "flying along the line"; if (page.z < 0.01) return "at the metal plate of the gun"; return e ? e.name === "Gun" ? "in the electron gun" : `${e.kind === "screen" ? "at" : "in the"} ${KIND[e.kind][0]} ${e.name}` : "in the pipe between two parts"; }
@@ -149,7 +155,7 @@ async function compare(name) {
 }
 function scale() { const bad = page.tiles.filter((t) => t.failed); $("scale").replaceChildren(`All pictures have the same scale: the ring round the middle of the pipe is ${ringOf(wide)} mm across. Each bunch is drawn ${LONGER} times longer than it is. Drag one to turn all, use the wheel or pinch to go nearer. In the line above, the one you point at is filled.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : [])); }
 function buttons() { $("sets").replaceChildren(...Object.entries(sets).filter(([k]) => k !== "mine" || page.kept.length).map(([k, [name]]) => { const b = el("button", { type: "button", textContent: k === "mine" ? `${name} (${page.kept.length})` : name }); press(b, k === page.set); b.addEventListener("click", () => compare(k)); return b; })); }
-function show(view) { page.view = view; page.owed = true; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
+function show(view) { page.view = view; fold(false); page.owed = true; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
 function keep() { const v = Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])), same = (a) => JSON.stringify(a) === JSON.stringify(v); if (page.kept.some(same)) return said("Already kept"); if (page.kept.length >= MOST - 1) return said("Six are kept, take one out first"); page.kept.push(v); page.tiles = []; page.set = "mine"; said(`Kept, ${page.kept.length} now`); text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); later(); }
 function said(t) { text($("keep"), t); clearTimeout(said.t); said.t = setTimeout(() => text($("keep"), "Keep this setting to compare"), 2200); }
 
