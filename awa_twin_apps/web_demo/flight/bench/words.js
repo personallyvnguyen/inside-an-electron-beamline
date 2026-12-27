@@ -1,0 +1,63 @@
+// The names of the settings in the table, their groups, and how a number is written.
+//
+// A name is [what it is, the expert's short name]. In a group of equal parts the short name stands first.
+
+const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
+const STEERERS = ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"];
+const QUADS = Array.from({ length: 10 }, (_, i) => `DQ${i + 1}`);
+
+// What matters most. The gun's five by their share of the spread in size, emittance, energy and energy spread when all
+// settings are varied at once (../../quick/, total Sobol indices of 27 December 2026, the mean over YAG1, 4 and 7 and both
+// charges: SolM 0.26, gun power 0.24, laser spot 0.13, laser pulse 0.12, gun phase 0.11); the charge, which that study held;
+// and the first two of the four-pole magnets that make the spot at the end (0.04 each, 0.25 each of the size there). The
+// powers of linacs 4 and 6 (0.06) are left to their group: they act on the energy only
+export const FIRST = ["charge_pC", "laser_sigma_mm", "laser_length_ps", "Gun_phid", "Gun_P_actual", "SolM_current", "DQ4_K1", "DQ5_K1"];
+
+export const GROUPS = [
+  ["Laser and charge", ["charge_pC", "laser_sigma_mm", "laser_length_ps", "laser_rise_ps", "laser_x_mm", "laser_y_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "work_function_eV"]],
+  ["Electron gun", ["Gun_P_actual", "Gun_phid", "gun_pitch_mrad", "gun_yaw_mrad"]],
+  ["Focusing coils", ["SolBF_current", "SolM_current", "SolL1_current", "SolL2_current", "SolL4_current"]],
+  ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
+  ["Four-pole magnets", QUADS.map((n) => `${n}_K1`)],
+  ["Steering magnets", STEERERS.flatMap(steer)],
+];
+
+export const NAMES = {
+  charge_pC: ["Bunch charge", ""], laser_sigma_mm: ["Laser spot size", "rms"], laser_length_ps: ["Laser pulse length", ""], laser_rise_ps: ["Laser pulse rise", ""],
+  laser_x_mm: ["Laser off centre", "x"], laser_y_mm: ["Laser off centre", "y"], laser_scale_x: ["Laser spot stretch", "x"], laser_scale_y: ["Laser spot stretch", "y"],
+  laser_thin: ["Laser spot thinned", ""], laser_thin_deg: ["Thinned towards", ""], work_function_eV: ["Cathode work function", ""],
+  Gun_P_actual: ["Gun power", ""], Gun_phid: ["Gun phase", ""], gun_pitch_mrad: ["Gun tilt", "pitch"], gun_yaw_mrad: ["Gun tilt", "yaw"],
+  SolBF_current: ["Focusing coil", "SolBF"], SolM_current: ["Focusing coil", "SolM"], SolL1_current: ["Focusing coil", "SolL1"], SolL2_current: ["Focusing coil", "SolL2"], SolL4_current: ["Focusing coil", "SolL4"],
+  ...Object.fromEntries(["L1", "L2", "L3", "L4", "L5", "L6"].map((n) => [`${n}_P_actual`, ["Cavity power", n]])), L1_phid: ["Cavity phase", "L1"], L2_phid: ["Cavity phase", "L2"],
+  ...Object.fromEntries(QUADS.map((n) => [`${n}_K1`, ["Four-pole magnet", n]])),
+  ...Object.fromEntries(STEERERS.flatMap((n) => [[`${n}_strength_x`, ["Steering", `${n} x`]], [`${n}_strength_y`, ["Steering", `${n} y`]]])),
+};
+export const nameOf = (k) => { const [what, short] = NAMES[k.replace(".steering", "")] || [k, ""]; return (short ? `${what} ${short}` : what) + (k.endsWith(".steering") ? ", steering part" : ""); };
+
+export const minus = (s) => String(s).replace("-", "\u2212");
+// A setting's value in the table: four or five digits; the field has all of them once it is opened
+export const brief = (v) => minus(Number(Number(v).toPrecision(Math.abs(v) >= 1000 ? 5 : 4)));
+// A result: three digits
+export const three = (v) => { if (!Number.isFinite(v)) return ""; const a = Math.abs(v); return minus(a >= 999.5 ? Math.round(v).toString() : a >= 99.95 ? v.toFixed(0) : a >= 9.995 ? v.toFixed(1) : a >= 0.0995 || a < 5e-4 ? v.toFixed(2) : v.toFixed(3)); };
+export const unitOf = (k) => { const u = Setting.about(k).unit; return u; };
+export const withUnit = (k, v) => { const u = unitOf(k); return brief(v) + (u === "\u00b0" ? u : u && ` ${u}`); };
+
+// The numbers at a screen: [the key in a beam's stats, name, unit, of terms.json, "part" of the old value or a "step" in its unit]
+export const NUMBERS = [
+  ["rms_x_mm", "Width, rms x", "mm", "part"], ["rms_y_mm", "Height, rms y", "mm", "part"],
+  ["x_mm", "Off centre x", "mm", "step"], ["y_mm", "Off centre y", "mm", "step"],
+  ["emit_x_um", "Emittance x", "mm\u00b7mrad", "part"], ["emit_y_um", "Emittance y", "mm\u00b7mrad", "part"],
+  ["energy_mev", "Energy", "MeV", "step"], ["spread_kev", "Energy spread, rms", "keV", "part"], ["length_ps", "Bunch length, rms", "ps", "part"],
+  ["arriving", "Electrons arriving", "%", "step"],
+];
+// How `v` differs from `was`, in words short enough for a cell; "same" below what the runs can tell
+export function change([key, , , how], v, was) {
+  if (was === undefined || !Number.isFinite(v)) return "";
+  if (key === "arriving") { v *= 100; was *= 100; }
+  if (how === "step") { const d = v - was; return Math.abs(d) < 0.005 ? "same" : `${d > 0 ? "+" : "\u2212"}${three(Math.abs(d))}`; }
+  if (!was) return "";
+  const p = 100 * (v / was - 1);
+  return Math.abs(p) < 0.05 ? "same" : p > 900 ? `\u00d7 ${three(v / was)}` : `${p > 0 ? "+" : "\u2212"}${Math.abs(p) < 9.95 ? Math.abs(p).toFixed(1) : Math.abs(p).toFixed(0)} %`;
+}
+export const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
+export const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
