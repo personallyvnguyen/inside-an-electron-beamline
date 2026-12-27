@@ -11,6 +11,7 @@ export function five(data) {
   const [take, clean, build, adjust, open] = [...document.querySelectorAll("#five canvas")];
 
   stage(take, (c, w, h, t) => {
+    Direction.canvas(c, w);
     const b = beams[at(t)], k = h / 52, x = 0.52 * w, y = h / 2, light = t === null ? 1 : Math.exp(-2.2 * part(t)) + 0.12, half = b.w.at(-1);
     c.fillStyle = "#4a86ec"; for (const s of [-1, 1]) c.fillRect(0.14 * w, y + s * 0.3 * h - 8, 26, 16);
     c.fillStyle = "rgba(162,236,104,.28)"; c.beginPath(); c.moveTo(0, y - 3); c.lineTo(0.14 * w + 13, y - 16); c.lineTo(x, y - 1.6 * half * k); c.lineTo(x, y + 1.6 * half * k); c.lineTo(0.14 * w + 13, y + 16); c.lineTo(0, y + 3); c.fill();
@@ -26,6 +27,7 @@ export function five(data) {
     if (f > 0.7 || t === null) cross(c, cx, cy, 13);
   });
   stage(build, (c, w, h, t) => {
+    Direction.canvas(c, w);
     const y = h / 2, all = data.parts.all.w, X = (z) => 8 + (z / 17.8) * (w - 16), k = (0.17 * h) / 4;
     for (const [, kind, z, wide] of data.elements) if (kind !== "screen" && kind !== "corrector") { c.fillStyle = kind === "cavity" ? C.copper : C[kind]; const n = Math.max(3, X(wide) - 8), tall = kind === "cavity" ? 0.2 * h : 0.26 * h; for (const s of [-1, 1]) c.fillRect(X(z) - n / 2, y + s * (0.24 * h + tall / 2) - tall / 2, n, tall); }
     c.fillStyle = "rgba(162,236,104,.45)"; c.beginPath(); data.z.forEach((z, i) => c.lineTo(X(z), y - k * all[i])); for (let i = all.length - 1; i >= 0; i--) c.lineTo(X(data.z[i]), y + k * all[i]); c.fill();

@@ -95,7 +95,7 @@ function tell() {
 const came = new URLSearchParams(location.search), theirs = (k) => /^(Sol|D[TQ]|ET2|L\d_|Gun_|gun_|charge_|laser_|work_)/.test(k);
 function address() { const q = new URLSearchParams(location.search); for (const k of [...q.keys()]) if (theirs(k) || k === "from") q.delete(k); for (const k of [...Object.keys(KNOBS), "z", "wall"]) q.set(k, k === "wall" ? v.wall : Number(v[k].toPrecision(4))); for (const [k, x] of [["ramp", v.ramp], ["view", view === "deep" && "3d"]]) if (x) q.set(k, x === true ? 1 : x); else q.delete(k); history.replaceState(null, "", `?${q}`); }
 
-// --- the picture. Forwards is to the right; one millimetre is as long along the tube as across it, where that fits
+// --- the picture. It is written with forwards to the right and turned by ../direction.js; one millimetre is as long along the tube as across it, where that fits
 const dots = [], light = []; { let q = 11; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, n = () => Math.sqrt(-2 * Math.log(r())) * Math.cos(2 * Math.PI * r()); for (let i = 0; i < 1100; i++) dots.push([n(), n(), n(), r()]); for (let i = 0; i < 160; i++) light.push([n(), n()]); }
 function look() {
   const c = view === "deep" ? $("deep") : $("tube"), w = c.clientWidth || 1000, h = c.clientHeight || 460, small = w < 700, high = Math.round(h * 0.47), out = (wake.a + wake.t) * 2 * 1.12, true_ = high / out;
@@ -113,7 +113,7 @@ function draw(t) {
   if (!still) { flown += Math.min(0.05, (t - last) / 1000) * W.C / slower(); ask(); } last = t;
   if (view === "side" && c.width !== Math.round(w * k)) c.width = Math.round(w * k); if (c.height !== Math.round(h * k)) c.height = Math.round(h * k);
   if (view === "deep") { if (deep) deep.draw({ v, wake, at, x2: v.z * wake.wave, l2: second().s, flown, dots, light, css }); return; }
-  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); Direction.canvas(g, w);
   const mid = size * 2.2 + L.high / 2, A = wake.a * across, B = (wake.a + wake.t) * across, metal = Math.max(5, 0.06 * L.high), x2 = front - v.z * wake.wave * along, ink = css("--ink"), ink2 = css("--ink-2"), push = css("--push"), brake = css("--brake");
   g.font = `600 ${size}px Barlow, sans-serif`;
   // the hole: how the wave pushes at each place
@@ -167,7 +167,7 @@ $("gap").addEventListener("input", () => { v.z = nearest() + (farthest() - neare
 $("speed").addEventListener("input", speed); function speed() { const s = 10 ** Math.round(Math.log10(slower())); $("slower").textContent = `about ${s >= 1e12 ? "a million million" : s >= 1e11 ? "a hundred thousand million" : s >= 1e10 ? "ten thousand million" : "a thousand million"} times slower than real`; }
 const pause = (yes) => { still = yes; $("play").setAttribute("aria-pressed", yes); $("play").textContent = yes ? "Play" : "Pause"; ask(); };
 $("play").addEventListener("click", () => pause(!still));
-{ const c = $("tube"); let on = false; const go = (e) => { v.z = clamp(toZ(e.clientX - c.getBoundingClientRect().left), nearest(), farthest()); tell(); ask(); }; c.addEventListener("pointerdown", (e) => { if (e.button) return; on = true; c.setPointerCapture(e.pointerId); go(e); }); c.addEventListener("pointermove", (e) => on && go(e)); for (const t of ["pointerup", "pointercancel"]) c.addEventListener(t, () => { on = false; }); }
+{ const c = $("tube"); let on = false; const go = (e) => { v.z = clamp(toZ(Direction.place((e.clientX - c.getBoundingClientRect().left) / c.clientWidth) * c.clientWidth), nearest(), farthest()); tell(); ask(); }; c.addEventListener("pointerdown", (e) => { if (e.button) return; on = true; c.setPointerCapture(e.pointerId); go(e); }); c.addEventListener("pointermove", (e) => on && go(e)); for (const t of ["pointerup", "pointercancel"]) c.addEventListener(t, () => { on = false; }); }
 $("fit").addEventListener("click", () => { const old = v.t; let best = [0, old]; for (let i = 0; i <= 26; i++) { v.t = v.a / 2 * 0.04 * 40 ** (i / 26); const w = compute(); if (w && w.peak > best[0]) best = [w.peak, v.t]; } v.t = old; change({ t: clamp(best[1], KNOBS.t[2], KNOBS.t[3]) }); });
 document.addEventListener("mode", ask); new ResizeObserver(() => { if (wake) { tell(); ask(); } }).observe($("tube")); new IntersectionObserver((e) => { if (view === "side") seen = e.at(-1).isIntersecting; ask(); }).observe($("tube")); document.fonts?.ready.then(ask);
 

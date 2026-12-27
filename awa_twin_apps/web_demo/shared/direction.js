@@ -7,12 +7,12 @@
 // the document and by "mode", on which every page draws again.
 //
 // What is drawn along the machine is written with the gun on the left, and turned here, never its words and numbers:
-//   data-along on an <svg>          turned by site.css; <g class="keep"> in it is only moved, not turned
+//   data-along on an <svg>          (data-along="rtl": it is written with the gun on the right) turned by site.css; <g class="keep"> in it is only moved, not turned
 //   data-along on a row or a table  its first child or column stands at the gun's end (site.css)
 //   data-along on a range input     the gun's end at the gun's side; the arrow keys go the way they point
 //   data-flies="ltr" on a picture or film      so it was taken: site.css turns it when it does not fit ("rtl" as well)
 //   data-ground="ltr" on a box      the same for its background; class for-rtl, for-ltr: words for one direction only
-//   Direction.canvas(g, w)          all that is drawn after this on the 2D context `g`, `w` wide, until its state is reset
+//   Direction.canvas(g, w, "ltr")   all that is drawn after this on the 2D context `g`, `w` wide, until its state is reset
 //   Direction.place(u)              0 to 1 along the machine to 0 to 1 across the picture, and back
 //   Direction.order(list)           a list from the gun on, as it stands from left to right
 //   Direction.step(key)             1 (away from the gun), -1 or 0 for an arrow key
@@ -59,8 +59,8 @@ const Direction = {
 
   // The drawing on the 2D context `g`, `w` wide in its present units, is turned round, but words stay readable at their
   // places and pictures (drawImage) as they are. Called after the drawing's own setTransform(); true when it is turned
-  canvas(g, w) {
-    if (!this.rtl) return false;
+  canvas(g, w, written = "ltr") {
+    if (this.rtl === (written === "rtl")) return false;
     g.translate(w, 0); g.scale(-1, 1);
     if (g._turned) return true;
     g._turned = true;

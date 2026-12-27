@@ -168,8 +168,8 @@ html body .short p { max-width: 70ch; }
 .offs .notes { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); } .offs .notes li { max-width: none; margin: 0; }
 @media (max-width: 760px) { .offs ol li { grid-template-columns: 72px 1fr auto; gap: 4px 14px; padding: 10px 0; } .offs svg { width: 72px; height: 72px; } .far-off { grid-column: 1 / -1; grid-row: 2; padding: 8px 0; } .offs-head { grid-template-columns: 1fr; } .offs-head > :not(.axis) { display: none; } }
 /* the beam's direction on all pictures of the machine (direction.js): what is written with the gun on the left is turned round, its words are not */
-html[data-beam="rtl"] svg[data-along] { transform: scaleX(-1); }
-html[data-beam="rtl"] svg[data-along] :is(text, .keep):not(.keep *) { scale: -1 1; transform-box: fill-box; transform-origin: center; }
+html[data-beam="rtl"] svg[data-along=""], html[data-beam="ltr"] svg[data-along="rtl"] { transform: scaleX(-1); }
+:is(html[data-beam="rtl"] svg[data-along=""], html[data-beam="ltr"] svg[data-along="rtl"]) :is(text, .keep):not(.keep *) { scale: -1 1; transform-box: fill-box; transform-origin: center; }
 html[data-beam="rtl"] [data-along]:not(svg) { direction: rtl; } html[data-beam="rtl"] [data-along]:not(svg, table) > *, html[data-beam="rtl"] table[data-along] :is(th, td, caption) { direction: ltr; }
 html[data-beam="rtl"] [data-flies="ltr"], html[data-beam="ltr"] [data-flies="rtl"] { scale: -1 1; }
 /* a still that is a box's background, taken with the beam to the right: the same once more over it, turned */

@@ -95,3 +95,4 @@ h1 { padding: 26px var(--gap) 0; max-width: 1560px; margin: 0 auto; }
 }
 /* the pictures were taken with the beam to the right */
 html[data-beam="rtl"] #names i { scale: -1 1; }
+html[data-beam="rtl"] #feeder { left: auto; right: 0; }

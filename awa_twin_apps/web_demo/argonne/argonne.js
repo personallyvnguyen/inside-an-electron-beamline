@@ -36,7 +36,7 @@ const Ride = {
     const c = this.c, k = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight, g = c.getContext("2d"), s = getComputedStyle(document.documentElement), css = (n) => s.getPropertyValue(n).trim();
     if (!this.still) { this.t += Math.min(0.05, (now - this.last) / 1000); this.ask(); } this.last = now;
     if (c.width !== Math.round(w * k)) c.width = Math.round(w * k); if (c.height !== Math.round(h * k)) c.height = Math.round(h * k);
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.font = `600 ${w < 500 ? 16 : 19}px Barlow, sans-serif`; g.textAlign = "center";
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); Direction.canvas(g, w); g.font = `600 ${w < 500 ? 16 : 19}px Barlow, sans-serif`; g.textAlign = "center";
     const mid = 172, R = 58, r = 36, front = w - (w < 500 ? 46 : 90), wave = (front - 26) / 2.2, at = (z) => front - z * wave;
     // the vacuum, then the push at each place: filled where it pushes forwards, hatched where it brakes
     g.fillStyle = css("--vacuum"); g.fillRect(0, mid - R, w, 2 * R);

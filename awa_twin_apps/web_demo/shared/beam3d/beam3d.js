@@ -91,7 +91,7 @@ class Beam3D {
     this.rtl = id === "rtl"; this.mirrored = this.baked !== this.rtl; this.hand = this.mirrored ? -1 : 1;
     if (!this.lines) return this;
     for (const o of [this.points, this.spots, this.tube, ...this.lines.values()]) o.scale.z = this.hand;
-    this.pEnd.material.uniforms.hand.value = this.hand; this.stamp = (this.stamp || 0) + 1; this.dirty = true;
+    this.pEnd.uniforms.hand.value = this.hand; this.stamp = (this.stamp || 0) + 1; this.dirty = true;
     this._rule(this.tone.mark); if (this.plotted) this.space(this.plotted, 1); this.emit("direction", id); return this.at(this.z);
   }
 

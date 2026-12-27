@@ -76,7 +76,7 @@ function tries() {
   const S = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"], name = (k) => D.knobs[k]?.unit ?? (k.includes("_P_") ? "of its power" : k.includes("strength") ? "T·mm" : "pC");
   const most = Math.max(...D.tries.flatMap((t) => S.map((x) => t.at[x]?.sx || 0)));
   const line = (at, c) => sv("path", { class: c, d: "M" + S.map((x, i) => at[x] && `${6 + i * 33.6} ${38 - at[x].sx / most * 32}`).filter(Boolean).join("L") });
-  const see = (t) => sv("svg", { viewBox: "0 0 180 42", width: 180, height: 42, role: "img", "aria-label": `Width of the beam on the screens, in mm: ${S.filter((x) => t.at[x]).map((x) => `${x} ${num(t.at[x].sx)}`).join(", ")}` }, sv("path", { class: "axis", d: "M0 39.5H180" }), line(t.at, "is"));
+  const see = (t) => sv("svg", { "data-along": "", viewBox: "0 0 180 42", width: 180, height: 42, role: "img", "aria-label": `Width of the beam on the screens, in mm: ${S.filter((x) => t.at[x]).map((x) => `${x} ${num(t.at[x].sx)}`).join(", ")}` }, sv("path", { class: "axis", d: "M0 39.5H180" }), line(t.at, "is"));
   const last = (t) => { const x = S.filter((x) => t.at[x]).pop(); return el("span", { className: "last" }, `${num(t.size ?? t.at[x].sx)} mm`, el("small", { textContent: `on ${x}` })); };
   $("tries").replaceChildren(...D.tries.map((t) => { const p = new URLSearchParams({ ...t.k, push: "all" }), y = Object.entries(t.k).map(([k, v]) => `${k}: ${v}`).join("\n");
     const ch = Object.entries(t.k).filter(([k, v]) => k !== "charge_pC" || v !== 2000);

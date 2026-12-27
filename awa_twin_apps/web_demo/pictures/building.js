@@ -14,6 +14,7 @@ export function building(data) {
   const canvas = $("line"), buttons = [...document.querySelectorAll("#without button")]; let part = "all", from = data.parts.all.w, since = 0, held = null, last = 0;
   const now = () => performance.now() / 1000, widths = () => { const f = Math.min(1, (now() - since) / 0.7); return data.parts[part].w.map((v, i) => mix(from[i] ?? 30, v ?? 30, f)); };
   const again = stage(canvas, (c, w, h, t) => {
+    Direction.canvas(c, w);
     const X = (z) => 10 + (z / LENGTH) * (w - 20), top = 0.2 * h, y = 0.645 * h, k = (0.24 * h) / PIPE, tall = 0.1 * h, out = (n, kind) => (part === "magnet" && n === "SolM") || (part === "linacs" && /^L\d/.test(n)), rms = widths();
     word(c, "fields from the tables", w, 16, C.dim, "right", w);
     for (const [n, kind, z, wide] of data.elements) {
@@ -32,6 +33,6 @@ export function building(data) {
     if (now() - last > 0.2 || held !== null) { last = now(); $("line-say").innerHTML = `<b>${SAYS[part]}</b> <span>At ${few(z)} m: ${r > PIPE ? "wider than the pipe" : `rms width ${few(r)} mm`}, ${few(between(data.z, data.parts[part].e, z), 0)} MeV. The green band shows two rms widths.</span>`; }
   });
   buttons.forEach((b) => b.addEventListener("click", () => { from = widths(); since = now(); part = b.dataset.part; buttons.forEach((q) => q.setAttribute("aria-pressed", q === b)); if (!b.matches(":focus-visible")) held = null; again(); setTimeout(again, 720); }));
-  canvas.addEventListener("pointermove", (e) => { const b = canvas.getBoundingClientRect(); held = Math.min(LENGTH, Math.max(0, ((e.clientX - b.left - 10) / (b.width - 20)) * LENGTH)); again(); });
+  canvas.addEventListener("pointermove", (e) => { const b = canvas.getBoundingClientRect(); held = Math.min(LENGTH, Math.max(0, ((Direction.place((e.clientX - b.left) / b.width) * b.width - 10) / (b.width - 20)) * LENGTH)); again(); });
   canvas.addEventListener("pointerleave", () => { held = null; });
 }
