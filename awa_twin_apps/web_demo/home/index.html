@@ -39,14 +39,15 @@
     document.getElementById("reel").addEventListener("playing", (e) => e.target.classList.add("on"));
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) reel().catch(() => {});
   </script>
-  <canvas id="hall" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table with a scale in metres on the floor, and a green bunch of electrons flying through"></canvas>
+  <canvas id="hall" tabindex="0" role="img" aria-label="The beamline in its hall, cut open: copper cavities, blue focusing coils and steel pipe on a long table with a scale in metres on the floor, and a green bunch of electrons flying through"></canvas>
   <div class="say">
     <h1 id="film-title">Inside an Electron Beamline</h1>
     <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Turn its magnets and see what the beam does.</p>
     <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">See the results</a><a data-needs="research" class="calm" href="research/">Read the research report</a><a data-needs="story" class="calm" href="story/">Watch the film</a></p>
     <p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, drawn 4 times wider and 30 times longer.</p>
   </div>
-  <p id="hands"><span id="drag">Drag to turn it</span><button type="button" id="still">Pause</button></p>
+  <div id="part" hidden><b></b><button type="button" aria-label="Close">&times;</button><p></p><a href="simulator/">Open in the simulator</a></div>
+  <p id="hands"><span id="drag" role="status">Drag to turn it</span><button type="button" id="farther" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" id="nearer" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="whole">Full screen</button><button type="button" id="still">Pause</button></p>
 </section>
 
 <!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
@@ -217,6 +218,7 @@
 <noscript><style>canvas, .turn, #names, #pair, #hands, #push .note, #bench > figure { display: none !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
 <script src="{{root}}runs.js"></script>
 <script src="{{root}}stage.js"></script>
+<script src="hold.js"></script>
 <script src="home.js"></script>
 </body>
 </html>
