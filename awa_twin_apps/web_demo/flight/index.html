@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f0e">
+<title>Pocketbeam: fly an electron beam through the machine</title>
+<meta name="description" content="Fly a bunch of electrons through the Argonne Wakefield Accelerator. At each part see what it does, how strong it is set, and what becomes of the beam. Turn any of its settings.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="flight.css">
+</head>
+<body>
+{{header}}
+<main id="flight">
+  <div id="stage"><canvas aria-label="The machine, cut open, with the beam flying through it"></canvas></div>
+  <nav id="doors" class="tabs" aria-label="More of the simulator"><button type="button" aria-controls="panel">Settings</button><button type="button" aria-controls="panel">Beam</button><button type="button" aria-controls="panel">Compare</button></nav>
+  <aside id="panel" hidden><div id="settings" hidden></div><div id="beam" hidden></div><div id="compare" hidden></div></aside>
+  <div id="corner"></div>
+  <p id="task" hidden><b id="task-text"></b></p>
+  <p id="work" role="status" hidden></p>
+
+  <section id="console" aria-label="The part the beam is in">
+    <div id="what">
+      <div id="sign"></div>
+      <div><h1 id="title">Electron gun</h1><span id="expert"></span></div>
+      <p id="does"></p><p id="now"></p>
+    </div>
+    <div id="how">
+      <div id="value"><label><input id="typed" type="text" inputmode="decimal" autocomplete="off"><span id="unit"></span></label><b id="verdict"></b><button type="button" class="btn plain" id="back-to-start" hidden>Put back</button></div>
+      <div id="knobs" class="tabs" role="group" aria-label="Settings of this part" hidden></div>
+      <div id="gauge"></div>
+      <button type="button" class="btn" id="seek" hidden>Find the right strength</button>
+      <p id="invite" hidden>Turn it and watch the spot at the end.</p>
+    </div>
+    <figure id="end"><canvas id="end-eye" aria-hidden="true"></canvas><figcaption>At the end<b id="end-size"></b></figcaption></figure>
+  </section>
+  <figure id="here"><canvas id="eye" aria-label="The beam here, looking down the pipe"></canvas><figcaption><b id="change"></b> <span id="change-unit"></span></figcaption></figure>
+
+  <footer id="bar"></footer>
+  <a id="simulated" href="{{root}}how-it-computes/">Simulated, not measured</a>
+</main>
+<script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
+<script src="{{root}}settings.js"></script>
+<script type="module" src="flight.js"></script>
+</body>
+</html>

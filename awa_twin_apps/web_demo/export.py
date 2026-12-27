@@ -69,10 +69,8 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("simulator", "Simulator", "Simulate"),
+    "simulator": ("flight", "Simulator", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
-    "lab": ("lab", "The laboratory in 3D", "Simulate"),
-    "explore": ("explore", "Ride along with the beam", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
@@ -101,7 +99,18 @@ PAGES = {
 }
 # Pages with an address and no place in the menu, the search, or next and back
 HIDDEN = {
+    # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
+    "ride": ("explore", "Forces, slices, one electron", "Simulate"),
+    "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
+    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
+    "simulator-before": ("simulator", "The simulator before", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
+}
+# Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
+# files are here, for the scripts others take from there, the page it leads to)}
+MOVED = {
+    "lab": ("lab", "simulator"),
+    "explore": ("explore", "simulator"),
 }
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
@@ -155,9 +164,9 @@ DATED = (
     "better-machine",
     "report",
 )
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
+WHOLE = ("ride", "laboratory", "story", "simulator", "simulator-before", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
-OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+OWN_PLACE = ("laboratory", "simulator", "simulator-before", "data", "original", "lab", "words")
 # The page of words: terms.json's groups, in this order
 WORDS = {
     "units": "Units",
@@ -359,7 +368,7 @@ def _pages(out, index):
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
-            lambda m: f"<a{m[2]}" if m[1] in here else "",
+            lambda m: f"<a{m[2]}" if m[1] in here or m[1] in MOVED else "",
             p,
             flags=re.DOTALL,
         )
@@ -382,6 +391,9 @@ def _pages(out, index):
                 1,
             )
         (out / k / "index.html").write_text(p)
+    for k, (n, to) in MOVED.items():
+        shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
+        (out / k / "index.html").write_text(_FORWARD.replace("simulator/", f"../{to}/"))
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(

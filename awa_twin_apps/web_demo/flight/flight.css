@@ -1,0 +1,163 @@
+/* The simulator: the machine over the whole window; below it the console with the part, its strength and the beam in a
+   round window that stands out of the console; the transport bar at the foot. */
+html, body { height: 100%; overflow: hidden; }
+body { min-height: 0; }
+body > .head { position: absolute; left: 0; right: 0; background: linear-gradient(color-mix(in srgb, var(--room) 94%, transparent) 30%, color-mix(in srgb, var(--room) 70%, transparent) 70%, transparent); z-index: 21; }
+#flight {
+  --bar: 64px; --console: 236px; --eye: clamp(320px, min(28vw, 44vh), 560px);
+  position: relative; width: 100%; height: 100dvh; overflow: hidden; background: var(--room);
+}
+#stage { position: absolute; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; cursor: grab; }
+#stage canvas:active { cursor: grabbing; }
+.ready #stage canvas { opacity: 1; }
+
+/* --- the console */
+#console {
+  position: absolute; left: 0; right: 0; bottom: var(--bar); height: var(--console); background: var(--panel);
+  display: grid; grid-template-columns: minmax(260px, 340px) minmax(300px, 760px) 128px; justify-content: space-between; gap: 0 clamp(24px, 4vw, 72px);
+  padding: 26px calc(var(--eye) + 60px) 0 var(--side);
+}
+#what { display: grid; grid-template-columns: 60px 1fr; gap: 0 16px; align-content: start; }
+#sign { width: 60px; height: 60px; }
+#sign svg { display: block; width: 100%; height: 100%; }
+#title { font-size: var(--t5); line-height: 1.1; letter-spacing: -.005em; }
+#expert { color: var(--ink-2); font-size: var(--t2); line-height: 1.4; }
+#what p { grid-column: 1 / -1; font-size: var(--t3); line-height: 1.4; }
+#does { margin-top: 14px; }
+
+#how { min-width: 0; }
+#value { display: flex; align-items: baseline; gap: 0 14px; min-height: 44px; }
+#value label { display: inline-flex; align-items: baseline; gap: 6px; cursor: text; }
+#typed { min-width: 0; padding: 0; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; background: none; font-size: var(--t5); font-weight: 600; line-height: 1.25; }
+#typed:hover, #typed:focus { border-color: var(--ink); outline: none; }
+#unit { color: var(--ink-2); font-size: var(--t2); }
+#verdict { font-size: var(--t4); }
+#back-to-start { margin-left: auto; min-height: 36px; }
+#knobs { margin-top: -2px; }
+#knobs button { min-height: 36px; }
+#gauge { margin-top: 10px; }
+.gauge-track { position: relative; }
+.gauge-track input.slider { position: relative; display: block; }
+.gauge-track input.slider::-webkit-slider-runnable-track { background: none; }
+.gauge-track input.slider::-moz-range-track { background: none; }
+.gauge-track::before, .gauge-band { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-radius: 4px; background: var(--slot); }
+.gauge-band { right: auto; background: var(--ink-2); border-radius: 4px; }
+.gauge-start { position: absolute; top: 10px; width: 2px; height: 24px; margin-left: -1px; background: var(--ink-2); }
+.gauge-track input::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--panel) !important; }
+.gauge-track input::-moz-range-thumb { box-shadow: 0 0 0 4px var(--panel) !important; }
+.gauge-words { position: relative; height: 22px; font-size: var(--t2); line-height: 22px; color: var(--ink-2); }
+.gauge-words span { position: absolute; white-space: nowrap; }
+.gauge-words .good, #verdict.good { color: var(--ink); font-weight: 600; }
+#seek { margin-top: 8px; min-height: 36px; }
+#invite { margin-top: 10px; font-size: var(--t3); }
+
+#end { text-align: center; align-self: start; }
+#end-eye { display: block; width: 128px; height: 128px; }
+#end figcaption { margin-top: 6px; font-size: var(--t2); line-height: 1.3; color: var(--ink-2); }
+#end b { display: block; color: var(--ink); font-size: var(--t3); }
+
+/* the round window: a part of the console that rises into the picture */
+#here {
+  position: absolute; right: 20px; bottom: calc(var(--bar) + 8px); width: var(--eye); height: var(--eye); border-radius: 50%; background: var(--panel);
+  box-shadow: 0 0 0 12px var(--panel);
+}
+#eye { display: block; width: 100%; height: 100%; color: var(--ink-2); }
+#here figcaption { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font-size: var(--t2); color: #a9b4ad; pointer-events: none; }
+#here b { color: #f2f5f1; font-size: var(--t4); }
+
+/* --- the transport bar */
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 200px 8px var(--side); display: flex; align-items: center; gap: 20px; background: var(--panel); }
+#play { flex: none; } #play .hold, #play.on .go { display: none; } #play.on .hold { display: inline; }
+#line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
+#line svg { display: block; width: 100%; height: 100%; }
+#line::before, #passed { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--edge); }
+#passed { background: var(--glow); transform-origin: 0 0; height: 3px; }
+#line svg { position: relative; }
+#line rect { fill: color-mix(in srgb, var(--ink-2) 62%, var(--panel)); }
+#line rect.screen { fill: var(--ink-2); }
+#line rect:hover { fill: var(--ink-2); }
+#line rect.now { fill: var(--ink); }
+#head { position: absolute; left: -2px; top: 3px; width: 4px; height: 38px; border-radius: 2px; background: var(--glow); box-shadow: 0 0 0 2px var(--panel); }
+#place { width: 66px; text-align: right; font-weight: 600; white-space: nowrap; }
+#speed { width: 68px; }
+#simulated { position: absolute; right: 24px; bottom: 25px; font-size: var(--t1); line-height: 20px; color: var(--ink-2); }
+
+/* --- laid on the picture */
+#doors { position: absolute; z-index: 6; left: var(--side); top: 58px; gap: 0 24px; }
+#doors button { font-weight: 600; color: var(--ink); }
+#flight:not(.open) #doors { gap: 8px; }
+#flight:not(.open) #doors button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: var(--panel); }
+#flight:not(.open) #doors button:hover { background: var(--hover); }
+#panel {
+  position: absolute; z-index: 5; left: 0; top: 0; bottom: calc(var(--bar) + var(--console)); width: 480px; padding: 116px var(--side) 28px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--panel); border-bottom: 1px solid var(--slot); scrollbar-width: thin;
+}
+.open #doors { left: 0; width: 464px; padding: 58px var(--side) 0; top: 0; background: var(--panel); }
+#corner { position: absolute; z-index: 4; right: 20px; top: 56px; width: 100px; height: 100px; }
+#corner .sizes { right: 0; top: 0; }
+#corner .recenter { top: 54px; right: 0; border-radius: 18px; padding: 8px 14px; }
+.expanded #doors { top: 14px; } .expanded.open #doors { top: 0; padding-top: 14px; } .expanded #panel { padding-top: 70px; } .expanded #corner { top: 14px; }
+#task, #work { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); max-width: 70vw; padding: 9px 20px; border-radius: 22px; background: var(--panel); font-size: var(--t3); line-height: 1.35; }
+#task { top: 66px; } #task.done b::before { content: "\2713\00a0"; }
+#work { top: 122px; }
+.open #task, .open #work { left: calc(50% + 200px); }
+
+/* --- behind the doors */
+#panel h3 { margin: 26px 0 6px; font-size: var(--t2); color: var(--ink-2); }
+.door-find { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 22px; background: none; font-size: var(--t2); }
+.door-presets, .door-changed { display: flex; flex-wrap: wrap; gap: 8px; } .door-changed h3 { width: 100%; margin-bottom: 0 !important; }
+.door-presets .btn, .door-changed .btn { min-height: 38px; padding: 0 15px; font-weight: 400; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 116px 68px 38px; align-items: center; gap: 0 12px; min-height: 52px; border-top: 1px solid var(--slot); }
+.row .slider { grid-column: auto; height: 34px; }
+.row-name { text-align: left; line-height: 1.25; } .row-name b { display: block; font-size: var(--t2); } .row-name span { display: block; font-size: var(--t1); color: var(--ink-2); }
+.row-name:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.row-value { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 6px; background: none; text-align: right; }
+.row-unit { font-size: var(--t1); color: var(--ink-2); }
+.row.changed .row-value { border-color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ink); }
+#panel .slider::-webkit-slider-thumb { width: 12px; height: 24px; margin-top: -8px; box-shadow: 0 0 0 3px var(--panel); }
+#panel .slider::-moz-range-thumb { width: 12px; height: 24px; box-shadow: 0 0 0 3px var(--panel); }
+#beam .tabs { gap: 0 20px; } .door-plot canvas { display: block; width: 100%; height: 300px; margin-top: 8px; border-radius: 6px; }
+.door-says { margin: 12px 0; font-size: var(--t2); line-height: 1.5; min-height: 4.5em; } #compare .door-says { min-height: 0; margin-top: 0; }
+.door-numbers { display: grid; grid-template-columns: 1fr auto; gap: 0; } .door-numbers > * { margin: 0; padding: 7px 0; border-top: 1px solid var(--slot); } .door-numbers dd { text-align: right; color: var(--ink-2); } .door-numbers dd b { color: var(--ink); }
+.door-source { margin-top: 10px; font-size: var(--t1); line-height: 1.5; color: var(--ink-2); }
+.door-more { display: grid; gap: 4px; margin-top: 16px; } .door-more a { padding: 8px 0; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .tile { text-align: left; font-size: var(--t2); line-height: 1.3; } .tile canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; } .tile b { display: block; overflow-wrap: anywhere; } .tile span { color: var(--ink-2); } .tile:hover b { text-decoration: underline; }
+
+/* --- the signs move */
+#sign .beam { fill: var(--glow); stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #sign:not(.off) .in { animation: in 1.5s ease-in-out infinite; }
+  #sign:not(.off) .out { animation: out 1.5s ease-in-out infinite; }
+  #sign:not(.off) .on { animation: on 1.5s ease-in-out infinite; }
+  #sign:not(.off) .late { animation-delay: .15s; }
+  .invites .gauge-track input::-webkit-slider-thumb { animation: call 1.6s ease-in-out infinite; }
+}
+@keyframes in { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(4px); } }
+@keyframes out { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-1px); } }
+@keyframes on { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
+@keyframes call { 0%, 100% { transform: none; } 50% { transform: scale(1.22); } }
+#sign.off { opacity: .55; }
+
+@media (min-width: 861px) and (max-width: 1180px) { #console { grid-template-columns: 250px minmax(200px, 1fr); --eye: 320px; } #end { display: none; } }
+@media (min-width: 1900px) { #flight { --console: 270px; } #console { padding-top: 32px; } #end-eye { width: 150px; height: 150px; } #console { grid-template-columns: minmax(260px, 420px) minmax(300px, 860px) 150px; } #panel { width: 540px; } .open #doors { width: 524px; } }
+
+/* --- a phone: the part and the beam side by side, the gauge below them */
+@media (max-width: 860px) {
+  #flight { --bar: 60px; --console: 312px; --eye: 158px; }
+  #console { display: block; padding: 14px var(--side) 0; }
+  #what { grid-template-columns: 40px 1fr; gap: 0 12px; width: calc(100% - var(--eye) + 6px); min-height: 150px; } #sign { width: 40px; height: 40px; }
+  #title { font-size: 21px; } #expert { font-size: var(--t1); } #what p { font-size: var(--t2); line-height: 1.35; } #does { margin-top: 8px; }
+  #how { margin-top: 8px; } #value { min-height: 38px; } #knobs { gap: 0 20px; margin-top: 0; } #knobs button { min-height: 32px; } #gauge { margin-top: 2px; }
+  #seek { margin: 0; } #invite { margin-top: 4px; font-size: var(--t2); }
+  #back-to-start { font-size: var(--t2); }
+  #end { position: absolute; right: var(--side); top: 170px; display: flex; align-items: center; gap: 8px; text-align: left; } #end-eye { width: 40px; height: 40px; } #end figcaption { margin: 0; font-size: var(--t1); line-height: 1.2; } #end b { font-size: var(--t2); }
+  #back-to-start { display: none; }
+  #here { right: 10px; bottom: calc(var(--bar) + var(--console) - 128px); box-shadow: 0 0 0 7px var(--panel); } #here figcaption { top: calc(100% + 6px); font-size: var(--t1); color: var(--ink-2); } #here b { font-size: var(--t2); color: var(--ink); }
+  #flight:not(.open) #doors { gap: 6px; } #flight:not(.open) #doors button { padding: 0 13px; }
+  #bar { padding: 0 var(--side) 8px; gap: 12px; } #place { width: 56px; } #speed { width: 56px; font-size: var(--t2); } #simulated { display: none; }
+  #doors { top: 52px; gap: 0 20px; } #panel { width: 100%; bottom: calc(var(--bar)); z-index: 8; padding-top: 108px; } .open #doors { width: 100%; padding-top: 52px; z-index: 9; }
+  #corner { right: 8px; top: 52px; } .open #corner { display: none; } #task, #work, .open #task, .open #work { left: 50%; max-width: calc(100vw - 24px); width: max-content; font-size: var(--t2); } #task { top: 104px; } #work { top: 150px; }
+  .row { grid-template-columns: minmax(0, 1fr) 84px 66px 34px; }
+}
+@media (max-height: 760px) and (min-width: 861px) { #flight { --console: 214px; --eye: 320px; } #console { padding-top: 16px; } }

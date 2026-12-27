@@ -1,6 +1,6 @@
 // What is happening to the beam at the place shown: the same words as in the simulator, from the same beam (its beam.js: the
 // stored run's numbers, and our tracker's electrons fitted to them) by ../happens.js.
-import { Beams } from "../simulator/beam.js";
+import { Beams } from "../beams.js";
 import { Happens } from "../happens.js";
 
 export function story(page) {
