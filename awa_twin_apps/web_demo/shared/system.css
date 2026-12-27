@@ -71,6 +71,9 @@
 [data-kind="read"] :is(.keys, .pick, .parts, .bench) button:not([class]):hover { background: var(--hover); }
 [data-kind="read"] :is(.keys, .pick, .parts, .bench) button:not([class])[aria-pressed="true"] { background: var(--ink); color: var(--room); }
 
+/* a part that is a table has its heading at the table's edge */
+[data-kind="read"] main > section:has(> .all-answers, > table) > :is(h1, h2, p) { max-width: none; }
+
 /* the answer at the top: the question small, the conclusion large, its picture beside it */
 [data-kind="read"] main .answer { max-width: none; }
 [data-kind="read"] main .answer > :is(h1, h2) { font-size: var(--t3); line-height: 1.4; letter-spacing: 0; color: var(--ink-2); max-width: none; }

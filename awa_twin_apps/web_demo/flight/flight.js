@@ -18,6 +18,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FIRST = "SolM"; // the part whose setting changes the most
 // metres a second at the speed "Normal": in a part that acts, and between them
 const IN_PART = 0.36, BETWEEN = 1.5;
+// the first flight of a visit takes its time: [up to this place [m], this part of the usual speed]
+const FIRST_FLIGHT = [[0.24, 0.14], [0.8, 0.26], [1.8, 0.6], [99, 0.85]];
 const EXPERT = { solenoid: "solenoid", cavity: "linac", quadrupole: "quadrupole", corrector: "corrector", screen: "", Gun: "photocathode gun" };
 const TASKS = {
   smallest: ["Make the spot at the end smaller than 1 mm.", (s) => Math.hypot(s.rms_x_mm, s.rms_y_mm) / Math.SQRT2 < 1, FIRST],
@@ -69,6 +71,10 @@ function fly(yes) {
   if (!yes) remember();
 }
 function pace(z) {
+  const first = page.touched || page.flown ? 1 : FIRST_FLIGHT.find(([to]) => z < to)[1];
+  return first * usual(z);
+}
+function usual(z) {
   const p = page.phase, near = Math.min(1, Math.max(0, (z - p.to) / 0.3));
   if (p.kind === "free") return BETWEEN;
   if (p.kind === "screen") return z < p.to ? 0.25 : IN_PART + (BETWEEN - IN_PART) * near;
@@ -170,7 +176,7 @@ function frame(now) {
   page.last = now;
   if (page.playing) {
     go(page.z + dt * page.speed * pace(page.z));
-    if (page.z >= machine.end - 1e-4) { fly(false); landed(); }
+    if (page.z >= machine.end - 1e-4) { fly(false); landed(); page.flown = true; }
   }
   if (Math.abs(scale.now - scale.to) > 0.02) { scale.now += (scale.to - scale.now) * (1 - Math.exp(-dt * 7)); page.stale = page.ended = true; } else if (scale.now !== scale.to) { scale.now = scale.to; page.stale = page.ended = true; }
   if (page.stale) { page.stale = false; draw(now); }
@@ -260,7 +266,7 @@ async function begin() {
   gauge = new Gauge($("gauge"), { turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
     Settings: new SettingsDoor($("settings"), machine, { look }),
-    Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes) }),
+    Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),
     Compare: new CompareDoor($("compare"), machine),
   };
   machine.on("setting", () => { story(); remember(); });
@@ -298,7 +304,9 @@ async function begin() {
   else if (asked !== null && Number.isFinite(Number(asked))) { page.touched = true; go(Number(asked)); }
   else if (screen && machine.data.where[screen]) { page.touched = true; look(screen); }
   else if (calm) { look(FIRST); invite(true); } else fly(true);
-  const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === query.get("door"));
+  const compare = query.get("compare"), wanted = compare !== null || query.has("runs") ? "compare" : query.get("door");
+  if (compare) doors.Compare.first(compare);
+  const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
   page.ready = page.ended = true;
   $("flight").classList.add("ready");

@@ -8,6 +8,8 @@ const VIEWS = {
   Gun: { d: 1.35, az: 14, el: 10 }, solenoid: { d: 1.4, az: 12, el: 9 }, cavity: { d: 1.95, az: 10, el: 9 },
   quadrupole: { d: 1.05, az: 24, el: 12 }, corrector: { d: 0.95, az: 22, el: 12 }, screen: { d: 1.0, az: 26, el: 10 }, free: { d: 1.7, az: 18, el: 9 },
 };
+// The ride: behind the bunch, and in the pipe with it
+const RIDES = { behind: { x: 0, az: -66, el: 9, d: 0.8, fov: 44 }, inside: { x: 0.12, az: -90, el: 0.5, d: 0.3, fov: 66 } };
 const smooth = (seconds, dt) => 1 - Math.exp(-dt / seconds);
 const mix = (a, b, k) => a + (b - a) * k;
 
@@ -66,15 +68,29 @@ export class Stage {
   _follow(dt) {
     const s = this.scene, p = this.phase;
     if (!p) return;
+    if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
     const to = VIEWS[p.kind], k = smooth(0.55, dt), narrow = innerWidth <= 860 ? 1.12 : 1;
     // near a part the camera rests on it, between parts it goes with the bunch
     const x = p.kind === "free" ? this.z : mix(this.z, p.z, this.z > p.to + 0.25 ? 0 : 0.55);
     const v = s.view, was = v.x + v.d + v.az;
     v.x = mix(v.x, x + 0.05, k);
+    v.fov = mix(v.fov, 34, k);
     v.d = mix(v.d, to.d * narrow, k);
     v.az = mix(v.az, to.az, k * 0.6);
     v.el = mix(v.el, to.el, k * 0.6);
     if (Math.abs(v.x + v.d + v.az - was) > 1e-5) s.dirty = true;
+  }
+  // In the pipe the machine is closed, else it is cut open
+  look(view) { this.ride = view; this.scene.cut(view === "inside" ? 0 : 1); this.back(); }
+  // Never from behind the plate the electrons start from
+  _ride(to, dt) {
+    const s = this.scene, v = s.view, k = smooth(0.3, dt), inside = this.ride === "inside";
+    v.x = mix(v.x, Math.min(17.7, this.z + to.x), inside ? 1 - (1 - k) ** 3 : k);
+    v.d = mix(v.d, inside ? Math.min(to.d, Math.max(0.03, v.x - 0.004)) : to.d, k);
+    v.az = mix(v.az, to.az, k);
+    v.el = mix(v.el, to.el, k);
+    v.fov = mix(v.fov, to.fov, k);
+    s.dirty = true;
   }
   // The camera as it was before a hand moved it
   back() {

@@ -8,11 +8,12 @@
 //   m.turn("SolM_current", 430, true) // true: still being moved
 import { Beams } from "../beams.js";
 import { Happens } from "../happens.js";
+import { GUNS } from "./doors/gun.js";
 
 const PARTICLES = 2000;
 
 export class Machine {
-  constructor() { this.listeners = {}; this.asked = 0; this.job = null; }
+  constructor() { this.gun = GUNS[0]; this.listeners = {}; this.asked = 0; this.job = null; }
   on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
   tell(name, ...x) { for (const f of this.listeners[name] || []) f(...x); }
 

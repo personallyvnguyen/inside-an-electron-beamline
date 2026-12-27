@@ -33,8 +33,15 @@ export class BeamDoor {
     this.source = make("p", { className: "door-source" });
     const real = make("input", { type: "checkbox" });
     real.addEventListener("change", () => on.real(real.checked));
+    this.look = make("div", { className: "tabs" }, ...[["side", "From the side"], ["behind", "Behind the beam"], ["inside", "Inside the pipe"]].map(([k, name]) => {
+      const b = make("button", { type: "button", textContent: name });
+      b.setAttribute("aria-pressed", String(k === "side"));
+      b.addEventListener("click", () => { on.look(k); for (const o of this.look.children) o.setAttribute("aria-pressed", String(o === b)); });
+      return b;
+    }));
     this.more = make("nav", { className: "door-more" });
     box.append(this.tabs, make("div", { className: "door-plot" }, this.canvas), this.says, this.table,
+      make("h3", { textContent: "Ride along" }), this.look,
       make("label", { className: "switch" }, "Draw the beam in its real size", real),
       make("p", { className: "door-source", textContent: "Else it is drawn 4 times wider and the bunch 30 times longer than they are, so that it can be seen." }), this.source, this.more);
     machine.on("beam", () => { this.words = 0; });

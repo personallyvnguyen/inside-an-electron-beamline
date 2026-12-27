@@ -1,6 +1,7 @@
 // The door "Settings": all of them in one list in the order of the machine, each with its slider and a number to type; on
 // top what is changed now, and whole settings to begin with. A search finds any of them.
 import { shown } from "../gauge.js";
+import { gunSwitch } from "./gun.js";
 
 const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const GROUPS = [
@@ -36,7 +37,7 @@ export class SettingsDoor {
       return b;
     }));
     this.presets = make("section", {}, make("h3", { textContent: "Begin with" }), presets);
-    this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...knobs.map((k) => this._row(k))));
+    this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...(name === "Electron gun" ? [gunSwitch(machine)] : []), ...knobs.map((k) => this._row(k))));
     this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
     const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
     Setting.share(share);

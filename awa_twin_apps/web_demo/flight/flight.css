@@ -122,6 +122,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .door-numbers { display: grid; grid-template-columns: 1fr auto; gap: 0; } .door-numbers > * { margin: 0; padding: 7px 0; border-top: 1px solid var(--slot); } .door-numbers dd { text-align: right; color: var(--ink-2); } .door-numbers dd b { color: var(--ink); }
 .door-source { margin-top: 10px; font-size: var(--t1); line-height: 1.5; color: var(--ink-2); }
 .door-more { display: grid; gap: 4px; margin-top: 16px; } .door-more a { padding: 8px 0; font-weight: 600; }
+.tiles + .btn { margin-top: 12px; min-height: 40px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .tile { text-align: left; font-size: var(--t2); line-height: 1.3; } .tile canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; } .tile b { display: block; overflow-wrap: anywhere; } .tile span { color: var(--ink-2); } .tile:hover b { text-decoration: underline; }
 
 /* --- the signs move */
