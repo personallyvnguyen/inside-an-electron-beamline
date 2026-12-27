@@ -2,6 +2,9 @@
 //! of its charge with the integrated Green's function of 1/r on a doubled grid (Hockney's method), and the same of the
 //! bunch's image behind the cathode.
 
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+
 /// The nodes along x, y and z, powers of 2
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Size(pub usize, pub usize, pub usize);
@@ -106,13 +109,17 @@ impl Cells {
     }
 }
 
+type Stored = ((Size, i32, i32), Cells, Arc<[f32]>);
+/// The kernels made so far, for grids and their cells' proportions
+static KERNELS: Mutex<VecDeque<Stored>> = Mutex::new(VecDeque::new());
+
 /// The solver, its kernel kept as long as the cells keep their proportions
 pub struct Solver {
     n: Size,
     px: Plan,
     py: Plan,
     pz: Plan,
-    kernel: Vec<f32>,
+    kernel: Arc<[f32]>,
     /// the cells the kernel was made for
     made: Option<Cells>,
     image: Cx,
@@ -137,7 +144,7 @@ impl Solver {
             px: Plan::new(fx),
             py: Plan::new(fy),
             pz: Plan::new(fz),
-            kernel: vec![0.0; b],
+            kernel: vec![0.0; b].into(),
             made: None,
             image: Cx::new(b),
             t: Cx::new(b),
@@ -152,14 +159,11 @@ impl Solver {
 
     /// The potential at the nodes, [x][z][y], of the charges `rho` at them: sum of rho / r, in rho's unit over mm
     pub fn potential(&mut self, rho: &[f32], cells: Cells, phi: &mut [f32]) {
-        let Size(nx, ny, nz) = self.n;
-        let g = match self.made {
-            Some(m) if m.1 - m.0 == cells.1 - cells.0 && m.2 - m.0 == cells.2 - cells.0 => SNAP.powi(m.0 - cells.0),
-            _ => {
-                self.make_kernel(cells);
-                1.0
-            }
-        } as f32;
+        let Size(_, ny, nz) = self.n;
+        if !self.made.is_some_and(|m| m.1 - m.0 == cells.1 - cells.0 && m.2 - m.0 == cells.2 - cells.0) {
+            self.make_kernel(cells);
+        }
+        let g = SNAP.powi(self.made.unwrap().0 - cells.0) as f32;
         self.solves += 1;
         self.forward(rho, ny, nz);
         for (i, k) in self.kernel.iter().enumerate() {
@@ -198,15 +202,28 @@ impl Solver {
         self.backward(phi);
     }
 
+    /// The transformed kernel of `cells`, from the store if it was made before, in this run or another
     fn make_kernel(&mut self, cells: Cells) {
+        let key = (self.n, cells.1 - cells.0, cells.2 - cells.0);
+        let mut all = KERNELS.lock().unwrap();
+        if let Some((_, c, k)) = all.iter().find(|v| v.0 == key) {
+            self.kernel = k.clone();
+            self.made = Some(*c);
+            return;
+        }
         let Size(nx, ny, nz) = self.n;
         let (fx, fy, fz) = (2 * nx, 2 * ny, 2 * nz);
         self.kernels += 1;
         let mut g = vec![0f32; fx * fz * fy];
         green(self.n, cells.sizes(), 0.0, false, &mut g);
         self.forward(&g, fy, fz);
-        self.kernel.copy_from_slice(&self.t.re);
+        self.kernel = self.t.re.as_slice().into();
         self.made = Some(cells);
+        // about 64 MB of them, the oldest out first
+        if all.len() * self.kernel.len() > 1 << 24 {
+            all.pop_front();
+        }
+        all.push_back((key, cells, self.kernel.clone()));
     }
 
     /// `self.t`, [kx][ky][kz], the transform of `a`, [x][z][y] of `ny` by `nz` (x's half, or all of it when they are
@@ -310,36 +327,65 @@ impl Solver {
     }
 }
 
+/// How many of the largest cell's width two nodes must be apart for the series in `green`; it is then right to 1e-4
+const FAR: f64 = 4.0;
+
 /// 1/r averaged over a cell about each separation of two nodes, on the doubled grid `g`, [x][z][y]; along z the
-/// separations are moved by `shift` cells and, unless it is 0, not symmetric
+/// separations are moved by `shift` cells and, unless it is 0, not symmetric. Far apart by the series in the cell's size,
+/// near by the integral
 fn green(n: Size, h: [f64; 3], shift: f64, moved: bool, g: &mut [f32]) {
     let Size(nx, ny, nzz) = n;
     let (fx, fy, fz) = (2 * nx, 2 * ny, 2 * nzz);
     let nz = if moved { fz } else { nzz + 1 };
     let z0 = if moved { shift - nzz as f64 } else { 0.0 };
-    let (mx, my, mz) = (nx + 2, ny + 2, nz + 1);
-    let mut c = vec![0f64; mx * my * mz];
-    for i in 0..mx {
-        for j in 0..my {
-            for k in 0..mz {
-                c[(i * my + j) * mz + k] =
-                    primitive((i as f64 - 0.5) * h[0], (j as f64 - 0.5) * h[1], (k as f64 - 0.5 + z0) * h[2]);
+    let far = FAR * h[0].max(h[1]).max(h[2]);
+    // the series: 1/r + sum of h^2 / 24 times the second derivative
+    let q = h.map(|h| h * h / 24.0);
+    let (unit, qs) = ((q[0] + q[1] + q[2]) as f32, 3.0 * q[1] as f32);
+    let y2: Vec<f32> = (0..=ny).map(|j| (j as f64 * h[1]).powi(2) as f32).collect();
+    let mut row = vec![0f32; ny + 1];
+    // the integral at the cells' corners, as many as are near
+    let near = |h: f64, n: usize| ((far / h) as usize + 1).min(n);
+    let (cx, cy) = (near(h[0], nx), near(h[1], ny));
+    let ks: Vec<usize> = (0..nz).filter(|&k| ((k as f64 + z0) * h[2]).abs() < far).collect();
+    let (k0, kn) = (ks.first().copied().unwrap_or(0), ks.len());
+    let (my, mz) = (cy + 2, kn + 1);
+    let mut c = vec![];
+    if kn > 0 {
+        for i in 0..cx + 2 {
+            for j in 0..my {
+                for k in 0..mz {
+                    c.push(primitive((i as f64 - 0.5) * h[0], (j as f64 - 0.5) * h[1], ((k0 + k) as f64 - 0.5 + z0) * h[2]));
+                }
             }
         }
     }
     let v = 1.0 / (h[0] * h[1] * h[2]);
     let at = |i: usize, j: usize, k: usize| c[(i * my + j) * mz + k];
     for i in 0..=nx {
-        for j in 0..=ny {
-            for k in 0..nz {
-                let d = |k: usize| at(i + 1, j + 1, k) - at(i, j + 1, k) - at(i + 1, j, k) + at(i, j, k);
-                let f = ((d(k + 1) - d(k)) * v) as f32;
-                let (ks, n) = if moved { ([(k + fz - nzz) % fz, 0], 1) } else { ([k, (fz - k) % fz], 2) };
-                for &z in &ks[..n] {
-                    for x in [i, (fx - i) % fx] {
-                        for y in [j, (fy - j) % fy] {
-                            g[(x * fz + z) * fy + y] = f;
-                        }
+        let x = i as f64 * h[0];
+        for k in 0..nz {
+            let z = (k as f64 + z0) * h[2];
+            let (b2, bs) = ((x * x + z * z) as f32, (3.0 * (q[0] * x * x + q[2] * z * z)) as f32);
+            for (r, y2) in row.iter_mut().zip(&y2) {
+                let i2 = 1.0 / (b2 + y2);
+                *r = i2.sqrt() * (1.0 + i2 * ((bs + qs * y2) * i2 - unit));
+            }
+            let l = k.wrapping_sub(k0);
+            if i <= cx && l < kn {
+                let y = (far * far - x * x - z * z).max(0.0).sqrt() / h[1];
+                for (j, r) in row.iter_mut().enumerate().take((y as usize + 1).min(cy + 1)) {
+                    let d = |k: usize| at(i + 1, j + 1, k) - at(i, j + 1, k) - at(i + 1, j, k) + at(i, j, k);
+                    *r = ((d(l + 1) - d(l)) * v) as f32;
+                }
+            }
+            let (ks, n) = if moved { ([(k + fz - nzz) % fz, 0], 1) } else { ([k, (fz - k) % fz], 2) };
+            for &z in &ks[..n] {
+                for x in [i, (fx - i) % fx] {
+                    let o = &mut g[(x * fz + z) * fy..(x * fz + z + 1) * fy];
+                    o[..=ny].copy_from_slice(&row);
+                    for j in 1..ny {
+                        o[fy - j] = row[j];
                     }
                 }
             }

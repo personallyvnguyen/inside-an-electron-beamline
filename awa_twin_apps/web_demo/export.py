@@ -44,7 +44,7 @@ HEADERS = {
 }
 # How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
 # Measured on an Apple M5 Pro (2.6 to 3.0 s, 27 Dec 2026); to be measured again when shared/live gets faster
-SECONDS = "3"
+SECONDS = "0.5"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -109,13 +109,14 @@ HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
     "ride": ("explore", "Forces, slices, one electron", "Simulate"),
     "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
-    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
-    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    # several settings fly beside each other in 3D, with all graphs
+    "side-by-side": ("simulator", "Side by side in 3D", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
 }
 # Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
 # files are here, for the scripts others take from there, the page it leads to)}
 MOVED = {
+    "simulator-before": ("simulator", "side-by-side"),
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
@@ -200,7 +201,7 @@ WHOLE = (
     "laboratory",
     "story",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "explore",
     "original",
@@ -211,7 +212,7 @@ WHOLE = (
 OWN_PLACE = (
     "laboratory",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "original",
     "lab",

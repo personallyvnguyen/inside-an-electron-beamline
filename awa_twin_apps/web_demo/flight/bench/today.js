@@ -11,5 +11,5 @@ export async function today() {
   FRONT.forEach((s, i) => { screens[s] = { id: Uint32Array.from({ length: n }, (_, j) => j) }; COLUMNS.forEach((c, j) => { const from = (i * COLUMNS.length + j) * n, unit = d.units[s][c]; screens[s][c] = Float32Array.from(q.subarray(from, from + n), (v) => v * unit); }); });
   const line = Object.fromEntries(["z", ...LINE].map((k) => [k, Float32Array.from(d.line[k])]));
   const ref = Object.fromEntries([2, 3, 4].map((l) => [l, { stats: d.stats[l], line: l === 4 ? line : d.lines[l] }]));
-  return { ref, front: { values: Setting.state(Runs.start()), push: false, level: 4, count: d.particles, seconds: 0, screens, stats: Object.fromEntries(FRONT.map((s) => [s, d.stats[4][s]])), line } };
+  return { ref, front: { values: Setting.state(Runs.start()), push: false, gun: "today", level: 4, count: d.particles, seconds: 0, screens, stats: Object.fromEntries(FRONT.map((s) => [s, d.stats[4][s]])), line } };
 }

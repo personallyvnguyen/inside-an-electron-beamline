@@ -22,5 +22,5 @@ The guns come from `../shared/live/machines/machines.json`: another gun there is
 A gun has its own start values and wider sliders (`Setting.machine()` in `../shared/setting.js`), and `?gun=` in the address. A
 page that cannot compute another gun says so under its head when it gets such an address.
 
-The simulator before 27 December 2026 is at /simulator-before/ (`../simulator/`). To put it back: change the directory of
+The view Side by side, the simulator before 27 December 2026, is at /side-by-side/ (`../simulator/`). To put it back: change the directory of
 "simulator" in `PAGES` of `../export.py`.
