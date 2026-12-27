@@ -1,0 +1,110 @@
+{
+ "about": "Three programs from the same start electrons at 2 nC. Impact-T 3.1.5, RF-Track 2.7.3 as released, Pocketbeam. 10,000 macroparticles where nothing else is said, grid 32x32x64, push between electrons behind YAG4 too, pipe 15 mm. Size of the smallest spot: sqrt((sx^2 + sy^2) / 2). RF-Track with 50,000 macroparticles: 0.0120 by 0.0169 mm. Simulated.",
+ "columns": [
+  "impact-t",
+  "rf-track",
+  "pocketbeam"
+ ],
+ "rows": [
+  [
+   "No push, YAG7",
+   "size x, mm",
+   [
+    2.065484,
+    2.065692,
+    2.075473
+   ],
+   3
+  ],
+  [
+   "No push, YAG7",
+   "energy, MeV",
+   [
+    44.605349,
+    44.605845,
+    44.605694
+   ],
+   3
+  ],
+  [
+   "Push, YAG1",
+   "size x, mm",
+   [
+    4.091302,
+    4.214389,
+    4.103204
+   ],
+   2
+  ],
+  [
+   "Push, YAG1",
+   "emittance x",
+   [
+    6.470414,
+    6.403779,
+    6.468305
+   ],
+   2
+  ],
+  [
+   "Push, YAG7",
+   "size x, mm",
+   [
+    3.601832,
+    3.70715,
+    3.628006
+   ],
+   2
+  ],
+  [
+   "Push, YAG7",
+   "emittance x",
+   [
+    5.174239,
+    5.324557,
+    5.16704
+   ],
+   2
+  ],
+  [
+   "Push, YAG7",
+   "energy, MeV",
+   [
+    44.598386,
+    44.598704,
+    44.600933
+   ],
+   3
+  ],
+  [
+   "Push, YAG7",
+   "arrive, %",
+   [
+    100.0,
+    99.89,
+    100.0
+   ],
+   1
+  ],
+  [
+   "Smallest spot, 10,000",
+   "size, mm",
+   [
+    0.020063,
+    0.015856,
+    0.020563
+   ],
+   4
+  ],
+  [
+   "Smallest spot, 50,000",
+   "size, mm",
+   [
+    0.01809,
+    0.0147,
+    0.019266
+   ],
+   4
+  ]
+ ]
+}

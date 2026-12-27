@@ -52,6 +52,7 @@ blockquote { padding: 14px 18px; background: var(--raised); max-width: 78ch; } b
   .wide table, .wide tbody, .wide tr, .wide td, .wide tbody th, .wide caption { display: block; } .wide thead { display: none; }
   .wide tr { padding: 10px 0; border-bottom: 1px solid var(--edge); } .wide td, .wide tbody th { border: 0; padding: 1px 0; } .wide tbody th { font-weight: 600; }
   .wide td::before { content: attr(data-head) ": "; color: var(--ink-2); }
+  :is(.t-charges, .t-chargeknobs) tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } :is(.t-charges, .t-chargeknobs) tbody th { grid-column: 1 / -1; }
 }
 @media print { .draft { position: static; } }
 

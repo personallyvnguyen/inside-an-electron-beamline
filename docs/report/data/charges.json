@@ -1,0 +1,353 @@
+{
+ "about": "Best settings found at 1 nC and 50 nC. Simulated, not measured. RF-Track 2.7.3 as released: 10,000 macroparticles, grid 32x32x64, step 0.05 mm (rk2), push every 4 mm, 300 emission steps. Pocketbeam: 10,000 macroparticles, grid 32x32x64. A straight machine, a round, even laser spot, all six linac cavities on, pipe 25 mm in radius to YAG4 and 15 mm behind it (assumed), electrons push each other along the whole line, no wakefields. Emittance: normalized rms of all arriving electrons, mm mrad. Twiss from the same electrons. gamma = (1 + alpha^2) / beta. Every knob that is not named is at the start setting of 19 November 2026.",
+ "settings": [
+  {
+   "id": "1nC-6ps",
+   "charge_pC": 1000.0,
+   "knobs": {
+    "SolBF_current": 550.0,
+    "L4_P_actual": 1.0,
+    "L6_P_actual": 1.0,
+    "charge_pC": 1000.0,
+    "SolM_current": 440.0,
+    "laser_sigma_mm": 0.5,
+    "laser_length_ps": 5.99369,
+    "Gun_phid": -12.13473,
+    "L1_phid": 6.51905,
+    "SolL1_current": 157.81589,
+    "L2_phid": -11.16364,
+    "SolL2_current": 8.87421,
+    "SolL4_current": 41.6108,
+    "DQ4_K1": -10.0,
+    "DQ5_K1": -7.09266,
+    "DQ6_K1": 10.0,
+    "DQ7_K1": 3.49571,
+    "pipe_front_mm": 25,
+    "pipe_back_mm": 15
+   },
+   "at": {
+    "YAG4": {
+     "rftrack": {
+      "ex": 1.346,
+      "ey": 1.3415,
+      "K": 62.1717,
+      "ax": 7.086,
+      "ay": 7.1077,
+      "bx": 11.3211,
+      "by": 11.3518,
+      "sx": 0.3523,
+      "sy": 0.3522,
+      "gx": 4.5235,
+      "gy": 4.5385,
+      "lost": 0.07
+     },
+     "pocketbeam": {
+      "ex": 1.4188,
+      "ey": 1.4172,
+      "K": 62.1705,
+      "ax": 6.3277,
+      "ay": 6.336,
+      "bx": 10.049,
+      "by": 10.064,
+      "sx": 0.341,
+      "sy": 0.3411,
+      "gx": 4.084,
+      "gy": 4.0884,
+      "lost": 0.0
+     }
+    },
+    "YAG7": {
+     "rftrack": {
+      "ex": 1.4539,
+      "ey": 1.3418,
+      "K": 62.1721,
+      "ax": -3.1667,
+      "ay": -10.1142,
+      "bx": 3.5149,
+      "by": 38.7648,
+      "sx": 0.2042,
+      "sy": 0.6502,
+      "gx": 3.1375,
+      "gy": 2.6647,
+      "lost": 0.07
+     },
+     "pocketbeam": {
+      "ex": 1.509,
+      "ey": 1.4038,
+      "K": 62.1705,
+      "ax": -3.4288,
+      "ay": -9.2438,
+      "bx": 3.9412,
+      "by": 35.1586,
+      "sx": 0.2202,
+      "sy": 0.6337,
+      "gx": 3.2367,
+      "gy": 2.4588,
+      "lost": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "50nC-6ps",
+   "charge_pC": 50000.0,
+   "knobs": {
+    "SolBF_current": 550.0,
+    "L4_P_actual": 1.0,
+    "L6_P_actual": 1.0,
+    "charge_pC": 50000.0,
+    "SolM_current": 474.83011,
+    "laser_sigma_mm": 3.75205,
+    "laser_length_ps": 6.00383,
+    "Gun_phid": -22.9635,
+    "L1_phid": -8.25872,
+    "SolL1_current": 1.82603,
+    "L2_phid": -6.89796,
+    "SolL2_current": 119.31387,
+    "SolL4_current": 123.85194,
+    "DQ4_K1": -5.70064,
+    "DQ5_K1": 1.58681,
+    "DQ6_K1": 5.37053,
+    "DQ7_K1": -0.7328,
+    "pipe_front_mm": 25,
+    "pipe_back_mm": 15
+   },
+   "at": {
+    "YAG4": {
+     "rftrack": {
+      "ex": 21.4662,
+      "ey": 21.467,
+      "K": 61.6208,
+      "ax": -0.7767,
+      "ay": -0.7779,
+      "bx": 16.793,
+      "by": 16.9272,
+      "sx": 1.7263,
+      "sy": 1.7333,
+      "gx": 0.0955,
+      "gy": 0.0948,
+      "lost": 0.64
+     },
+     "pocketbeam": {
+      "ex": 20.4977,
+      "ey": 20.5646,
+      "K": 61.645,
+      "ax": -1.899,
+      "ay": -1.9027,
+      "bx": 32.9272,
+      "by": 32.9104,
+      "sx": 2.3711,
+      "sy": 2.3748,
+      "gx": 0.1399,
+      "gy": 0.1404,
+      "lost": 0.0
+     }
+    },
+    "YAG7": {
+     "rftrack": {
+      "ex": 22.2972,
+      "ey": 21.4963,
+      "K": 61.5462,
+      "ax": 0.5647,
+      "ay": -0.239,
+      "bx": 0.6122,
+      "by": 2.7433,
+      "sx": 0.3342,
+      "sy": 0.6946,
+      "gx": 2.1543,
+      "gy": 0.3853,
+      "lost": 0.64
+     },
+     "pocketbeam": {
+      "ex": 18.6106,
+      "ey": 19.5711,
+      "K": 61.645,
+      "ax": 0.7276,
+      "ay": 0.3971,
+      "bx": 0.2662,
+      "by": 1.5376,
+      "sx": 0.2013,
+      "sy": 0.4957,
+      "gx": 5.7455,
+      "gy": 0.753,
+      "lost": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "1nC-12ps",
+   "charge_pC": 1000.0,
+   "knobs": {
+    "SolBF_current": 550.0,
+    "L4_P_actual": 1.0,
+    "L6_P_actual": 1.0,
+    "charge_pC": 1000.0,
+    "SolM_current": 500.0,
+    "laser_sigma_mm": 0.5,
+    "laser_length_ps": 12.0,
+    "Gun_phid": -2.37666,
+    "L1_phid": 2.91179,
+    "SolL1_current": 5.11932,
+    "L2_phid": -17.10052,
+    "SolL2_current": 22.14943,
+    "SolL4_current": 121.4523,
+    "DQ4_K1": -10.0,
+    "DQ5_K1": 1.40213,
+    "DQ6_K1": 9.38781,
+    "DQ7_K1": -1.26574,
+    "pipe_front_mm": 25,
+    "pipe_back_mm": 15
+   },
+   "at": {
+    "YAG4": {
+     "rftrack": {
+      "ex": 0.9109,
+      "ey": 0.9024,
+      "K": 62.1614,
+      "ax": 1.3847,
+      "ay": 1.3954,
+      "bx": 1.7478,
+      "by": 1.7503,
+      "sx": 0.1139,
+      "sy": 0.1135,
+      "gx": 1.6691,
+      "gy": 1.6838,
+      "lost": 0.15
+     },
+     "pocketbeam": {
+      "ex": 0.9806,
+      "ey": 0.9753,
+      "K": 62.1632,
+      "ax": 1.2752,
+      "ay": 1.2847,
+      "bx": 1.7353,
+      "by": 1.7425,
+      "sx": 0.1178,
+      "sy": 0.1177,
+      "gx": 1.5134,
+      "gy": 1.5211,
+      "lost": 0.0
+     }
+    },
+    "YAG7": {
+     "rftrack": {
+      "ex": 0.9676,
+      "ey": 0.9034,
+      "K": 62.1628,
+      "ax": -1.4658,
+      "ay": -4.2741,
+      "bx": 1.8755,
+      "by": 17.1217,
+      "sx": 0.1216,
+      "sy": 0.3552,
+      "gx": 1.6788,
+      "gy": 1.1254,
+      "lost": 0.15
+     },
+     "pocketbeam": {
+      "ex": 1.0253,
+      "ey": 0.9707,
+      "K": 62.1632,
+      "ax": -1.5625,
+      "ay": -4.133,
+      "bx": 2.08,
+      "by": 16.5781,
+      "sx": 0.1319,
+      "sy": 0.3623,
+      "gx": 1.6545,
+      "gy": 1.0907,
+      "lost": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "50nC-12ps",
+   "charge_pC": 50000.0,
+   "knobs": {
+    "SolBF_current": 550.0,
+    "L4_P_actual": 1.0,
+    "L6_P_actual": 1.0,
+    "charge_pC": 50000.0,
+    "SolM_current": 500.0,
+    "laser_sigma_mm": 3.5,
+    "laser_length_ps": 12.0,
+    "Gun_phid": -16.37336,
+    "L1_phid": -1.37496,
+    "SolL1_current": 0.27988,
+    "L2_phid": -6.04033,
+    "SolL2_current": 290.23827,
+    "SolL4_current": 350.0,
+    "DQ4_K1": 5.29572,
+    "DQ5_K1": -8.82351,
+    "DQ6_K1": -0.04818,
+    "DQ7_K1": 4.08285,
+    "pipe_front_mm": 25,
+    "pipe_back_mm": 15
+   },
+   "at": {
+    "YAG4": {
+     "rftrack": {
+      "ex": 18.833,
+      "ey": 18.5656,
+      "K": 61.933,
+      "ax": -3.0193,
+      "ay": -2.9982,
+      "bx": 14.041,
+      "by": 13.9227,
+      "sx": 1.4684,
+      "sy": 1.4517,
+      "gx": 0.7205,
+      "gy": 0.7175,
+      "lost": 0.59
+     },
+     "pocketbeam": {
+      "ex": 17.0851,
+      "ey": 17.156,
+      "K": 61.9305,
+      "ax": -1.4265,
+      "ay": -1.4223,
+      "bx": 11.1492,
+      "by": 11.1377,
+      "sx": 1.2467,
+      "sy": 1.2487,
+      "gx": 0.2722,
+      "gy": 0.2714,
+      "lost": 0.0
+     }
+    },
+    "YAG7": {
+     "rftrack": {
+      "ex": 19.6416,
+      "ey": 19.3182,
+      "K": 61.9284,
+      "ax": 2.4088,
+      "ay": 1.2563,
+      "bx": 11.3599,
+      "by": 10.7386,
+      "sx": 1.3582,
+      "sy": 1.3073,
+      "gx": 0.5988,
+      "gy": 0.2401,
+      "lost": 0.59
+     },
+     "pocketbeam": {
+      "ex": 17.0409,
+      "ey": 17.1966,
+      "K": 61.9305,
+      "ax": 1.2754,
+      "ay": 0.6034,
+      "bx": 6.1919,
+      "by": 5.6045,
+      "sx": 0.9338,
+      "sy": 0.8915,
+      "gx": 0.4242,
+      "gy": 0.2434,
+      "lost": 0.0
+     }
+    }
+   }
+  }
+ ]
+}

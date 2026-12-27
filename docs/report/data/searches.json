@@ -1,0 +1,124 @@
+{
+ "about": "Searches for the least normalized emittance, mm mrad, with Pocketbeam (2,000 macroparticles, grid 16x16x32); sections: no loss allowed, about 1,000 runs a way (494 for the first), middle and range of three searches, computed again with 10,000 macroparticles; race: 1 nC, cathode to YAG4, eight settings, three repeats each, Xopt 3.3.0.",
+ "sections": [
+  [
+   "SolM alone judged on YAG1, then three settings on YAG4, then DQ4 to DQ7",
+   5.63,
+   "5.08 to 6.07",
+   69.4,
+   "68.4 to 70.4",
+   "0.12 to 0.19"
+  ],
+  [
+   "Six settings judged on YAG1, then the same",
+   1.09,
+   "1.08 to 1.28",
+   16.5,
+   "15.6 to 19.9",
+   "38.7 to 59.8"
+  ],
+  [
+   "Nine settings judged on YAG4, then DQ4 to DQ7",
+   1.13,
+   "1.05 to 1.16",
+   16.7,
+   "16.6 to 18.1",
+   "0 to 0"
+  ],
+  [
+   "All 13 settings at once, judged on YAG7",
+   1.07,
+   "1.05 to 1.11",
+   16.8,
+   "16.8 to 19.5",
+   "0 to 0"
+  ]
+ ],
+ "race": [
+  [
+   "Our ladder: quick model first, then CMA-ES",
+   [
+    1.2841478021549655,
+    1.2881004841907253,
+    1.289416407327277
+   ],
+   [
+    1.2328457774829393,
+    1.2809188376543537,
+    1.20515992430682
+   ]
+  ],
+  [
+   "Xopt, Bayesian, expected improvement",
+   [
+    1.611879617568879,
+    1.9355041439398122,
+    1.5245604603343685
+   ],
+   [
+    1.5042721690138146,
+    1.373317821997684,
+    1.3064265392013716
+   ]
+  ],
+  [
+   "Xopt, Nelder-Mead",
+   [
+    2.4835001270425203,
+    2.1716966413145,
+    2.1712585726872047
+   ],
+   [
+    1.6994331462398067,
+    1.2532588734851224,
+    1.3162955331876234
+   ]
+  ],
+  [
+   "CMA-ES",
+   [
+    2.2329803101320893,
+    1.6772526797797986,
+    1.5091554122882562
+   ],
+   [
+    1.7929562503996335,
+    1.4376915890459594,
+    1.4477352836976853
+   ]
+  ],
+  [
+   "Xopt, CNSGA",
+   [
+    2.5116140031022636,
+    3.2007029904360365,
+    1.5364404493662365
+   ],
+   [
+    2.3454016058938247,
+    2.9883406241789867,
+    1.526973633593873
+   ]
+  ],
+  [
+   "Drawn at random",
+   [
+    1.8968305291241947,
+    3.067243206515666,
+    1.5364404493662365
+   ],
+   [
+    1.8936657470250116,
+    2.1832899748193957,
+    1.5364404493662365
+   ]
+  ]
+ ],
+ "runs_a_minute": {
+  "libensemble": 1338.9,
+  "dask": 1308.4,
+  "process_pool": 1255.2
+ },
+ "energy_all_cavities_MeV": 62.56,
+ "fields_higher_for_65_MeV": 1.039
+}

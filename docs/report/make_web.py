@@ -143,7 +143,7 @@ def table(label: str) -> str:
         cells = [words(c) for c in r]
         out.append(
             f'<tr><th scope="row">{cells[0]}</th>'
-            + "".join(f'<td data-head="{html.escape(re.sub("<[^>]*>", "", a))}">{c}</td>' for a, c in zip(h[1:], cells[1:]))
+            + "".join(f'<td data-head="{html.escape(html.unescape(re.sub("<[^>]*>", "", a)))}">{c}</td>' for a, c in zip(h[1:], cells[1:]))
             + "</tr>"
         )
     n = LABELS[label][0]

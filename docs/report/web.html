@@ -21,7 +21,7 @@
 <h1>How far can the two programs be trusted?</h1>
 <p class="answer-say">They agree within a few percent, usually.</p>
 <figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent: 130 settings, both computed finely</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / 9)"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / 9)"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / 9)"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:KnobEmitWorst]]</b><i style="--long: calc(100% * [[n:KnobEmitWorst]] / 9)"></i></li></ul></figure>
-<ul class="answer-lines"><li>The smallest simulated spot on the last screen is 0.016 mm. With only four magnets changed it is about 0.08 mm.</li><li>This is simulated, not measured.</li></ul>
+<ul class="answer-lines"><li>Three programs give about 0.02 mm for the smallest spot. With only four magnets changed it is about 0.08 mm.</li><li>At 1 nC the best setting we found has an emittance of [[n:ChOneSixRf]] mm mrad. 50 nC is not settled.</li><li>This is simulated, not measured.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
@@ -69,10 +69,15 @@
 <section id="comparison"><h2>With one knob changed, our sizes are about 3 percent smaller than RF-Track's</h2>
 <p>We ran both programs at [[one-knob]] settings in the single-knob comparison and at [[many-knobs]] that change many knobs. The first comparison gave usable results at 130 settings. There both programs computed finely. The settings with many changes ran with few particles and the coarse grid in both, so those differences are not Pocketbeam's error.</p>
 [[figure:comparison]]
-<p>With 10,000 macroparticles and a fine grid in both, Pocketbeam's beam sizes at the last screen, YAG7, are smaller than RF-Track's by 2.9 percent in the middle case, 3.3 at most in 95 of 100 comparisons and 4.2 at worst. Its emittances differ by 0.8, 3.6 and 6.4 percent. With 2,000 macroparticles and a coarse grid, as the pages compute by default, sizes differ from the same RF-Track runs by 5.9, 6.3 and 7.7 percent, emittances by 2.8, 7.1 and 22 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is.</p>
+<p>With 10,000 macroparticles and a fine grid in both, Pocketbeam's beam sizes at the last screen, YAG7, are smaller than RF-Track's by 2.9 percent in the middle case, 3.3 at most in 95 of 100 comparisons and 4.2 at worst. Its emittances differ by 0.8, 3.6 and 6.4 percent. With 2,000 macroparticles and a coarse grid, as the pages compute by default, sizes differ from the same RF-Track runs by 5.9, 6.3 and 7.7 percent, emittances by 2.8, 7.1 and 22 percent. The difference arises close to the cathode; the reason is still being checked. So we do not yet know how exact either program is.</p>
 <p>This picture shows how far off each of our simulators is, and what each was compared with.</p>
 {{errors}}
 <details open><summary>What the largest difference is made of</summary>[[table:tab:parts]]</details></section>
+
+<section id="third"><h2>A third program sides with ours in size, but shares the machine's description</h2>
+[[table:tab:third]]
+<p><b>What agrees.</b> Without the push between electrons, Impact-T and RF-Track agree within 0.04 percent in size and 0.5 keV in energy along the whole line. With the push, at the start settings, Impact-T and Pocketbeam agree within 0.7 percent in size.</p>
+<p><b>What does not.</b> With the push, RF-Track's beam is about 3 percent larger at the start settings, and smaller at the smallest spot. The difference arises close to the cathode; the reason is still being checked. All three programs use the same description of the machine, so this says nothing about the real one.</p></section>
 
 <section id="sec-magnets"><h2>With four magnets set, the simulated spot is about 0.08 mm</h2>
 <div class="beside"><div><p>With DQ4 to DQ7 set, RF-Track gives a spot of [[n:SpotSeven]] mm at YAG7, and [[n:SpotKept]] percent of the electrons arrive. The emittance rises. The magnets focus the beam, they do not make it better.</p>
@@ -82,11 +87,28 @@
 <p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings in the table were not chosen for a small spot.</p>
 [[table:tab:magnets]]</section>
 
-<section id="smallest"><h2>With laser, gun and solenoids changed too, the spot is 0.0159 mm</h2>
-<p>At 2 nC, RF-Track gives a spot of 0.0131 by 0.0182 mm, and 99.1 percent of the electrons arrive. The laser spot and its length, the gun phase, the solenoids, the phases of L1 and L2 and the four magnets are changed for it. Pocketbeam gives 0.0196 mm at the same setting.</p>
-<p>RF-Track computed 10,000 macroparticles with the push between electrons all the way. Behind YAG4, a grid twice as fine gives the same size. With 50,000 macroparticles the spot is 0.0147&nbsp;mm, 0.0120 by 0.0169&nbsp;mm, and 99.0&nbsp;% arrive.</p>
+<section id="smallest"><h2>With laser, gun and solenoids changed too, the spot is about 0.02 mm</h2>
+<ul class="answer-bars three"><li><span>RF-Track</span><b>0.0147 mm</b><i style="--long: 76%"></i></li><li><span>Impact-T</span><b>0.0181 mm</b><i style="--long: 94%"></i></li><li class="ours"><span>Pocketbeam, ours</span><b>0.0193 mm</b><i style="--long: 100%"></i></li></ul>
+<p>The same setting at 2 nC in three programs, 50,000 macroparticles each. The laser spot and its length, the gun phase, the solenoids, the phases of L1 and L2 and the four magnets are changed for it. In RF-Track 99.0 percent of the electrons arrive.</p>
+<p>The number still falls with more particles, so none of the programs is at its end: with 10,000, RF-Track gives 0.0159 mm. The table shows that run.</p>
 <p>This spot is hard to hold. Magnet errors of 0.1 percent make it typically 0.036 mm. For this beam, no setting of the four magnets can go below 0.0042 mm, if the push does not lower the emittance inside a thin slice of the bunch. We have not proven that assumption.</p>
 [[table:tab:smallest]]</section>
+
+<section id="charges"><h2>Best settings at 1 nC and 50 nC</h2>
+<p>The machine runs mostly at these two charges. We looked for the least emittance with no electron lost, with all six cavities on and SolBF at 550 A. Assumed are a straight machine, a round, even laser spot, and a pipe of 25 mm radius up to YAG4 and 15 mm behind it.</p>
+[[table:tab:charges]]
+<p><b>1 nC:</b> RF-Track gives [[n:ChOneSixRf]] mm mrad at [[n:ChOneSixMeV]] MeV and loses [[n:ChOneSixLost]] percent. Pocketbeam gives [[n:ChOneSixPb]] and loses none. SolM is at 440 A, the current its field map is made for.</p>
+<p><b>50 nC is not settled.</b> RF-Track gives [[n:ChFiftySixRf]] mm mrad, Pocketbeam [[n:ChFiftySixPb]], and RF-Track's spot at YAG7 is about 45 percent larger. At another 50 nC setting a finer grid still changes RF-Track's result by 15 percent. Wakefields, the fields a bunch leaves behind in the pipe and the cavities, are not in the model.</p>
+<p>On the page <a href="{{root}}results/#best">What we found</a> each setting opens in the simulator.</p>
+<details><summary>The settings themselves</summary>[[table:tab:chargeknobs]]</details></section>
+
+<section id="sections"><h2>Search in sections, but do not judge by YAG1 alone</h2>
+[[table:tab:sections]]
+<p>At 50 nC the beam with the least emittance at YAG1 is at its narrowest there, spreads soon after and loses 39 to 60 percent of its electrons later. Judged at YAG4, the first section loses none, and the result is as good as with everything at once.</p>
+<details><summary>Which program searches best: our ladder against the methods of Xopt</summary>[[table:tab:race]]<p>After 40 runs our ladder is ahead in all three repeats. After 120 there is no clear winner: in one repeat Nelder-Mead is ahead. With three runs side by side, Xopt makes [[n:RunsLib]] runs a minute through libEnsemble and [[n:RunsDask]] through Dask, measured once each.</p></details></section>
+
+<section id="energy"><h2>With all cavities on, the model gives 62.6 MeV, not 65</h2>
+<p>Somebody who works at the machine told us about 65 MeV. That is a spoken number, not a measurement we have seen. Accelerating fields [[n:FieldsUp]] percent higher would explain the difference; the exact field of the gun is not known.</p></section>
 
 <section id="errors"><h2>The magnets must hold their strength to a few tenths of a percent</h2>
 <p>This is about the setting with only four magnets changed. We gave each of them a random error, 16 times at each level. At 0.1 percent the spot hardly changes. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
@@ -104,7 +126,7 @@
 [[figure:knobs]]</section>
 
 <section id="sure"><h2>How sure is each result?</h2>
-<p>No setting of this report has been measured. Beside <a href="../real-beam/">measurements of 2021</a> with the older gun, our beam heights are [[n:RealHeld]] percent off at settings the fit had not seen. The real beam's directions spread more than in either program: an emittance of about [[n:RealMissing]] mm mrad is missing. Both programs use the same maps, positions and start settings, so an error in those shows in neither. No statement about emittance holds to better than a few percent. Settings with small laser spots are left out until the behaviour at the cathode is understood.</p>
+<p>We have not measured any setting of this report. Beside <a href="../real-beam/">measurements of 2021</a> with the older gun, our beam heights are [[n:RealHeld]] percent off at settings the fit had not seen. The real beam's directions spread more than in either program: an emittance of about [[n:RealMissing]] mm mrad is missing. All programs use the same maps, positions and start settings, so an error in those shows in none. Wakefields are not in the model. No statement about emittance holds to better than a few percent. Close to the cathode the programs differ; the reason is still being checked.</p>
 [[table:tab:sure]]
 <details><summary>Mistakes we found in our own program</summary>[[table:tab:faults]]</details>
 <details><summary>Beside published measurements</summary><p>They are not a test of each other: spots, charges and tuning differ.</p>[[table:tab:lit]]</details></section>
@@ -125,7 +147,7 @@ env/bin/python make_figures.py errors</pre>
 <section id="more"><h2>Words, sources and thanks</h2>
 <details><summary>Words used here</summary><dl class="words">[[words]]</dl></details>
 <details open id="sources"><summary>Sources</summary><ol class="sources">[[sources]]</ol></details>
-<p>The model of the beamline, its field maps and its calibration are the work of RadiaSoft and the Argonne Wakefield Accelerator group. RF-Track is written by A. Latina at CERN and is distributed under CERN's own licence; we ran it and copied nothing from it. None of them has read or approved this report.</p></section>
+<p>The model of the beamline, its field maps and its calibration are the work of RadiaSoft and the Argonne Wakefield Accelerator group. RF-Track is written by A. Latina at CERN and is distributed under CERN's own licence; we ran it and copied nothing from it. Impact-T is written at Lawrence Berkeley National Laboratory. This report does not speak for any of them.</p></section>
 </main>
 {{footer}}
 <script src="{{root}}runs.js" defer></script>
