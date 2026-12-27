@@ -344,7 +344,7 @@ class Beam3D {
         gl_PointSize = k * out1; c = vec4(mix(tint(shade), tone, own), min(1.0, w * w / (k * k)) * mix(gain, 1.0, own) * out1); if (out1 < 0.5) gl_Position = vec4(9.0);
       }`, `uniform float own; varying vec4 c; void main() { ${DOT} f *= c.a; if (own > 0.5) { float a = smoothstep(1.0, 0.45, q) * c.a * 0.9; gl_FragColor = vec4(c.rgb * a, a); return; } gl_FragColor = vec4(c.rgb * f * 2.4, min(1.0, f * cover * 1.6)); }`));
     this.points.frustumCulled = false; this.scene.add(this.points);
-    this.back = new T.Mesh(new T.PlaneGeometry(0.34, 0.3), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
+    this.back = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color: 0x050706, transparent: true, depthTest: false, depthWrite: false, fog: false })); this.back.visible = false; this.back.renderOrder = 8; this.scene.add(this.back);
     // the same light as one spark, for when the bunch is far away and its points are too small to see
     const h = new T.BufferGeometry(); h.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3));
     this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 }, s: { value: 1 } }, "uniform float px, s; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.15 * s * px / -v.z, 7.0 + 16.0 * far); }",

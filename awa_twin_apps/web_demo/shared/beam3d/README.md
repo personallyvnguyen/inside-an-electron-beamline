@@ -47,7 +47,26 @@ if (possible()) {
 | `cut(0 to 1)`, `opened` | the machine from closed (0) to cut open (1, as it is loaded), for one handle; closed, it hides the bunch. `opened` is where it stands |
 | `change(beam, ms)`, `apart(name, 1 or 0)` | as `show`, gliding over; a part taken apart |
 | `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
+| `play(speed)`, `pause()` with the camera flying along | better `ride.js`, below |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
+
+## The ride along with the bunch (/explore/, and any page with the scene)
+
+```js
+import { controls, graph, ride, teller } from "../beam3d/ride.js"; // and beam3d/ride.css, after site.css
+const r = ride(s, { strength: (name) => 1, before() {}, calm: false }); // `s` from open(), after its first show()
+controls(document.getElementById("ride"), r);   // buttons: play, stop, steps, view, speed, slowing; { play: false } without the first
+teller(document.getElementById("now"), r);      // one sentence at each part, and the numbers before and after it
+graph(document.getElementById("graph"), r, s);  // how wide and high the bunch is along the line, with a mark; give it a height
+r.look("side").play();
+```
+
+`strength(name)`: 0 where a part is off in this run (it is then not slowed down for, and the sentence says so). `before()` is
+called before it plays or takes the camera: put away what is in the way. `calm`: reduced motion, the camera jumps.
+All that the buttons do can be called: `play()`, `stop()`, `step(metres)`, `go(z)`, `look("side", "behind", "inside", "still")`,
+`faster(metres a second)`, `slowing(true or false)`; `on(f)` tells of each change, `r.said` has the sentence and the numbers,
+`slower(speed)` says how many times slower than in reality. A drag turns the view while it follows. `s.camera(...)` from
+elsewhere ends the following. If no screen is in the beam, `play()` puts the last one in, and the bunch ends there.
 
 By hand: one finger or the left button turns, two fingers, the right or middle button, or Shift and drag move, the wheel or a pinch comes nearer.
 
