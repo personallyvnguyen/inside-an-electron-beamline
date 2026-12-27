@@ -117,7 +117,9 @@ const Terms = {
       some.push([w.length, `${t.number ? (w === "°" ? "(?<=\\d ?)" : "(?<=\\d\\s)") : ""}(?:${plain ? `[${w[0]}${w[0].toUpperCase()}]${x.slice(1)}${t.single ? "" : "s?"}` : x})`]);
     }
     const all = new RegExp(`(?<![\\p{L}_-])(?<!\\d(?=[^°\\s]))(?:${some.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join("|")})(?![\\p{L}\\d_])`, "gu");
-    const walk = document.createTreeWalker(box, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 ? (n.matches(this.NOT) ? NodeFilter.FILTER_REJECT : n.matches("h2") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT));
+    // a heading with a card of its own (reading-aid.js) has no marked words, and is still where a new count begins
+    const own = (n) => n.matches("h2[data-term]");
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 ? (n.parentElement?.closest("h2[data-term]") || (n.matches(this.NOT) && !own(n)) ? NodeFilter.FILTER_REJECT : n.matches("h2") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : n.parentElement?.closest("h2[data-term]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const seen = new Map(), jobs = [];
     while (walk.nextNode()) {
       const n = walk.currentNode, part = (n.parentElement || box).closest("[data-words], section, main") || box;
@@ -131,7 +133,7 @@ const Terms = {
       if (hits.length) jobs.push([n, hits]);
     }
     for (const [n, hits] of jobs) for (const [i, text, id] of hits.reverse()) { const e = n.splitText(i); e.splitText(text.length); e.replaceWith(this.mark(id, text)); }
-    for (const e of box.querySelectorAll("[data-term]:not([data-act])")) { e.setAttribute("tabindex", 0); e.setAttribute("role", "button"); }
+    for (const e of box.querySelectorAll("[data-term]:not([data-act])")) { e.setAttribute("tabindex", 0); if (!e.matches("h2")) e.setAttribute("role", "button"); }
   },
 
   put(e) {
@@ -142,7 +144,9 @@ const Terms = {
     const c = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
     c.className = "term-card"; c.id = "term-card"; c.setAttribute("role", "tooltip");
     if (t.drawing) { const d = document.createElement("span"); d.className = "drawing"; d.innerHTML = t.drawing; c.append(d); }
-    b.textContent = `${t.term}: ${t.plain}`; p.textContent = t.text; c.append(b, p);
+    // the card of a heading has no name, which stands there already, and a last line `after`
+    b.textContent = `${t.term}: ${t.plain}`; p.textContent = t.text; c.append(...(t.term ? [b, p] : [p]));
+    if (t.after) { const a = document.createElement("p"); a.className = "after"; a.textContent = t.after; c.append(a); }
     if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#deeper-${t.lesson}`; a.textContent = "Open the lesson about it"; c.append(a); }
     document.body.append(c);
     e.setAttribute("aria-describedby", c.id);

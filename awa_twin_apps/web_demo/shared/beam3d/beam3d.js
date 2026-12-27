@@ -7,7 +7,7 @@
 // section, `WIDER` times, and the bunch's length, `LONGER` times, against the machine's length.
 import * as T from "./three.js";
 import { color } from "./properties.js";
-import { FLOOR, OUT, machine, materials } from "./parts.js";
+import { FLOOR, OUT, crystal, machine, materials } from "./parts.js";
 
 export const WIDER = 4, LONGER = 30;
 export const PLOT = 0.1;
@@ -50,7 +50,11 @@ export async function open(canvas, options = {}) {
   let r = null; if (options.quiet && can === undefined) { r = draws(); can = r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float"); }
   if (!possible()) { r?.dispose(); throw new Error("this browser has no WebGL 2"); }
   // the shapes are asked for beside the field lines, not after them
-  const rest = pace(options.quiet); await rest(true); const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M, rest)]);
+  const rest = pace(options.quiet); await rest(true);
+  const index = middles(options.index), M = materials(), small = Math.min(screen.width, screen.height) < 600 || (navigator.deviceMemory || 8) < 4;
+  // `real`: the machine and its bunker with light computed ahead of time (hall.js); "light" or a weak device takes the smaller files
+  const shapes = options.real ? import("./hall.js").then((h) => h.baked(index, { light: options.real === "light" || (options.real !== "full" && small), first: options.first })) : machine(index, M, rest);
+  const [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), shapes]);
   await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
 
@@ -60,7 +64,7 @@ class Beam3D {
     this.renderer = r;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
-    this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
+    this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.real ? false : options.blur ?? !small; this.baked = Boolean(options.real);
     this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
     this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
     this.M = M; this.machine = m; r.localClippingEnabled = true; this.scene.add(m.all); this._together();
@@ -69,7 +73,7 @@ class Beam3D {
   }
   async _make(rest) {
     const { canvas, options } = this;
-    await rest(true); await this._hall(); await rest(); this._beam(); await this._lines(); this._post(); await rest();
+    await rest(true); await (this.baked ? this._bunker(this.index, this.M) : this._hall()); await rest(); this._beam(); await this._lines(); this._post(); await rest();
     this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
     this.theme(options.mode || "dark"); this._hands();
     this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size(); this.sight = new IntersectionObserver((es) => { this.away = !es[es.length - 1].isIntersecting; if (!this.away) this.dirty = true; }, { rootMargin: "60px" }); this.sight.observe(canvas);
@@ -211,6 +215,7 @@ class Beam3D {
 
   // The machine from closed (0) to cut open (1). Closed, its parts are whole and hide the bunch, as they do in the hall
   cut(k) {
+    if (this.baked) { this.opened = clamp(k, 0, 1); this.machine.close(1 - this.opened); this.dirty = true; return this; }
     const { plane, covers, cut } = this.machine.sawn, a = mix(230, 45, (1 - (this.opened = clamp(k, 0, 1))) ** 1.7) * RAD, shut = this.opened < 0.004, open = this.opened > 0.996;
     plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
     this.renderer.shadowMap.needsUpdate = this.dirty = true; return this;
@@ -222,6 +227,20 @@ class Beam3D {
     this._rule(l.mark); for (const m of this.glowing) { m.uniforms.cover.value = l.cover; }
     this.dirty = true; return this;
   }
+
+  // The baked bunker has its own light: only the lamps' strength changes with the mode, and the bunch's own light
+  async _bunker(index, M) {
+    const none = () => ({ material: { color: new T.Color() }, visible: false }); this.floor = none(); this.wall = none(); this._rule = () => {}; const s = this.scene; this.blind = none();
+    this.key = new T.DirectionalLight(0xffffff, 1); this.key.position.set(4, 6, -6); this.fill = new T.HemisphereLight(0xffffff, 0x8a8a84, 1); s.add(this.key, this.fill);
+    this.glow = new T.PointLight(0x9cff60, 0, 0.4, 1.4); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); s.add(this.glow, this.flash, this.sweep); this.renderer.shadowMap.enabled = false;
+    for (const e of index.elements) if (e.kind === "screen") { const p = await crystal(M); p.position.set(e.z_m, OUT, 0); const g = this.machine.parts.get(e.name); g.add(p); g.userData.plate = p; }
+    this.machine.on = () => { this.dirty = true; };
+  }
+
+  // Only with the baked machine: `wiring(true)` shows all cables and hoses, the rest as thin glass; `wires(name)` lights the wires of one
+  // part and gives their way, {way: [[x, y, z], ...], to: "A" to "D"}, or null
+  wiring(yes) { this.machine.wiring?.(yes); this.dirty = true; return this; }
+  wires(name) { this.dirty = true; return this.machine.follow?.(name) || null; }
 
   // --- the camera
 
@@ -241,9 +260,10 @@ class Beam3D {
   // The view as it is held now: the scene's own with what the hands have added
   _held() { const v = this.view, t = this.turned; return { ...v, x: v.x + (t.x || 0), y: v.y + (t.y || 0), z: v.z + (t.z || 0), az: v.az + t.az, el: clamp(v.el + t.el, -80, 89), d: v.d * t.d }; }
   look(view) { this.view = view; this.fly = null; this.dirty = true; return this; }
+  _side(az) { return this.baked ? 180 - az : az; }
   _place() {
-    const v = this.view, t = this.turned, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
-    const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); e.lookAt(X, Y, Z);
+    const v = this.view, t = this.turned, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
+    const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); if (this.baked) e.position.set(clamp(e.position.x, -6, 20.4), Math.min(e.position.y, 1.3), clamp(e.position.z, -3.0, 0.3)); e.lookAt(X, Y, Z);
     e.near = clamp(d * 0.04, 0.0004, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
     this.machine.roof.visible = e.position.y < 1.05; this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }
@@ -276,13 +296,13 @@ class Beam3D {
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
-  turn(az, el) { const t = this.turned; t.az += az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  turn(az, el) { const t = this.turned; t.az += this.baked ? -az : az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
   // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
   // Not further than the hall
   slide(dx, dy) {
-    const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az);
+    const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az);
     const go = { x: -dx * k * c - dy * k * s * Math.sin(el), y: dy * k * Math.cos(el), z: dx * k * s - dy * k * c * Math.sin(el) };
-    for (const [n, lo, hi] of [["x", -1.5, 19.5], ["y", FLOOR, 1.2], ["z", -1.5, 2]]) t[n] = clamp(v[n] + (t[n] || 0) + go[n], Math.min(lo, v[n]), Math.max(hi, v[n])) - v[n];
+    for (const [n, lo, hi] of [["x", -1.5, 19.5], ["y", FLOOR, 1.2], ["z", -2, 2]]) t[n] = clamp(v[n] + (t[n] || 0) + go[n], Math.min(lo, v[n]), Math.max(hi, v[n])) - v[n];
     this.dirty = true;
   }
   nearer(f) { this.turned.d = clamp(this.turned.d * f, 0.06, 8); this.dirty = true; }
@@ -303,7 +323,7 @@ class Beam3D {
     this.emit("frame", dt);
     if (this.gliding) this._glide(now);
     if (this.morph) { const m = this.morph, k = clamp((now - m.t0) / m.ms, 0, 1), b = this._blend(ease(k)); this.show(b); m.to.now = k < 1 ? b : null; if (k >= 1) this.morph = null; }
-    for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.apart && c !== g.userData.plate) c.position.set(...c.userData.apart.map((v) => v * g.userData.is * 1.15)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
+    for (const g of this.machine.parts.values()) { const to = g.userData.apart || 0, was = g.userData.is || 0; if (this.baked && Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.lid) { c.position.set(0, 0.10 * g.userData.is, -0.42 * g.userData.is); c.visible = g.userData.is > 0.01 || this.opened < 0.999; } if (g.userData.is > 0.01) this.machine.edge.value = 9; this.dirty = true; } else if (Math.abs(to - was) > 1e-3) { g.userData.is = Math.abs(to - was) < 0.004 ? to : mix(was, to, 1 - Math.exp(-dt * 5)); for (const c of g.children) if (c.userData.apart && c !== g.userData.plate) c.position.set(...c.userData.apart.map((v) => v * g.userData.is * 1.15)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     for (const g of this.machine.parts.values()) { const p = g.userData.plate; if (p && p.userData.to !== undefined && Math.abs(p.position.y - p.userData.to) > 1e-4) { p.position.y = mix(p.position.y, p.userData.to, 1 - Math.exp(-dt * 7)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
     if (this.away) return; // drawn when it comes into view again
     if (this.dirty) { if (this.rested) { this.rested = false; this.size(true); } this.changed = now; this.render(now / 1000); this._pace(dt); }
@@ -506,10 +526,11 @@ class Beam3D {
       vec3 g(vec2 o) { vec3 c = min(texture2D(t, at + o * px).rgb, vec3(24.0)); if (first > 0.5) { float l = max(c.r, max(c.g, c.b)); c *= max(0.0, l - 0.95) / max(l, 1e-4); c /= 1.0 + 0.06 * l; } return c; }
       void main() { vec3 s = g(vec2(0.0)) * 0.25; for (int x = -1; x <= 1; x += 2) for (int y = -1; y <= 1; y += 2) s += g(vec2(x, y)) * 0.125 + g(vec2(x, y) * 2.0) * 0.0625; gl_FragColor = vec4(s, 1.0); }`);
     this.pUp = pass({ t: v(null), px: v(new T.Vector2()), k: v(1) }, `uniform sampler2D t; uniform vec2 px; uniform float k; void main() { vec3 s = texture2D(t, at).rgb * 4.0; for (int x = -1; x <= 1; x += 2) { s += texture2D(t, at + vec2(x, 0) * px).rgb * 2.0 + texture2D(t, at + vec2(0, x) * px).rgb * 2.0; for (int y = -1; y <= 1; y += 2) s += texture2D(t, at + vec2(x, y) * px).rgb; } gl_FragColor = vec4(s / 16.0 * k, 1.0); }`, { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true });
-    this.pEnd = pass({ t: v(null), b: v(null), k: v(1), expo: v(1), shade: v(0.3), black: v(0), room: v(new T.Color()) }, `uniform sampler2D t, b; uniform float k, expo, shade, black; uniform vec3 room;
+    this.pEnd = pass({ t: v(null), b: v(null), k: v(1), expo: v(1), shade: v(0.3), black: v(0), photo: v(this.baked ? 1 : 0), room: v(new T.Color()) }, `uniform sampler2D t, b; uniform float k, expo, shade, black, photo; uniform vec3 room;
       vec3 film(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       void main() { vec3 c = (texture2D(t, at).rgb + texture2D(b, at).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
+        if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(0.985, 1.0, 0.965), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
         c = film(c * 0.8); c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0); }`);
     this.sheet = new T.Mesh(new T.PlaneGeometry(2, 2), this.pEnd); this.sheet.frustumCulled = false; this.flat = new T.Scene(); this.flat.add(this.sheet); this.lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
@@ -551,7 +572,8 @@ class Beam3D {
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
-    this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
+    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0)); }
+    this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.baked && (this.machine.only || this.machine.veiled)) this.scene.background.setRGB(0.012, 0.018, 0.022); else if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
@@ -563,12 +585,12 @@ class Beam3D {
     }
     if (r.shadowMap.needsUpdate) this._gather(); r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
     let from = this.rt;
-    if (this.blur) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
+    if (this.blur && !this.baked) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
     let src = from.texture, w = this.w, h = this.h;
     this.mips.forEach((m, i) => { const q = this.pDown.uniforms; q.t.value = src; q.px.value.set(1 / w, 1 / h); q.first.value = i ? 0 : 1; this._pass(this.pDown, m); src = m.texture; w = m.width; h = m.height; });
     const clear = r.autoClear; r.autoClear = false;
     for (let i = this.mips.length - 1; i > 0; i--) { const q = this.pUp.uniforms; q.t.value = this.mips[i].texture; q.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); q.k.value = 0.85; this._pass(this.pUp, this.mips[i - 1]); }
-    r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = l.bloom * 0.5; q.expo.value = l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
+    r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = this.baked ? 0.05 : l.bloom * 0.5; q.expo.value = this.baked ? 1 : l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
     this._pass(this.pEnd, null);
   }
   end() { this.stop(); this.watch.disconnect(); this.sight.disconnect(); this.renderer.dispose(); }

@@ -23,3 +23,11 @@ far from that place are not exact.
 bunch there, `play(metres a second, each)` and `pause()` let it fly, `numbers(z)` gives its size and energy. It is drawn 2 times wider and 30 times
 longer than it is. Its light on the metal is worked out while drawing, not path-traced; the electrons' order along the bunch is drawn by chance.
 The insides (cells, coils) are not modelled yet: one looks through the outsides.
+
+## The whole line (`line/`, drawn by `../beam3d/hall.js`)
+
+`make/line.py` builds all 17.8 m with `saw.py`, which takes the side towards the aisle off as a lid and closes the cut with real sections.
+`make/linebake.py` finds what can be seen, places it in six textures and computes the light from one direction for the whole line, so that no seam
+shows; `make/lineexport.py` packs it. The ring-shaped quadrupoles with cream coils, the stripe on the wall, the silver duct and the hanging leads
+follow photographs of 2017 that may not be shown (list: PHOTOS.md of the working folder). Cells of the tanks: IPAC10 THPD016, table 1.
+Ours: steering magnets, SolM's housing, coils' windings, wall thicknesses, what stands between 14.5 and 16 m, all supplies and the cables' ways.

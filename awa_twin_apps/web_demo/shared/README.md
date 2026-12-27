@@ -7,6 +7,7 @@
 | `header.html`, `footer.html` | the head and the foot of every page (`{{header}}`, `{{footer}}`) |
 | `site.css`, `theme.js` | the colours, the lettering, light and dark |
 | `way.js` | the menu, the sidebar, the search |
+| `reading-aid.js`, `reading-aid.css` | on a page that is read: the line of progress, the section one is in and the minutes left, the list of sections, the keys J and K, and each section's conclusion at its heading and in the list. The conclusions are written by hand in `../summaries.json`; when the site is built, a heading without one, or one without its heading, is named. `../export.py` counts the words and writes the sections in (`_reading_aid()`) |
 | `terms.json`, `terms.js` | every word and unit, and its explanation where it stands |
 | `settings.json`, `settings.js` | every setting of the machine in plain words |
 | `runs.js` | reads the stored runs of `/data/` |
@@ -16,6 +17,7 @@
 | `moments.js` | the numbers of a beam from its macroparticles: emittance, Twiss parameters |
 | `clock.js` | the bunch's time at a place, and its place at a time |
 | `happens.js` | what is happening to the beam at a place, in words |
+| `sheets.js`, `sheets.css` | a page of several views, one at a time: the frozen row, Back and Next, arrow keys, a swipe (/learn/, /parts/) |
 | `stage.js`, `stage.css` | the machine and the beam as a flat drawing, for the front page and the lessons |
 | `spot.js`, `glow.js` | macroparticles as a sharp picture, and the glow's colours |
 

@@ -1,8 +1,8 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. REAL is the one switch
-// between the drawn machine and the photorealistic one (../beam3d/hall.js).
+// between the drawn machine and the photorealistic one (../beam3d/hall.js); until it is the standard, ?machine=photo has it.
 import { open, possible } from "../beam3d/beam3d.js";
 
-export const REAL = false;
+export const REAL = new URLSearchParams(location.search).get("machine") === "photo";
 // How the camera stands at a phase: metres away, degrees round and above
 const VIEWS = {
   Gun: { d: 1.35, az: 14, el: 10 }, solenoid: { d: 1.4, az: 12, el: 9 }, cavity: { d: 1.95, az: 10, el: 9 },

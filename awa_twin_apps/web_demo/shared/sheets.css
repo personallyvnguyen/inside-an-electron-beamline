@@ -1,0 +1,38 @@
+/* A page of several views, one at a time (sheets.js): what stays at the top, the row of steps in it, and Back and Next
+   at the window's bottom. */
+:root { --head: 48px; --frozen: 150px; --go: 64px; }
+.js [data-sheet]:not(.on) { display: none; }
+/* a view begins at the page's top, also when the browser itself goes to its address */
+.js [data-sheet] { scroll-margin-top: 100vh; }
+/* at least the window, so that the lower row is always at the same place */
+main { flex: none; display: flex; flex-direction: column; min-height: calc(100dvh - var(--head)); }
+.js .frozen { position: sticky; top: var(--head); z-index: 10; background: var(--room); }
+
+.steps { display: flex; gap: 0 var(--s4); padding: 0 var(--side); }
+.steps a {
+  display: flex; align-items: center; gap: var(--s2); min-height: var(--press); color: var(--ink-2);
+  font-size: var(--t2); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent;
+}
+.steps a:hover { color: var(--ink); border-color: var(--edge); }
+.steps a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
+.steps a:focus-visible { outline-offset: -3px; }
+
+.go {
+  position: sticky; bottom: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  gap: var(--s2); min-height: var(--go); margin-top: auto; padding: 0 var(--side); background: var(--room);
+}
+.go .btn span { font-weight: 400; }
+.go .next.main span { font-weight: 600; }
+.go .back { justify-self: start; }
+.go .next { justify-self: end; grid-column: 3; }
+.go .none { visibility: hidden; }
+/* the way to the site's other pages only where this one ends */
+.js:not([data-last]) .onward { display: none; }
+
+@media (max-width: 860px) {
+  .steps { gap: 0; justify-content: space-between; }
+  .go .btn { padding: 0 var(--s3); }
+  .go .btn:not(.main) span { display: none; }
+}
+/* a phone on its side: the window is for the task */
+@media (max-height: 480px) { .js .frozen { position: static; } }

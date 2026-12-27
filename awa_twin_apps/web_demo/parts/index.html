@@ -9,37 +9,57 @@
 <meta name="description" content="What the gun, cavities, magnets and screens of an electron beamline look like, inside and out, what they are made of, and what goes wrong when they are a little off.">
 <meta property="og:title" content="The machine, piece by piece">
 <meta property="og:description" content="Take the magnets of an electron beamline apart. Simulated, unofficial.">
+<script>document.documentElement.classList.add("js");</script>
 <script src="{{root}}theme.js"></script>
 <link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="{{root}}sheets.css">
 <link rel="stylesheet" href="pieces.css">
 </head>
 <body>
 {{header}}
 <main>
-<header id="top">
-  <h1>The machine, piece by piece</h1>
-  <p>Take each piece apart, see what it is made of, and set it a little wrong. The shapes are drawn by us, partly after <a href="#real">photographs</a>; positions and lengths are the machine's.</p>
-  <nav aria-label="Pieces"><a href="#difference">Three magnets, compared</a><a href="#steering-magnet">Steering magnet</a><a href="#quadrupole">Quadrupole</a><a href="#solenoid">Solenoid</a><a href="#gun-solenoids">The pair at the gun</a><a href="#gun">Electron gun</a><a href="#cavity">Cavity</a><a href="#screen">Screen</a><a href="#vacuum">Vacuum pump</a><a href="#klystron">Klystron</a><a href="#water">Water</a><a href="#supplies">Power supplies</a><a href="#alignment">Alignment</a><a href="#shielding">Shielding</a><a href="#real">Photographs</a><a href="#shelf">All at one scale</a></nav>
-</header>
+<h1 class="unseen">The machine, piece by piece</h1>
+<div class="frozen">
+<button type="button" id="all-pieces" aria-expanded="false" aria-controls="pieces"></button>
+<nav class="steps" id="pieces" aria-label="Pieces">
+  <a href="#difference">Three compared</a>
+  <a href="#steering-magnet">Steering magnet</a>
+  <a href="#quadrupole">Four-pole magnet</a>
+  <a href="#solenoid">Focusing coil</a>
+  <a href="#gun-solenoids">Coils at the gun</a>
+  <a href="#gun">Electron gun</a>
+  <a href="#cavity">Accelerating cavity</a>
+  <a href="#screen">Screen</a>
+  <a href="#vacuum">Pipe and pump</a>
+  <a href="#klystron">Klystron</a>
+  <a href="#water">Cooling water</a>
+  <a href="#supplies">Power supplies</a>
+  <a href="#alignment">Alignment</a>
+  <a href="#shielding">Shielding</a>
+  <a href="#real">Photographs</a>
+  <a href="#shelf">All at one scale</a>
+</nav>
+</div>
 
-<section id="difference" aria-labelledby="difference-title">
+<section id="difference" data-sheet="Three compared" aria-labelledby="difference-title">
+  <p class="intro">Take each piece apart, see what it is made of, and set it a little wrong. The shapes are drawn by us, partly after <a href="#real">photographs</a>; positions and lengths are the machine's.</p>
   <div class="lead"><h2 id="difference-title">Three magnets, three kinds of push</h2>
   <p>The electrons fly out of the picture, towards you. Turn the current and drag the white electron: it sits at the same place in all three.</p></div>
   <div id="compare">
     <figure><h3>Steering magnet</h3><canvas data-kind="steering" tabindex="0" role="img" aria-label="Looking along the pipe: straight field lines from top to bottom, the same push to the side everywhere. Arrow keys move your electron."></canvas><figcaption><b>The same push everywhere.</b> <span class="says">The whole beam moves over. Its shape stays.</span><span class="num"></span></figcaption></figure>
-    <figure><h3>Quadrupole</h3><canvas data-kind="quadrupole" tabindex="0" role="img" aria-label="Looking along the pipe: four poles, curved field lines between them, no push in the middle and more further out. Arrow keys move your electron."></canvas><figcaption><b>No push in the middle, more outside.</b> <span class="says">The middle stays. The beam gets narrow and tall.</span><span class="num"></span></figcaption></figure>
-    <figure><h3>Solenoid</h3><canvas data-kind="solenoid" tabindex="0" role="img" aria-label="Looking along the pipe: field lines point at you, along the pipe; electrons turn and close in. Arrow keys move your electron."></canvas><figcaption><b>A twist that pulls inwards.</b> <span class="says">It turns, and closes in from all sides.</span><span class="num"></span></figcaption></figure>
+    <figure><h3>Four-pole magnet</h3><canvas data-kind="quadrupole" tabindex="0" role="img" aria-label="Looking along the pipe: four poles, curved field lines between them, no push in the middle and more further out. Arrow keys move your electron."></canvas><figcaption><b>No push in the middle, more outside.</b> <span class="says">The middle stays. The beam gets narrow and tall.</span><span class="num"></span></figcaption></figure>
+    <figure><h3>Focusing coil</h3><canvas data-kind="solenoid" tabindex="0" role="img" aria-label="Looking along the pipe: field lines point at you, along the pipe; electrons turn and close in. Arrow keys move your electron."></canvas><figcaption><b>A twist that pulls inwards.</b> <span class="says">It turns, and closes in from all sides.</span><span class="num"></span></figcaption></figure>
   </div>
   <div class="turn"><label for="strength">Current in all three</label><output id="strength-now" for="strength">+70 %</output><input type="range" id="strength" min="-100" max="100" step="5" value="70"></div>
-  <p class="try"><b>Try minus.</b> The steering magnet pushes the other way and the quadrupole swaps its two directions. The solenoid still squeezes: only its twist turns round.</p>
+  <p class="try"><b>Try minus.</b> The steering magnet pushes the other way and the four-pole magnet swaps its two directions. The focusing coil still squeezes: only its twist turns round.</p>
   <details><summary>Go deeper: how this is computed</summary>
     <p>The push is <i>F</i> = <i>q</i> <b>v</b> × <b>B</b>: charge times speed times field, at right angles to both. An electron's charge is negative, so its push is opposite to a proton's. A magnet can turn an electron, never speed it up.</p>
     <p>100 % is 0.3 T·mm in DT8 and K1 = 1 per m² in DQ4 (0.20 tesla for each metre from the middle), both at 44.6 MeV and seen at the last screen; and 490 A in SolM, at 8.7 MeV, seen a third of a metre behind it. The solenoid's squeeze goes with the square of its field, so its sign drops out. Electrons do not push each other here; the iron is drawn closer to the pipe than it is.</p></details>
 </section>
 
-<section class="piece" id="steering-magnet" style="--c: var(--corrector)" aria-labelledby="t-steer">
-  <div class="stage" data-model="steering-magnet" data-view='{"az":38,"el":20,"size":0.4,"pipe":0.32,"ruler":[0.9,0.95]}'><canvas tabindex="0" role="img" aria-label="A square frame of iron bars around the beam pipe, copper wire wound on each bar. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="apart" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
+<section class="piece" id="steering-magnet" data-sheet="Steering magnet" style="--c: var(--corrector)" aria-labelledby="t-steer">
+  <div class="stage" data-model="steering-magnet" data-view='{"az":38,"el":20,"size":0.4,"pipe":0.32,"ruler":[0.9,0.9]}'><canvas tabindex="0" role="img" aria-label="A square frame of iron bars around the beam pipe, copper wire wound on each bar. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="apart" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
   <div class="words"><h2 id="t-steer">Steering magnet <span>corrector or trim, here DT8</span></h2>
     <p>Four iron bars around the pipe, with copper wire on each. Two coils push the beam left or right, the other two up or down.</p>
     <dl><div><dt>Iron</dt><dd>leads the field round the pipe and into the gap</dd></div><div><dt>Thin copper wire</dt><dd>varnished, many turns; air is enough to cool it</dd></div><div><dt>Length here</dt><dd>86 mm</dd></div></dl></div>
@@ -54,16 +74,16 @@
     <p>The Earth's field is 25 to 65 millionths of a tesla (<a href="https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions">NOAA</a>); the bar takes 50 and assumes it lies straight across the line, so it is an upper end. Air cooling and its limit of 1 to 2 amperes for each square millimetre of copper: <a href="https://arxiv.org/abs/1103.1119">Th. Zickler, CERN Accelerator School</a>, 4.6.1. Lengths: <a href="https://github.com/radiasoft/awa-twin-apps/tree/main/lattices/rftrack/twin/sources">the twin's lattice</a>. How the laboratory's own trims are wound is not public in numbers.</p></details>
 </section>
 
-<section class="piece" id="quadrupole" style="--c: var(--quadrupole)" aria-labelledby="t-quad">
-  <div class="stage" data-model="quadrupole" data-view='{"az":42,"el":18,"size":0.56,"pipe":0.56,"ruler":[0.92,0.95]}'><canvas tabindex="0" role="img" aria-label="An eight-sided red iron frame with four poles pointing at the beam pipe, copper wire around each pole. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="apart" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
-  <div class="words"><h2 id="t-quad">Quadrupole <span>four-pole magnet, here DQ4</span></h2>
+<section class="piece" id="quadrupole" data-sheet="Four-pole magnet" style="--c: var(--quadrupole)" aria-labelledby="t-quad">
+  <div class="stage" data-model="quadrupole" data-view='{"az":42,"el":18,"size":0.56,"pipe":0.56,"ruler":[0.92,0.9]}'><canvas tabindex="0" role="img" aria-label="An eight-sided red iron frame with four poles pointing at the beam pipe, copper wire around each pole. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="apart" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
+  <div class="words"><h2 id="t-quad">Four-pole magnet <span>quadrupole, here DQ4</span></h2>
     <p>Four iron poles point at the beam, north and south in turn. The frame opens in the middle, or it could never be put around a pipe.</p>
     <dl><div><dt>Pole faces</dt><dd>cut to a hyperbola, the curve that makes the push grow evenly from the middle</dd></div><div><dt>Iron frame</dt><dd>leads the field from pole to pole</dd></div><div><dt>Length here</dt><dd>168 mm</dd></div></dl>
     <figure class="seen">{{photo:quadrupole}}<figcaption>A real one, at SLAC in California. {{by:quadrupole}}</figcaption></figure></div>
   <div class="hard"><h3>The hard part: finding its middle</h3>
     <svg viewBox="0 0 560 150" role="img" aria-label="A beam through the middle of a quadrupole flies straight on; one millimetre beside it, the beam is bent and lands 0.7 millimetres off"><g fill="none" stroke="var(--c)" stroke-width="3"><path d="M150 18v104M190 18v104M150 18h40M150 122h40"/></g><path d="M10 70h540" stroke="var(--edge)" stroke-dasharray="5 6"/><g stroke="var(--glow)" stroke-width="4" fill="none"><path d="M10 70h500" opacity=".45"/><path d="M10 42h160l340 62"/></g><g font-size="17" fill="currentColor"><text x="10" y="30">1 mm beside it</text><text x="550" y="126" text-anchor="end" font-weight="600">bent by 0.7 mm at the last screen</text></g></svg>
-    <p>Beside its middle a quadrupole also steers. A millimetre is enough to see it, and that is how a crooked one is found.</p></div>
+    <p>Beside its middle a four-pole magnet also steers. A millimetre is enough to see it, and that is how a crooked one is found.</p></div>
   <div class="off"><h3>A little off: half a step, one step</h3>
     <div class="spots"><figure><canvas data-run='{"SolM_current":460,"charge_pC":2000,"DQ4_K1":0,"DT8_strength_x":0}' data-screen="YAG7" data-half="5.5" role="img" aria-label="A round spot"></canvas><figcaption>DQ4 off</figcaption></figure><figure><canvas data-run='{"SolM_current":460,"charge_pC":2000,"DQ4_K1":0.5,"DT8_strength_x":0}' data-screen="YAG7" data-half="5.5" role="img" aria-label="A spot narrower than tall"></canvas><figcaption>K1 = 0.5</figcaption></figure><figure><canvas data-run='{"SolM_current":460,"charge_pC":2000,"DQ4_K1":1,"DT8_strength_x":0}' data-screen="YAG7" data-half="5.5" role="img" aria-label="A thin upright line"></canvas><figcaption>K1 = 1</figcaption></figure></div>
     <p>From 0.9 mm all round to 0.28 mm wide and 1.66 mm tall. What it takes from the width it adds to the height. <a href="{{root}}simulator/?SolM_current=460&amp;DQ4_K1=1&amp;DT8_strength_x=0&amp;screen=YAG7&amp;hold=DQ4_K1">Try it in the simulator</a></p></div>
@@ -72,10 +92,10 @@
     <p>Iron also remembers: with the current at zero some field stays, so magnets are run to their highest value and back before they are set. Four poles with a hyperbolic outline, the cut-off ends that make room for the coils, and the memory of iron: <a href="https://arxiv.org/abs/1103.1119">Th. Zickler, CERN Accelerator School</a>, 2.2, 4.2 and 4.4.3. Two real ones: <a href="https://commons.wikimedia.org/wiki/File:Aust.-Synchrotron,-Quadrupole-Magnets-of-Linac,-14.06.2007.jpg">Australian Synchrotron</a>, <a href="https://commons.wikimedia.org/wiki/File:LCLS_quadrupole.jpg">LCLS at SLAC</a>.</p></details>
 </section>
 
-<section class="piece" id="solenoid" style="--c: var(--solenoid)" aria-labelledby="t-sol">
-  <div class="stage" data-model="solenoid" data-view='{"az":40,"el":16,"size":0.54,"pipe":0.4,"ruler":[0.92,0.95]}'><canvas tabindex="0" role="img" aria-label="A smooth bright-blue drum around the beam pipe, bolts on its face, red and green water hoses on top. Cut open it shows eight packs of square copper conductor, each with a hole for water. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="cut" data-off="Cut it open" data-on="Close it" aria-pressed="false">Cut it open</button></div>
-  <div class="words"><h2 id="t-sol">Solenoid <span>focusing coil; here like SolL2</span></h2>
+<section class="piece" id="solenoid" data-sheet="Focusing coil" style="--c: var(--solenoid)" aria-labelledby="t-sol">
+  <div class="stage" data-model="solenoid" data-view='{"az":40,"el":16,"size":0.54,"pipe":0.4,"ruler":[0.92,0.9]}'><canvas tabindex="0" role="img" aria-label="A smooth bright-blue drum around the beam pipe, bolts on its face, red and green water hoses on top. Cut open it shows eight packs of square copper conductor, each with a hole for water. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="cut" data-off="Cut it open" data-on="Close it" aria-pressed="false">Cut it open</button></div>
+  <div class="words"><h2 id="t-sol">Focusing coil <span>solenoid; here like SolL2</span></h2>
     <p>A coil around the pipe, closed up in a drum of iron. Its field runs along the beam, and it squeezes from all sides at once.</p>
     <dl><div><dt>Square copper tube</dt><dd>the current runs in the metal, water in the hole</dd></div><div><dt>Iron drum</dt><dd>keeps the field inside</dd></div><div><dt>Field here</dt><dd>only 13 cm long, 0.49 tesla at 500 A in the project's field map</dd></div></dl></div>
   <div class="hard"><h3>The hard part: it is an electric heater</h3>
@@ -90,9 +110,9 @@
     <p>Hollow conductor, up to about 10 amperes for each square millimetre with water, below 5 metres a second and almost without oxygen: <a href="https://arxiv.org/abs/1103.1119">Th. Zickler, CERN Accelerator School</a>, 4.6. Eight flat coils of hollow square copper with iron between them, as we drew the inside: <a href="https://arxiv.org/abs/1403.7539">An Engineering Guide to Photoinjectors</a>, chapter 2. A similar one with 208 turns, 6 mm wire and a 4 mm hole: <a href="https://arxiv.org/abs/1209.6222">PHIL, Orsay</a>.</p></details>
 </section>
 
-<section class="piece" id="gun-solenoids" style="--c: var(--gun-blue)" aria-labelledby="t-pair">
-  <div class="stage" data-model="gun-solenoids" data-view='{"az":44,"el":14,"size":1.02,"ruler":[0.92,0.95]}'><canvas tabindex="0" role="img" aria-label="Two thick turquoise discs side by side with a gap between them and a wide hole through both, in a grey aluminium cradle. Drag or use the arrow keys to turn them."></canvas>
-    <button type="button" data-do="both" data-off="Cut them open" data-on="Close them" aria-pressed="false">Cut them open</button></div>
+<section class="piece" id="gun-solenoids" data-sheet="Coils at the gun" style="--c: var(--gun-blue)" aria-labelledby="t-pair">
+  <div class="stage" data-model="gun-solenoids" data-view='{"az":44,"el":14,"size":1.02,"ruler":[0.92,0.9]}'><canvas tabindex="0" role="img" aria-label="Two thick turquoise discs side by side with a gap between them and a wide hole through both, in a grey aluminium cradle. Drag or use the arrow keys to turn them."></canvas>
+    <button type="button" class="btn main" data-do="both" data-off="Cut them open" data-on="Close them" aria-pressed="false">Cut them open</button></div>
   <div class="words"><h2 id="t-pair">The pair at the gun <span>bucking and focusing solenoid, SolBF</span></h2>
     <p>Two thick coils around the electron gun. The one in front focuses; the one behind pushes back against it.</p>
     <dl><div><dt>Two discs, wide hole</dt><dd>the copper gun sits inside</dd></div><div><dt>Opposite currents</dt><dd>the two fields cancel exactly halfway</dd></div><div><dt>Field here</dt><dd>0.12 tesla each way at 550 A, 65 mm before and behind the middle</dd></div></dl></div>
@@ -103,9 +123,9 @@
   <details><summary>Go deeper: numbers and sources</summary><p>The curve is <a href="https://github.com/radiasoft/awa-twin-apps/tree/main/lattices/rftrack/twin/sources/zone1_lib">the project's field map</a> for SolBF. The coil behind the gun is there to cancel the field in the plane of the cathode: <a href="https://arxiv.org/abs/1209.6222">PHIL, Orsay</a>. The discs, their gap, colour and cradle follow <a href="https://www.flickr.com/photos/argonne/4013994639/">a photograph of 2009</a>; that they are SolBF we conclude from the map's two coils side by side. Sizes and inside are our guess.</p></details>
 </section>
 
-<section class="piece" id="gun" style="--c: var(--copper)" aria-labelledby="t-gun">
-  <div class="stage" data-model="gun" data-view='{"az":44,"el":16,"size":0.6,"ruler":[0.92,0.95]}'><canvas tabindex="0" role="img" aria-label="A copper drum with a steel flange behind, a copper box at its side for the radio wave and a pipe in front. Cut open: one and a half round cells and the cathode plate at the closed end. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="both" data-off="Cut it open" data-on="Close it" aria-pressed="false">Cut it open</button></div>
+<section class="piece" id="gun" data-sheet="Electron gun" style="--c: var(--copper)" aria-labelledby="t-gun">
+  <div class="stage" data-model="gun" data-view='{"az":44,"el":16,"size":0.6,"ruler":[0.92,0.9]}'><canvas tabindex="0" role="img" aria-label="A copper drum with a steel flange behind, a copper box at its side for the radio wave and a pipe in front. Cut open: one and a half round cells and the cathode plate at the closed end. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="both" data-off="Cut it open" data-on="Close it" aria-pressed="false">Cut it open</button></div>
   <div class="words"><h2 id="t-gun">Electron gun <span>photocathode RF gun, here G4</span></h2>
     <p>A flash of ultraviolet light knocks electrons out of a small plate. A radio wave in the copper cells throws them forward before they can push each other apart.</p>
     <dl><div><dt>Cathode</dt><dd>a film of caesium telluride, 31 mm across; it gives up electrons easily</dd></div><div><dt>Copper cells</dt><dd>one and a half, so that the plate sits where the field is strongest</dd></div><div><dt>Length here</dt><dd>209 mm; the electrons leave with 8.7 MeV</dd></div></dl>
@@ -120,9 +140,9 @@
     <p>12 megawatts, 80 megavolts a metre, one and a half cells, caesium telluride, 248 nm: <a href="https://accelconf.web.cern.ch/ipac2017/papers/wepab132.pdf">IPAC2017</a>. The steps of power and the 180 hours, with the gun as it was in 2013: <a href="https://accelconf.web.cern.ch/IPAC2013/papers/mopfi076.pdf">IPAC2013</a>. The film is so delicate that it travels at 1.5 × 10⁻¹⁰ torr, five million million times thinner than air: <a href="https://accelconf.web.cern.ch/IPAC2015/papers/WEPTY013.pdf">IPAC2015</a>. The wall between the cells stands where the field map has its zero; copper body and side box after <a href="https://www.flickr.com/photos/argonne/4013994639/">a photograph of 2009</a>; the hole's size is guessed.</p></details>
 </section>
 
-<section class="piece" id="cavity" style="--c: var(--copper)" aria-labelledby="t-cavity">
-  <div class="stage" data-model="cavity" data-view='{"az":34,"el":18,"size":0.98,"ruler":[0.95,0.95]}'><canvas tabindex="0" role="img" aria-label="A long polished copper cylinder under a grey sheet cover, with red and green hoses. Cut open: seven round cells with thick rounded walls between them. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
+<section class="piece" id="cavity" data-sheet="Accelerating cavity" style="--c: var(--copper)" aria-labelledby="t-cavity">
+  <div class="stage" data-model="cavity" data-view='{"az":34,"el":18,"size":0.98,"ruler":[0.95,0.9]}'><canvas tabindex="0" role="img" aria-label="A long polished copper cylinder under a grey sheet cover, with red and green hoses. Cut open: seven round cells with thick rounded walls between them. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
   <div class="words"><h2 id="t-cavity">Accelerating cavity <span>linac tank, here L1 to L6</span></h2>
     <p>Seven hollow cells of copper, filled with a radio wave. It swings 1.3 billion times a second, and a bunch that comes at the right moment is pushed in every cell.</p>
     <dl><div><dt>Copper</dt><dd>carries the current of the wave in its skin with little loss</dd></div><div><dt>Rounded walls</dt><dd>no sharp edge, or it would spark there</dd></div><div><dt>Cell</dt><dd>115 mm long, half a wave: when the bunch reaches the next one, the field has turned</dd></div><div><dt>Length here</dt><dd>0.92 m, about 9 MeV each</dd></div></dl>
@@ -137,9 +157,9 @@
     <p>Energies: runs of the twin made for this page. The cosine says the same: 9 MeV × (1 − cos 30°) = 1.2. The outside, with studs, cover and hoses, follows <a href="#real">the photographs</a>; the size of the cylinder is guessed.</p></details>
 </section>
 
-<section class="piece" id="screen" style="--c: var(--glow)" aria-labelledby="t-screen">
-  <div class="stage" data-model="screen" data-view='{"az":38,"el":14,"size":1.12,"ruler":[0.93,0.95]}'><canvas tabindex="0" role="img" aria-label="A steel cross with a round bolted window, a tall steel tube with a black head above it and a camera in front of the window. Taken apart: a thin round plate with a mirror behind it. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="both" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
+<section class="piece" id="screen" data-sheet="Screen" style="--c: var(--glow)" aria-labelledby="t-screen">
+  <div class="stage" data-model="screen" data-view='{"az":38,"el":14,"size":1.12,"ruler":[0.93,0.9]}'><canvas tabindex="0" role="img" aria-label="A steel cross with a round bolted window, a tall steel tube with a black head above it and a camera in front of the window. Taken apart: a thin round plate with a mirror behind it. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="both" data-off="Take it apart" data-on="Put it together" aria-pressed="false">Take it apart</button></div>
   <div class="words"><h2 id="t-screen">Screen <span>YAG screen with mirror and camera, here YAG1 to YAG7</span></h2>
     <p>A thin crystal plate is lowered into the beam and glows where electrons hit it. A mirror sends the light out through a window to a camera.</p>
     <dl><div><dt>Crystal</dt><dd>yttrium aluminium garnet with a little cerium: it turns electrons into green-yellow light</dd></div><div><dt>Steel cross</dt><dd>keeps the vacuum, with a glass window at the side</dd></div><div><dt>Tall tube</dt><dd>moves the plate in and out; without it the beam flies on</dd></div></dl></div>
@@ -153,9 +173,9 @@
     <p>Cross, window and tall black-headed tube follow <a href="#real">the photographs</a>; the drawing has one mirror where the project's notes speak of two. Sizes, plate holder and camera are guessed.</p></details>
 </section>
 
-<section class="piece" id="vacuum" style="--c: var(--steel)" aria-labelledby="t-vacuum">
-  <div class="stage" data-model="pump" data-view='{"az":26,"el":12,"size":0.78,"ruler":[0.94,0.95]}'><canvas tabindex="0" role="img" aria-label="A steel pipe with a flat steel box hanging under it, between two magnets. Opened: rows of short tubes between two titanium plates. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
+<section class="piece" id="vacuum" data-sheet="Pipe and pump" style="--c: var(--steel)" aria-labelledby="t-vacuum">
+  <div class="stage" data-model="pump" data-view='{"az":26,"el":12,"size":0.78,"ruler":[0.94,0.9]}'><canvas tabindex="0" role="img" aria-label="A steel pipe with a flat steel box hanging under it, between two magnets. Opened: rows of short tubes between two titanium plates. Drag or use the arrow keys to turn it."></canvas>
+    <button type="button" class="btn main" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
   <div class="words"><h2 id="t-vacuum">Pipe and vacuum pump <span>beam pipe with sputter ion pump</span></h2>
     <p>Air would scatter the beam, so the pipe is empty. This pump has no moving part and no way out: it catches the last molecules and keeps them.</p>
     <dl><div><dt>Short tubes</dt><dd>electrons spiral in them and knock the gas molecules apart</dd></div><div><dt>Titanium plates</dt><dd>the broken molecules hit them and stay stuck</dd></div><div><dt>Two magnets</dt><dd>keep the electrons spiralling</dd></div><div><dt>Steel pipe</dt><dd>screwed with metal only: rubber and plastic give off far more gas</dd></div></dl>
@@ -165,9 +185,9 @@
   <details><summary>Go deeper: numbers and sources</summary><p>The two pressures are worked out for an unbaked steel tube 10 m long and 10 cm wide with a pump of 30 litres a second: <a href="https://arxiv.org/abs/2601.11361">V. Baglin, CERN Accelerator School, 2026</a>, which also explains the pump. Accelerators mostly stay below 0.0000001 mbar; a molecule then flies about a kilometre before it meets another. This laboratory makes its cathodes at 0.00000000015 torr: <a href="https://epaper.kek.jp/napac2016/papers/wepob19.pdf">NAPAC2016, WEPOB19</a>. We found no published pressure for the beamline itself. Poisoning: <a href="https://arxiv.org/abs/1403.7539">An Engineering Guide to Photoinjectors</a>, chapters 4 and 5; this machine's caesium telluride is less sensitive than other layers.</p><p>Shape and size of the pump are ours. The talk of 2013 and the photographs do not show one clearly.</p></details>
 </section>
 
-<section class="piece" id="klystron" style="--c: var(--copper)" aria-labelledby="t-klystron">
+<section class="piece" id="klystron" data-sheet="Klystron" style="--c: var(--copper)" aria-labelledby="t-klystron">
   <div class="stage" data-model="klystron" data-view='{"az":32,"el":10,"size":2.15}'><canvas tabindex="0" role="img" aria-label="A tall tube: a dark tank below, blue coils around the middle, a copper head with fins above, a rectangular pipe at the side. Opened: five hollow copper cavities one above the other, with electrons gathering into bunches between them. Drag or use the arrow keys to turn it."></canvas>
-    <button type="button" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
+    <button type="button" class="btn main" data-do="both" data-off="Open it" data-on="Close it" aria-pressed="false">Open it</button></div>
   <div class="words"><h2 id="t-klystron">Klystron <span>here G4, K2, K3 and K4</span></h2>
     <p>The radio wave for gun and cavities is made here. It is itself a small accelerator, run backwards: electrons go in fast and leave their energy in a wave.</p>
     <dl><div><dt>Below</dt><dd>a heated plate sends up an even stream of electrons</dd></div><div><dt>Five cavities</dt><dd>the first ones gather the stream into bunches, the last one takes the energy out</dd></div><div><dt>Blue coil</dt><dd>holds the stream together</dd></div><div><dt>Copper head</dt><dd>catches the spent electrons and must be cooled</dd></div><div><dt>Power</dt><dd>25 to 30 million watts, for ten millionths of a second</dd></div></dl>
@@ -177,7 +197,7 @@
   <details><summary>Go deeper: numbers and sources</summary><p>How it works: <a href="https://arxiv.org/abs/1112.3209">R. G. Carter, CERN Accelerator School</a>, chapter 5; the model follows his Fig. 17, its sizes are guessed. Power here: one klystron of 30 megawatts from before, then one of 30 and two of 25 for the six cavities, each of which takes about 10: <a href="https://accelconf.web.cern.ch/IPAC2013/papers/tuocb101.pdf">IPAC2013, TUOCB101</a>; ten millionths of a second: <a href="https://accelconf.web.cern.ch/IPAC2013/talks/tuocb101_talk.pdf">the talk</a>, which shows them on page 8. At ten pulses a second 25 megawatts would be 2.5 kilowatts on average, about a kettle. Good klystrons turn 40 to 65 percent of their power into the wave.</p><p>Which klystron feeds what: <a href="https://github.com/radiasoft/awa-twin-apps/blob/main/awa_twin_apps/hints.yaml">hints.yaml</a>, "klystrons" (K2: L1 and L2, K3: L3 and L5, K4: L4 and L6). 63 and 65 MeV are <a data-needs="research" href="{{root}}research/">computed by the laboratory</a>, 44.6 by the twin.</p></details>
 </section>
 
-<section class="piece" id="water" style="--c: var(--water)" aria-labelledby="t-water">
+<section class="piece" id="water" data-sheet="Cooling water" style="--c: var(--water)" aria-labelledby="t-water">
   <div class="figure"><svg viewBox="0 0 800 420" role="img" aria-label="Copper for 500 amperes, cut across, seven times enlarged. In air a solid bar 22 millimetres on each side, with water a bar 8 millimetres on each side with a hole in it"><g font-size="17" fill="currentColor"><rect x="110" y="120" width="156.525" height="156.525" fill="var(--copper)" rx="4"/><text x="188.26237921249265" y="92" text-anchor="middle" font-weight=600>cooled by air</text><text x="188.26237921249265" y="312" text-anchor="middle">22 mm</text><rect x="460" y="223.644" width="52.8806" height="52.8806" fill="var(--copper)" rx="5"/><circle cx="486.4" cy="250.1" r="10.5" fill="var(--water)"/><text x="486.4403129239154" y="92" text-anchor="middle" font-weight=600>water inside</text><text x="486.4403129239154" y="312" text-anchor="middle">8 mm</text><path d="M486.4 250.1L532 200" stroke="currentColor" stroke-width="1.5"/><text x="540" y="200" text-anchor="start">3 mm hole for water</text><text x="400" y="370" text-anchor="middle">Both carry 500 amperes. Seven times enlarged.</text></g></svg></div>
   <div class="words"><h2 id="t-water">Cooling water <span>in the coils, around the cavities</span></h2>
     <p>Copper that carries a strong current gets hot. So the wire of a strong magnet is itself a pipe: the current runs in the copper, the water in the middle.</p>
@@ -187,7 +207,7 @@
   <details><summary>Go deeper: numbers and sources</summary><p>1 and 10 amperes for each square millimetre, hollow wire and at most 5 metres a second: <a href="https://arxiv.org/abs/1103.1119">T. Zickler, CERN Accelerator School</a>. The two bars are worked out from these numbers for 500 amperes, about what the solenoids here take; the real wire of this machine is not published. 0.1 °C: <a href="https://arxiv.org/abs/1403.7539">An Engineering Guide to Photoinjectors</a>, chapter 2. 23 kHz a degree and 50 kHz: see <a href="#cavity">the cavity</a>. Red and green hoses can be seen on page 7 of <a href="https://accelconf.web.cern.ch/IPAC2013/talks/tuocb101_talk.pdf">the talk of 2013</a>. That a coil switches off without flow is the usual protection; how it is done here is not published.</p></details>
 </section>
 
-<section class="piece" id="supplies" style="--c: var(--corrector)" aria-labelledby="t-supplies">
+<section class="piece" id="supplies" data-sheet="Power supplies" style="--c: var(--corrector)" aria-labelledby="t-supplies">
   <div class="figure"><svg viewBox="0 0 800 424" role="img" aria-label="A rack with one box for each coil, each showing its current. Cables lead through the concrete wall to the magnets"><g font-size="17" fill="currentColor"><rect x="70" y="20" width="250" height="372" fill="var(--iron)" rx="5"/><rect x="82" y="32" width="226" height="348" fill="var(--slot)"/><rect x="88" y="40" width="214" height="60" fill="var(--raised)" rx="3"/><rect x="88" y="40" width="6" height="60" fill="var(--solenoid)"/><text x="104" y="76" text-anchor="start" font-weight=600>SolM</text><rect x="186" y="52" width="104" height="36" fill="#040605" rx="3"/><text x="280" y="76" text-anchor="end" fill="#a2ec68">440.0 A</text><path d="M320 70C420 70 430 120 520 120" fill="none" stroke="var(--solenoid)" stroke-width="8"/><rect x="88" y="107" width="214" height="60" fill="var(--raised)" rx="3"/><rect x="88" y="107" width="6" height="60" fill="var(--solenoid)"/><text x="104" y="143" text-anchor="start" font-weight=600>SolL2</text><rect x="186" y="119" width="104" height="36" fill="#040605" rx="3"/><text x="280" y="143" text-anchor="end" fill="#a2ec68">0.0 A</text><path d="M320 137C420 137 430 156 520 156" fill="none" stroke="var(--solenoid)" stroke-width="8"/><rect x="88" y="174" width="214" height="60" fill="var(--raised)" rx="3"/><rect x="88" y="174" width="6" height="60" fill="var(--quadrupole)"/><text x="104" y="210" text-anchor="start" font-weight=600>DQ4</text><rect x="186" y="186" width="104" height="36" fill="#040605" rx="3"/><text x="280" y="210" text-anchor="end" fill="#a2ec68">0.0 A</text><path d="M320 204C420 204 430 192 520 192" fill="none" stroke="var(--quadrupole)" stroke-width="4"/><rect x="88" y="241" width="214" height="60" fill="var(--raised)" rx="3"/><rect x="88" y="241" width="6" height="60" fill="var(--corrector)"/><text x="104" y="277" text-anchor="start" font-weight=600>DT7 x</text><rect x="186" y="253" width="104" height="36" fill="#040605" rx="3"/><text x="280" y="277" text-anchor="end" fill="#a2ec68">+0.71 A</text><path d="M320 271C420 271 430 228 520 228" fill="none" stroke="var(--corrector)" stroke-width="4"/><rect x="88" y="308" width="214" height="60" fill="var(--raised)" rx="3"/><rect x="88" y="308" width="6" height="60" fill="var(--corrector)"/><text x="104" y="344" text-anchor="start" font-weight=600>DT7 y</text><rect x="186" y="320" width="104" height="36" fill="#040605" rx="3"/><text x="280" y="344" text-anchor="end" fill="#a2ec68">−0.32 A</text><path d="M320 338C420 338 430 264 520 264" fill="none" stroke="var(--corrector)" stroke-width="4"/><rect x="520" y="100" width="26" height="184" fill="var(--steel)"/><path d="M480 192h40M546 192h200" stroke="var(--glow)" stroke-width="5"/><text x="566" y="128" text-anchor="start">concrete wall</text><text x="620" y="226" text-anchor="start" font-weight=600>magnets</text><text x="195" y="412" text-anchor="middle">one box for each coil</text></g></svg></div>
   <div class="words"><h2 id="t-supplies">Power supplies <span>one for each coil</span></h2>
     <p>Every coil has its own box that keeps its current, no matter what. When somebody "turns a magnet", only a number in such a box changes.</p>
@@ -197,17 +217,17 @@
   <details><summary>Go deeper: numbers and sources</summary><p>The collider's table: <a href="https://e-publishing.cern.ch/index.php/CYR/article/download/181/125/497">R. Visintini, CERN Accelerator School</a>, Table 1. 3 millionths of 13,000 A are 0.04 A. 16.9 mm for each ampere and the names: <a href="https://github.com/radiasoft/awa-twin-apps/blob/main/awa_twin_apps/hints.yaml">hints.yaml</a>, "run trims". 2 amperes is the range the laboratory's centring program uses: <a href="https://github.com/radiasoft/awa-twin-apps/blob/main/notebooks/va_2_errors_and_centering.ipynb">notebook 2</a>. In that program's names the letters x and y of some magnets were exchanged, and the project found it in the data. How these boxes look here is not published; the drawing is ours.</p></details>
 </section>
 
-<section class="piece" id="alignment" style="--c: var(--quadrupole)" aria-labelledby="t-alignment">
+<section class="piece" id="alignment" data-sheet="Alignment" style="--c: var(--quadrupole)" aria-labelledby="t-alignment">
   <div class="figure"><svg viewBox="0 0 800 410" role="img" aria-label="Three magnets on a frame, each with two mirror balls on top. A laser tracker above measures where the balls are. The magnet in the middle sits too high"><g font-size="17" fill="currentColor"><rect x="40" y="330" width="720" height="10" fill="var(--steel)"/><rect x="80" y="340" width="14" height="60" fill="var(--steel)"/><rect x="390" y="340" width="14" height="60" fill="var(--steel)"/><rect x="700" y="340" width="14" height="60" fill="var(--steel)"/><path d="M20 250h760" stroke="var(--edge)" stroke-width="2" stroke-dasharray="9 7"/><rect x="130" y="200" width="120" height="100" fill="var(--quadrupole)" rx="6"/><rect x="130" y="244" width="120" height="12" fill="var(--vacuum)"/><rect x="140" y="300" width="14" height="30" fill="var(--iron)"/><rect x="226" y="300" width="14" height="30" fill="var(--iron)"/><circle cx="150" cy="190" r="9" fill="var(--steel)"/><circle cx="230" cy="190" r="9" fill="var(--steel)"/><path d="M400 40L150 182M400 40L230 182" stroke="var(--quadrupole)" stroke-width="1.5"/><rect x="360" y="186" width="120" height="100" fill="var(--quadrupole)" rx="6"/><rect x="360" y="230" width="120" height="12" fill="var(--vacuum)"/><rect x="370" y="286" width="14" height="44" fill="var(--iron)"/><rect x="456" y="286" width="14" height="44" fill="var(--iron)"/><circle cx="380" cy="176" r="9" fill="var(--steel)"/><circle cx="460" cy="176" r="9" fill="var(--steel)"/><path d="M400 40L380 168M400 40L460 168" stroke="var(--quadrupole)" stroke-width="1.5"/><rect x="590" y="200" width="120" height="100" fill="var(--quadrupole)" rx="6"/><rect x="590" y="244" width="120" height="12" fill="var(--vacuum)"/><rect x="600" y="300" width="14" height="30" fill="var(--iron)"/><rect x="686" y="300" width="14" height="30" fill="var(--iron)"/><circle cx="610" cy="190" r="9" fill="var(--steel)"/><circle cx="690" cy="190" r="9" fill="var(--steel)"/><path d="M400 40L610 182M400 40L690 182" stroke="var(--quadrupole)" stroke-width="1.5"/><rect x="376" y="18" width="48" height="30" fill="var(--ink)" rx="5"/><text x="440" y="36" text-anchor="start" font-weight=600>laser tracker</text><text x="145" y="160" text-anchor="end">mirror ball</text><path d="M500 236v14" stroke="currentColor" stroke-width="3"/><text x="490" y="174" text-anchor="start" font-weight=600>too high</text><text x="20" y="284" text-anchor="start">the line</text></g></svg></div>
   <div class="words"><h2 id="t-alignment">Alignment <span>everything on one line</span></h2>
-    <p>A quadrupole pushes nothing in its exact middle, and more and more beside it. So its middle has to lie on the beam's line, and screws under its feet bring it there.</p>
+    <p>A four-pole magnet pushes nothing in its exact middle, and more and more beside it. So its middle has to lie on the beam's line, and screws under its feet bring it there.</p>
     <dl><div><dt>Mirror balls</dt><dd>sit at measured places on each magnet</dd></div><div><dt>Laser tracker</dt><dd>follows a ball with a beam of light and knows where it is</dd></div><div><dt>Then the beam itself</dt><dd>finds what is left, because it feels the magnet's true middle</dd></div></dl></div>
   <div class="hard"><h3>The hard part: a tenth of a millimetre</h3><svg viewBox="0 0 560 130" role="img" aria-label="A laser tracker finds a point to a tenth of a millimetre or better over ten metres: like a hair seen from the far end of a room"><g font-size="17" fill="currentColor"><path d="M30 100h430" stroke="var(--c)" stroke-width="3"/><rect x="14" y="84" width="26" height="32" fill="var(--ink)" rx="4"/><circle cx="470" cy="100" r="11" fill="var(--steel)"/><text x="245" y="88" text-anchor="middle" font-weight=600>10 metres</text><text x="470" y="74" text-anchor="middle" font-weight=600>better than 0.1 mm</text><text x="30" y="40" text-anchor="start">Measured with light, to a hair's breadth</text></g></svg><p>And the middle one measures is that of the iron. The middle of the field can lie elsewhere, and only the beam shows it.</p></div>
   <div class="off"><h3>A little off: change the magnet, and the spot jumps</h3><svg viewBox="0 0 560 160" role="img" aria-label="How far the spot jumps when the magnet DQ4 is changed: 17.4 millimetres at first, 5.6 after one correction, 3.2 after two"><g font-size="17" fill="currentColor"><rect x="150" y="10" width="313.2" height="32" fill="var(--c)"/><text x="140" y="32" text-anchor="end">at first</text><text x="473.2" y="32" text-anchor="start" font-weight=600>17.4 mm</text><rect x="150" y="58" width="100.8" height="32" fill="var(--c)"/><text x="140" y="80" text-anchor="end">corrected</text><text x="260.8" y="80" text-anchor="start" font-weight=600>5.6 mm</text><rect x="150" y="106" width="57.6" height="32" fill="var(--c)"/><text x="140" y="128" text-anchor="end">once more</text><text x="217.6" y="128" text-anchor="start" font-weight=600>3.2 mm</text></g></svg><p>A beam through the true middle would not move at all. So one changes the magnet, sees the jump, steers, and tries again until it nearly stops.</p></div>
   <details><summary>Go deeper: numbers and sources</summary><p>Laser tracker, typically better than 0.1 mm over 10 m: <a href="https://e-publishing.cern.ch/index.php/CYRSP/article/download/1627/1340/7989">J.-C. Gayde, CERN Accelerator School</a>, section 11.4.1.3. How the parts of this beamline were surveyed is not published. The three jumps come from <a href="https://github.com/radiasoft/awa-twin-apps/blob/main/notebooks/va_3_misaligned_quads.ipynb">notebook 3 of the project</a>, a computed machine with DQ4 set 0.25 mm sideways and 0.79 mm too high: the spot on YAG5 when DQ4 goes from −0.5 to +0.5 A, both directions together, 6.8 and 16.0, then 4.7 and 3.0, then 0.9 and 3.1 mm. In the drawing the error is far too large.</p></details>
 </section>
 
-<section class="piece" id="shielding" style="--c: var(--corrector)" aria-labelledby="t-shielding">
+<section class="piece" id="shielding" data-sheet="Shielding" style="--c: var(--corrector)" aria-labelledby="t-shielding">
   <figure class="figure photo"><img src="pictures/bunker-inside-2012.jpg" width="437" height="323" loading="lazy" alt="A long, low, white hall with concrete walls and a flat ceiling, still empty but for a pallet of blocks"><figcaption>The bunker in 2012, before the new cavities came. <small>Photo: M. E. Conde and others, <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">LINAC2012, MOPLB11, Fig. 4</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edge cut off.</small></figcaption></figure>
   <div class="words"><h2 id="t-shielding">Shielding <span>the concrete bunker</span></h2>
     <p>Where fast electrons hit metal, X-rays fly off, and these can knock neutrons out of atoms. So the beamline stands in a bunker of concrete.</p>
@@ -217,7 +237,7 @@
   <details><summary>Go deeper: numbers and sources</summary><p>112 cm of normal concrete for one ten-thousandth: <a href="https://www.slac.stanford.edu/pubs/slacpubs/7250/slac-pub-7404.pdf">J. C. Liu and others, SLAC-PUB-7404</a>, computed for hospital machines; above 10 MV X-rays free neutrons. Concrete against both kinds: <a href="https://www.slac.stanford.edu/pubs/slacpubs/9250/slac-pub-9279.pdf">SLAC-PUB-9279</a>. How thick the walls of this bunker are, we did not find. The Argonne bunker was made longer for the new cavities, through the wall of its building into an annex: <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">LINAC2012</a>.</p></details>
 </section>
 
-<section id="real" aria-labelledby="real-title">
+<section id="real" data-sheet="Photographs" aria-labelledby="real-title">
   <div class="lead"><h2 id="real-title">The real thing</h2><p>Order, places and lengths of the parts and the beam are the machine's. Shapes and colours are drawn after pictures like these, or guessed.</p></div>
   <div class="photos">
     <figure><img src="pictures/gun-and-first-tank-2012.jpg" width="770" height="572" loading="lazy" alt="From the back: a turquoise pair of solenoid discs, a copper tank under a grey metal cover, a bright-blue solenoid drum and two steel crosses with round windows, on an aluminium frame"><figcaption><b>The start of the line, 2012.</b> Far back the turquoise pair with the gun, then the first copper cavity under its grey cover, and the bright-blue solenoid. <small>Photo: M. E. Conde and others, <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">LINAC2012, MOPLB11, Fig. 1</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edge cut off.</small></figcaption></figure>
@@ -226,7 +246,7 @@
   <p class="try">Parts have been moved since. Drawn after pictures: solenoids, gun, cavity and screen from outside. Guessed: the steering magnet and the quadrupole, of which we found no photograph; a drawing in the 2012 paper shows small red four-pole magnets. More to see: <a href="https://www.flickr.com/photos/argonne/4013994639/">the copper gun on its bench and the turquoise pair, 2009</a>, and <a href="https://accelconf.web.cern.ch/IPAC2013/talks/tuocb101_talk.pdf">a talk of 2013</a> with the first cavity uncovered on page 7.</p>
 </section>
 
-<section id="shelf" aria-labelledby="shelf-title">
+<section id="shelf" data-sheet="All at one scale" aria-labelledby="shelf-title">
   <div class="lead"><h2 id="shelf-title">All at one scale</h2><p>Step back from a 20 cm ruler to the longest magnet of the Large Hadron Collider. Drag to turn the pieces.</p></div>
   <canvas tabindex="0" role="img" aria-label="At one scale: a ruler of 20 cm, steering magnet 86 mm, quadrupole 168 mm, a solenoid with 130 mm of field, a measuring staff of 2 m, a cavity 923 mm, a hospital linac's tube 320 mm, a light source's quadrupole 484 mm, an LHC dipole 15 m"></canvas>
   <div class="turn"><label for="back">Step back</label><input type="range" id="back" min="0" max="100" value="50"></div>
@@ -236,6 +256,8 @@
 {{footer}}
 <script src="{{root}}runs.js"></script>
 <script>Runs.root = "{{root}}";</script>
+<script src="{{root}}sheets.js"></script>
+<script src="open.js"></script>
 <script type="module" src="pieces.js"></script>
 </body>
 </html>

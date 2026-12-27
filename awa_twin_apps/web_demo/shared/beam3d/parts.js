@@ -123,16 +123,20 @@ function profile(s, x, y, z, w, h, d) {
   else for (const q of [-0.25, 0.25]) { s.groove.box(x + q * w, y, z + d / 2, g, h - 0.004, e); s.groove.box(x + w / 2, y, z + q * d, e, h - 0.004, g); }
 }
 
+export const crystal = (M) => plate(M);
+async function plate(M, rest = () => {}) {
+  // the glowing plate, with millimetres of the enlarged beam on it; the mirror behind it is left out, or it would hide the spot
+  const p = kit("steel", "crystal", "black"); p.crystal.turn(rect(-0.0005, 0.0005, 0.0003, 0.0238, 0.0001), 0, 360, null, 64); p.steel.turn(rect(-0.0018, 0.0018, 0.0238, 0.0262, 0.0005), 0, 360, null, 64); p.steel.rod([0, 0.026, 0], [0, 0.11, 0], 0.0028);
+  for (const a of [0, 90, 180, 270]) for (let k = 0; k <= 5; k++) { const [, y, z] = at(0, 0.004 * k, a * RAD), up = a % 180 === 0, n = k ? 0.0011 : 0.0019; p.black.box(0.0007, y, z, 0.0001, up ? 0.0003 : 2 * n, up ? 2 * n : 0.0003); }
+  return group("plate", p, M, rest);
+}
 // `rest` is called between two pieces of work and may take a pause
 export async function machine(index, M, rest = () => {}) {
   const sawn = saw(), halved = new Map(); M.lid = M.steel;
   const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.16;
   const names = ["gun", "gun-solenoids", "cavity", "solenoid", "steering-magnet", "quadrupole", "screen"], got = await Promise.all(names.map((n) => piece(T, n, MODELS, rest))), models = Object.fromEntries(names.map((n, i) => [n, got[i]])), taken = [], last = index.elements.filter((e) => e.kind === "screen").pop().name;
   for (const m of got) m.traverse((o) => { if (!o.material) return; o.material.side = T.DoubleSide; if (o.material.name === "iron" || o.material.name === "steel") o.material.roughness = Math.max(o.material.roughness, 0.55); if (o.material.name === "copper") { o.material.roughness = 0.52; o.material.color.setRGB(0.52, 0.24, 0.12); } });
-  // the glowing plate, with millimetres of the enlarged beam on it; the mirror behind it is left out, or it would hide the spot
-  const p = kit("steel", "crystal", "black"); p.crystal.turn(rect(-0.0005, 0.0005, 0.0003, 0.0238, 0.0001), 0, 360, null, 64); p.steel.turn(rect(-0.0018, 0.0018, 0.0238, 0.0262, 0.0005), 0, 360, null, 64); p.steel.rod([0, 0.026, 0], [0, 0.11, 0], 0.0028);
-  for (const a of [0, 90, 180, 270]) for (let k = 0; k <= 5; k++) { const [, y, z] = at(0, 0.004 * k, a * RAD), up = a % 180 === 0, n = k ? 0.0011 : 0.0019; p.black.box(0.0007, y, z, 0.0001, up ? 0.0003 : 2 * n, up ? 2 * n : 0.0003); }
-  const crystal = await group("plate", p, M, rest);
+  const crystal = await plate(M, rest);
   for (const e of index.elements) {
     await rest();
     const [name, long, x] = e.name === "Gun" ? ["gun", 1, e.z_m] : e.name === "SolBF" ? ["gun-solenoids", 1, 0] : e.name === "SolM" ? ["solenoid", 0.8, e.z_m] : e.kind === "cavity" ? ["cavity", 1, e.z_m] : e.kind === "solenoid" ? ["solenoid", 1, e.z_m]

@@ -16,214 +16,229 @@
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}stage.css">
+<link rel="stylesheet" href="{{root}}sheets.css">
 <link rel="stylesheet" href="learn.css">
 </head>
 <body>
 {{header}}
 <main>
-<div id="top"><h1>You run the beamline tonight</h1>
-<nav id="route" aria-label="Missions"><ol>
-  <li><a href="#fire"><span>1</span> Fire</a></li>
-  <li><a href="#push-apart"><span>2</span> They push apart</a></li>
-  <li><a href="#squeeze"><span>3</span> Squeeze</a></li>
-  <li><a href="#aim"><span>4</span> Aim</a></li>
-  <li><a href="#flatten"><span>5</span> Flatten</a></li>
-  <li><a href="#trade"><span>6</span> The trade</a></li>
-  <li><a href="#shift"><span>7</span> Your shift</a></li>
-  <li class="more"><a href="#read-a-beam">Read a beam like an expert</a></li>
-  <li class="more"><a href="#meaning">What it all means</a></li>
-</ol></nav></div>
+<h1 class="unseen">You run the beamline tonight</h1>
+<div class="frozen">
+<nav class="steps" id="route" aria-label="Steps">
+  <a href="#fire"><i>1</i> <span>Fire</span></a>
+  <a href="#push-apart"><i>2</i> <span>They push apart</span></a>
+  <a href="#squeeze"><i>3</i> <span>Squeeze</span></a>
+  <a href="#aim"><i>4</i> <span>Aim</span></a>
+  <a href="#flatten"><i>5</i> <span>Flatten</span></a>
+  <a href="#trade"><i>6</i> <span>The trade</span></a>
+  <a href="#shift"><i>7</i> <span>Your shift</span></a>
+  <a class="more" href="#read-a-beam" data-for="read-a-beam riddle-2 riddle-3 graphs-know meaning learn-more"><span>Riddles, and what it all means</span><b>More</b></a>
+</nav>
+<div id="band"><canvas id="machine" role="img" aria-label="The beamline from the gun at the left to the last screen at the right; the part you are turning is lit"></canvas><canvas id="light" aria-hidden="true"></canvas><canvas id="ray" aria-hidden="true"></canvas></div>
+<nav class="steps" id="after-steps" aria-label="Riddles and more">
+  <a href="#read-a-beam">Riddle 1</a>
+  <a href="#riddle-2">Riddle 2</a>
+  <a href="#riddle-3">Riddle 3</a>
+  <a href="#graphs-know">Our own runs</a>
+  <a href="#meaning">What it all means</a>
+  <a href="#learn-more">More to read</a>
+</nav>
+</div>
 <div id="play">
-  <div id="band"><canvas id="machine" role="img" aria-label="The beamline from the gun at the left to the last screen at the right; the part you are turning is lit"></canvas><canvas id="light" aria-hidden="true"></canvas><canvas id="ray" aria-hidden="true"></canvas></div>
   <div id="missions">
-  <article class="mission" id="fire" aria-labelledby="name-fire">
+  <article class="mission" id="fire" data-sheet="Fire" data-words aria-labelledby="name-fire">
     <h2 id="name-fire"><span>1</span> Fire</h2>
     <p class="why">No electrons, no beam. They sit in a small metal plate, and light can knock them out.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>Press the flash and watch the metal plate at the left end.</p><details><summary>Another one</summary><p>Do the electrons get away from the plate? What could pull them?</p><details><summary>Show me</summary><p>Switch the pull on, then flash again.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>A flash of ultraviolet light knocked 12.5 billion electrons out of a metal plate, and a strong field pulled them away. Experts call it <b>photoinjector</b>.</p><p><b>Good for.</b> The X-ray lasers that show proteins start their electrons in the same way.</p>
-    <p class="next"><a class="main" href="#push-apart">Next: They push apart</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>Press the flash and watch the metal plate at the left end.</p><details><summary>Another one</summary><p>Do the electrons get away from the plate? What could pull them?</p><details><summary>Tell me</summary><p>Switch the pull on, then flash again.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>A flash of ultraviolet light knocked 12.5 billion electrons out of a metal plate, and a strong field pulled them away. Experts call it <b>photoinjector</b>.</p><p><b>Good for.</b> The X-ray lasers that show proteins start their electrons in the same way.</p></div>
   </article>
-  <article class="mission" id="push-apart" aria-labelledby="name-push-apart">
+  <article class="mission" id="push-apart" data-sheet="They push apart" data-words aria-labelledby="name-push-apart">
     <h2 id="name-push-apart"><span>2</span> They push apart</h2>
     <p class="why">Electrons repel each other. You have only one control: how many there are.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>What does a crowd do when it gets fuller?</p><details><summary>Another one</summary><p>Fewer electrons push less. Go to the left.</p><details><summary>Show me</summary><p>Set it to 100 pC, the smallest number.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>Every electron pushes all the others away. You got a small spot, but threw away 97 of every 100 electrons. Experts call it <b>space charge</b>.</p><p><b>Good for.</b> Whoever knows this push knows how strong the magnets behind the gun must be.</p>
-    <p class="next"><a class="main" href="#squeeze">Next: Squeeze</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>What does a crowd do when it gets fuller?</p><details><summary>Another one</summary><p>Fewer electrons push less. Go to the left.</p><details><summary>Tell me</summary><p>Set it to 100 pC, the smallest number.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>Every electron pushes all the others away. You got a small spot, but threw away 97 of every 100 electrons. Experts call it <b>space charge</b>.</p><p><b>Good for.</b> Whoever knows this push knows how strong the magnets behind the gun must be.</p></div>
   </article>
-  <article class="mission" id="squeeze" aria-labelledby="name-squeeze">
+  <article class="mission" id="squeeze" data-sheet="Squeeze" data-words aria-labelledby="name-squeeze">
     <h2 id="name-squeeze"><span>3</span> Squeeze</h2>
-    <p class="why">Now keep all the electrons, and hold them together with a ring of wire around the pipe.</p>
+    <p class="why">Now keep all the electrons, and hold them together with the focusing coil, a ring of wire around the pipe.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>Does more current make the spot smaller or larger?</p><details><summary>Another one</summary><p>Go up one step at a time and watch the spot.</p><details><summary>Show me</summary><p>The first goal is at 460 A, the second at 490 A.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>The ring magnet is a lens. At 460 A the electrons met on the screen; at 490 A they met before it, crossed, and spread again. Experts call it <b>focusing solenoid</b>.</p><p><b>Good for.</b> Electron microscopes make their sharp pictures with ring magnets like this one.</p>
-    <p class="next"><a class="main" href="#aim">Next: Aim</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>Does more current make the spot smaller or larger?</p><details><summary>Another one</summary><p>Go up one step at a time and watch the spot.</p><details><summary>Tell me</summary><p>The first goal is at 460 A, the second at 490 A.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>The focusing coil is a lens. At 460 A the electrons met on the screen; at 490 A they met before it, crossed, and spread again. Experts call it <b>solenoid</b>.</p><p><b>Good for.</b> Electron microscopes make their sharp pictures with ring magnets like this one.</p></div>
   </article>
-  <article class="mission" id="aim" aria-labelledby="name-aim">
+  <article class="mission" id="aim" data-sheet="Aim" data-words aria-labelledby="name-aim">
     <h2 id="name-aim"><span>4</span> Aim</h2>
     <p class="why">A small spot is no use in the wrong place. One weak magnet moves the whole beam.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>Which way does the spot go when you turn right?</p><details><summary>Another one</summary><p>It goes the other way. One step moves it by about 6 mm.</p><details><summary>Show me</summary><p>The cross is at 0, the mark at +0.15 T·mm.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>The magnet gave every electron the same push to the side. The spot moved and kept its size. Experts call it <b>corrector, or steering magnet</b>.</p><p><b>Good for.</b> Old television tubes drew their whole picture by steering a beam with magnets.</p>
-    <p class="next"><a class="main" href="#flatten">Next: Flatten</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>Which way does the spot go when you turn right?</p><details><summary>Another one</summary><p>It goes the other way. One step moves it by about 6 mm.</p><details><summary>Tell me</summary><p>The cross is at 0, the mark at +0.15 T·mm.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>The magnet gave every electron the same push to the side. The spot moved and kept its size. Experts call it <b>corrector, or steering magnet</b>.</p><p><b>Good for.</b> Old television tubes drew their whole picture by steering a beam with magnets.</p></div>
   </article>
-  <article class="mission" id="flatten" aria-labelledby="name-flatten">
+  <article class="mission" id="flatten" data-sheet="Flatten" data-words aria-labelledby="name-flatten">
     <h2 id="name-flatten"><span>5</span> Flatten</h2>
     <p class="why">This magnet has four poles. It cannot make a beam smaller all round, and you will see why.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>Watch width and height together. What does one do when the other falls?</p><details><summary>Another one</summary><p>Plus makes it narrow, minus makes it flat.</p><details><summary>Show me</summary><p>Go to +1, then to −1.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>It pressed the beam from two sides and let it out on the other two. Narrower one way always meant wider the other way. Experts call it <b>quadrupole</b>.</p><p><b>Good for.</b> Two or more, each turned against the last, hold the beam together in nearly all large accelerators.</p>
-    <p class="next"><a class="main" href="#trade">Next: The trade</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>Watch width and height together. What does one do when the other falls?</p><details><summary>Another one</summary><p>Plus makes it narrow, minus makes it flat.</p><details><summary>Tell me</summary><p>Go to +1, then to −1.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>It pressed the beam from two sides and let it out on the other two. Narrower one way always meant wider the other way. Experts call it <b>quadrupole</b>.</p><p><b>Good for.</b> Two or more, each turned against the last, hold the beam together in nearly all large accelerators.</p></div>
   </article>
-  <article class="mission" id="trade" aria-labelledby="name-trade">
+  <article class="mission" id="trade" data-sheet="The trade" data-words aria-labelledby="name-trade">
     <h2 id="name-trade"><span>6</span> The trade</h2>
     <p class="why">People want many electrons and a small spot. Those two fight each other, but not always.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>You know: more electrons, larger spot. Is that still true when the lens is far too strong?</p><details><summary>Another one</summary><p>Their own push works against the squeeze. Add electrons.</p><details><summary>Show me</summary><p>First goal: 3000 pC. Second: 2000 pC at 460 A.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>The lens squeezed too hard, and the electrons’ own push took some of that away. More electrons made the spot smaller. Experts call it <b>balance of focusing and space charge</b>.</p><p><b>Good for.</b> For every number of electrons there is one best squeeze. Finding it is what the computer copy is good for.</p>
-    <p class="next"><a class="main" href="#shift">Next: Your shift</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>You know: more electrons, larger spot. Is that still true when the focusing coil is far too strong?</p><details><summary>Another one</summary><p>Their own push works against the squeeze. Add electrons.</p><details><summary>Tell me</summary><p>First goal: 3000 pC. Second: 2000 pC at 460 A.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>The focusing coil squeezed too hard, and the electrons’ own push took some of that away. More electrons made the spot smaller. Experts call it <b>balance of focusing and space charge</b>.</p><p><b>Good for.</b> For every number of electrons there is one best squeeze. Finding it is what the computer copy is good for.</p></div>
   </article>
-  <article class="mission" id="shift" aria-labelledby="name-shift">
+  <article class="mission" id="shift" data-sheet="Your shift" data-words aria-labelledby="name-shift">
     <h2 id="name-shift"><span>7</span> Your shift</h2>
     <p class="why">Three things are wrong at once. No more hints about which magnet does what: you know.</p>
     <ol class="goals"></ol>
-    <details class="hints"><summary>Give me a hint</summary><p>Which of the three numbers is furthest off?</p><details><summary>Another one</summary><p>Middle first, then round, then small.</p><details><summary>Show me</summary><p>Steering 0, squeezer 0, lens 460 A.</p></details></details></details>
-    <div class="after"><h3>What you just did</h3><p>You brought a crooked, wide and lopsided beam back. Operators do this with dozens of magnets, and programs help them. Experts call it <b>tuning the beam</b>.</p><p><b>Good for.</b> On the computer copy one can practise this, and test the programs, without the real machine.</p>
-    <p class="next"><a class="main" href="#meaning">What it all means</a><a href="../simulator/">Take all the controls</a><a class="deep" href="#deeper">Why it works</a></p></div>
+    <details class="hints"><summary>Give me a hint</summary><p>Which of the three numbers is furthest off?</p><details><summary>Another one</summary><p>Middle first, then round, then small.</p><details><summary>Tell me</summary><p>Steering magnet 0, four-pole magnet 0, focusing coil 460 A.</p></details></details></details>
+    <div class="after"><h3>What you just did</h3><p>You brought a crooked, wide and lopsided beam back. Operators do this with dozens of magnets, and programs help them. Experts call it <b>tuning the beam</b>.</p><p><b>Good for.</b> On the computer copy one can practise this, and test the programs, without the real machine.</p><p><a href="../simulator/">Take all the controls</a></p></div>
   </article>
   </div>
-  <figure id="seen"><canvas id="spot" role="img" aria-label="The spot on the screen"></canvas><figcaption id="where"></figcaption></figure>
-  <div id="desk"><div id="controls"></div><div id="measures"></div><p id="says" role="status"></p></div>
-</div>
+  <figure id="seen"><canvas id="spot" role="img" aria-label="The spot on the screen"></canvas><figcaption id="where"></figcaption><div id="measures"></div></figure>
+  <div id="desk"><div id="controls" data-words></div><p id="says" role="status"></p></div>
 <div id="deeper">
 <section class="lesson" id="deeper-gun" aria-labelledby="title-gun">
   <h2 id="title-gun">How light knocks electrons out</h2>
-  <figure><canvas id="toy-gun" role="img" aria-label="A ray of light hits a metal plate; only light of enough energy sets an electron free"></canvas><div class="turn" style="--c: var(--steel)"><label for="photon">Colour of the light</label><output id="photon-now" for="photon"></output><input type="range" id="photon" min="150" max="600" value="250"></div></figure>
+  <figure><canvas id="toy-gun" role="img" aria-label="A ray of light hits a metal plate; only light of enough energy sets an electron free"></canvas><div class="turn"><label for="photon">Colour of the light</label><output id="photon-now" for="photon"></output><input type="range" id="photon" min="150" max="600" value="250"></div></figure>
   <div class="read">
     <p>Metal is full of electrons that can move, but not leave. Light arrives in packets, and one packet has to pay the whole exit fee for one electron.</p>
     <p>Red light is too poor, however bright it is. Ultraviolet light can pay, and the electron keeps the change.</p>
     <p class="here"><b>On this line.</b> The exit fee is set to 3.5 eV, and the laser’s packets bring <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36/lattices/rftrack/twin/sources/zone1_source.py#L443">4.73 eV</a>. The flash lasts about 6 millionths of a millionth of a second.</p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">E = h f − W</p>
     <p class="letters"><b>E</b> what the electron keeps, <b>h f</b> the energy of one light packet (Planck’s constant times frequency), <b>W</b> the exit fee, called work function.</p>
     <p class="letters">Read on: <a href="https://en.wikipedia.org/wiki/Photoelectric_effect">photoelectric effect</a>, <a href="https://en.wikipedia.org/wiki/Photoinjector">photoinjector</a>.</p>
+    </details>
   </div>
 </section>
 <section class="lesson" id="deeper-charge" aria-labelledby="title-charge">
   <h2 id="title-charge">Why electrons push less when they are fast</h2>
-  <figure><canvas id="toy-charge" role="img" aria-label="Two electrons side by side; an arrow pushes them apart, another pulls them together"></canvas><div class="turn" style="--c: var(--copper)"><label for="speed">Energy of the electrons</label><output id="speed-now" for="speed"></output><input type="range" id="speed" min="0" max="100" value="0"></div></figure>
+  <figure><canvas id="toy-charge" role="img" aria-label="Two electrons side by side; an arrow pushes them apart, another pulls them together"></canvas><div class="turn"><label for="speed">Energy of the electrons</label><output id="speed-now" for="speed"></output><input type="range" id="speed" min="0" max="100" value="0"></div></figure>
   <div class="read">
     <p>Equal charges push each other apart. But moving charges are also a current, and two currents side by side pull each other together.</p>
     <p>The faster they fly, the more the pull makes up for the push. Close to the speed of light almost nothing is left.</p>
     <p class="here"><b>On this line.</b> After the gun the electrons have 8.7 MeV, and 1 part in 320 of the push is left. At the end, with 44.6 MeV, it is 1 part in 7,800. So the fight is won or lost in the first metre.</p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">F = F<sub>0</sub> / γ²</p>
     <p class="letters"><b>F<sub>0</sub></b> the electric push alone, before the magnetic pull of the flying electrons is taken off, <b>γ</b> the electrons’ whole energy, counted in units of what they have at rest: 18 after the gun, 88 at the end.</p>
     <p class="letters"><b>Where the picture stops being true.</b> The two dots stand for a whole bunch, where each electron feels all the others.</p>
     <p class="letters">Read on: <a href="https://arxiv.org/abs/1601.05214">Space Charge Effects</a>, a lecture for accelerator students (free).</p>
+    </details>
   </div>
 </section>
 <section class="lesson" id="deeper-solenoid" aria-labelledby="title-solenoid">
   <h2 id="title-solenoid">How a ring of wire makes a lens</h2>
-  <figure><canvas id="toy-solenoid" role="img" aria-label="Looking along the pipe: electrons at the edge travel on curved paths and come closer to the middle"></canvas><div class="turn" style="--c: var(--solenoid)"><label for="coil">Current in the coil</label><output id="coil-now" for="coil"></output><input type="range" id="coil" min="0" max="100" value="45"></div></figure>
+  <figure><canvas id="toy-solenoid" role="img" aria-label="Looking along the pipe: electrons at the edge travel on curved paths and come closer to the middle"></canvas><div class="turn"><label for="coil">Current in the coil</label><output id="coil-now" for="coil"></output><input type="range" id="coil" min="0" max="100" value="45"></div></figure>
   <div class="read">
     <p>A magnet pushes an electron only sideways, never forward. Where the electrons enter the coil its field leans sideways, and that starts them turning around the middle. Inside, the field points along the pipe and they fly on like a corkscrew.</p>
     <p>While they turn, the field pushes them inward. Outer ones are pushed more, so all of them head for the same point.</p>
     <p class="here"><b>On this line.</b> SolM sits right behind the gun, about 0.3 m from the metal plate. Twice the current squeezes four times as strongly, and it makes no difference which way the current runs.</p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">1/f = (e / 2p)² ∫ B² dz</p>
     <p class="letters"><b>f</b> the distance to the point where they meet, <b>e</b> the electron’s charge, <b>p</b> its momentum, <b>B</b> the field, summed up along the coil.</p>
     <p class="letters"><b>Where the picture stops being true.</b> A glass lens does not turn the picture; this one does. And rays of light do not push each other apart; electrons do.</p>
     <p class="letters">Read on: <a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a>, a lecture on such magnets (free), <a href="https://en.wikipedia.org/wiki/Magnetic_lens">magnetic lens</a>.</p>
+    </details>
   </div>
 </section>
 <section class="lesson" id="deeper-steering" aria-labelledby="title-steering">
   <h2 id="title-steering">How a magnet bends a beam</h2>
-  <figure><canvas id="toy-steering" role="img" aria-label="A flying electron in a magnetic field; the push is always at a right angle to its flight"></canvas><div class="turn" style="--c: var(--corrector)"><label for="field">Magnetic field</label><output id="field-now" for="field"></output><input type="range" id="field" min="-100" max="100" value="60"></div></figure>
+  <figure><canvas id="toy-steering" role="img" aria-label="A flying electron in a magnetic field; the push is always at a right angle to its flight"></canvas><div class="turn"><label for="field">Magnetic field</label><output id="field-now" for="field"></output><input type="range" id="field" min="-100" max="100" value="60"></div></figure>
   <div class="read">
     <p>Two coils, one on each side of the pipe, make a field across it. An electron that flies through is pushed at a right angle, both to its flight and to the field.</p>
     <p>The push never speeds it up. It only changes the direction, and every electron in the beam gets the same push.</p>
     <p class="here"><b>On this line.</b> DT8 is the eighth of the steering magnets called DT, counted from the gun. Its 0.3 T·mm bend the beam by 2 thousandths of a radian; over the 5.8 m to the last screen that makes 11.6 mm. The computed beam lands 11.5 mm off.</p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">F = q v × B,   angle = e B L / p</p>
     <p class="letters"><b>q</b> the charge (negative for electrons, so they bend the other way than positive ones), <b>v</b> the speed, <b>B</b> the field, <b>L</b> the length of the magnet, <b>p</b> the momentum.</p>
     <p class="letters">Read on: <a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> (free), <a href="https://en.wikipedia.org/wiki/Cathode-ray_tube">how television tubes did it</a>.</p>
+    </details>
   </div>
 </section>
 <section class="lesson wide" id="deeper-quadrupole" aria-labelledby="title-quadrupole">
-  <h2 id="title-quadrupole">Steering magnet or quadrupole: what is the difference?</h2>
-  <figure><canvas id="toy-quadrupole" role="img" aria-label="The same round beam seen along the pipe in three magnets: a steering magnet moves it, a quadrupole squeezes it one way and stretches it the other, a ring magnet squeezes it from all sides"></canvas><div class="two"><div class="turn" style="--c: var(--steel)"><label for="both">One handle for all three</label><output id="both-now" for="both"></output><input type="range" id="both" min="-100" max="100" value="0"></div><div class="turn" style="--c: var(--glow)"><label for="off">Where the beam goes through</label><output id="off-now" for="off"></output><input type="range" id="off" min="0" max="45" value="0"></div></div></figure>
+  <h2 id="title-quadrupole">Steering magnet or four-pole magnet: what is the difference?</h2>
+  <figure><canvas id="toy-quadrupole" role="img" aria-label="The same round beam seen along the pipe in three magnets: a steering magnet moves it, a quadrupole squeezes it one way and stretches it the other, a ring magnet squeezes it from all sides"></canvas><div class="two"><div class="turn"><label for="both">One handle for all three</label><output id="both-now" for="both"></output><input type="range" id="both" min="-100" max="100" value="0"></div><div class="turn"><label for="off">Where the beam goes through</label><output id="off-now" for="off"></output><input type="range" id="off" min="0" max="45" value="0"></div></div></figure>
   <div class="read">
     <p><b>Steering magnet:</b> its field is the same everywhere, so every electron gets the same push. The beam moves and keeps its shape.</p>
-    <p><b>Quadrupole:</b> its field is zero in the middle and grows outwards. The middle stays; the outer ones are pushed most, in on one axis and out on the other. That is why one needs a second one, turned by 90 degrees.</p>
+    <p><b>Four-pole magnet (quadrupole):</b> its field is zero in the middle and grows outwards. The middle stays; the outer ones are pushed most, in on one axis and out on the other. That is why one needs a second one, turned by 90 degrees.</p>
     <p>A beam that misses the middle of a quadrupole <b>is</b> steered. People use this to find magnets that stand a little crooked.</p>
     <p class="here"><b>On this line.</b> DQ4 is the fourth of ten quadrupoles called DQ, counted from the gun. It stands 4.2 m before the last screen; from −1 to +1 the computed spot goes from 6.9 mm wide and 0.3 mm high to the opposite. <a data-needs="parts" href="../parts/">What these magnets look like</a></p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">steering: F = q v B   quadrupole: F<sub>x</sub> = −k x,  F<sub>y</sub> = +k y</p>
     <p class="letters"><b>x, y</b> the distance from the middle, <b>k</b> how strong the magnet is. For the ring the push is −k r on every side, and k grows with the square of the current.</p>
     <p class="letters">Read on: <a href="https://en.wikipedia.org/wiki/Quadrupole_magnet">quadrupole magnet</a>, <a href="https://en.wikipedia.org/wiki/Strong_focusing">why two of them hold a beam</a>, <a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> (free).</p>
+    </details>
   </div>
 </section>
 <section class="lesson" id="deeper-numbers" aria-labelledby="title-numbers">
   <h2 id="title-numbers">What the numbers mean</h2>
-  <figure><canvas id="toy-numbers" role="img" aria-label="Above: a beam comes together and spreads again. Below: a map of where each electron is and where it is heading; the shape leans over, its area stays the same"></canvas><div class="turn" style="--c: var(--glow)"><label for="walk">Walk along the pipe</label><output id="walk-now" for="walk"></output><input type="range" id="walk" min="-100" max="100" value="-60"></div></figure>
+  <figure><canvas id="toy-numbers" role="img" aria-label="Above: a beam comes together and spreads again. Below: a map of where each electron is and where it is heading; the shape leans over, its area stays the same"></canvas><div class="turn"><label for="walk">Walk along the pipe</label><output id="walk-now" for="walk"></output><input type="range" id="walk" min="-100" max="100" value="-60"></div></figure>
   <div class="read">
     <p><b>Size, in mm (rms).</b> The typical distance to the left or right of the middle, or up and down. About two of three electrons land less than this to one side, and the whole spot is about four times as wide.</p>
     <p><b>Energy, in MeV.</b> One MeV is what an electron gains across a million volts. A 1.5-volt battery gives it 1.5 eV.</p>
     <p><b>Emittance.</b> How untidy the crowd is: how far apart the electrons are, together with how differently they fly. A lens can make the spot small, but it cannot make the crowd tidier.</p>
     <p class="here"><b>On this line.</b> At the end the electrons have 44.6 MeV: as if 30 million batteries stood in a row.</p>
+    <details class="expert"><summary>The formula, and more to read</summary>
     <p class="formula">emittance = area of the shape / π</p>
     <p class="letters">The map has the place of an electron to the right (<b>x</b>) and its direction upwards (<b>x′</b>). Experts call it <b>phase space</b>. The numbers on this site are normalized: multiplied by the momentum, so that pushing the electrons forward does not change them.</p>
     <p class="letters"><b>Where the picture stops being true.</b> The area stays only while nothing but drifts, lenses and steering act. Electrons that push each other can make it grow, most of all near the gun.</p>
     <p class="letters">Read on: <a href="https://arxiv.org/abs/1404.0923">Introduction to Transverse Beam Dynamics</a> (free).</p>
+    </details>
   </div>
 </section>
 </div>
-<section class="all" id="read-a-beam" aria-labelledby="title-read">
+</div>
+<section class="sheet" id="read-a-beam" data-sheet="Riddle 1" aria-labelledby="title-read">
   <h2 id="title-read">Read a beam like an expert</h2>
-  <div class="how">
+  <details class="how" open><summary>How to read these graphs</summary>
     <p>A spot on a screen shows where the electrons are. The graph called <b>phase space</b> also shows where they are heading: across is an electron’s place <b>x</b>, up is its direction <b>x′</b>. Three things are enough to read it.</p>
     <ul>
       <li><b>Which way does the cloud lean?</b> To the right: the outer electrons fly further out, and the beam gets wider. To the left: they come back, and it gets narrower.</li>
       <li><b>How large is its area?</b> That is the emittance, the beam’s disorder. A lens tilts the cloud, but it cannot make the area smaller.</li>
       <li><b>Is it straight?</b> A bend like an S means that electrons far out were pushed by another amount than those near the middle.</li>
     </ul>
-  </div>
+  </details>
   <article class="riddle" id="riddle-1" aria-labelledby="riddle-1-name">
     <h3 id="riddle-1-name">Which of these two beams will focus?</h3>
     <p>Both are 1.3 mm wide (rms) on the screen YAG5, so there you could not tell them apart by their width.</p>
     <div class="clouds"><div><canvas id="riddle-wide" role="img" aria-label="Phase space x of the first beam: the cloud leans to the right"></canvas><p>Beam A</p></div><div><canvas id="riddle-narrow" role="img" aria-label="Phase space x of the second beam: the cloud leans to the left"></canvas><p>Beam B</p></div></div>
     <div class="choose" role="group" aria-labelledby="riddle-1-name"><button type="button" aria-pressed="false">Beam A</button><button type="button" aria-pressed="false" data-right>Beam B</button></div>
     <div class="verdict" role="status"></div>
-    <div class="answer"><p>Beam B leans to the left: its electrons at the right are heading back to the middle. On the last screen, 1.3 m further on, B is 0.28 mm wide and A is 1.56 mm.</p><p>A is a bunch of 100 pC with all quadrupoles off. B is one of 2,000 pC behind the quadrupole DQ4 at +1.</p></div>
+    <div class="answer"><p>Beam B leans to the left: its electrons at the right are heading back to the middle. On the last screen, 1.3 m further on, B is 0.28 mm wide and A is 1.56 mm.</p><p>A is a bunch of 100 pC with all four-pole magnets off. B is one of 2,000 pC behind the four-pole magnet DQ4 at +1.</p></div>
   </article>
-  <article class="riddle" id="riddle-2" aria-labelledby="riddle-2-name">
-    <h3 id="riddle-2-name">Which magnet was turned?</h3>
+</section>
+<section class="riddle sheet" id="riddle-2" data-sheet="Riddle 2" aria-labelledby="riddle-2-name">
+    <h2 id="riddle-2-name">Which magnet was turned?</h2>
     <p>This is one beam on YAG5, in both directions. Exactly one magnet was changed from its start.</p>
     <div class="clouds"><div><canvas id="riddle-minus_x" role="img" aria-label="Phase space x: the cloud leans to the right"></canvas><p>Left and right, x</p></div><div><canvas id="riddle-minus_y" role="img" aria-label="Phase space y: the cloud leans to the left"></canvas><p>Up and down, y</p></div></div>
-    <div class="choose" role="group" aria-labelledby="riddle-2-name"><button type="button" aria-pressed="false">The coil SolM, stronger</button><button type="button" aria-pressed="false">The quadrupole DQ4, to +1</button><button type="button" aria-pressed="false" data-right>The quadrupole DQ4, to −1</button></div>
+    <div class="choose" role="group" aria-labelledby="riddle-2-name"><button type="button" aria-pressed="false">The focusing coil SolM, stronger</button><button type="button" aria-pressed="false">The four-pole magnet DQ4, to +1</button><button type="button" aria-pressed="false" data-right>The four-pole magnet DQ4, to −1</button></div>
     <div class="verdict" role="status"></div>
-    <div class="answer"><p>The two clouds lean opposite ways, and only a quadrupole does that; a coil squeezes from all sides alike. Here y narrows and x widens, so DQ4 stands at −1. At +1 it would be the other way round.</p><p><b>For experts.</b> The graphs even say where the magnet stands. Size divided by lean is 7.3 m in x and −1.7 m in y, and for a parallel beam behind one thin lens their mean is the distance: 2.8 m. DQ4 is 3.0 m before this screen.</p></div>
-  </article>
-  <article class="riddle" id="riddle-3" aria-labelledby="riddle-3-name">
-    <h3 id="riddle-3-name">What spoiled this beam?</h3>
+    <div class="answer"><p>The two clouds lean opposite ways, and only a four-pole magnet does that; a coil squeezes from all sides alike. Here y narrows and x widens, so DQ4 stands at −1. At +1 it would be the other way round.</p><p><b>For experts.</b> The graphs even say where the magnet stands. Size divided by lean is 7.3 m in x and −1.7 m in y, and for a parallel beam behind one thin lens their mean is the distance: 2.8 m. DQ4 is 3.0 m before this screen.</p></div>
+</section>
+<section class="riddle sheet" id="riddle-3" data-sheet="Riddle 3" aria-labelledby="riddle-3-name">
+    <h2 id="riddle-3-name">What spoiled this beam?</h2>
     <p>This cloud is bent like an S. Behind the gun, the coil SolM is set too strong, to 490 A.</p>
     <div class="clouds"><div><canvas id="riddle-s" role="img" aria-label="Phase space x: a cloud bent like an S"></canvas><p>The beam on YAG4</p></div></div>
-    <div class="choose" role="group" aria-labelledby="riddle-3-name"><button type="button" aria-pressed="false">The coil alone</button><button type="button" aria-pressed="false" data-right>The electrons’ push on each other</button><button type="button" aria-pressed="false">A quadrupole</button></div>
+    <div class="choose" role="group" aria-labelledby="riddle-3-name"><button type="button" aria-pressed="false">The coil alone</button><button type="button" aria-pressed="false" data-right>The electrons’ push on each other</button><button type="button" aria-pressed="false">A four-pole magnet</button></div>
     <div class="verdict" role="status"></div>
     <div class="answer"><p>The coil squeezed the bunch so narrow that its electrons pushed each other hard, and not all in proportion to their distance from the middle. That bent the cloud. Without the S the emittance would be 3.6 mm mrad instead of 4.4.</p><p>One sees it with the same coil at 490 A with 100 pC, which is 20 times fewer electrons: the cloud stays a straight line.</p><div class="clouds"><div><canvas id="riddle-line" role="img" aria-label="Phase space x with 100 pC: a straight line"></canvas><p>The same coil, with 100 pC</p></div></div></div>
-  </article>
-  <div id="graphs-know">
-    <h3>What the graphs of our own runs show and the spot does not</h3>
+</section>
+<section class="sheet" id="graphs-know" data-sheet="Our own runs" aria-labelledby="title-know">
+    <h2 id="title-know">What the graphs of our own runs show and the spot does not</h2>
     <ul>
       <li><b>The larger spot can be the better beam.</b> With SolM at 490 A, 100 pC make a spot 5.3 mm wide on YAG4 and 2,000 pC one of only 1.4 mm. But the wide beam has the smaller emittance, 2.5 against 4.4 mm mrad: a lens can still make it small.</li>
-      <li><b>The wide beam of 19 November 2026 is a calm one.</b> It is 3.5 mm wide on YAG3 and still 3.5 mm on YAG7, 8 m further on, because its cloud hardly leans. The quadrupole DQ4 alone narrows it to 0.28 mm there, while its height grows.</li>
+      <li><b>The wide beam of 19 November 2026 is a calm one.</b> It is 3.5 mm wide on YAG3 and still 3.5 mm on YAG7, 8 m further on, because its cloud hardly leans. The four-pole magnet DQ4 alone narrows it to 0.28 mm there, while its height grows.</li>
       <li><b>Nearly half of its disorder is a disagreement.</b> The whole bunch has 5.9 mm mrad on YAG4. Cut into eight slices, one after another, each has only 3.2 on average: the slices lean differently. Such a disagreement can in principle be mended with the coils near the gun.</li>
       <li><b>The electrons sort themselves by energy.</b> The front of the bunch is pushed forwards and the back is held up. With 2,000 pC an electron that comes 1 ps earlier has 86 keV more energy; with 100 pC and the same cavities it is 12 keV. The spot shows nothing of it.</li>
     </ul>
     <div class="clouds"><div><canvas id="riddle-chirp" role="img" aria-label="Energy against time with 2,000 pC: a steep slope with bent ends"></canvas><p>Energy against time on YAG4, 2,000 pC</p></div><div><canvas id="riddle-little" role="img" aria-label="Energy against time with 100 pC: almost flat"></canvas><p>The same with 100 pC, on the same scale</p></div></div>
     <p class="letters">All of this is simulated, with RF-Track and 2,000 simulated electrons for each run; nothing was measured. The graphs show 500 of them. Widths are rms, emittances are normalized rms values of all electrons.</p>
-  </div>
 </section>
-<section class="lesson all wide" id="meaning" aria-labelledby="title-meaning">
+<section class="sheet wide" id="meaning" data-sheet="What it all means" aria-labelledby="title-meaning">
   <h2 id="title-meaning">What it all means</h2>
-  <figure><canvas id="toy-meaning" role="img" aria-label="The computed spot of the chosen lens setting beside a narrow tube: only the electrons inside a hole 6 millimetres wide get into the tube, and the more get in, the stronger the push behind them"></canvas><div class="turn" style="--c: var(--solenoid)"><label for="good">How good is the beam?</label><output id="good-now" for="good"></output><input type="range" id="good" min="0" max="6" value="3"></div></figure>
+  <figure><canvas id="toy-meaning" role="img" aria-label="The computed spot of the chosen lens setting beside a narrow tube: only the electrons inside a hole 6 millimetres wide get into the tube, and the more get in, the stronger the push behind them"></canvas><div class="turn"><label for="good">How good is the beam?</label><output id="good-now" for="good"></output><input type="range" id="good" min="0" max="6" value="3"></div></figure>
   <div class="read">
     <p><b>A good beam is small, dense and straight.</b> The strong wake that could make accelerators short exists only in narrow tubes, and a wide beam does not fit through. Good settings bring 98 of 100 electrons through this hole, a poor one 3.</p>
     <p><b>So the chain goes:</b> better settings, better beams, shorter accelerators, more places that can have one. The computer copy helps with the first link.</p>
@@ -232,7 +247,7 @@
     <p class="letters">The hole of 6 mm is our example. The electrons are counted in the computed runs, on the last screen. Sources: <a href="https://arxiv.org/abs/2203.08275">report on wakefield acceleration</a>, <a href="https://en.wikipedia.org/wiki/Particle_accelerator">accelerators by use</a>.</p>
   </div>
 </section>
-<section id="learn-more" aria-labelledby="title-more">
+<section class="sheet" id="learn-more" data-sheet="More to read" aria-labelledby="title-more">
   <h2 id="title-more">Learn more</h2>
   <div><h3>To begin with</h3><ul><li><a href="https://ed.ted.com/lessons/how-does-an-atom-smashing-particle-accelerator-work-don-lincoln">How does an atom-smashing particle accelerator work?</a> <span>A short animated film with a few questions after it. Free.</span></li><li><a href="https://home.cern/science/accelerators/how-accelerator-works">How an accelerator works</a> <span>One page from CERN, in plain words. Two minutes. Free.</span></li><li><a href="https://phet.colorado.edu/en/simulations/magnets-and-electromagnets">Magnets and Electromagnets</a> <span>A battery, a coil and a compass to play with, from the University of Colorado. Free.</span></li><li><a href="https://phet.colorado.edu/en/simulations/charges-and-fields">Charges and Fields</a> <span>Put charges down and see which way they push. Free.</span></li></ul></div>
   <div><h3>For students</h3><ul><li><a href="https://arxiv.org/abs/1404.0923">Introduction to Transverse Beam Dynamics</a> <span>How magnets guide and focus a beam, 19 pages from a CERN Accelerator School. An evening, with some calculus. Free.</span></li><li><a href="https://arxiv.org/abs/1601.05214">Space Charge Effects</a> <span>Why electrons push each other apart, and what it does to a beam. 26 pages, harder. Free.</span></li><li><a href="https://arxiv.org/abs/1401.3951">Beam Extraction and Transport</a> <span>Sources, ring magnets, steering magnets and quadrupoles in one lecture. Free.</span></li><li><a href="https://cas.web.cern.ch/previous-schools">CERN Accelerator School</a> <span>The past courses, by subject, for whoever wants all of it.</span></li></ul></div>
@@ -240,10 +255,11 @@
 </section>
 </main>
 {{footer}}
-<noscript><style>canvas, .turn, .goals, .hints, #seen { display: none !important; }</style></noscript>
+<noscript><style>canvas, .turn, .goals, .hints, #seen, #after-steps { display: none !important; }</style></noscript>
 <script src="{{root}}runs.js"></script>
 <script src="light.js"></script>
 <script src="{{root}}stage.js"></script>
+<script src="{{root}}sheets.js"></script>
 <script src="missions.js"></script>
 <script src="lessons.js"></script>
 <script src="learn.js"></script>

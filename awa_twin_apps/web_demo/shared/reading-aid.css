@@ -1,0 +1,69 @@
+/* How far one is on a page that is read, and its list of sections (reading-aid.js). In ink: green is the beam's */
+/* a section that one jumps to stops below the bar, also where a page had another idea; the report has a second bar */
+html:not(:has(.draft)) { scroll-padding-top: 66px; }
+.reading-time { color: var(--ink); font-weight: 600; }
+
+/* a heading that says its section's conclusion when one points at it: the first one shows it by the dotted line */
+h2[data-term] { text-decoration: none; }
+h2[data-term]:is(:hover, :focus-visible), h2[data-term].is-first { text-decoration: underline dotted 1.5px color-mix(in srgb, var(--ink-2) 70%, transparent); text-underline-offset: 6px; }
+@media (hover: none) { h2[data-term] { cursor: pointer; } }
+.term-card .after { color: var(--ink-2); }
+
+/* the progress at the lower edge of the bar: moved by the browser itself, or by reading-aid.js where it cannot */
+#read-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink-2); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  #read-line { animation: read-line linear both; animation-timeline: scroll(root); }
+  @keyframes read-line { to { transform: scaleX(1); } }
+}
+
+/* the section and the time left, laid on the bar's right side, where the link to GitHub steps back: nothing moves */
+#read-place { position: absolute; top: 0; bottom: 0; left: 800px; right: 76px; padding-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); font-size: var(--t2); line-height: 1.2; white-space: nowrap; visibility: hidden; }
+#read-place.is-on { visibility: visible; }
+#read-place b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+#read-place span { flex: none; color: var(--ink-2); }
+#read-place svg { flex: none; }
+#read-place:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.head:has(#read-place.is-on) > nav .code { visibility: hidden; }
+/* with little room it takes the place of the links, which are behind the menu's sign too */
+@media (max-width: 1340px) {
+  #read-place { left: 310px; }
+  .head:has(#read-place.is-on) > nav { visibility: hidden; }
+}
+@media (max-width: 860px) {
+  #read-place { left: 52px; right: 60px; justify-content: flex-start; }
+  .head:has(#read-place.is-on) > .site { visibility: hidden; }
+}
+
+/* the list: a sheet from below on a phone, under the bar at its right in a window */
+#read-list { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 76dvh; margin: 0; padding: var(--s3) var(--side) calc(var(--s3) + env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); color: var(--ink); }
+#read-list::backdrop { background: var(--dusk); }
+@media (min-width: 861px) {
+  #read-list { inset: 56px 28px auto auto; width: 440px; max-height: calc(100dvh - 80px); border-radius: 12px; }
+}
+#read-list .top { position: sticky; top: calc(-1 * var(--s3)); z-index: 1; padding: var(--s1) 0; background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-size: var(--t4); font-weight: 600; }
+.read-parts { list-style: none; margin: 0; padding: 0; max-width: none; }
+.read-parts li { margin: 0; padding: 0; max-width: none; }
+.read-parts a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 0 var(--s3); min-height: var(--press); padding: 6px var(--s2); margin: 0 calc(-1 * var(--s2)); border-radius: 8px; font-size: var(--t2); line-height: 1.3; text-decoration: none; }
+.read-parts small { display: none; grid-column: 1 / -1; padding: 2px 0 4px; font-size: var(--t1); font-weight: 400; line-height: 1.4; color: var(--ink-2); }
+/* a line that is pointed at says its section's conclusion; a finger cannot point, so there each one does */
+.read-parts a:is(:hover, :focus-visible) small { display: block; }
+@media (hover: none) { .read-parts small { display: block; } }
+.read-parts a:hover { background: var(--hover); }
+.read-parts a[aria-current] { font-weight: 600; background: var(--raised); }
+.read-parts span { flex: none; color: var(--ink-2); font-weight: 400; white-space: nowrap; }
+.read-keys { margin: var(--s2) 0 0; font-size: var(--t1); line-height: 1.35; color: var(--ink-2); }
+@media (hover: none) { .read-keys { display: none; } }
+
+/* a wide window has the list in the free margin at the left, and nothing in the bar */
+#read-margin { display: none; }
+@media (min-width: 1660px) {
+  #read-place { display: none; } .head:has(#read-place.is-on) > nav .code { visibility: visible; }
+  #read-margin { display: block; position: fixed; left: 28px; top: 96px; width: min(300px, calc((100vw - var(--wide)) / 2 - 84px)); max-height: calc(100dvh - 130px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  #read-margin.is-away { visibility: hidden; }
+  #read-margin a { min-height: 0; margin: 0; padding: 7px 0 7px 14px; border-left: 2px solid var(--raised); border-radius: 0; color: var(--ink-2); }
+  #read-margin a:hover { background: none; color: var(--ink); }
+  #read-margin a[aria-current] { background: none; border-color: var(--ink); color: var(--ink); }
+  #read-margin .read-left { margin: var(--s2) 0 0 16px; font-size: var(--t2); line-height: 1.35; }
+  #read-margin .read-keys { margin-left: 16px; }
+}
+@media print { #read-line, #read-place, #read-list, #read-margin { display: none !important; } }

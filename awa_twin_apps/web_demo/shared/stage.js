@@ -179,7 +179,7 @@ let last = 0;
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (moving && typeof Light !== "undefined" && Light.pace(dt)) again();
-  for (const a of acts) if (a.seen && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
+  for (const a of acts) if (a.seen && a.el.clientWidth && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
   requestAnimationFrame(tick);
 }
 const again = () => { for (const a of acts) { a.stale = true; a.resized = true; } };

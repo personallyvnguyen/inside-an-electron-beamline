@@ -1,0 +1,9 @@
+/* The real beam beside ours: dots are measured, green is ours */
+main { width: 100%; max-width: 1080px; margin: 0 auto; padding: 26px var(--side) 72px; font-size: 18px; line-height: 1.5; }
+section { margin-top: 56px; } section:first-child { margin-top: 0; }
+h2 { font-size: 28px; line-height: 1.2; margin-bottom: 10px; } h3 { font-size: 20px; font-weight: 600; margin: 26px 0 6px; }
+section:not(.answer) > p, #unknown ul, #sources ul { max-width: 70ch; } section:not(.answer) > p { margin-bottom: 12px; } #unknown li, #sources li { margin-bottom: 10px; } #unknown ul, #sources ul { padding-left: 22px; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 20px 28px; margin: 14px 0 18px; } .three figure { margin: 0; } .three figcaption { font-size: 16px; font-weight: 600; }
+.three svg { display: block; width: 100%; height: auto; } .three text { fill: var(--ink-2); font: 14px Barlow, sans-serif; } .three .grid { stroke: var(--edge); stroke-width: .6; }
+.three .band { fill: var(--glow); fill-opacity: .42; stroke: var(--glow); stroke-width: 1.5; } .three .line { fill: none; stroke: var(--glow); stroke-width: 3; } .three .real { fill: var(--ink); stroke: var(--room); stroke-width: 2; }
+.expert summary { cursor: pointer; padding: 10px 0; font-weight: 600; } .expert p { max-width: 70ch; margin-bottom: 12px; } .wide { overflow-wrap: anywhere; } table { border-collapse: collapse; width: 100%; } td, th { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--edge); font-size: 16px; line-height: 1.3; }
