@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}stage.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="doors.css">
 </head>
 <body>
 {{header}}
@@ -43,10 +44,24 @@
   <div class="say">
     <h1 id="film-title">Inside an Electron Beamline</h1>
     <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Turn its magnets and see what the beam does.</p>
-    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">See the results</a><a data-needs="research" class="calm" href="research/">Read the research report</a><a data-needs="story" class="calm" href="story/">Watch the film</a></p>
+    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="story" class="calm" data-film="film" href="story/"><i aria-hidden="true"></i>Film</a><a data-needs="results" class="calm" data-film="results" href="results/"><i aria-hidden="true"></i>Results</a><a data-needs="report" class="calm" data-film="report" href="report/"><i aria-hidden="true"></i>Report</a></p>
     <p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, drawn 4 times wider and 30 times longer.</p>
   </div>
   <p id="hands"><span id="drag">Drag to turn it</span><button type="button" id="still">Pause</button></p>
+</section>
+
+<!-- what there is, each as a moving picture of itself (doors.js, doors.css; the films: door-*). The results' number is that of results/data.json -->
+<section id="doors" aria-labelledby="doors-title">
+  <h2 id="doors-title" class="unseen">What there is on this site</h2>
+  <a data-needs="simulator" class="door wide" data-film="simulator" href="simulator/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Simulator</b><span>Turn a magnet, the beam follows</span></a>
+  <a data-needs="story" class="door wide" data-film="film" href="story/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Film</b><span>One bunch, from flash to screen</span></a>
+  <a data-needs="explore" class="door" data-film="ride" href="explore/?follow=inside&amp;z=3.55"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Ride along in 3D</b><span>Fly behind the electrons</span></a>
+  <a data-needs="simulator" class="door" data-film="compare" href="simulator/?compare=solenoid"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Compare beams</b><span>One magnet at seven strengths</span></a>
+  <a data-needs="results" class="door" data-film="results" href="results/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Results</b><span>3.7 mm shrinks to a dot. <i>Being checked again</i></span></a>
+  <a data-needs="report" class="door" data-film="report" href="report/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Report</b><span>The paper, with every check</span></a>
+  <a data-needs="wakefield" class="door" data-film="wakefield" href="wakefield/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>The chasing bunch</b><span>It rides the first one’s wave</span></a>
+  <a data-needs="learn" class="door" data-film="learn" href="learn/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Learn</b><span>What each magnet does, by playing</span></a>
+  <p class="more"><a data-needs="data" href="data/">Set all 63 values yourself</a> <a data-needs="parts" href="parts/">See the machine piece by piece</a> <a data-needs="research" href="research/">Compared with other research</a> <a data-needs="how-it-computes" href="how-it-computes/">How it computes</a> <a data-needs="notes" href="notes/">Notes for the team</a> <a data-needs="continue" href="continue/">Continue this work</a> <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website">Code on GitHub</a></p>
 </section>
 
 <!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
@@ -59,25 +74,6 @@
     <div><dt>1.9 % from <span style="white-space: nowrap">RF-Track</span></dt><dd>or closer in half of 24 test settings: spot size at the last screen</dd></div>
     <div><dt>50 to 3,000 pC</dt><dd>charge of one bunch</dd></div>
   </dl>
-</section>
-
-<section id="ways">
-  <nav aria-labelledby="ways-work">
-    <h2 id="ways-work">For researchers</h2>
-    <a data-needs="data" href="data/"><b>Set all 63 values yourself</b><span>One table: type a number, see the beam at every screen</span></a>
-    <a data-needs="results" href="results/"><b>See the results</b><span>What this machine is for, and its best beam</span></a>
-    <a data-needs="research" href="research/"><b>Read the research report</b><span>Published measurements and codes beside our numbers, with sources</span></a>
-    <a data-needs="how-it-computes" href="how-it-computes/"><b>How it computes</b><span>The physics in the tracker, and what it leaves out</span></a>
-    <a data-needs="notes" href="notes/"><b>Notes for the team</b><span>What we found while reading the original code</span></a>
-    <a data-needs="continue" href="continue/"><b>Continue this work</b><span>A guide for people and for their AI tools</span></a>
-    <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website"><b>Code on GitHub</b><span>The website, the tracker and the stored runs' scripts</span></a>
-  </nav>
-  <nav aria-labelledby="ways-new">
-    <h2 id="ways-new">New to this?</h2>
-    <a data-needs="story" href="story/"><b>Watch the film</b><span>One bunch from the laser flash to the screen, a minute and a half</span></a>
-    <a data-needs="learn" href="learn/"><b>Learn by playing</b><span>Small tasks with one magnet at a time</span></a>
-    <a data-needs="parts" href="parts/"><b>See it piece by piece</b><span>Every part in 3D, beside photographs</span></a>
-  </nav>
 </section>
 
 <section id="push" aria-labelledby="push-title">
@@ -212,5 +208,6 @@
 <script src="{{root}}runs.js"></script>
 <script src="{{root}}stage.js"></script>
 <script src="home.js"></script>
+<script type="module" src="doors.js"></script>
 </body>
 </html>

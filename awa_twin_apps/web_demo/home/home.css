@@ -55,11 +55,6 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
 #facts { max-width: none; padding-top: 22px; padding-bottom: 14px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 110px) 0 0 / 100% 13px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 11px) 0 0 / 100% 7px no-repeat, #4a4a44; border-top: 2px solid var(--ink); }
 [data-mode="light"] #facts { background-color: #d0d4cf; }
 #facts dl { display: grid; grid-template-columns: 1fr 1.15fr 1.7fr 1.6fr 1.1fr; gap: 6px 30px; max-width: 1700px; } #facts dt { font-size: 24px; font-weight: 600; line-height: 1.15; white-space: nowrap; } #facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.25; text-wrap: pretty; }
-#ways { display: grid; grid-template-columns: 1.9fr 1fr; gap: 20px 5vw; padding-top: 44px; padding-bottom: 30px; }
-#ways nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3vw; align-content: start; } #ways nav + nav { grid-template-columns: 1fr; }
-#ways h2 { grid-column: 1 / -1; margin-bottom: 10px; }
-#ways a { display: block; padding: 11px 0 12px; border-top: 1px solid var(--edge); text-decoration: none; } #ways b { display: block; font-size: 21px; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; } #ways span { font-size: 17px; line-height: 1.3; color: var(--ink-2); display: block; margin-top: 3px; }
-#ways a:hover b { text-decoration-color: currentColor; text-decoration-thickness: 2px; } #ways a:active { transform: translateY(2px); }
 
 /* 2 */
 #push { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: center; padding-top: 40px; padding-bottom: 30px; }
@@ -141,7 +136,6 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
   #film .say::before { background: linear-gradient(rgba(var(--floor), 0), rgba(var(--floor), .97) 60px); }
   #hands { right: 16px; bottom: auto; top: 62px; } #hands button { padding: 0 14px; } #drag { display: none; }
   #facts dl { grid-template-columns: 1fr 1fr; gap: 16px 18px; } #facts dt { font-size: 21px; white-space: normal; } #facts { padding-top: 24px; padding-bottom: 20px; } #facts div:last-child { grid-column: 1 / -1; }
-  #ways, #ways nav { grid-template-columns: minmax(0, 1fr); } #ways { padding-top: 30px; }
   #push { gap: 14px; padding-top: 26px; } #push .say { display: contents; } #push h2 { order: -3; } #push h2 + p { order: -2; margin: -4px 0 0; } #dish { order: -1; } #push .turn, #push .note, #lost { margin: 0; } #push .turn { max-width: none; } #push { row-gap: 8px; }
   #pair { grid-template-columns: 1fr 1fr; justify-items: center; } #pair p { grid-column: 1 / -1; margin: 0; }
   #parts { padding-top: 30px; } 
