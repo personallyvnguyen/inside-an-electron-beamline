@@ -73,7 +73,8 @@ export class Stage {
     c.classList.add("drawn"); this.after?.(this, g, k);
   }
 
-  // The viewer of the real one stands in the aisle, on the other side of the beam: the same angles, seen in a mirror
+  // The real one is open towards the aisle, on the other side of the beam. It is shown mirrored, so that the beam flies from left
+  // to right here too: the same angles as the drawing's
   _real(w, h, k, dt, still) {
     const c = this.canvas, q = this.real, v = { ...this.view, size: this.size() }, a = Math.PI - v.az * Math.PI / 180, b = v.el * Math.PI / 180, d = v.size / 2 / Math.tan(12 * Math.PI / 180), to = this.sawn || 0;
     this.wide = still || matchMedia("(prefers-reduced-motion: reduce)").matches ? to : this.wide + (to - this.wide) * (1 - Math.exp(-dt * 5)); if (Math.abs(this.wide - to) < 0.002) this.wide = to; else this.ask();
@@ -82,15 +83,15 @@ export class Stage {
     eye.aspect = w / h; eye.position.set(d * Math.cos(b) * Math.sin(a), d * Math.sin(b), d * Math.cos(b) * Math.cos(a)).add(q.mid); eye.near = d * 0.2; eye.far = d * 4; eye.lookAt(q.mid); eye.updateProjectionMatrix();
     R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(q.scene, eye);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(off, 0, off.height - h, w, h, 0, 0, w, h);
+    const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(-1, 0, 0, 1, w, 0); g.drawImage(off, 0, off.height - h, w, h, 0, 0, w, h); g.setTransform(1, 0, 0, 1, 0, 0);
     c.classList.add("drawn"); this.after?.(this, g, k); q.fine(h / v.size);
   }
 
   _hand() {
     const c = this.canvas, v = this.view; let at = null;
     c.addEventListener("pointerdown", (e) => { at = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
-    c.addEventListener("pointermove", (e) => { if (!at) return; v.az -= (this.real ? -1 : 1) * (e.clientX - at[0]) * 0.4; if (e.pointerType === "mouse") v.el = clamp(v.el + (e.clientY - at[1]) * 0.3, -35, 80); at = [e.clientX, e.clientY]; this.ask(); });
+    c.addEventListener("pointermove", (e) => { if (!at) return; v.az -= (e.clientX - at[0]) * 0.4; if (e.pointerType === "mouse") v.el = clamp(v.el + (e.clientY - at[1]) * 0.3, -35, 80); at = [e.clientX, e.clientY]; this.ask(); });
     for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, () => { at = null; });
-    c.addEventListener("keydown", (e) => { const m = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (!m) return; e.preventDefault(); v.az += this.real ? -m[0] : m[0]; v.el = clamp(v.el + m[1], -35, 80); this.ask(); });
+    c.addEventListener("keydown", (e) => { const m = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (!m) return; e.preventDefault(); v.az += m[0]; v.el = clamp(v.el + m[1], -35, 80); this.ask(); });
   }
 }

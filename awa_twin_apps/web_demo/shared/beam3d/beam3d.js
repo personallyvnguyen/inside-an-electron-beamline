@@ -267,7 +267,7 @@ class Beam3D {
   _side(az) { return this.baked || this.aisle ? 180 - az : az; }
   _place() {
     const v = this.view, t = this.turned, az = this._side(v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
-    const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); if (this.baked) e.position.set(clamp(e.position.x, -6, 20.4), Math.min(e.position.y, 1.3), clamp(e.position.z, this.aisle ?? -3.0, 0.3)); e.lookAt(X, Y, Z);
+    const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); if (this.baked) e.position.set(clamp(e.position.x, -6, 20.4), Math.min(e.position.y, 1.3), clamp(e.position.z, this.deep ?? -3.0, 0.3)); e.lookAt(X, Y, Z);
     e.near = clamp(d * 0.04, 0.0004, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
     this.machine.roof.visible = e.position.y < 1.05; this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }

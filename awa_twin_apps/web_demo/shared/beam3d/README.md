@@ -108,7 +108,7 @@ ahead of time (`hall.js`, files in `../real/line/`). All calls stay as they are.
 | `wiring(true)` | only cables and hoses, all else as thin glass |
 | `theme("dark")` | the same room with its lamps turned down |
 
-`s.machine.shared.end.value = 17.79` takes away what stands round the beam beyond that place, so that the last screen can be seen from behind (99: nothing). `s.aisle = -2.25` keeps the camera before the cabinets.
+`s.machine.shared.end.value = 17.79` takes away what stands round the beam beyond that place, so that the last screen can be seen from behind (99: nothing). `s.deep = -2.25` keeps the camera before the cabinets.
 
 No depth of field and no shadows of the page's own. The light is right from one direction (22 degrees to the end of the line, 14 above the beam);
 from others the change of the reflections is added. /lab/hall.js reaches into the old machine's parts and still uses that one.

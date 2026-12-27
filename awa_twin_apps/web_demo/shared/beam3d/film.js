@@ -141,7 +141,7 @@ export async function mount(box, options = {}) {
         if (film.on) { film.t += dt * film.speed; if (film.t >= LENGTH) { film.t = LENGTH; film.ended = true; film.on = false; mark(); try { localStorage.setItem("film-seen", "1"); } catch { /* shown again then */ } options.onend?.(); } }
         if (film.on || film.back) draw(); else if (film.free && s.dirty) show();
       });
-      s.aisle = -2.25; const was = scene; scene = film.scene = s; // the camera stays before the cabinets on the other side of the aisle
+      s.deep = -2.25; const was = scene; scene = film.scene = s; // the camera stays before the cabinets on the other side of the aisle
       if (was) s.turned = { ...was.turned }; wide(); draw(); s.render();
       return s;
     };

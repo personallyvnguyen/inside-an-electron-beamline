@@ -34,13 +34,13 @@ const NAMES = {
 
 // The same for the real pieces: [text, x along the beam from the piece's middle, y, z towards the viewer from the beam (m), side, "cut" or "shut": only then]
 const REAL = {
-  "steering-magnet": [["iron frame", -0.03, 0.078, -0.03, 1], ["copper wire", 0.03, -0.045, 0.02, -1], ["beam pipe", 0.13, 0.015, 0.02, -1]],
-  quadrupole: [["iron ring", -0.04, 0.17, -0.03, 1], ["coil around a pole", 0.09, 0.075, 0.075, -1], ["beam pipe", 0.19, 0.01, 0.02, -1]],
-  solenoid: [["iron drum", -0.05, 0.19, -0.03, 1], ["cooling water", 0.09, 0.1, 0.1, -1], ["beam pipe", 0.19, 0.03, 0.04, -1], ["hollow copper", -0.02, 0.13, 0, 1, "cut"]],
-  "gun-solenoids": [["pushes back", -0.17, 0.27, 0.05, 1], ["focuses", 0.0, 0.29, 0.03, -1], ["SolM, one more lens", 0.22, 0.15, 0.03, -1], ["aluminium cradle", -0.08, -0.2, 0.27, 1]],
-  gun: [["copper body", 0.0, 0.11, 0.05, -1], ["cathode", -0.105, 0, 0, 1, "cut"], ["cell", -0.02, 0.05, -0.03, -1, "cut"]],
-  cavity: [["cover", -0.1, 0.165, -0.03, 1], ["copper body", 0.42, 0.1, 0.07, -1], ["cell", 0, 0.03, -0.03, 1, "cut"]],
-  screen: [["moves the plate", 0, 0.5, 0, -1], ["glass window", -0.01, 0, 0.13, 1, "shut"], ["steel cross", 0.06, 0, 0.05, -1]],
+  "steering-magnet": [["iron frame", -0.03, 0.078, -0.03, -1], ["copper wire", 0.03, -0.045, 0.02, 1], ["beam pipe", 0.13, 0.015, 0.02, 1]],
+  quadrupole: [["iron ring", -0.04, 0.17, -0.03, -1], ["coil around a pole", 0.09, 0.075, 0.075, 1], ["beam pipe", 0.19, 0.01, 0.02, 1]],
+  solenoid: [["iron drum", -0.05, 0.19, -0.03, -1], ["cooling water", 0.09, 0.1, 0.1, 1], ["beam pipe", 0.19, 0.03, 0.04, 1], ["hollow copper", -0.02, 0.13, 0, -1, "cut"]],
+  "gun-solenoids": [["pushes back", -0.17, 0.27, 0.05, -1], ["focuses", 0.0, 0.29, 0.03, 1], ["SolM, one more lens", 0.22, 0.15, 0.03, 1], ["aluminium cradle", -0.08, -0.2, 0.27, -1]],
+  gun: [["copper body", 0.0, 0.11, 0.05, 1], ["cathode", -0.105, 0, 0, -1, "cut"], ["cell", -0.02, 0.05, -0.03, 1, "cut"]],
+  cavity: [["cover", -0.1, 0.165, -0.03, -1], ["copper body", 0.42, 0.1, 0.07, 1], ["cell", 0, 0.03, -0.03, -1, "cut"]],
+  screen: [["moves the plate", 0, 0.5, 0, 1], ["glass window", -0.01, 0, 0.13, -1, "shut"], ["steel cross", 0.06, 0, 0.05, 1]],
 };
 
 function names(stage, g, k) {
@@ -48,13 +48,12 @@ function names(stage, g, k) {
   g.save(); g.scale(k, k);
   if (stage.home.ruler && !window.bare) { const [x, y] = stage.home.ruler; ruler(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("20 cm", w * x, h * y + 19); }
   g.font = `600 ${w < 500 ? 14 : 17}px Barlow, sans-serif`; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
-  // the real piece is seen from the other side of the beam, so that right and left change places
   const real = Boolean(stage.real), list = real ? (REAL[stage.name] || []).map(([t, x, y, z, side, only]) => [t, null, x, y - stage.real.mid.y, z, side, only]) : NAMES[stage.name] || [], cut = real ? stage.sawn > 0.5 : stage.cut;
   for (const [text, node, x, y, z, side, only, at] of list) {
     if (window.bare || (only && (only === "cut") !== cut)) continue;
     const e = node && stage.model.children.find((n) => n.name === node), p = e ? [x + e.position.x, y + e.position.y, z + e.position.z] : [x, y, z];
     const sx = p[0] * Math.cos(a) - p[2] * Math.sin(a), f = p[0] * Math.sin(a) + p[2] * Math.cos(a), sy = p[1] * Math.cos(b) - f * Math.sin(b), near = d / (d - (p[1] * Math.sin(b) + f * Math.cos(b)));
-    const px = w / 2 + (real ? -1 : 1) * sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = at ? h * at : row[side]; if (!at) row[side] += 30;
+    const px = w / 2 + sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = at ? h * at : row[side]; if (!at) row[side] += 30;
     const t = g.measureText(text).width; g.strokeStyle = g.fillStyle = css("--ink"); g.textAlign = side < 0 ? "left" : "right"; g.fillText(text, tx, ty);
     const sxt = side < 0 ? tx + t + 7 : tx - t - 7; g.beginPath(); g.moveTo(sxt, ty - 5); g.lineTo(px, py); g.stroke(); g.beginPath(); g.arc(px, py, 3.5, 0, 7); g.fill();
   }
