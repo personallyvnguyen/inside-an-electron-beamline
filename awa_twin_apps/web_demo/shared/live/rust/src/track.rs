@@ -113,6 +113,8 @@ pub struct Run {
     solved_before: f64,
     grid: Grid,
     pub screens: Vec<Screen>,
+    /// at EYG1, at the end of the side line behind the bending magnet EEX_D1, in the bent line's own axes
+    pub side: Screen,
     /// the macroparticles at each `plane()`, if they are wanted (`keep_planes()`), and the next plane of each
     pub planes: Vec<Screen>,
     plane: Vec<usize>,
@@ -237,6 +239,7 @@ impl Run {
             solved_before: f64::MIN,
             grid: Grid::new(steps.grid),
             screens: vec![Screen(vec![[f64::NAN; 6]; n]); SCREENS.len()],
+            side: Screen(vec![[f64::NAN; 6]; n]),
             planes: vec![],
             plane: vec![0; n],
             envelope: vec![],
@@ -677,7 +680,7 @@ impl Run {
             v[2] /= v[4];
             v[3] /= v[4];
         }
-        let mut stops: Vec<(f64, usize)> = vec![(SCREENS[4].1 - ZONE2, 4), (SCREENS[5].1 - ZONE2, 5)];
+        let mut stops: Vec<(f64, usize)> = vec![(SCREENS[4].1 - ZONE2, 4), (SCREENS[5].1 - ZONE2, 5), (line::SIDE.entrance, 8)];
         let end = stops[1].0;
         stops.extend((0..=128).map(|i| (end * i as f64 / 128.0, 9)));
         stops.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -710,7 +713,13 @@ impl Run {
             if what == 9 && self.steps.space_charge && self.steps.after_yag4 && z < end - 1.0 {
                 self.push_at_one_place(&mut a, if z == 0.0 { 0.5 } else { 1.0 } * end / 128.0);
             }
-            if what < 9 {
+            if what == 8 {
+                for (i, v) in &a {
+                    if let Some(v) = line::SIDE.through(&[v[0], v[1], v[2] * v[4], v[3] * v[4], v[4], v[5]], self.k[EEX_D1_P] / MASS_MEV) {
+                        self.side.0[*i] = v;
+                    }
+                }
+            } else if what < 9 {
                 for (i, v) in &a {
                     self.screens[what].0[*i] = [v[0], v[1], v[2] * v[4], v[3] * v[4], v[4], v[5]];
                 }
@@ -752,7 +761,12 @@ impl Run {
     /// The numbers at screen `i`: macroparticles, charge pC, then x, y, rms x, rms y, emittances x, y, rms length ps,
     /// mean energy MeV and its rms spread keV (NaN if fewer than two arrived)
     pub fn stats(&self, i: usize) -> [f64; 11] {
-        let s: Vec<_> = self.screens[i].0.iter().filter(|v| v[0].is_finite()).collect();
+        self.stats_of(&self.screens[i])
+    }
+
+    /// The same of any screen, such as `side`
+    pub fn stats_of(&self, s: &Screen) -> [f64; 11] {
+        let s: Vec<_> = s.0.iter().filter(|v| v[0].is_finite()).collect();
         let n = s.len() as f64;
         if s.len() < 2 {
             let mut r = [f64::NAN; 11];
