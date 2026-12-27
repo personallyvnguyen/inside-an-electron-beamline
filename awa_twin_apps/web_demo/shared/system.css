@@ -152,3 +152,5 @@ p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px
 /* plus and minus are drawn, so that they stand in the middle of their buttons; a letter hangs at its line */
 .pm { display: block; width: 16px; height: 16px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; } button.step:has(> .pm) { padding: 0; } .step .pm { width: 13px; height: 13px; }
 @media (max-width: 1180px) { #share span { display: none; } }
+/* a word that explains itself always takes the pointer, also where its text lies over a 3D picture and lets the pointer through */
+[data-term] { pointer-events: auto; }
