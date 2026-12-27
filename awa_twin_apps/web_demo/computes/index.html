@@ -16,12 +16,12 @@
 <body>
 {{header}}
 <main>
-<section class="answer" id="answer" data-number="0.7 s a run">
+<section class="answer" id="answer" data-number="{{count-seconds}} s a run">
 <h1>How does the computer follow electrons?</h1>
 <p class="answer-say">Count, push apart, steer, move. Then again.</p>
 <figure class="answer-picture four-steps"><div><svg viewBox="0 0 120 96" aria-hidden="true"><path class="g" d="M24 12v72M48 12v72M72 12v72M96 12v72M24 12h72M24 36h72M24 60h72M24 84h72"/><circle class="e" cx="38" cy="42" r="4"/><circle class="e" cx="51" cy="29" r="4"/><circle class="e" cx="68" cy="35" r="4"/><circle class="e" cx="83" cy="45" r="4"/><circle class="e" cx="47" cy="56" r="4"/><circle class="e" cx="64" cy="52" r="4"/><circle class="e" cx="75" cy="65" r="4"/><circle class="e" cx="57" cy="69" r="4"/></svg><b>1 Count</b></div><div><svg viewBox="0 0 120 96" aria-hidden="true"><circle class="e" cx="44.6" cy="43.8" r="4"/><circle class="e" cx="53.7" cy="34.7" r="4"/><circle class="e" cx="65.6" cy="38.9" r="4"/><circle class="e" cx="76.1" cy="45.9" r="4"/><circle class="e" cx="50.9" cy="53.6" r="4"/><circle class="e" cx="62.8" cy="50.8" r="4"/><circle class="e" cx="70.5" cy="59.9" r="4"/><circle class="e" cx="57.9" cy="62.7" r="4"/><path class="a" d="M34 48H12m7-6-7 6 7 6"/><path class="a" d="M86 48h22m-7-6 7 6-7 6"/><path class="a" d="M60 26V8m-6 7 6-7 6 7"/><path class="a" d="M60 72v16m-6-7 6 7 6-7"/></svg><b>2 Push apart</b></div><div><svg viewBox="0 0 120 96" aria-hidden="true"><circle class="e" cx="44.6" cy="43.8" r="4"/><circle class="e" cx="53.7" cy="34.7" r="4"/><circle class="e" cx="65.6" cy="38.9" r="4"/><circle class="e" cx="76.1" cy="45.9" r="4"/><circle class="e" cx="50.9" cy="53.6" r="4"/><circle class="e" cx="62.8" cy="50.8" r="4"/><circle class="e" cx="70.5" cy="59.9" r="4"/><circle class="e" cx="57.9" cy="62.7" r="4"/><path class="a" d="M60 2v18m-6-7 6 7 6-7"/><path class="a" d="M60 94V76m-6 7 6-7 6 7"/><path class="m" d="M18 6h84M18 90h84"/></svg><b>3 Steer</b></div><div><svg viewBox="0 0 120 96" aria-hidden="true"><circle class="e" cx="46.8" cy="44.4" r="4"/><circle class="e" cx="54.6" cy="36.6" r="4"/><circle class="e" cx="64.8" cy="40.2" r="4"/><circle class="e" cx="73.8" cy="46.2" r="4"/><circle class="e" cx="52.2" cy="52.8" r="4"/><circle class="e" cx="62.4" cy="50.4" r="4"/><circle class="e" cx="69.0" cy="58.2" r="4"/><circle class="e" cx="58.2" cy="60.6" r="4"/><path class="a" d="M84 48h26m-7-6 7 6-7 6"/></svg><b>4 Move</b></div></figure>
 <ul class="answer-lines"><li>Many thousand steps carry the bunch 18 metres.</li></ul>
-<p class="answer-sure is-sure"><b>Timed here.</b> A run needs 0.7 seconds with our program.</p>
+<p class="answer-sure is-sure"><b>Timed here.</b> A run of 2,000 particles needs {{count-seconds}} seconds with our program, in Chrome on an Apple M5 Pro.</p>
 </section>
 
 <section id="loop">
@@ -114,7 +114,7 @@
 <p>The stored beams come from RF-Track. Pocketbeam, our own tracker, computes the colours and the phase space in the 3D page, and says so there. These are its checks.</p>
 <h3>Against formulas from the textbook</h3>
 <table class="nums"><tbody>
-<tr><th scope="row">Flight without forces, thick quadrupole</th><td>exact</td></tr>
+<tr><th scope="row">Flight without forces, thick quadrupole</th><td>0.00 %</td></tr>
 <tr><th scope="row">Solenoid, focal length</th><td>0.02 %</td></tr>
 <tr><th scope="row">Linac, energy gained</th><td>&minus;0.02 %</td></tr>
 <tr><th scope="row">Pull of the image in the cathode</th><td>&minus;0.4 %</td></tr>
@@ -137,7 +137,7 @@
 <li>The bunch's own push after YAG4.</li>
 <li>Whatever is not as drawn: real magnets sit a little off, real laser spots are uneven.</li>
 </ul>
-<p>So a simulated beam is a very good guess, not a measurement. <a data-needs="notes" href="{{root}}notes/#numbers">How far to trust the numbers</a></p>
+<p>So a simulated beam is not a measurement. Beside <a href="{{root}}real-beam/">measurements of 2021</a>, made with the older gun, our beam heights are 17 to 34 percent off. <a data-needs="notes" href="{{root}}notes/#numbers">How far to trust the numbers</a></p>
 </section>
 
 <section id="files">

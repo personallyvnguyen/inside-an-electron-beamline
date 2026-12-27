@@ -55,8 +55,8 @@ The first four are this beamline, the others another one.
 | Program | Seconds | On | Note | Source |
 |---|---|---|---|---|
 | OPAL, 40 nC | 590 | 8 cores | The laboratory's own runs. |  [12] |
-| RF-Track, 2 nC | 130 | 2 threads of a busy computer | 2,000 macroparticles. On four threads it took 55 to 72 s. | ours |
-| Our small tracker, 2 nC | 0.72 | 1 thread | 2,000 macroparticles. | ours |
+| RF-Track, 2 nC | about 60 | 4 threads of a Linux PC | 2,000 macroparticles, 55 to 72 s. | ours |
+| Our small tracker, 2 nC | 0.2 | 1 thread, Chrome on a Mac mini, M5 Pro | 2,000 macroparticles. | ours |
 | Neural network trained on OPAL | 0.001 | 1 core | The paper says under one millisecond. Before that it needed hundreds of OPAL runs. |  [12] |
 | ASTRA | 264 | 1 laptop | With the electrons' own push. |  [19] |
 | Ocelot | 22.1 | 1 laptop | With the electrons' own push. |  [19] |
@@ -69,8 +69,8 @@ The first four are this beamline, the others another one.
 | 300 MeV per metre have been reached | True, but not at this laboratory | A second bunch gained 320 ± 17 MeV per metre at SLAC in 2016 [23]. At Argonne electrons gained 150 MeV per metre [22]. The laboratory's “above 300 MV/m” is the strength of the field in one test cell, worked out from the radio power; no beam rode on it [21]. |
 | Wakefields could make accelerators shorter | Supported as an aim, not yet as a machine | The people who work on it list what is still missing, among it many stages one after another and a better share of the energy [24]. Two stages have been shown [22]. Most of these authors build such accelerators, so they are not neutral. |
 | There are about 30,000 accelerators | Out of date | A 2024 lecture for the CERN Accelerator School says over 50,000, most of them not for physics [25]. The 30,000 is an older count. |
-| The beam reaches about 45 MeV with four cavities | Agrees | Papers give 40 to 43 MeV for this way of running it, or near it, and 63 to 65 MeV with all six cavities [6] [8] [5] [4] [3]. |
-| The digital twin is close to the real machine | Open for beam quality | We found no published emittance of the real beamline measured at settings one could repeat in the simulation. The two published values at 1 nC are 5 and 17 times ours [6] [7]. |
+| The beam reaches about 45 MeV with four cavities | Near | Papers give 40 to 43 MeV for this way of running it, or near it, and 63 to 65 MeV with all six cavities [6] [8] [5] [4] [3]. |
+| The digital twin is close to the real machine | Open for beam quality | Beside open measurements of 2021, made with the older gun, our beam heights are [17 to 34 percent off](https://pocketbeam.pages.dev/real-beam/), even after fitting two numbers. We found no published emittance of today's beamline at settings one could repeat. The two published values at 1 nC are 5 and 17 times ours [6] [7]. |
 
 ## Sources
 

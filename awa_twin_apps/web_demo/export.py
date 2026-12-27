@@ -425,7 +425,7 @@ def _pages(out, index):
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
     found, counts = [], _counts(here, index)
-    counts.update(_best(STATIC / "results" / "data.json"))
+    counts.update(_best(STATIC / "results" / "data.json"), seconds=SECONDS)
     answers = _answers(here, counts)
     for k, (n, name, _) in {**here, **HIDDEN}.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)

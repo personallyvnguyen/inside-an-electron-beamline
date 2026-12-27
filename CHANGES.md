@@ -4,34 +4,21 @@ What the website adds to awa-twin-apps and how it is done, newest first within e
 
 ## The tracker in the browser
 
-### A full run in 0.7 seconds on one thread: half of the settings within about 1 percent of RF-Track, 95 of 100 within about 4.
+### A full run in 0.2 seconds on one thread: beam sizes 3 to 4 percent smaller than RF-Track's.
 
-*Coming, Usable without the website*
+*Usable without the website*
 
-Settings between the stored ones could then be computed on the spot. RF-Track took 60 to 72 seconds on four threads for the same line.
+It can compute settings between the stored ones on the spot. RF-Track took 60 to 72 seconds on four threads for the same line. The 0.2 seconds were measured in Chrome on an Apple M5 Pro, with 2,000 macroparticles.
 
-**How.** It is a small tracker of our own in Rust, meant to compile to WebAssembly for the page and to a native module for Python. RF-Track's source is not public, so it was used only as a program to compare with. Space charge is solved on a grid that moves with the bunch. The table is the error in rms size over all 875 stored settings, with nothing fitted to RF-Track. The largest errors are at spots of 0.13 to 0.56 mm.
-
-| Screen | Median | 95 of 100 below | Worst |
-|---|---|---|---|
-| YAG1 | 1.4 % | 4.1 % | 7.2 % |
-| YAG2 | 1.0 % | 2.7 % | 6.1 % |
-| YAG3 | 0.8 % | 3.4 % | 7.1 % |
-| YAG4 | 0.8 % | 3.3 % | 4.5 % |
-| YAG5 | 0.7 % | 2.8 % | 4.2 % |
-| YAG7 | 0.7 % | 3.5 % | 7.8 % |
-
-Not on the site yet, and its code is not public yet.
+**How.** It is a small tracker of our own in Rust, compiled to WebAssembly for the page and to a native module for Python. RF-Track's source is not public, so it was used only as a program to compare with. Space charge is solved on a grid that moves with the bunch. How far the two programs are apart, screen by screen, stands on the site at [/changes/](https://pocketbeam.pages.dev/changes/#own-tracker).
 
 ### A gun phase wrong by 1.65 degrees was found by comparing a whole phase scan.
 
-*Coming*
+*Usable without the website*
 
 One matching number proves little; a curve shows what is wrong.
 
 **How.** The first version started the emission at time zero, where RF-Track centres it on zero. At one setting the two still agreed to 1.3 percent. A scan over the gun phase showed the shift; a test now guards it.
-
-Not on the site yet, and its code is not public yet.
 
 ## Data and speed
 

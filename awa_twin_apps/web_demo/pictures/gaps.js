@@ -4,7 +4,7 @@ import { $, C, spot, stage, word } from "./draw.js";
 const MISS = [["First screen", 0.97], ["Second", 0.43], ["Third", 0.64], ["Fourth", 0.54], ["Fifth", 0.9]];
 
 // Seconds for one try, from and to; the scale goes from 0.5 ms to 100 s in powers of ten
-const SPEED = [["RF-Track", 20, 70, "20 to 70 seconds"], ["The project's shortcut", 10, 10, "10 seconds"], ["Pocketbeam", 1.5, 1.5, "1.5 seconds"], ["A learned copy", 0.0007, 0.0007, "less than a thousandth of a second"]];
+const SPEED = [["RF-Track", 20, 70, "20 to 70 seconds"], ["The project's shortcut", 10, 10, "10 seconds"], ["Pocketbeam", 0.2, 0.2, "0.2 seconds"], ["A learned copy", 0.0007, 0.0007, "less than a thousandth of a second"]];
 const along = (s) => 100 * Math.log10(s / 0.0005) / Math.log10(100 / 0.0005);
 
 export function gaps() {
