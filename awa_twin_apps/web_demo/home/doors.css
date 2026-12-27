@@ -16,17 +16,8 @@
 .near[data-film="wakefield"] .see, html:not(.js) [data-film="wakefield"] .see { background-image: url(door-wakefield-dark.webp); } [data-mode="light"] .near[data-film="wakefield"] .see { background-image: url(door-wakefield-light.webp); }
 .near[data-film="learn"] .see, html:not(.js) [data-film="learn"] .see { background-image: url(door-learn-dark.webp); } [data-mode="light"] .near[data-film="learn"] .see { background-image: url(door-learn-light.webp); }
 
-/* the small ones on the first screen */
-#film .say .calm[data-film] { display: flex; align-items: center; gap: 11px; margin: 0; padding: 0 14px 0 0; height: 68px; font-size: 19px; line-height: 1.15; text-decoration: none; background: rgba(var(--floor), .85); box-shadow: inset 0 0 0 2px var(--ink); }
-@media (min-width: 861px) { #film .say .go { margin-right: -190px; } }
-.calm[data-film] i { width: 102px; height: 64px; margin: 2px 0 2px 2px; background: center / cover; } #film .say .calm[data-film]:hover { background: var(--ink); color: var(--room); }
-.calm[data-film="results"] i { background-image: url(door-results-dark-small.webp); } [data-mode="light"] .calm[data-film="results"] i { background-image: url(door-results-light-small.webp); }
-.calm[data-film="report"] i { background-image: url(door-report-dark-small.webp); } [data-mode="light"] .calm[data-film="report"] i { background-image: url(door-report-light-small.webp); }
-.calm[data-film="film"] i { background-image: url(door-film-dark-small.webp); } [data-mode="light"] .calm[data-film="film"] i { background-image: url(door-film-light-small.webp); }
-
 @media (min-width: 1900px) { .door b { font-size: 34px; } .door.wide b { font-size: 46px; } .door b + span { font-size: 23px; } .door.wide b + span { font-size: 26px; } #doors { gap: 42px 30px; max-width: none; } }
 @media (max-width: 860px) {
   #doors { grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-top: 16px; } .door { grid-column: span 1; } .door.wide { grid-column: 1 / -1; }
   .door b { font-size: 21px; } .door.wide b { font-size: 28px; } .door b + span { font-size: 16px; } .door.wide b + span { font-size: 18px; }
-  #film .say .calm[data-film] { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 5px; height: auto; padding: 0 0 6px; margin: 8px 0 0; font-size: 15px; text-align: center; } .calm[data-film] i { width: auto; height: 46px; margin: 2px 2px 0; }
 }
