@@ -115,7 +115,7 @@ PARTS = {
     "what-we-learned": "New: from our own runs",
     "how-it-computes": "The work: how it was done",
     "next": "Still open: what comes next",
-    "photographs": "About the machine's pictures and this website",
+    "photographs": "About this website",
 }
 # The pages' names in the row under the head, where they stand beside each other; the others keep their own
 # The simulator's own views stand in that row in its place, in the order of shared/views.js: [id, name, address]
