@@ -124,6 +124,7 @@ OWN_PLACE = ("simulator", "data", "original", "lab", "words")
 WORDS = {
     "units": "Units",
     "beam": "The beam",
+    "graphs": "The graphs of the beam",
     "machine": "The machine",
     "computing": "Computing and code",
     "names": "Laboratories and programs",
