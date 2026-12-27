@@ -13,6 +13,7 @@ fn main() {
     let mut base = knobs::START;
     let mut file: Option<Vec<f64>> = None;
     let mut dump = false;
+    let (mut seed, mut reference) = (0, false);
     let mut snap: Vec<f64> = vec![];
     let set = |k: &mut [f64], a: &str| {
         let (n, v) = a.split_once('=').unwrap_or_else(|| panic!("not KNOB=VALUE: {a}"));
@@ -48,6 +49,9 @@ fn main() {
                 file = Some(std::fs::read_to_string(v).unwrap().split_whitespace().map(|x| x.parse().unwrap()).collect())
             }
             "dump" => dump = true,
+            // another draw of the start bunch; RF-Track's directions of the electrons
+            "seed" => seed = f() as u32,
+            "start_as_reference" => reference = f() != 0.0,
             // the bunch and its own field at these times [mm/c] instead of the run, rows of `Run::snapshot()`
             "snap" => snap = v.split(',').map(|x| x.parse().unwrap()).collect(),
             _ => set(&mut base, &a),
@@ -76,7 +80,7 @@ fn main() {
                 let t = std::time::Instant::now();
                 let mut r = match &file {
                     Some(v) => track::Run::with(&k, Bunch::from_rows(v), steps),
-                    None => track::Run::new(&k, n, steps),
+                    None => track::Run::with(&k, Bunch::drawn(&k, n, seed, reference), steps),
                 };
                 for m in &moved {
                     r.misalign(m[0] as usize, [m[1], m[2], m[3]], [m[4] * 1e-3, m[5] * 1e-3, m[6] * 1e-3]);
