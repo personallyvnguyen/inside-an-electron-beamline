@@ -30,6 +30,11 @@
 <li><b>Look.</b> A plate that glows where it is hit shows the size and place of the beam.</li>
 <li><b>Use.</b> Hit a target, make X-rays, or meet another beam.</li>
 </ol>
+<div class="three">
+<figure>{{photo:gun-atf}}<figcaption><b>A source.</b> The electrons start inside the round copper block. The channel at its side brings the radio wave. {{by:gun-atf}}</figcaption></figure>
+<figure>{{photo:cavity-cut}}<figcaption><b>Copper chambers, cut open.</b> The beam flies through the small holes in the middle and is pushed in each chamber. {{by:cavity-cut}}</figcaption></figure>
+<figure>{{photo:quadrupole}}<figcaption><b>A four-pole magnet.</b> Four coils around the pipe. {{by:quadrupole}}</figcaption></figure>
+</div>
 <details><summary>The source in numbers, for experts</summary><p>In the project's settings, photons of 4.73 eV meet a work function of 3.5 eV, for about 6 picoseconds. What is left over, at most 1.23 eV, is the electron's own speed at the start. The field must pull them off at once, because 12.5 billion electrons push each other apart. <a href="https://en.wikipedia.org/wiki/Photoelectric_effect">Photoelectric effect</a>, <a href="https://en.wikipedia.org/wiki/Cathode-ray_tube">television tube</a>.</p></details>
 </section>
 
@@ -61,19 +66,29 @@
 
 <section id="true-scale">
 <h2>At its true size</h2>
-<p>All 17.8 metres, beside a person, a car and a bus of 12 metres.</p>
-<canvas id="whole" role="img" aria-label="The beamline to scale, 17.8 metres long, above a bus of 12 metres, a car of 4.5 metres and a person"></canvas>
+<p>All 17.8 metres of it, and two lengths you know.</p>
+<canvas id="whole" role="img" aria-label="The beamline to scale, 17.8 metres long, with a metre scale, above lines for a bus of 12 metres and a car of 4.5 metres"></canvas>
 <p class="walk"><b>Now walk along it.</b> The green line in the pipe is the beam at its true width.</p>
-<canvas id="near" role="img" aria-label="A piece of the beamline to scale with a person beside it, and a magnifying glass over the beam"></canvas>
+<canvas id="near" role="img" aria-label="A piece of the beamline to scale beside a measuring staff 2 metres high, and a magnifying glass over the beam"></canvas>
 <div class="turn"><label for="walk">Where you stand</label><output id="walk-now" for="walk"></output><input type="range" id="walk" min="0" max="1779" value="60"></div>
-<p class="small">That thin line is why every other picture on this site draws the beam much wider: at its true width you could not see what a magnet does to it. Lengths and places are the machine's. Heights, the stand and the person are drawn. The beam is a stored run: SolM at 460 A, 2,000 pC.</p>
+<p class="small">That thin line is why every other picture on this site draws the beam much wider: at its true width you could not see what a magnet does to it. Lengths and places are the machine's. Heights and the stand are drawn. The beam is a stored run: SolM at 460 A, 2,000 pC.</p>
 </section>
 
 <section id="world">
 <h2>Others around the world</h2>
-<p>Choose one. The map shows where it is, the drawing below how large it is beside the others.</p>
+<p>Choose one: a photograph, where it is, and how large it is beside the others.</p>
 <div id="names" role="group" aria-label="Accelerators"></div>
-<div class="atlas"><canvas id="map" role="img" aria-label="A world map with the accelerators of the list"></canvas>
+<div class="atlas"><div id="views">
+<figure data-k="hospital" hidden>{{photo:hospital}}<figcaption> {{by:hospital}}</figcaption></figure>
+<figure data-k="sns" hidden>{{photo:sns}}<figcaption>Magnets of its ring. {{by:sns}}</figcaption></figure>
+<figure data-k="lcls" hidden>{{photo:quadrupole}}<figcaption>One of its magnets. The electrons fly through the pipe in the middle. {{by:quadrupole}}</figcaption></figure>
+<figure data-k="aps" hidden>{{photo:aps}}<figcaption>Inside the building. {{by:aps}}</figcaption></figure>
+<figure data-k="kek" hidden>{{photo:kek}}<figcaption>The straight machine that fills its rings. {{by:kek}}</figcaption></figure>
+<figure data-k="xfel" hidden>{{photo:xfel}}<figcaption>One of its undulators before it was built in: rows of magnets that shake the electrons until they give off X-rays. The beam flies through the gap. {{by:xfel}}</figcaption></figure>
+<figure data-k="lhc" hidden>{{photo:lhc}}<figcaption>Inside the tunnel. The blue tubes are its bending magnets. {{by:lhc}}</figcaption></figure>
+<figure data-k="here" hidden><a data-needs="parts" href="{{root}}parts/#real"><img src="{{root}}parts/pictures/drive-line-2013.jpg" width="976" height="648" loading="lazy" alt="A long row of copper cavities with blue solenoids between them in a white concrete hall"></a><figcaption>The line in 2013. <small class="by">Photo: M. E. Conde and others, <a href="https://accelconf.web.cern.ch/IPAC2013/papers/tuocb101.pdf">IPAC2013, TUOCB101, Fig. 1</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edge cut off</small></figcaption></figure>
+</div>
+<canvas id="map" role="img" aria-label="A world map with the accelerators of the list"></canvas>
 <div id="about" aria-live="polite"></div></div>
 <canvas id="sizes" role="img" aria-label="The chosen accelerator and the smaller ones, drawn to one scale"></canvas>
 <p><b>What carries over is the principle, not the numbers.</b> The settings of this simulator are right for this one beamline. Another machine has other magnets, another energy and another beam.</p>

@@ -1,7 +1,7 @@
 /* The machine, piece by piece. A piece lies wide open at the left; what it is stands beside it, what is hard about it and
    what a wrong setting does stand under it. */
-:root { --gap: clamp(16px, 4.4vw, 76px); --side: var(--gap); --field: #c39bff; --iron: #59606a; --hand: #4a4238; --water: #4fb3d9; --gun-blue: #2f9fc4; }
-:root[data-mode="light"] { --field: #6d35c9; --iron: #8f99a3; --hand: #bcb3a6; --water: #2f93bd; --gun-blue: #1b7ea1; }
+:root { --gap: clamp(16px, 4.4vw, 76px); --side: var(--gap); --field: #c39bff; --iron: #59606a; --water: #4fb3d9; --gun-blue: #2f9fc4; }
+:root[data-mode="light"] { --field: #6d35c9; --iron: #8f99a3; --water: #2f93bd; --gun-blue: #1b7ea1; }
 body { max-width: none; overflow-x: clip; }
 /* the whole window wide, so the side menu stands at its edge: further in it covered the foot and "next and back" */
 @media (min-width: 1100px) { #way:not(:modal) { left: 0; } }
@@ -9,7 +9,7 @@ main { font-size: 19px; line-height: 1.4; }
 #top, section { width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 var(--gap); scroll-margin-top: 14px; }
 h1 { font-size: clamp(38px, 4.6vw, 66px); line-height: 1; letter-spacing: -.015em; }
 h2 { font-size: clamp(30px, 3.1vw, 46px); line-height: 1.06; letter-spacing: -.01em; }
-h2 span { display: block; font-size: 20px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); margin-top: 6px; }
+h2 > span:not([data-term]) { display: block; font-size: 20px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); margin-top: 6px; }
 h3 { font-size: 23px; font-weight: 600; line-height: 1.2; }
 canvas { display: block; touch-action: pan-y; } p { text-wrap: pretty; }
 #top { padding-top: 34px; } #top p { margin-top: 12px; max-width: 40em; }
@@ -63,3 +63,4 @@ dl { display: grid; gap: 10px; } dt { font-weight: 600; } dd { margin: 0; color:
 .stage[data-model="pump"] canvas:not(.drawn) { background: url(pictures/pump.webp) center / contain no-repeat; }
 .stage[data-model="klystron"] canvas:not(.drawn) { background: url(pictures/klystron.webp) center / contain no-repeat; }
 .flat .stage button, .flat #shelf canvas, .flat #shelf .turn, .flat #shelf .lead p { display: none; }
+.seen { margin: 20px 0 0; } .seen img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: cover; } .seen figcaption { padding-top: 6px; font-size: 17px; }

@@ -2,6 +2,8 @@
 // before and after it. `ride()` moves the scene of beam3d.js, `controls()` and `graph()` draw what belongs to it into any
 // element of a page (ride.css). How to call it: README.md beside this file.
 
+import { Clock } from "../clock.js";
+
 const C = 299792458, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // [its name, metres a second in the scene]
 export const SPEEDS = [["Very slow", 0.12], ["Slow", 0.45], ["Normal", 1.4], ["Fast", 5]];
@@ -11,12 +13,12 @@ export const VIEWS = {
   inside: ["From inside the pipe", { x: 0.12, az: -90, el: 0.5, d: 0.3, fov: 66 }], still: ["Stand still", null],
 };
 // At the screen in the beam one looks at its plate
-const PLATE = { x: 0, az: 58, el: 9, d: 0.36, fov: 38 };
+const PLATE = { x: 0, az: 76, el: 7, d: 0.36, fov: 38 };
 const n2 = (v) => Math.abs(v).toFixed(2), n1 = (v) => v.toFixed(1);
 export function slower(speed) { const n = C / speed, [k, w] = n >= 1e9 ? [1e9, "billion"] : [1e6, "million"], v = n / k; return `${v < 10 ? Number(v.toPrecision(2)) : Number(v.toPrecision(2)).toFixed(0)} ${w} times slower than in reality`; }
 
 // `scene`: of beam3d.js. options: `strength(name)`: 0 where a part is off in this run; `before()`: called before it plays or
-// takes the camera; `calm`: no glides of the camera, it jumps
+// takes the camera; `story(z)`: what to say at each place, else the sentences below; `calm`: no glides of the camera, it jumps
 export function ride(scene, options = {}) {
   const s = scene, parts = s.index.elements.filter((e) => e.width_m).sort((a, b) => a.z_m - b.z_m), hear = [], strength = options.strength || (() => 1), last = s.index.elements.filter((e) => e.kind === "screen").sort((a, b) => a.z_m - b.z_m).pop();
   const r = { speed: 1.4, slow: true, view: "still", playing: false, ended: false, part: null, now: 1.4 };
@@ -31,6 +33,9 @@ export function ride(scene, options = {}) {
   r.step = (m) => r.go(s.z + m);
   r.look = (view) => { options.before?.(); const was = s._held(); s.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; off = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; r.view = view; s.fly = null; const h = s.halo.position; base = view === "still" ? null : { x: was.x - h.x, y: was.y - h.y, z: was.z - h.z, az: was.az, el: was.el, d: was.d, fov: was.fov }; s.look(was); put = s.view; s.start(); tell(); return r; };
 
+  // The time [ns] after the laser flash at which the bunch is at `z`, from the run's own energy along the line
+  let clock = null, set = 0;
+  r.ns = (z = s.z) => { if (!s.way) return 0; if (!clock || set !== s.stamp) { clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); set = s.stamp; } return clock.at(z); };
   // The part the bunch is in, or next to
   r.at = (z = s.z) => { let best = null, near = 9; for (const e of parts) { const d = Math.abs(e.z_m - z) - reach(e) - (e.kind === "screen" ? 0.02 : 0); if (d < near && d < 0.05) { near = d; best = e; } } return best; };
   function pace() {
@@ -59,13 +64,15 @@ export function ride(scene, options = {}) {
     if (r.playing && s.z >= end() + (s.stops ? 0.12 : 0)) { r.playing = false; r.ended = true; s.pause(); tell(); }
     if (base) {
       if (s.view !== put) { const v = s.view, p = put; off.az += v.az - p.az; off.el += v.el - p.el; off.d *= v.d / p.d; for (const k of ["x", "y", "z"]) off[k] += v[k] - p[k]; }
-      const to = r.view !== "inside" && s.z > end() - 0.35 ? PLATE : VIEWS[r.view][1], k = options.calm ? 1 : 1 - Math.exp(-dt * 3.2), h = s.halo.position, x = r.view === "inside" ? clamp(s.z, 0, 17.6) : clamp(s.z, 0, 17.8), turn = ((to.az - base.az + 180) % 360 + 360) % 360 - 180;
+      const to = r.view !== "inside" && s.z > end() - 0.13 ? PLATE : VIEWS[r.view][1], k = options.calm ? 1 : 1 - Math.exp(-dt * 3.2), h = s.halo.position, x = r.view === "inside" ? clamp(s.z, 0, 17.6) : clamp(s.z, 0, 17.8), turn = ((to.az - base.az + 180) % 360 + 360) % 360 - 180;
       base.az += turn * k; for (const n of ["x", "el", "fov"]) base[n] += (to[n] - base[n]) * k; base.d *= (to.d / base.d) ** k; for (const n of ["y", "z"]) base[n] *= 1 - k;
       // inside the pipe it looks from behind the bunch, but never from behind the plate it starts from
       const d = r.view === "inside" ? Math.min(base.d, Math.max(0.03, x + base.x - 0.004)) : base.d, mid = r.view === "inside" ? 0.35 : 1;
       const v = { x: x + base.x + off.x, y: h.y * mid + base.y + off.y, z: h.z * mid + base.z + off.z, az: base.az + off.az, el: base.el + off.el, d: d * off.d, fov: base.fov };
       if (!put || Object.keys(v).some((q) => Math.abs(v[q] - s.view[q]) > 1e-7)) s.look(v); put = s.view;
     }
+    // a page with ../happens.js gives its words for each place: `story(z)`: {title, text, rows}, the same object while they stay
+    if (options.story) { const t = options.story(s.z); if (t !== told) { told = t; r.part = r.at(); r.said = t; tell(); } return; }
     const e = r.ended ? s.index.elements.find((q) => q.z_m === end()) : r.at(), key = `${e?.name} ${s.stamp} ${s.inserted}`; if (key !== told) { told = key; r.part = e; said = e && s.way ? r.says(e) : null; r.said = said; tell(); }
   });
   pace(); return r;
@@ -85,17 +92,17 @@ export function controls(to, r, { play = true } = {}) {
 // What happens to the bunch now, into `to`
 export function teller(to, r) {
   const line = (name, n) => n ? [el("span", { textContent: name }), ...[n1(n.energy_mev) + " MeV", `${n2(n.rms_x_mm)} mm wide`, `${n2(n.rms_y_mm)} mm high`].map((t) => el("b", { textContent: t }))] : [];
-  to.classList.add("ride-now"); r.on(() => { const q = r.said; to.hidden = !q; if (!q) return; to.replaceChildren(el("p", { textContent: q.text }), ...(q.before ? [el("div", { className: "ride-numbers" }, ...line("Before", q.before), ...line("After", q.after))] : [])); });
+  to.classList.add("ride-now"); r.on(() => { const q = r.said; to.hidden = !q; if (!q) return; to.replaceChildren(...(q.title ? [el("h2", { textContent: q.title })] : []), el("p", { textContent: q.text }), ...(q.rows ? [el("div", { className: "ride-rows" }, ...q.rows.map(([n, a, b, u]) => el("span", {}, `${n} `, el("b", { textContent: a === b ? `${a} ${u}` : `${a} to ${b} ${u}` }))))] : []), ...(q.before ? [el("div", { className: "ride-numbers" }, ...line("Before", q.before), ...line("After", q.after))] : [])); });
 }
 // How wide and how high the bunch is along the line, with a mark that goes with it; `end` [m]: where the line ends
 export function graph(to, r, scene, end = 17.79) {
   const s = scene, c = el("canvas"), mark = el("i"), what = el("p", {}, el("span", { className: "w", textContent: "wide" }), " ", el("span", { className: "h", textContent: "high" }), " ", el("span", { className: "most" })); to.classList.add("ride-graph"); to.setAttribute("role", "img"); to.setAttribute("aria-label", "How wide and how high the bunch is along the machine"); to.append(c, mark, what); let drawn = "";
   s.on("frame", () => {
-    const w = to.clientWidth, h = to.clientHeight, key = `${s.stamp} ${w} ${h} ${document.documentElement.dataset.mode}`; if (!s.way || !w) return;
+    const w = c.clientWidth, h = c.clientHeight, key = `${s.stamp} ${w} ${h} ${document.documentElement.dataset.mode}`; if (!s.way || !w) return;
     mark.style.transform = `translateX(${(clamp(s.z / end, 0, 1) * w).toFixed(1)}px)`; if (key === drawn) return; drawn = key;
     const q = Math.min(2, devicePixelRatio || 1), g = c.getContext("2d"), way = s.way, style = getComputedStyle(to); let most = 0; for (const k of ["rms_x_mm", "rms_y_mm"]) for (const v of way[k]) most = Math.max(most, v); most = Math.ceil(most * 2) / 2; c.width = w * q; c.height = h * q; g.scale(q, q);
     g.strokeStyle = style.getPropertyValue("--edge"); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke(); g.globalAlpha = 1; g.lineWidth = 2;
     for (const [k, col] of [["rms_y_mm", "--ride-high"], ["rms_x_mm", "--ride-wide"]]) { g.strokeStyle = style.getPropertyValue(col); g.beginPath(); way.z.forEach((z, i) => { const y = h - 1 - way[k][i] / most * (h - 4); i ? g.lineTo(z / end * w, y) : g.moveTo(z / end * w, y); }); g.stroke(); }
-    what.lastChild.textContent = `rms, the top is ${most} mm`;
+    what.lastChild.textContent = `(rms), up to ${most} mm`;
   });
 }
