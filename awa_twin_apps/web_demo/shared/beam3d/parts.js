@@ -70,6 +70,8 @@ class Shape {
 
 const rect = (x0, x1, r0, r1, c = 0.002) => [[x0 + c, r0], [x1 - c, r0], [x1, r0 + c], [x1, r1 - c], [x1 - c, r1], [x0 + c, r1], [x0, r1 - c], [x0, r0 + c]];
 const OPEN = [CUT[1], CUT[0] + 360];
+// Round the pipe: what is always there in `s[of]`, and the side that is cut out in `s.lid`, for the closed machine
+function round(s, line, of = "steel", steps) { s[of].turn(line, ...OPEN, s.steelCut, steps); if (of === "steel") s.lid.turn(line, ...CUT, null, steps && Math.round(steps / 2)); }
 const kit = (...n) => Object.fromEntries(n.map((k) => [k, new Shape()]));
 
 export function materials() {
@@ -81,6 +83,17 @@ export function materials() {
   };
 }
 
+// The missing side of the machine is sawn off by one plane through the beam's axis: its angle goes from one edge of the
+// opening to the other. Behind the plane one sees the insides of the far walls; painted flat they are the face of the cut
+function saw() {
+  const plane = new T.Plane(new T.Vector3(0, 0, 1), 9), lit = { value: 0.8 }, made = new Map();
+  const over = (m) => {
+    if (made.has(m)) return made.get(m); const c = m.clone(), cap = { value: m.color.clone().multiplyScalar(m.metalness > 0.5 ? 0.75 : 1) }; c.clippingPlanes = [plane]; c.clipShadows = true; c.side = T.DoubleSide;
+    c.onBeforeCompile = (p) => { p.uniforms.cap = cap; p.uniforms.lit = lit; p.fragmentShader = `uniform vec3 cap; uniform float lit;\n${p.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor = vec4(cap * lit, 1.0);")}`; }; c.customProgramCacheKey = () => "sawn"; made.set(m, c); return c;
+  };
+  return { plane, lit, covers: [], cut: [], cover(o) { o.traverse((q) => { if (q.material) q.material = over(q.material); }); o.visible = false; this.covers.push(o); } };
+}
+
 function group(name, shapes, M) {
   const g = new T.Group(); g.name = name;
   for (const [k, s] of Object.entries(shapes)) if (s.i.length) { const m = s.mesh(M[k]); m.name = k; g.add(m); }
@@ -88,16 +101,16 @@ function group(name, shapes, M) {
 }
 
 function flange(s, x, dir = 1) {
-  s.steel.turn(rect(x, x + 0.017 * dir, BORE + 0.001, 0.054, 0.0012), ...OPEN, s.steelCut);
+  round(s, rect(x, x + 0.017 * dir, BORE + 0.001, 0.054, 0.0012));
   for (let a = OPEN[0] + 9; a < OPEN[1] - 4; a += 30) s.dark.rod(at(x - 0.005, 0.045, a * RAD), at(x + 0.023 * dir, 0.045, a * RAD), 0.0032, 6);
 }
 // What stands on free stretches of the pipe on the photographs: a gate valve with its black drive, a bellows, a pump below
 function valve(s, x) {
-  s.steel.turn(rect(x - 0.02, x + 0.02, BORE + 0.001, 0.078), ...OPEN, s.steelCut); s.steel.box(x, 0.12, 0, 0.04, 0.12, 0.15); s.steel.rod([x, 0.18, 0], [x, 0.29, 0], 0.031, 28); s.black.rod([x, 0.29, 0], [x, 0.41, 0], 0.036, 28);
+  round(s, rect(x - 0.02, x + 0.02, BORE + 0.001, 0.078)); s.steel.box(x, 0.12, 0, 0.04, 0.12, 0.15); s.steel.rod([x, 0.18, 0], [x, 0.29, 0], 0.031, 28); s.black.rod([x, 0.29, 0], [x, 0.41, 0], 0.036, 28);
   s.aluminium.box(x, (TABLE - 0.075) / 2, 0, 0.05, -TABLE - 0.075, 0.09);
 }
 function bellows(s, x0, x1) {
-  const n = Math.round((x1 - x0) / 0.007), l = []; for (let k = 0; k <= n; k++) l.push([x0 + (x1 - x0) * k / n, BORE + (k % 2 ? 0.0135 : 0.003)]); s.steel.turn([...l, [x1, BORE + 0.0012], [x0, BORE + 0.0012]], ...OPEN, s.steelCut, 40);
+  const n = Math.round((x1 - x0) / 0.007), l = []; for (let k = 0; k <= n; k++) l.push([x0 + (x1 - x0) * k / n, BORE + (k % 2 ? 0.0135 : 0.003)]); round(s, [...l, [x1, BORE + 0.0012], [x0, BORE + 0.0012]], "steel", 40);
 }
 function pump(s, x) {
   s.steel.rod([x, -0.02, 0], [x, -0.13, 0], 0.026, 24); s.steel.rod([x, -0.125, 0], [x, -0.142, 0], 0.052, 28); s.box.box(x, -0.206, 0, 0.17, 0.126, 0.2); s.dark.box(x, -0.206, 0.102, 0.12, 0.08, 0.006); s.cable.rod([x + 0.06, -0.2, -0.1], [x + 0.06, -0.24, -0.34], 0.006, 8);
@@ -111,9 +124,10 @@ function profile(s, x, y, z, w, h, d) {
 }
 
 export async function machine(index, M) {
+  const sawn = saw(); M.lid = M.steel;
   const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.16;
   const names = ["gun", "gun-solenoids", "cavity", "solenoid", "steering-magnet", "quadrupole", "screen"], got = await Promise.all(names.map((n) => piece(T, n, MODELS))), models = Object.fromEntries(names.map((n, i) => [n, got[i]])), taken = [], last = index.elements.filter((e) => e.kind === "screen").pop().name;
-  for (const m of got) m.traverse((o) => { if (!o.material) return; o.material.side = T.DoubleSide; if (o.material.name === "copper") { o.material.roughness = 0.52; o.material.color.setRGB(0.52, 0.24, 0.12); } });
+  for (const m of got) m.traverse((o) => { if (!o.material) return; o.material.side = T.DoubleSide; if (o.material.name === "iron" || o.material.name === "steel") o.material.roughness = Math.max(o.material.roughness, 0.55); if (o.material.name === "copper") { o.material.roughness = 0.52; o.material.color.setRGB(0.52, 0.24, 0.12); } });
   // the glowing plate, with millimetres of the enlarged beam on it; the mirror behind it is left out, or it would hide the spot
   const p = kit("steel", "crystal", "black"); p.crystal.turn(rect(-0.0005, 0.0005, 0.0003, 0.0238, 0.0001), 0, 360, null, 64); p.steel.turn(rect(-0.0018, 0.0018, 0.0238, 0.0262, 0.0005), 0, 360, null, 64); p.steel.rod([0, 0.026, 0], [0, 0.11, 0], 0.0028);
   for (const a of [0, 90, 180, 270]) for (let k = 0; k <= 5; k++) { const [, y, z] = at(0, 0.004 * k, a * RAD), up = a % 180 === 0, n = k ? 0.0011 : 0.0019; p.black.box(0.0007, y, z, 0.0001, up ? 0.0003 : 2 * n, up ? 2 * n : 0.0003); }
@@ -122,23 +136,28 @@ export async function machine(index, M) {
     const [name, long, x] = e.name === "Gun" ? ["gun", 1, e.z_m] : e.name === "SolBF" ? ["gun-solenoids", 1, 0] : e.name === "SolM" ? ["solenoid", 0.8, e.z_m] : e.kind === "cavity" ? ["cavity", 1, e.z_m] : e.kind === "solenoid" ? ["solenoid", 1, e.z_m]
       : e.kind === "corrector" ? ["steering-magnet", Math.max(0.6, e.width_m / 0.0859), e.z_m] : e.kind === "quadrupole" ? ["quadrupole", e.width_m / 0.1684, e.z_m] : ["screen", 1, e.z_m];
     const g = models[name].clone(true); g.name = e.name; g.position.x = x; g.scale.x = long; g.userData = { element: e };
+    const more = [];
     for (const c of g.children) {
       c.visible = c.userData.show !== "whole"; c.userData.at = [0, 0, 0];
       // the sheet over the tanks is taken off, and of the magnets the pieces that stand between the viewer and the beam
       if (["cover", "iron_front", "coil_front", "pole_top_front", "coil_top_front"].includes(c.name)) c.visible = false;
+      const whole = (name === "quadrupole" && c.name === "frame_top") || (e.name === last && c.name === "cross") ? c.clone(true) : null;
       if (name === "quadrupole" && c.name === "frame_top") c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0.012)]; } });
       if (c.name === "leads") c.visible = false;
       // the last screen is looked at from behind: what of its housing stands behind the plate is cut off
       if (e.name === last && ["cross", "shell_cut"].includes(c.name)) c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(-1, 0, 0), x + 0.003)]; } });
+      if (whole) { whole.name += "_whole"; more.push(whole); }
+      if (!c.visible) sawn.cover(c); else if (c.userData.show === "cut") sawn.cut.push(c);
       if (c.name === "plate") { c.clear(); for (const o of [...crystal.children]) c.add(o.clone()); g.userData.plate = c; }
     }
+    for (const c of more) { g.add(c); sawn.cover(c); }
     parts.set(e.name, g); all.add(g); const half = { cavity: 0.47, screen: 0.1, solenoid: 0.12, quadrupole: 0.1 * long, corrector: 0.055 }[e.kind]; taken.push([e.name === "Gun" ? -0.2 : x - half, e.name === "Gun" ? 0.24 : x + half, e.kind]);
   }
   // the pipe, wherever no cavity, screen or gun has its own
-  const s = kit("steel", "steelCut", "dark", "inside", "black", "aluminium", "box", "cable"), own = index.elements.filter((e) => e.kind === "cavity" || e.kind === "screen").map((e) => e.name === "Gun" ? [0, 0.219] : [e.z_m - (e.kind === "screen" ? 0.093 : 0.464), e.z_m + (e.kind === "screen" ? 0.093 : 0.464)]).sort((a, b) => a[0] - b[0]);
+  const s = kit("steel", "lid", "steelCut", "dark", "inside", "black", "aluminium", "box", "cable"), own = index.elements.filter((e) => e.kind === "cavity" || e.kind === "screen").map((e) => e.name === "Gun" ? [0, 0.219] : [e.z_m - (e.kind === "screen" ? 0.093 : 0.464), e.z_m + (e.kind === "screen" ? 0.093 : 0.464)]).sort((a, b) => a[0] - b[0]);
   const free = (q) => taken.every(([a, b, k]) => k === "cavity" || k === "screen" || q < a - 0.02 || q > b + 0.02); let x = 0;
   for (const [a, b] of own) {
-    if (a > x + 0.01) { s.steel.turn(rect(x, a, BORE + 0.0004, BORE + 0.002, 0.0002), ...OPEN, s.steelCut, 44); s.inside.turn(rect(x, a, BORE, BORE + 0.0004, 0.0001), ...OPEN, s.steelCut, 44); if (x > 0.3 && free(x + 0.01)) flange(s, x, 1); if (a < end && free(a - 0.01)) flange(s, a, -1); }
+    if (a > x + 0.01) { round(s, rect(x, a, BORE + 0.0004, BORE + 0.002, 0.0002), "steel", 44); round(s, rect(x, a, BORE, BORE + 0.0004, 0.0001), "inside", 44); if (x > 0.3 && free(x + 0.01)) flange(s, x, 1); if (a < end && free(a - 0.01)) flange(s, a, -1); }
     x = Math.max(x, b);
   }
   taken.sort((a, b) => a[0] - b[0]); let edge = 0.24;
@@ -147,7 +166,7 @@ export async function machine(index, M) {
     if (w > 0.2) { const m = edge + w / 2; if (w > 0.9) for (const q of [0.14, 0.42, 0.72]) { valve(s, edge + w * q); pump(s, edge + w * (q + 0.1)); bellows(s, edge + w * (q + 0.16), edge + w * (q + 0.16) + 0.09); flange(s, edge + w * (q + 0.16) - 0.017); flange(s, edge + w * (q + 0.16) + 0.09); } else if (w > 0.42) { valve(s, m - w * 0.22); pump(s, m + w * 0.02); bellows(s, m + w * 0.18, m + w * 0.18 + 0.08); } else bellows(s, m - 0.035, m + 0.035); }
     edge = Math.max(edge, b);
   }
-  all.add(group("pipe", s, M));
+  const pipe = group("pipe", s, M); all.add(pipe); sawn.cover(pipe.children.find((o) => o.name === "lid"));
   // tables of aluminium profile, with cross-beams that end in black caps
   const f = kit("aluminium", "groove", "black", "steel"), from = -0.55, to = end + 0.35, top = TABLE - 0.045, rail = top - 0.09;
   for (let q = from + 0.15; q < to; q += 0.36) { profile(f, q, top, 0, 0.09, 0.09, 0.94); for (const z of [-1, 1]) f.black.box(q, top, z * 0.475, 0.092, 0.092, 0.012); }
@@ -169,5 +188,5 @@ export async function machine(index, M) {
   for (const e of index.elements) if (e.kind === "solenoid" || e.kind === "quadrupole") { const q = e.z_m, y0 = e.kind === "solenoid" ? 0.14 : 0.1, pts = [[q, y0, -0.12], [q + 0.05, y0 + 0.22, -0.3], [q + 0.02, 0.8, -0.7], [q, 1.1, -0.9]].map((p) => new T.Vector3(...p)); for (const d of [0, 0.03]) h.cable.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => p.clone().add(new T.Vector3(d, 0, 0)))), 24, 0.0075, 6)); }
   for (let q = 0.2; q < 19; q += 3.05) h.box.box(q, 0.05, -1.7, 0.012, 2.6, 0.012);
   r.white.box(8.9, high + 0.02, 0, 60, 0.02, 9); const roof = group("roof", r, M), hall = group("hall", h, M); roof.traverse((o) => { o.castShadow = false; }); all.add(hall, roof);
-  return { all, parts, end, roof };
+  return { all, parts, end, roof, sawn };
 }
