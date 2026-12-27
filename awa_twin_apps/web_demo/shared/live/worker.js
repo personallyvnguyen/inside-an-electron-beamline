@@ -27,23 +27,39 @@ async function got(name) {
   return r;
 }
 
-async function load(machine) {
-  if (!trackers.has(machine)) trackers.set(machine, { wasm: await fresh(), start: {} });
-  const t = trackers.get(machine);
-  if (machine && !t.ready) {
+// `pipe`: null, or [radius up to YAG4, behind it] in mm. A tracker takes one machine file, so each pipe has a tracker of its
+// own; only the last few are kept
+const PIPES = 4;
+
+async function load(machine, pipe) {
+  const key = pipe ? `${machine} ${pipe.join(" ")}` : machine;
+  if (!trackers.has(key)) {
+    const narrow = [...trackers.keys()].filter((k) => k.includes(" "));
+    if (pipe && narrow.length >= PIPES) trackers.delete(narrow[0]);
+    trackers.set(key, { wasm: await fresh(), start: {} });
+  }
+  const t = trackers.get(key);
+  if (key && !t.ready) {
     try {
-      notes ||= await (await got("machines.json")).json();
-      const m = notes.machines.find((x) => x.id === machine);
-      if (!m) throw new Error(`there is no machine ${machine}`);
-      if (m.file) {
-        const text = new Uint8Array(await (await got(m.file)).arrayBuffer()), n = Math.ceil(text.length / 8), p = t.wasm.ft_alloc(n);
-        new Uint8Array(t.wasm.memory.buffer, p, text.length).set(text);
-        const no = t.wasm.ft_machine(p, text.length);
-        t.wasm.ft_release(p, n);
-        if (no) throw new Error(`the machine file ${m.file} cannot be read`);
+      let text = "";
+      if (machine) {
+        notes ||= await (await got("machines.json")).json();
+        const m = notes.machines.find((x) => x.id === machine);
+        if (!m) throw new Error(`there is no machine ${machine}`);
+        if (m.file) text = await (await got(m.file)).text();
+        t.start = m.start || {};
       }
-      Object.assign(t, { start: m.start || {}, ready: true });
-    } catch (e) { trackers.delete(machine); throw e; }
+      // YAG4 is 11372.85 mm from the cathode
+      if (pipe) text += `\npipe at 0 radius ${pipe[0]}\npipe at 11372.85 radius ${pipe[1]}\n`;
+      if (text) {
+        const bytes = new TextEncoder().encode(text), n = Math.ceil(bytes.length / 8), p = t.wasm.ft_alloc(n);
+        new Uint8Array(t.wasm.memory.buffer, p, bytes.length).set(bytes);
+        const no = t.wasm.ft_machine(p, bytes.length);
+        t.wasm.ft_release(p, n);
+        if (no) throw new Error("the machine file or the pipe cannot be read");
+      }
+      t.ready = true;
+    } catch (e) { trackers.delete(key); throw e; }
   }
   return t;
 }
@@ -139,7 +155,7 @@ async function next() {
   for (let job; (job = queue.shift());) {
     try {
       if (cancelled.has(job.id)) throw null;
-      const tracker = await load(job.machine);
+      const tracker = await load(job.machine, job.pipe);
       wasm = tracker.wasm;
       job.start = tracker.start;
       const t = performance.now(), first = job.preview ? 0.15 : 0;

@@ -37,7 +37,7 @@ export class Beams {
     const between = this._between(values); if (!between) return null; const [fronts, t] = between, [, back] = split(values);
     const ways = await Promise.all(fronts.map(async (f) => {
       const live = this.live.get(this.key(f)), all = { ...f, ...back }, exact = !live && this.data.find(all); if (exact) return new Way({ ...await this.data.beam(exact), values: all }, this.data.where);
-      const zero = this.data.find(f), base = live || await this.data.beam(zero); if (live && JSON.stringify(live.back) === JSON.stringify(back)) return new Way(live, this.data.where); return new Way({ ...redo(base, back, this.data.where, quick), values: all }, this.data.where);
+      const zero = this.data.find(f), base = live || await this.data.beam(zero); if (live && JSON.stringify(live.back) === JSON.stringify(back)) return new Way(live, this.data.where); return new Way({ ...redo(base, { ...back, pipe_back_mm: f.pipe_back_mm }, this.data.where, quick), values: all }, this.data.where);
     }));
     return new Beam(this, ways, t, fronts.map((f) => this.key(f)), back, this.live.has(this.key(values)));
   }

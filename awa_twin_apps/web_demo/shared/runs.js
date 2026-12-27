@@ -13,6 +13,8 @@ const Runs = {
     const r = await fetch(`${this.root}data/index.json`);
     if (!r.ok) throw new Error(`the stored results did not load (${r.status})`);
     this.index = await r.json();
+    // the pipe's radius, not a knob of the stored runs: they were computed with 60 mm
+    for (const [k, name] of [["pipe_front_mm", "Pipe radius to YAG4"], ["pipe_back_mm", "Pipe radius behind YAG4"]]) { this.index.knobs[k] = [name, "mm", "assumed"]; this.index.base[k] = 60; }
     return this.index;
   },
 
