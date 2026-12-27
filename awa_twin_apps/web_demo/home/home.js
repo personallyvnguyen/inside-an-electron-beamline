@@ -21,7 +21,7 @@ function hero() {
 // when nothing else is being loaded any more, the film's rest included
 function soon() {
   const v = Hero.film, start = () => { v.removeEventListener("canplaythrough", start); window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200); };
-  const loaded = () => { if (v.readyState > 3 || v.paused) start(); else { v.addEventListener("canplaythrough", start); v.addEventListener("error", start, true); setTimeout(start, 15000); } };
+  const loaded = () => { if (v.readyState > 3 || v.paused || v.networkState === 3) start(); else { v.addEventListener("canplaythrough", start); v.addEventListener("error", start, true); setTimeout(start, 15000); } };
   if (document.readyState === "complete") loaded(); else addEventListener("load", loaded, { once: true });
 }
 async function enter() {
@@ -29,7 +29,9 @@ async function enter() {
   try {
     const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
     const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
-    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live"); setTimeout(() => { if (Hero.it) v.pause(); }, 900);
+    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live");
+    // while one fades into the other both show the same moment
+    if (!v.paused) it.follow(() => v.currentTime); setTimeout(() => { it.follow(null); if (Hero.it) v.pause(); }, 900);
   } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
 function leave() { const it = Hero.it, v = Hero.film; if (it) { it.go(false); if (v.currentSrc) v.currentTime = it.t; } Hero.it = null; $("film").classList.remove("live"); if (moving) v.play().catch(() => {}); setTimeout(() => it?.scene.stop(), 900); }
@@ -314,6 +316,8 @@ async function init() {
   $("still").addEventListener("click", () => { moving = !moving; motion(); label(); again(); });
   document.addEventListener("mode", () => { if (Hero.film.currentSrc && !Hero.it) reel().then(() => { if (!moving) Hero.film.pause(); }).catch(() => {}); });
   document.addEventListener("mode", again);
+  // on a slow line the film goes first
+  const v = Hero.film; if (moving && v.currentSrc && v.readyState < 3) await Promise.race([new Promise((ok) => v.addEventListener("playing", ok, { once: true })), new Promise((ok) => setTimeout(ok, 2500))]);
   Runs.root = "./";
   d = await Runs.open();
   hero();

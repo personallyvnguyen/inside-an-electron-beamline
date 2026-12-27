@@ -19,7 +19,7 @@ export async function hero(canvas, Runs) {
   const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true }), beam = await Runs.beam(Runs.find({}));
   // as home.css chooses its picture
   const narrow = matchMedia("(max-aspect-ratio: 9/10)"), aim = s.index.elements.find((e) => e.name === AIM).z_m;
-  let t = 0, on = false, held = false, idle = 0, slow = 0;
+  let t = 0, on = false, held = false, idle = 0, slow = 0, other = null;
   s.show(beam); s.screen(AIM); for (const g of s.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
   const lamp = new T.PointLight(0x9cff60, 0, 3, 1.3); lamp.position.set(aim - 0.12, 0.06, 0.3); s.scene.add(lamp); s.sweep.distance = 2.4;
 
@@ -49,7 +49,7 @@ export async function hero(canvas, Runs) {
   s.on("turn", () => { const v = s.view.az, w = s.turned; w.az = clamp(w.az, -72 - v, 78 - v); w.el = Math.max(w.el, -6 - s.view.el); });
   s.on("frame", (dt) => {
     if (!on) return;
-    t = (t + dt) % LOOP; if (held) idle = 0; else if ((idle += dt) > 3.5) s.settle(1 - Math.exp(-dt * 1.1));
+    t = (other ? other() : t + dt) % LOOP; if (held) idle = 0; else if ((idle += dt) > 3.5) s.settle(1 - Math.exp(-dt * 1.1));
     state(t);
     slow = s.took > 0.055 && s.ratio <= 0.8 ? slow + dt : 0; if (slow > 2.5) { slow = 0; s.emit("weak"); }
   });
@@ -58,5 +58,5 @@ export async function hero(canvas, Runs) {
   new ResizeObserver(() => { s.size(); state(t); if (!s.running) s.render(); }).observe(canvas.parentElement);
   let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? s.start() : s.stop(); }).observe(canvas);
   s.size(); state(0); s.render(); if (seen) s.start();
-  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
+  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
 }
