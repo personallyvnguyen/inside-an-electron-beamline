@@ -1,0 +1,42 @@
+/* The comparison in 3D filling the screen: only the bunches, and one slim row with the time (.large of sim.js) */
+.tag { display: none; }
+.curve { position: relative; flex: none; height: 26px; pointer-events: none; }
+.curve canvas { position: absolute; width: 100%; height: 100%; }
+.curve i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; }
+.tile.corner dl, .tile.corner .acts { margin-bottom: 26px; }
+
+#sim.large #many { padding: 0; gap: 0; }
+.large #tiles { gap: 2px; }
+.large #many h2, .large #many dl, .large #many .acts, .large #many #scale { display: none; }
+.large .tag { display: block; padding: 0 .25rem; background: rgba(5, 8, 7, .72); position: absolute; z-index: 1; left: .6rem; top: .35rem; font-size: .95rem; color: #b9c4bd; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.large .tag b { color: #fff; margin-right: .3rem; }
+.large .tile .hole { margin: 0; min-height: 0; touch-action: none; }
+.large .tile .ring { top: .35rem; right: .6rem; pointer-events: none; }
+.large .tile.away { display: none; }
+.large #many .recenter { top: 2.2rem; right: .6rem; }
+
+/* the row */
+#sim.large #bar { display: flex; align-items: center; gap: .2rem 1.2rem; padding: .2rem 1rem; border-top: 0; --room: #0b100e; --ink: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; --groove: #39433e; --hover: #26302b; color: var(--ink); }
+.large #keys, .large .moves { display: contents; }
+.large #coming, .large #bar .moves button:not(#play), .large #bar #speeds, .large #bar .extra > button, .large #bar .trim, .large #bar #more-bar, .large #bar #focus { display: none !important; }
+.large #track { flex: 1; order: 2; min-width: 0; }
+.large #at { display: block; order: 3; flex: none; min-width: 9rem; font-size: 1rem; }
+.large #bar .extra { display: flex; order: 4; flex: none; }
+.large #bar #views3d { position: static; order: 5; display: flex; flex-wrap: nowrap; }
+@media (max-width: 1240px) { .large #rate { display: none; } }
+@media (max-width: 1000px) {
+  #sim.large #bar { flex-wrap: wrap; justify-content: space-between; padding: .2rem .8rem; }
+  .large #track { order: 0; flex: 1 0 100%; margin: 0 .3rem; }
+  .large #at { min-width: 8.4rem; }
+}
+@media (max-width: 700px) {
+  .large #bar #views3d { flex: 1 0 100%; justify-content: space-between; gap: .4rem; }
+  .large #bar #views3d button { font-size: .88rem; }
+  .large #bar { gap: .2rem .6rem; }
+  #sim.large #bar #play { width: 4.9rem; margin: 0; }
+  .large #at { min-width: 0; }
+  .large .tile .ring { top: auto; bottom: 22px; right: .4rem; font-size: .85rem; }
+  .large #bar .extra input { width: 5rem; }
+  .large .tag { left: .4rem; top: .2rem; font-size: .85rem; }
+  .curve { height: 20px; }
+}

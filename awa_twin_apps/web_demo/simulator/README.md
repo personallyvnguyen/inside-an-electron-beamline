@@ -9,6 +9,8 @@ The simulator: turn a magnet, see the beam along the line and on every screen, a
 | `controls.js` | a card for every part, and all settings on one desk |
 | `pictures.js` | the beam at a screen, and its width along the line |
 | `bunches.js` | several bunches in 3D in one canvas (WebGL 2, no library) |
+| `big.js`, `big.css` | the comparison filling the screen: how near the camera is, the outline of the size at the start, the curve of the width, the slim row |
+| `layout.js` | the rows in which the pictures are largest |
 | `why.js` | three small pictures: why the beam grows and shrinks |
 | `light.js` | a beam as light on a screen; not used here, but by [`../learn/`](../learn) |
 | `style.css, machine-*.webp` | the look, the machine from the side |
