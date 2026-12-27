@@ -67,7 +67,16 @@
 <!-- what there is, each as a moving picture of itself (doors.js, doors.css; the films: door-*). The results' number is that of results/data.json -->
 <section id="doors" aria-labelledby="doors-title">
   <h2 id="doors-title" class="unseen">What there is on this site</h2>
-  <a data-needs="simulator" class="door wide" data-film="simulator" href="simulator/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Simulator</b><span>Turn a magnet, the beam follows</span></a>
+  <div class="door wide demo" data-film="simulator">
+    <div class="see"><canvas class="demo-pipe" aria-hidden="true"></canvas>
+      <div class="demo-desk">
+        <div class="demo-turn"><label for="demo-coil">Focusing coil</label><p><output for="demo-coil">430 A</output> <b></b></p>
+          <input id="demo-coil" class="slider" type="range" min="360" max="500" step="1" value="430" disabled>
+          <p class="demo-words" aria-hidden="true"><span><i>too </i>weak</span><span>right</span><span><i>too </i>strong</span></p></div>
+        <figure><canvas aria-hidden="true"></canvas><figcaption>At the end <b></b></figcaption></figure>
+      </div></div>
+    <b>Simulator</b><span>Turn a magnet, the beam follows</span><a data-needs="simulator" class="btn" href="simulator/">Open the simulator</a>
+  </div>
   <a data-needs="story" class="door wide" data-film="film" href="story/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Film</b><span>One bunch, from flash to screen</span></a>
   <a data-needs="simulator" class="door" data-film="ride" href="simulator/?ride=behind"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Ride along in 3D</b><span>Fly behind the electrons</span></a>
   <a data-needs="simulator" class="door" data-film="compare" href="simulator/?compare=solenoid"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Compare beams</b><span>One magnet at seven strengths</span></a>
@@ -139,5 +148,6 @@
 <script src="hold.js"></script>
 <script src="home.js"></script>
 <script type="module" src="doors.js"></script>
+<script type="module" src="doors-demo.js"></script>
 </body>
 </html>
