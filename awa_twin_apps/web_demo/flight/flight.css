@@ -264,3 +264,8 @@ body > .head, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
 :is([data-way="bench"], [data-way="analyse"]) #aisle { display: none; }
 @media (max-width: 860px) { #aisle { top: auto; bottom: 502px; } .open #aisle { display: none; } }
 @media (max-width: 860px) { #how:has(#facts:not([hidden])) ~ #end { display: none; } #facts { gap: 6px 16px; } }
+/* the side panel's way out */
+#shut { display: none; position: absolute; z-index: 9; left: calc(var(--panel-w) - 116px); top: 60px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--hover); color: var(--ink); font-weight: 600; white-space: nowrap; }
+#shut span { font-size: 22px; line-height: 1; vertical-align: -2px; } #shut:hover { background: #a2ec68; color: #0b100e; }
+#flight.open #shut { display: block; } .expanded.open #shut { top: 16px; } [data-way="bench"] #shut { display: none !important; }
+@media (max-width: 860px) { #shut { left: auto; right: 12px; top: 56px; z-index: 10; } }
