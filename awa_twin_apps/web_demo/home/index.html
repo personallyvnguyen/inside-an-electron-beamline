@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}stage.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="doors.css">
 </head>
 <body>
 {{header}}
@@ -43,22 +44,62 @@
   <div class="say">
     <h1 id="film-title">Inside an Electron Beamline</h1>
     <p>This machine shoots electrons through an 18 metre pipe at nearly the speed of light. Turn its magnets and see what the beam does.</p>
-    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="results" class="calm" href="results/">See the results</a><a data-needs="research" class="calm" href="research/">Read the research report</a><a data-needs="story" class="calm" href="story/">Watch the film</a></p>
+    <p class="go"><a class="pipe" href="simulator/"><i aria-hidden="true"></i><span>Try the simulator</span></a><a data-needs="story" class="calm" data-film="film" href="story/"><i aria-hidden="true"></i>Film</a><a data-needs="results" class="calm" data-film="results" href="results/"><i aria-hidden="true"></i>Results</a><a data-needs="report" class="calm" data-film="report" href="report/"><i aria-hidden="true"></i>Report</a></p>
     <p id="scale-says">The floor is marked in metres, the machine drawn to scale after <a data-needs="parts" href="parts/">photographs</a>. The beam is computed, drawn 4 times wider and 30 times longer.</p>
   </div>
   <div id="part" hidden><b></b><button type="button" aria-label="Close">&times;</button><p></p><a href="simulator/">Open in the simulator</a></div>
   <p id="hands"><span id="drag" role="status">Drag to turn it</span><button type="button" id="farther" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" id="nearer" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="whole">Full screen</button><button type="button" id="still">Pause</button></p>
 </section>
 
-<!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
-     charges), shared/live/ and the notes on it (seconds, the difference from RF-Track) -->
-<section id="answers" aria-labelledby="answers-title">
-  <h2 id="answers-title">What we found so far</h2>
-  {{answers:results,better-machine,research}}
-  <p><a href="{{root}}results/">See all answers in one look</a></p>
+<!-- what there is, each as a moving picture of itself (doors.js, doors.css; the films: door-*). The results' number is that of results/data.json -->
+<section id="doors" aria-labelledby="doors-title">
+  <h2 id="doors-title" class="unseen">What there is on this site</h2>
+  <a data-needs="simulator" class="door wide" data-film="simulator" href="simulator/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Simulator</b><span>Turn a magnet, the beam follows</span></a>
+  <a data-needs="story" class="door wide" data-film="film" href="story/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Film</b><span>One bunch, from flash to screen</span></a>
+  <a data-needs="explore" class="door" data-film="ride" href="explore/?follow=inside&amp;z=3.55"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Ride along in 3D</b><span>Fly behind the electrons</span></a>
+  <a data-needs="simulator" class="door" data-film="compare" href="simulator/?compare=solenoid"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Compare beams</b><span>One magnet at seven strengths</span></a>
+  <a data-needs="results" class="door" data-film="results" href="results/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Results</b><span>3.7 mm shrinks to a dot. <i>Being checked again</i></span></a>
+  <a data-needs="report" class="door" data-film="report" href="report/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Report</b><span>The paper, with every check</span></a>
+  <a data-needs="wakefield" class="door" data-film="wakefield" href="wakefield/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>The chasing bunch</b><span>It rides the first one’s wave</span></a>
+  <a data-needs="learn" class="door" data-film="learn" href="learn/"><span class="see"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></span><b>Learn</b><span>What each magnet does, by playing</span></a>
 </section>
 
-<section id="facts" aria-label="In numbers">
+<!-- what this machine does, to try -->
+<section id="push" aria-labelledby="push-title">
+  <canvas id="dish" role="img" aria-label="Looking into the pipe: green dots, electrons, push each other apart; a coil of blue wire around the pipe pulls them together"></canvas>
+  <div class="say">
+    <h2 id="push-title">Electrons push each other apart. Magnets hold them.</h2>
+    <p>Turn up the magnet before they hit the wall.</p>
+    <div class="turn" style="--c: var(--glow)"><label for="many">How many electrons</label><output id="many-now" for="many"></output><input type="range" id="many" min="2" max="80" value="30"></div>
+    <div class="turn" style="--c: var(--solenoid)"><label for="ring">Ring magnet</label><output id="ring-now" for="ring"></output><input type="range" id="ring" min="0" max="100" value="0"></div>
+    <p id="lost" role="status"></p>
+    <p class="note">A sketch. Press inside the pipe to drop in one more.</p>
+    <p class="go"><a data-needs="play" href="play/">Try the other five kinds of parts</a></p>
+  </div>
+</section>
+
+<!-- three results of results/data.json (cases of 2,000 pC: now and best; the comparison of the programs). The circles are to one
+     scale, 22 px a millimetre: a tube's bore is twice its radius, a spot is drawn 2 rms wide -->
+<section id="finds" aria-labelledby="finds-title">
+  <h2 id="finds-title">What we found: four magnets make the beam far smaller</h2>
+  <figure class="tube"><p aria-hidden="true"><i style="--mm: 15.8"></i><i style="--mm: 1.18"></i></p><figcaption><b>7.9 to 0.59 mm</b> is the radius of the narrowest tube it fits through. <em>Being checked again</em></figcaption></figure>
+  <figure><p aria-hidden="true"><i style="--mm: 7.4"></i><i style="--mm: .14"></i></p><figcaption><b>3.7 to 0.07 mm</b> is the spot on the last screen. <em>Being checked again</em></figcaption></figure>
+  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.4"></i><i style="--mm: 7.5"></i></p><figcaption><b>1.4 % apart or less</b> are our fast program and RF-Track in half of 875 settings.</figcaption></figure>
+  <p class="go"><a class="main" href="simulator/?task=smallest">Make the spot smaller yourself</a><a data-needs="results" href="results/">All results, and how sure they are</a></p>
+</section>
+
+<!-- the counts: Wikipedia's, see the sources below; each photograph is as wide as its share -->
+<section id="why" aria-labelledby="why-title">
+  <div class="say"><h2 id="why-title">Why anybody builds such machines</h2><p>This one is a test track for a shorter kind. <a data-needs="accelerators" href="accelerators/">What an accelerator is</a></p></div>
+  <figure style="--n: 44">{{photo:hospital}}<figcaption><b>44</b> of 100 accelerators treat cancer</figcaption></figure>
+  <figure style="--n: 41">{{photo:wafer}}<figcaption><b>41</b> of 100 accelerators make computer chips</figcaption></figure>
+  <figure style="--n: 15">{{photo:robot}}<figcaption><b>15</b> of 100 serve industry and research</figcaption></figure>
+</section>
+
+<!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
+     charges), shared/live/ and the notes on it (seconds, the difference from RF-Track) -->
+<section id="facts" aria-labelledby="facts-title">
+  <h2 id="facts-title">For researchers</h2>
   <dl>
     <div><dt>17.8 m</dt><dd>from the cathode to the last screen</dd></div>
     <div><dt>63 settings</dt><dd>62 of them computed live in your browser</dd></div>
@@ -66,159 +107,24 @@
     <div><dt>1.9 % from <span style="white-space: nowrap">RF-Track</span></dt><dd>or closer in half of 24 test settings: spot size at the last screen</dd></div>
     <div><dt>50 to 3,000 pC</dt><dd>charge of one bunch</dd></div>
   </dl>
-</section>
-
-<section id="ways">
-  <nav aria-labelledby="ways-work">
-    <h2 id="ways-work">For researchers</h2>
-    <a data-needs="data" href="data/"><b>Set all 63 values yourself</b><span>One table: type a number, see the beam at every screen</span></a>
-    <a data-needs="results" href="results/"><b>See the results</b><span>What this machine is for, and its best beam</span></a>
-    <a data-needs="research" href="research/"><b>Read the research report</b><span>Published measurements and codes beside our numbers, with sources</span></a>
-    <a data-needs="how-it-computes" href="how-it-computes/"><b>How it computes</b><span>The physics in the tracker, and what it leaves out</span></a>
-    <a data-needs="notes" href="notes/"><b>Notes for the team</b><span>What we found while reading the original code</span></a>
-    <a data-needs="continue" href="continue/"><b>Continue this work</b><span>A guide for people and for their AI tools</span></a>
-    <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website"><b>Code on GitHub</b><span>The website, the tracker and the stored runs' scripts</span></a>
+  <nav aria-label="For researchers">
+    <a data-needs="data" href="data/">Set all 63 values yourself</a>
+    <a data-needs="research" href="research/">Compared with other research</a>
+    <a data-needs="how-it-computes" href="how-it-computes/">How it computes</a>
+    <a data-needs="notes" href="notes/">Notes for the team</a>
+    <a data-needs="continue" href="continue/">Continue this work</a>
+    <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website">Code on GitHub</a>
+    <a data-needs="parts" href="parts/">The machine piece by piece</a>
   </nav>
-  <nav aria-labelledby="ways-new">
-    <h2 id="ways-new">New to this?</h2>
-    <a data-needs="story" href="story/"><b>Watch the film</b><span>One bunch from the laser flash to the screen, a minute and a half</span></a>
-    <a data-needs="learn" href="learn/"><b>Learn by playing</b><span>Small tasks with one magnet at a time</span></a>
-    <a data-needs="parts" href="parts/"><b>See it piece by piece</b><span>Every part in 3D, beside photographs</span></a>
-  </nav>
-</section>
-
-<section id="push" aria-labelledby="push-title">
-  <canvas id="dish" role="img" aria-label="Looking into the pipe: green dots, electrons, push each other apart; a coil of blue wire around the pipe pulls them together"></canvas>
-  <div class="say">
-    <h2 id="push-title">The trouble: electrons push each other apart</h2>
-    <p>Leave them alone and they hit the wall. A ring magnet around the pipe holds them together.</p>
-    <div class="turn" style="--c: var(--glow)"><label for="many">How many electrons</label><output id="many-now" for="many"></output><input type="range" id="many" min="2" max="80" value="30"></div>
-    <div class="turn" style="--c: var(--solenoid)"><label for="ring">Ring magnet</label><output id="ring-now" for="ring"></output><input type="range" id="ring" min="0" max="100" value="0"></div>
-    <p id="lost" role="status"></p>
-    <p class="note">A sketch. Press inside the pipe to drop in one more.</p>
-    <div id="pair"><figure><canvas id="few"></canvas><figcaption><b>0.6 billion</b> electrons</figcaption></figure><figure><canvas id="lots"></canvas><figcaption><b>18.7 billion</b> electrons</figcaption></figure><p>The real machine, computed: same magnets, first screen.</p></div>
-  </div>
-</section>
-
-<section id="parts" aria-labelledby="parts-title">
-  <h2 id="parts-title">Six kinds of parts do all the work</h2>
-  <div id="names" role="tablist" aria-label="Parts of the beamline">
-    <button type="button" role="tab" id="tab-gun" data-part="gun" aria-controls="part-gun"><i></i><b>The starter</b><span>RF gun and laser</span></button>
-    <button type="button" role="tab" id="tab-focusing-magnet" data-part="focusing-magnet" aria-controls="part-focusing-magnet"><i></i><b>The lens</b><span>focusing solenoid</span></button>
-    <button type="button" role="tab" id="tab-cavity" data-part="cavity" aria-controls="part-cavity"><i></i><b>The pusher</b><span>RF cavity</span></button>
-    <button type="button" role="tab" id="tab-steering-magnet" data-part="steering-magnet" aria-controls="part-steering-magnet"><i></i><b>The steering</b><span>corrector</span></button>
-    <button type="button" role="tab" id="tab-four-pole-magnet" data-part="four-pole-magnet" aria-controls="part-four-pole-magnet"><i></i><b>The squeezer</b><span>quadrupole</span></button>
-    <button type="button" role="tab" id="tab-screen" data-part="screen" aria-controls="part-screen"><i></i><b>The eye</b><span>YAG screen</span></button>
-  </div>
-  <div id="bench">
-    <figure><canvas id="toy" role="img" aria-label="The chosen part at work"></canvas><figcaption id="toy-says"></figcaption></figure>
-    <div id="cards">
-      <article id="part-gun" data-part="gun">
-        <h3>The starter <span>RF gun and laser</span></h3>
-        <p class="is">It knocks electrons out of a metal plate with a flash of light, and a radio field pulls them away.</p>
-        <div class="turn"><label for="turn-gun">Electrons in one shot</label><output id="now-gun" for="turn-gun"></output><input type="range" id="turn-gun" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Turn it up</dt><dd>More light, more electrons.</dd></div><div class="over"><dt>Too much</dt><dd>They push each other apart, and the spot swells.</dd></div><div><dt>Good for</dt><dd>Without it there is no beam at all.</dd></div></dl>
-        <p class="unit"><b>pC</b>, picocoulomb: how many electrons. 2,000 pC are 12.5 billion.</p>
-      </article>
-      <article id="part-focusing-magnet" data-part="focusing-magnet">
-        <h3>The lens <span>focusing solenoid, SolM</span></h3>
-        <p class="is">A ring of wire around the pipe. It squeezes the beam from all sides at once.</p>
-        <div class="turn"><label for="turn-focusing-magnet">Current in the coil</label><output id="now-focusing-magnet" for="turn-focusing-magnet"></output><input type="range" id="turn-focusing-magnet" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Turn it up</dt><dd>The spot shrinks.</dd></div><div class="over"><dt>Too much</dt><dd>The electrons meet too early and fly apart again.</dd></div><div><dt>Good for</dt><dd>Without it the beam grows until it scrapes the pipe.</dd></div></dl>
-        <p class="unit"><b>A</b>, ampere: how strong the current in the coil is. An electric kettle draws about 10.</p>
-      </article>
-      <article id="part-cavity" data-part="cavity">
-        <h3>The pusher <span>RF cavity</span></h3>
-        <p class="is">Radio waves swing inside a hollow copper part. A bunch that comes at the right moment is pushed, like a child on a swing.</p>
-        <div class="turn"><label for="turn-cavity">Moment of arrival</label><output id="now-cavity" for="turn-cavity"></output><input type="range" id="turn-cavity" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Move it</dt><dd>At the right moment: full push.</dd></div><div class="over"><dt>And then</dt><dd>At the wrong moment the wave brakes.</dd></div><div><dt>Good for</dt><dd>Without it the electrons would leave with only the gun's push, a fifth of what they reach here.</dd></div></dl>
-        <p class="unit"><b>MeV</b>, mega-electronvolt: the push an electron has collected. One of these cavities adds about 9.</p>
-      </article>
-      <article id="part-steering-magnet" data-part="steering-magnet">
-        <h3>The steering <span>corrector, DT8</span></h3>
-        <p class="is">A weak magnet that nudges the whole beam to one side and leaves its shape alone.</p>
-        <div class="turn"><label for="turn-steering-magnet">Push to the side</label><output id="now-steering-magnet" for="turn-steering-magnet"></output><input type="range" id="turn-steering-magnet" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Turn it up</dt><dd>The spot moves over.</dd></div><div class="over"><dt>Too much</dt><dd>It leaves the picture and, further on, meets the wall.</dd></div><div><dt>Good for</dt><dd>Without it nobody could bring a crooked beam back to the middle.</dd></div></dl>
-        <p class="unit"><b>T·mm</b>, tesla times millimetre: how strong the magnet is, times how long it is.</p>
-      </article>
-      <article id="part-four-pole-magnet" data-part="four-pole-magnet">
-        <h3>The squeezer <span>quadrupole, DQ4</span></h3>
-        <p class="is">Four magnet poles around the pipe. They press the beam flat one way and stretch it the other, like pressing a balloon.</p>
-        <div class="turn"><label for="turn-four-pole-magnet">Strength, and direction</label><output id="now-four-pole-magnet" for="turn-four-pole-magnet"></output><input type="range" id="turn-four-pole-magnet" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Turn it up</dt><dd>Narrower, and taller.</dd></div><div class="over"><dt>Too much</dt><dd>A thin line instead of a spot.</dd></div><div><dt>Good for</dt><dd>Two of them, turned against each other, hold a beam together over a long way.</dd></div></dl>
-        <p class="unit"><b>1/m²</b>: how strongly it bends the beam. Plus squeezes the width, minus the height.</p>
-      </article>
-      <article id="part-screen" data-part="screen">
-        <h3>The eye <span>YAG screen</span></h3>
-        <p class="is">A crystal plate moved into the beam. It glows where electrons hit it, and a camera takes the picture.</p>
-        <div class="turn"><label for="turn-screen">Which screen</label><output id="now-screen" for="turn-screen"></output><input type="range" id="turn-screen" min="0" max="4" step="1"></div>
-        <dl><div class="up"><dt>Move it</dt><dd>Further along the pipe.</dd></div><div class="over"><dt>And then</dt><dd>The six screens show one beam at six places.</dd></div><div><dt>Good for</dt><dd>Without it everybody would be steering blind.</dd></div></dl>
-        <p class="unit"><b>mm</b>, millimetre: how wide the spot is. Experts give the rms size, about a quarter of the whole width.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="why" aria-labelledby="why-title">
-  <div class="say">
-    <h2 id="why-title">Why anybody does this: to make giants small</h2>
-    <p>The largest accelerators are as big as a town. This one is a laboratory's test track for a shorter way. <a data-needs="accelerators" href="{{root}}accelerators/">What an accelerator is, and others around the world</a></p>
-  </div>
-  <div id="size">
-    <canvas id="zoom" role="img" aria-label="To scale: this beamline 18 metres, a football pitch 105 metres, the linear accelerator at SLAC 3.2 kilometres, the ring of the Large Hadron Collider 8.5 kilometres across"></canvas>
-    <div class="turn"><label for="out">Zoom out</label><output id="out-now" for="out"></output><input type="range" id="out" min="0" max="1000" value="0"></div>
-  </div>
-  <div id="wake">
-    <canvas id="water" role="img" aria-label="Two bunches of electrons fly through a narrow tube. The first, dense one leaves an electric push behind it; the second, small one flies inside that push and gains energy while the first loses some. Below, to one scale: 10 centimetres of this tube give as much energy as 3 metres of ordinary cavities"></canvas>
-    <div class="turn"><label for="ride">How far they have flown</label><output id="ride-now" for="ride"></output><input type="range" id="ride" min="0" max="10" value="0"></div>
-    <p><b>The first bunch gives its energy to the second, over a much shorter distance.</b> Experts call it <span class="term">wakefield acceleration</span>. In narrow tubes like this one, a test at SLAC reached about 320 MeV per metre and one at Argonne 150; it is <a href="{{root}}research/">research</a>, not a product.</p>
-  </div>
-</section>
-
-<section id="uses" aria-labelledby="uses-title">
-  <h2 id="uses-title">Of every 100 accelerators in the world</h2>
-  <p class="how">Counted by use and rounded. <span>Each photograph is as wide as its share.</span></p>
-  <div id="hundred">
-    <figure style="--n: 44">{{photo:hospital}}<i class="bar"></i><figcaption><h3><b>44</b> treat cancer</h3><p>The accelerator hides in the arm above the table. It pushes electrons with radio waves, as the beamline on this page does, and aims them or their X-rays at the tumour.</p>{{by:hospital}}</figcaption></figure>
-    <figure style="--n: 41">{{photo:wafer}}<i class="bar"></i><figcaption><h3><b>41</b> make computer chips</h3><p>They shoot charged atoms into discs of silicon like this one. Without those atoms a chip could not switch.</p>{{by:wafer}}</figcaption></figure>
-    <figure style="--n: 15">{{photo:robot}}<i class="bar"></i><figcaption><h3><b>15</b> do the rest</h3><p>Industry, medicine and research.</p>{{by:robot}}</figcaption></figure>
-  </div>
-  <div id="giant">
-    <figure>{{photo:ring}}<figcaption><h3>About one in 100 is a giant</h3><p>This ring in England is 562 metres round. The magnets bend the electrons, and in every bend they give off X-rays.</p>{{by:ring}}</figcaption></figure>
-    <figure>{{photo:diffraction}}<figcaption><h3>What such X-rays bring back</h3><p>They went through a crystal of a protein. From the places of the dots one computes where its atoms are.</p>{{by:diffraction}}</figcaption></figure>
-  </div>
-</section>
-
-<section id="twin" aria-labelledby="twin-title">
-  <div class="say">
-    <h2 id="twin-title">The digital twin: a flight simulator for the machine</h2>
-    <p>The same settings go into the machine and into its computer copy. Scientists can try an idea on the copy first.</p>
-  </div>
-  <div id="pairs">
-    <canvas id="both" role="img" aria-label="One control feeds two machines: above the real beamline, below it the computer copy with the computed beam and the computed spot"></canvas>
-    <div class="turn" id="feeder" style="--c: var(--solenoid)"><label for="feed">Focusing coil <span>SolM</span></label><output id="feed-now" for="feed"></output><input type="range" id="feed" min="0" max="6" value="3"></div>
-  </div>
-</section>
-
-<section id="try" aria-labelledby="try-title">
-  <a href="simulator/?task=smallest"><canvas id="door" aria-hidden="true"></canvas></a>
-  <div class="say">
-    <h2 id="try-title">Now you: make the spot as small as you can</h2>
-    <p>It starts 3.54 mm wide. With one coil alone and every electron on board, it can come under <b>1 mm</b>.</p>
-    <p class="go"><a class="main" href="simulator/?task=smallest">Take the controls</a><a data-needs="learn" href="learn/">Learn by playing</a></p>
-  </div>
-</section>
-
-<section id="sources" aria-labelledby="sources-title">
-  <h2 id="sources-title">Where this comes from</h2>
-  <p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. Sizes: <a href="https://home.cern/science/accelerators/large-hadron-collider">CERN</a>, <a href="https://en.wikipedia.org/wiki/Linear_particle_accelerator">SLAC</a>. Wakefield acceleration and its 300 MeV per metre: <a href="https://arxiv.org/abs/2203.08275">a report of the people who work on it</a>, and <a href="https://home.cern/science/accelerators/awake">AWAKE at CERN</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>, <a href="https://lcls.slac.stanford.edu/overview">for proteins</a>. The ring in England: <a href="https://en.wikipedia.org/wiki/Diamond_Light_Source">Diamond Light Source</a>. The comparisons are ours, not the laboratory's.</p>
+  <details><summary>Where the numbers and photographs come from</summary><p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. Sizes: <a href="https://home.cern/science/accelerators/large-hadron-collider">CERN</a>, <a href="https://en.wikipedia.org/wiki/Linear_particle_accelerator">SLAC</a>. Wakefield acceleration and its 300 MeV per metre: <a href="https://arxiv.org/abs/2203.08275">a report of the people who work on it</a>, and <a href="https://home.cern/science/accelerators/awake">AWAKE at CERN</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>, <a href="https://lcls.slac.stanford.edu/overview">for proteins</a>. The ring in England: <a href="https://en.wikipedia.org/wiki/Diamond_Light_Source">Diamond Light Source</a>. The comparisons are ours, not the laboratory's.</p><p>{{by:hospital}}</p><p>{{by:wafer}}</p><p>{{by:robot}}</p></details>
 </section>
 </main>
 {{footer}}
-<noscript><style>canvas, .turn, #names, #pair, #hands, #push .note, #bench > figure { display: none !important; } #push, #bench { display: block !important; } #cards { columns: 2 340px; } #cards article { break-inside: avoid; padding-bottom: 24px; }</style></noscript>
+<noscript><style>canvas, .turn, #hands, #push .note { display: none !important; }</style></noscript>
 <script src="{{root}}runs.js"></script>
 <script src="{{root}}stage.js"></script>
 <script src="hold.js"></script>
 <script src="home.js"></script>
+<script type="module" src="doors.js"></script>
 </body>
 </html>
