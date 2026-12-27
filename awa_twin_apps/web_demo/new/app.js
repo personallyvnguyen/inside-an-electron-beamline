@@ -775,7 +775,9 @@ function look(z, light) {
   const at = screenAt(z), n = light ? page.screen : at || names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
   page.z = at && at === n ? null : Math.max(0.02, z);
   if (n !== page.screen) { page.screen = n; drawCurves(); drawGraph(); }
-  drawBig(); drawMarks(); drawAround(); markStrip();
+  drawBig(); drawMarks(); markStrip();
+  // nothing comes and goes while the bunch is carried along: before and after a part are shown when it rests
+  $("around").hidden = true; clearTimeout(look.rest); look.rest = setTimeout(drawAround, 350);
   if (!light || performance.now() - (look.last || 0) > 100) { look.last = performance.now(); writeNumbers(light); writeReadout(); }
 }
 
@@ -791,6 +793,7 @@ function slide(z, ms) {
 function settle() {
   const z = looks(), n = names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
   if (Math.abs(px(d.positions[n]) - px(z)) < SNAP.px) slide(d.positions[n], SNAP.ms);
+  else look(z);
 }
 
 function choose(screen) { page.screen = screen; drawCurves(); drawGraph(); slide(d.positions[screen], SNAP.far_ms); }
@@ -892,7 +895,7 @@ function handleLine() {
   const c = $("line"), z = (ev) => zAt(ev.clientX - c.getBoundingClientRect().left);
   // `rest`: where it was let go. The picture stays at that place until the pointer goes on from there
   let held = null, rest = null;
-  const carry = (at) => { way.to = page.peek = null; if (page.follow) { page.follow = false; views(); } page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at))); };
+  const carry = (at) => { way.to = page.peek = null; if (page.follow) { page.follow = false; views(); } page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at)), true); };
   c.addEventListener("pointerdown", (ev) => { if (ev.button) return; held = ev.clientX; c.setPointerCapture(ev.pointerId); cursor(z(ev)); });
   c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse" && held === null && !(rest !== null && Math.abs(ev.clientX - rest) < 2 * SNAP.px)) { rest = null; cursor(z(ev)); peek(z(ev)); } });
   c.addEventListener("pointerup", (ev) => {
@@ -918,7 +921,7 @@ function handleLine() {
     ev.preventDefault();
     // the arrows go along the line, with Shift from part to part
     const at = page.cursor ?? looks(), e = ev.shiftKey && (s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02)), z = Math.max(0, Math.min(end(), ev.shiftKey ? (e ? e.z_m : at) : names().map((n) => d.positions[n]).find((x) => (x - at) * s > 0.004 && (x - at) * s < 0.1) ?? at + 0.1 * s));
-    cursor(z); carry(z); writeUrl();
+    cursor(z); carry(z); look(looks()); writeUrl();
     if (e) { page.element = e; writeReadout(); tellPart(e); }
   });
   c.setAttribute("aria-valuemax", end().toFixed(1));
