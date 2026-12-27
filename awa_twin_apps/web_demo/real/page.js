@@ -23,7 +23,7 @@ function fly(yes, riding) { flying = yes; $("play").textContent = yes ? "Stop th
 
 function line(v) { const w = Math.min(s?.cssw || stage.clientWidth, stage.clientHeight * ASPECT), x = (stage.clientWidth - w) / 2 + w * v / 1000; stage.style.setProperty("--at", `${v / 10}%`); stage.style.setProperty("--line", `${x - 1}px`); }
 function compare(yes) {
-  comparing = yes; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; if (!yes) { say(""); return; }
+  comparing = yes; $("place").disabled = yes; $("where").classList.toggle("off", yes); $("where").title = yes ? "The photograph was taken from one place only. End the comparison to stand elsewhere." : ""; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; if (!yes) { say(""); return; }
   const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
   say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
@@ -49,6 +49,10 @@ async function begin() {
   new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
   s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
+  // moved by hand: one press leads back to the chosen place
+  const moved = () => { if (!comparing) $("recenter").hidden = false; }, back = () => { if ($("recenter").hidden) return; $("recenter").hidden = true; stand($("place").value); };
+  $("scene").addEventListener("wheel", moved, { passive: true }); $("scene").addEventListener("keydown", (e) => { if (/^(Arrow|[+-])/.test(e.key)) moved(); }); s.on("turn", moved);
+  $("recenter").addEventListener("click", back); $("place").addEventListener("change", () => { $("recenter").hidden = true; }); document.addEventListener("keydown", (e) => { if (e.key === "0" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) back(); });
   $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); });
   $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
   $("details").addEventListener("click", () => details($("more").hidden)); $("less").addEventListener("click", () => details(false));

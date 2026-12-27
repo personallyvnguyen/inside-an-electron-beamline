@@ -108,13 +108,14 @@ HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
     "ride": ("explore", "Forces, slices, one electron", "Simulate"),
     "laboratory": ("lab", "The laboratory in 3D", "Simulate"),
-    # the simulator before 27 December 2026, so that it can be put back in a minute: its directory for "simulator" above
-    "simulator-before": ("simulator", "The simulator before", "Simulate"),
+    # several settings fly beside each other in 3D, with all graphs
+    "side-by-side": ("simulator", "Side by side in 3D", "Simulate"),
     "system": ("system", "How this website looks", "Resources"),
 }
 # Addresses of pages that became a part of another one: they lead there with what stands behind them, {address: (where its
 # files are here, for the scripts others take from there, the page it leads to)}
 MOVED = {
+    "simulator-before": ("simulator", "side-by-side"),
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
@@ -199,7 +200,7 @@ WHOLE = (
     "laboratory",
     "story",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "explore",
     "original",
@@ -210,7 +211,7 @@ WHOLE = (
 OWN_PLACE = (
     "laboratory",
     "simulator",
-    "simulator-before",
+    "side-by-side",
     "data",
     "original",
     "lab",

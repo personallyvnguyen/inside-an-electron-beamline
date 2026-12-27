@@ -23,7 +23,7 @@ export class CompareDoor {
     machine.on("beam", () => this.show()).on("gun", () => this.show());
     this.more = make("a", { textContent: "Compare along the line, and in a table" });
     this.sets = Object.fromEntries(SETS.map(([name, list, id]) => {
-      const fly = make("a", { className: "btn", textContent: "Fly them side by side in 3D", href: `../simulator-before/?compare=${id}&full=1` });
+      const fly = make("a", { className: "btn", textContent: "Fly them side by side in 3D", href: `../side-by-side/?compare=${id}&full=1` });
       return [id, make("section", {}, make("h3", { textContent: `${name}, with the gun of today` }), this._tiles(list), fly)];
     }));
     this._largeView();
@@ -136,7 +136,7 @@ export class CompareDoor {
   }
   async draw() {
     const { data } = this.machine, tiles = [...this.box.querySelectorAll(".tile:not(.twin)")], turn = this.turn = (this.turn || 0) + 1;
-    this.more.href = `../simulator-before/?${Setting.write(new URLSearchParams({ runs: "" }))}`;
+    this.more.href = `../side-by-side/?${Setting.write(new URLSearchParams({ runs: "" }))}`;
     this._twins();
     for (const t of tiles) {
       if (t.done) continue;
