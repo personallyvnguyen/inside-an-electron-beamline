@@ -142,7 +142,7 @@ export async function mount(box, options = {}) {
         if (film.on || film.back) draw(); else if (film.free && s.dirty) show();
       });
       s.deep = -2.25; const was = scene; scene = film.scene = s; // the camera stays before the cabinets on the other side of the aisle
-      if (was) s.turned = { ...was.turned }; wide(); draw(); s.render();
+      if (was) s.turned = { ...was.turned }; wide(); draw(); await s.seen(); s.render();
       return s;
     };
     const shows = which(), s = await stand(canvas, shows === "real"), clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); ns = (z) => clock.at(z); load.remove();

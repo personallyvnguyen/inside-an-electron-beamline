@@ -29,9 +29,13 @@ export class Stage {
     this.mode = mode;
     this.real = which() === "real";
     const box = canvas.parentElement, line = this._waits(box);
-    try { await this._scene(canvas, line.at); } finally { line.end(); }
+    try {
+      await this._scene(canvas, line.at);
+      this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0);
+      await this.scene.seen();
+    } finally { line.end(); }
     box.classList.add("stands");
-    this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
+    this.scene.start();
     this.view = machineView(box, { shows: this.real ? "real" : "simple", cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
     this._button(box);
     this.layout();
@@ -63,7 +67,7 @@ export class Stage {
   async _change(box, real) {
     const was = this.scene, before = this.real;
     this.real = real;
-    try { await over(box.querySelector("canvas"), (c) => this._scene(c)); } catch (e) { this.scene = was; this.real = before; throw e; }
+    try { await over(box.querySelector("canvas"), async (c) => { await this._scene(c); Object.assign(this.scene, { view: { ...was.view }, turned: { ...was.turned } }); await this.scene.seen(); }); } catch (e) { this.scene = was; this.real = before; throw e; }
     const s = this.scene;
     Object.assign(s, { view: { ...was.view }, turned: { ...was.turned }, side: this.aside });
     s.cut(was.opened);

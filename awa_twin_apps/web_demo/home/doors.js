@@ -3,13 +3,13 @@
 // stands when the visitor wants no motion or pressed Pause. Then pointing at a door plays it, but not against the system's wish.
 // The first door, the simulator, is no film but works by itself: doors-demo.js.
 const doors = [...document.querySelectorAll(".door:not(.demo)")], calm = matchMedia("(prefers-reduced-motion: reduce)");
-const seen = new Set(), hall = document.getElementById("film"), stands = () => hall.classList.contains("stands");
+const FILMS = "", seen = new Set(), hall = document.getElementById("film"), stands = () => hall.classList.contains("stands");
 
 function load(door) {
   const film = door.querySelector("video"), name = `door-${door.dataset.film}-${document.documentElement.dataset.mode}`;
   if (film.dataset.name === name) return film;
   film.dataset.name = name; film.classList.remove("on");
-  film.replaceChildren(...[["webm", 'video/webm; codecs="av01.0.05M.08"'], ["mp4", "video/mp4"]].map(([end, type]) => Object.assign(document.createElement("source"), { src: `${name}.${end}`, type })));
+  film.replaceChildren(...[["webm", 'video/webm; codecs="av01.0.05M.08"'], ["mp4", "video/mp4"]].map(([end, type]) => Object.assign(document.createElement("source"), { src: `${FILMS}${name}.${end}`, type })));
   film.load(); return film;
 }
 function play(door, pointed) {

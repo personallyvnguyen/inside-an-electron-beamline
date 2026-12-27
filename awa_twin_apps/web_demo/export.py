@@ -362,6 +362,7 @@ def export(runs, out) -> list:
         res.append(d)
     for x in _older(res[1]):
         print(f"OLDER THAN THE SITE: simulator/doors/compare.json, {x}. Run flight/make/compare.mjs", file=sys.stderr)
+    _kept(res[1])
     _packed(res[1])
     _fixed(res[1])
     return res
@@ -811,13 +812,44 @@ def _within(out, page, text: str) -> str:
     )
 
 
+def _kept(out):
+    """What a script asks for by a name it puts together (the real machine's shapes and light, the front page's films)
+    once more in `packed/<name>-<hash of all of them>/`, so that a browser may keep it for good as well; the scripts are
+    told where. The plain ones stay."""
+
+    def keep(name, files):
+        h = hashlib.sha256(b"".join(f.name.encode() + f.read_bytes() for f in files))
+        d = f"packed/{name}-{h.hexdigest()[:12]}/"
+        (out / d).mkdir(parents=True, exist_ok=True)
+        for f in files:
+            shutil.copyfile(f, out / d / f.name)
+        return d
+
+    def tell(f, old, new):
+        t = f.read_text()
+        if old not in t:
+            raise AssertionError(f"no {old} in {f}")
+        f.write_text(t.replace(old, new))
+
+    shutil.rmtree(out / "packed", ignore_errors=True)
+    f = out / "beam3d" / "hall.js"
+    if f.is_file() and (out / "real" / "line").is_dir():
+        d = keep("line", sorted((out / "real" / "line").iterdir()))
+        tell(f, '"../real/line/"', f'"../{d}"')
+        if (out / "home.js").is_file():
+            tell(out / "home.js", '"real/line/"', f'"{d}"')
+    films = sorted(x for e in ("webm", "mp4") for x in out.glob(f"*.{e}"))
+    if films:
+        d = keep("films", films)
+        for n in ("index.html", "doors.js"):
+            tell(out / n, 'FILMS = ""', f'FILMS = "{d}"')
+
+
 def _packed(out):
     """The runs of the new site in `out` once more, smaller, in `packed/<hash of all of them>/`, and their place in the
     index: a file's bytes sorted by their place in a number, which are alike, then compressed (`Runs._unpack()`). The 3D
     models are compressed as they are, and models.js is told where. The plain ones stay for a browser that cannot unpack
     them."""
-    # those of an earlier export
-    shutil.rmtree(out / "packed", ignore_errors=True)
     f = out / "models" / "models.js"
     if f.is_file():
         raw = {x.name: x.read_bytes() for x in sorted(f.parent.glob("*.glb"))}
