@@ -11,7 +11,7 @@ import { BORE, FLOOR, machine, materials } from "./parts.js";
 
 export const WIDER = 8, LONGER = 60;
 export const PLOT = 0.1;
-const LENGTH_MM = 0.59, RAD = Math.PI / 180, HERE = new URL(".", import.meta.url);
+const RAD = Math.PI / 180, HERE = new URL(".", import.meta.url);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
 
 const QUAD_V = "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -24,10 +24,16 @@ export function possible() {
   try { const g = document.createElement("canvas").getContext("webgl2"); return Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); } catch { return false; }
 }
 
+// The index gives of a corrector and a quadrupole the place where it begins (the lattice's `elemedge`), of every other
+// part its middle: here all have their middle
+function middles(index) {
+  return { ...index, elements: index.elements.map((e) => e.kind === "corrector" || e.kind === "quadrupole" ? { ...e, z_m: e.z_m + e.width_m / 2 } : e) };
+}
+
 // The runs' index and the shapes' field lines are loaded once for a page
 export async function open(canvas, options = {}) {
   if (!possible()) throw new Error("this browser has no WebGL 2");
-  const index = options.index, fields = await (await fetch(new URL("fields.json", HERE))).json();
+  const index = middles(options.index), fields = await (await fetch(new URL("fields.json", HERE))).json();
   return new Beam3D(canvas, index, fields, options);
 }
 
@@ -57,6 +63,8 @@ class Beam3D {
   // `beam`: what Runs.beam() gives, or the same as plain arrays: {z1, z2: {z, rms_x_mm, rms_y_mm, x_mm, y_mm,
   // energy_mev}, screens: {name: {x, y [mm], and if there t [ps], K [MeV]}}}
   show(beam) {
+    // the bunch's rms length [mm]: the run's where it is stored, else that of a bunch of 2,000 pC, or what the page said
+    const ps = beam.z2?.length_ps || beam.z1?.length_ps; this.length_mm = ps ? ps[ps.length - 1] * 0.299792458 : beam.length_mm || 0.59;
     const zones = [beam.z1, beam.z2].filter(Boolean), keys = ["z", "rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev"];
     this.way = Object.fromEntries(keys.map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
     const where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])), got = Object.entries(beam.screens).filter(([n, s]) => where[n] !== undefined && s.x.length > 9).sort((a, b) => where[a[0]] - where[b[0]]);
@@ -89,7 +97,7 @@ class Beam3D {
   }
   _blend(k) {
     const { from, to } = this.morph, arr = (a, b) => b && (a && a.length === b.length ? Float32Array.from(b, (v, i) => mix(a[i], v, k)) : b), all = (a, b) => b && Object.fromEntries(Object.entries(b).map(([n, v]) => [n, arr(a?.[n], v)]));
-    return { z1: all(from.z1, to.z1), z2: all(from.z2, to.z2), screens: Object.fromEntries(Object.entries(to.screens).map(([n, s]) => [n, all(from.screens[n], s)])) };
+    return { length_mm: to.length_mm, z1: all(from.z1, to.z1), z2: all(from.z2, to.z2), screens: Object.fromEntries(Object.entries(to.screens).map(([n, s]) => [n, all(from.screens[n], s)])) };
   }
   // The run's own columns at the screen the bunch passed last (before the first: the first)
   passed(z = this.z) { let i = 0; while (i < this.stops.length - 1 && this.stops[i + 1].z <= z + 0.005) i++; return this.stops[i]; }
@@ -143,13 +151,19 @@ class Beam3D {
       for (const [n, v] of [["ax", s.a.x], ["ay", s.a.y], ["bx", s.b.x], ["by", s.b.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1));
     }
     const w = (o) => o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)];
-    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); u.z.value = z; u.len.value = LENGTH_MM * this.long / 1000;
+    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); u.z.value = z; u.len.value = this.length_mm * this.long / 1000;
     const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
     this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
     const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.glow.visible = seen; this.born = seen;
     return this;
   }
 
+  // The wave in the cavity the bunch is in, or nearest to: 1 when it pushes hardest forward in the cells whose sign is plus.
+  // In step with the bunch: it finds a forward push in each cell it comes to
+  phase(z) {
+    let best = null; for (const e of this.index.elements) if (e.kind === "cavity" && (!best || Math.abs(e.z_m - z) < Math.abs(best.z_m - z))) best = e;
+    return best.name === "Gun" ? Math.cos(Math.PI * Math.max(0, z) / 0.121) : -Math.cos(Math.PI * (z - best.z_m) / 0.1153);
+  }
   // Which screen is in the beam: all hang above it but this one. The bunch ends on it, and it glows
   screen(name) {
     this.inserted = name || null; this._spots();
@@ -159,16 +173,16 @@ class Beam3D {
   }
 
   // How large the bunch is in the scene [m]: the largest of its width, height (four rms sizes) and length
-  extent() { const q = this.numbers(); return Math.max(q.rms_x_mm * 4 * this.wide, q.rms_y_mm * 4 * this.wide, (this.span[1] - this.span[0]) * LENGTH_MM * this.long, 0.2 * this.wide) / 1000; }
+  extent() { const q = this.numbers(); return Math.max(q.rms_x_mm * 4 * this.wide, q.rms_y_mm * 4 * this.wide, (this.span[1] - this.span[0]) * this.length_mm * this.long, 0.2 * this.wide) / 1000; }
   // Is it the bunch one looks at? Then nothing is out of focus
-  close() { return this.view.d * this.turned.d < 9 * this.extent(); }
+  close(k = 9) { return this.view.d * this.turned.d < k * this.extent(); }
   // Everything in its real proportions, or the beam enlarged
   real(yes) { this.wide = yes ? 1 : WIDER; this.long = yes ? 1 : LONGER; this.points.material.uniforms.wide.value = this.wide / 1000; this.spots.material.uniforms.wide.value = this.wide / 1000; this._tube(); return this.at(this.z); }
 
-  // Field lines of one part (its name) at `strength` 0 to 1; more than one may shine. `null` puts all out
+  // Field lines of one part (its name) at `strength` 0 to 1, below 0 the other way round; more than one may shine. `null` puts all out
   field(name, strength = 1) {
     if (!name) { for (const f of this.lines.values()) f.material.uniforms.on.value = 0; this.dirty = true; return this; }
-    const f = this.lines.get(name); if (f) { f.material.uniforms.on.value = strength; f.visible = strength > 0.002; this.dirty = true; } return this;
+    const f = this.lines.get(name); if (f) { f.material.uniforms.on.value = Math.abs(strength); f.material.uniforms.way.value = strength < 0 ? -1 : 1; f.visible = Math.abs(strength) > 0.002; this.dirty = true; } return this;
   }
 
   theme(mode) {
@@ -354,10 +368,10 @@ class Beam3D {
       }
     }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("along", new T.Float32BufferAttribute(q, 3)); g.setAttribute("e", new T.Float32BufferAttribute(e, 4)); g.setIndex(i);
-    const m = this._glowing({ on: { value: 0 }, phase: { value: 0 }, flow: { value: 0 }, dash: { value: more.dash || 0.05 }, wave: { value: more.wave ? 1 : 0 }, color: { value: new T.Color(...color) }, view: { value: new T.Vector2(1, 1) }, width: { value: width } },
+    const m = this._glowing({ on: { value: 0 }, phase: { value: 0 }, flow: { value: 0 }, dash: { value: more.dash || 0.05 }, way: { value: 1 }, wave: { value: more.wave ? 1 : 0 }, color: { value: new T.Color(...color) }, view: { value: new T.Vector2(1, 1) }, width: { value: width } },
       `attribute vec3 along; attribute vec4 e; uniform vec2 view; uniform float width; varying vec4 v; void main() { v = e; vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0), b = projectionMatrix * modelViewMatrix * vec4(position + normalize(along) * 0.002, 1.0);
         vec2 d = b.xy / b.w * view - a.xy / a.w * view; d = length(d) > 1e-6 ? normalize(d) : vec2(1.0, 0.0); a.xy += vec2(-d.y, d.x) * e.x * width / view * a.w; gl_Position = a; }`,
-      `uniform float on, phase, flow, dash, wave; uniform vec3 color; varying vec4 v; void main() { float a = mix(1.0, phase * v.z, wave), run = fract((v.y - flow * sign(a)) / dash), w = on * abs(a) * (1.0 - v.x * v.x) * (0.34 + 1.5 * smoothstep(0.55, 0.98, run)) * smoothstep(0.0, 0.06, v.w) * smoothstep(1.0, 0.94, v.w); gl_FragColor = vec4(color * w, min(1.0, w * cover)); }`, { side: T.DoubleSide });
+      `uniform float on, phase, flow, dash, wave, way; uniform vec3 color; varying vec4 v; void main() { float a = mix(way, phase * v.z, wave), run = fract((v.y - flow * sign(a)) / dash), w = on * abs(a) * (1.0 - v.x * v.x) * (0.34 + 1.5 * smoothstep(0.55, 0.98, run)) * smoothstep(0.0, 0.06, v.w) * smoothstep(1.0, 0.94, v.w); gl_FragColor = vec4(color * w, min(1.0, w * cover)); }`, { side: T.DoubleSide });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; this.scene.add(o); return o;
   }
   _lines() {
@@ -369,9 +383,9 @@ class Beam3D {
         const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
         for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
         this.lines.set(e.name, this._ribbon(out, [0.22, 0.52, 1.5], 1.5));
-        const rings = [], r0 = e.name === "SolM" || e.name === "SolBF" ? 0.215 : 0.122, r1 = e.name === "SolM" ? 0.36 : e.name === "SolBF" ? 0.33 : 0.25, arc = (r, x) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (128 + 250 * j / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
-        const x0 = e.name === "SolBF" ? -0.02 : z - e.width_m / 2 + 0.014, x1 = e.name === "SolBF" ? 0.14 : z + e.width_m / 2 - 0.014;
-        for (let k = 0; k < 9; k++) rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8))]);
+        const rings = [], r0 = e.name === "SolM" || e.name === "SolBF" ? 0.215 : 0.122, r1 = e.name === "SolM" ? 0.36 : e.name === "SolBF" ? 0.33 : 0.25, arc = (r, x, back) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (128 + 250 * (back ? 80 - j : j) / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
+        const x0 = e.name === "SolBF" ? 0.022 : z - e.width_m / 2 + 0.014, x1 = e.name === "SolBF" ? 0.108 : z + e.width_m / 2 - 0.014;
+        for (let k = 0; k < 9; k++) { rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8), e.name === "SolM" || e.name === "SolBF")]); if (e.name === "SolBF") rings.push([arc(r0 - 0.003, -mix(x0, x1, k / 8), false)]); }
         this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 })); void r1;
       } else if (e.kind === "cavity") {
         const f = F[e.name === "Gun" ? "Gun" : "L"], base = e.name === "Gun" ? 0 : z;
@@ -380,11 +394,16 @@ class Beam3D {
         this.lines.set(e.name, this._ribbon(out, [1.7, 0.62, 0.16], 1.6, { wave: true, dash: 0.045 }));
       } else if (e.kind === "quadrupole") {
         // the field between four poles: y times x is the same all along a line
-        const h = 0.0945; for (const x of [-0.5, 0, 0.5]) for (const c of [0.1, 0.3, 0.62]) for (let s = 0; s < 4; s++) { const l = []; for (let k = 0; k <= 26; k++) { const u = c + (1 / c - c) * 0, t = mix(-1, 1, k / 26) * Math.log(1 / Math.sqrt(c * 0.5)); void u; const a = Math.sqrt(c * 0.5) * Math.exp(t), b = c * 0.5 / a, g = [[a, b], [-b, a], [-a, -b], [b, -a]][s]; if (Math.hypot(a, b) < 1.02) l.push(z + x * e.width_m, g[0] * h, g[1] * h); } if (l.length > 8) out.push([l, s % 2 ? -1 : 1]); }
+        const h = 0.0945; for (const x of [-0.5, 0, 0.5]) for (const c of [0.1, 0.3, 0.62]) for (let s = 0; s < 4; s++) { const l = []; for (let k = 0; k <= 26; k++) { const u = c + (1 / c - c) * 0, t = mix(-1, 1, k / 26) * Math.log(1 / Math.sqrt(c * 0.5)); void u; const a = Math.sqrt(c * 0.5) * Math.exp(t), b = c * 0.5 / a, g = [[a, b], [-b, a], [-a, -b], [b, -a]][s]; if (Math.hypot(a, b) < 1.02) l.push(z + x * e.width_m, g[0] * h, g[1] * h); } if (l.length < 9) continue;
+          // turned by 45 degrees to the poles: y squared minus x squared is the same along a line. For K1 above 0 (narrower in x)
+          // the field is (z, y) in the scene's (Y, Z): from the poles where it leaves the iron to those where it enters
+          const r = Math.SQRT1_2, t = l.map((v, i) => i % 3 === 0 ? v : i % 3 === 1 ? r * (v - l[i + 1]) : r * (l[i - 1] + v)), m = Math.floor(t.length / 6) * 3, along = (t[m + 4] - t[m + 1]) * t[m + 2] + (t[m + 5] - t[m + 2]) * t[m + 1];
+          out.push([along > 0 ? t : t.map((_, i) => t[t.length - 3 - 3 * Math.floor(i / 3) + i % 3])]); }
         this.lines.set(e.name, this._ribbon(out, [1.5, 0.3, 0.18], 1.6));
       } else if (e.kind === "corrector") {
-        // left and right: the field stands upright, the push is across it
-        for (const x of [-0.6, 0, 0.6]) for (let k = -3; k <= 3; k++) { const b = k / 3.6 * 0.092, h = Math.sqrt(0.094 ** 2 - b * b), l = []; for (let j = 0; j <= 16; j++) l.push(z + x * 0.05, mix(-h, h, j / 16), b); out.push([l]); }
+        // left and right: the field stands upright, the push is across it. A strength above 0 pushes electrons to minus x:
+        // force = -e v x B, so the field points down
+        for (const x of [-0.6, 0, 0.6]) for (let k = -3; k <= 3; k++) { const b = k / 3.6 * 0.092, h = Math.sqrt(0.094 ** 2 - b * b), l = []; for (let j = 0; j <= 16; j++) l.push(z + x * 0.05, mix(h, -h, j / 16), b); out.push([l]); }
         this.lines.set(e.name, this._ribbon(out, [1.6, 1.0, 0.16], 1.6));
       }
     }
@@ -427,7 +446,7 @@ class Beam3D {
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
     this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = 0.16 * this.light * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
-    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.wave ?? Math.cos(seconds * 4); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
+    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each
       this.ready = true; const hidden = []; this.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); r.setRenderTarget(this.rt); r.compile(this.scene, this.eye); r.render(this.scene, this.eye); for (const o of hidden) o.visible = false;
     }
