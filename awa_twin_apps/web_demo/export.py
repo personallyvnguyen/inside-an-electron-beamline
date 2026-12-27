@@ -75,7 +75,7 @@ PAGES = {
     "explore": ("explore", "Ride along with the beam", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
-    "original": ("original", "Original viewer", "Simulate"),
+    "original": ("original", "Original simulator", "Simulate"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
