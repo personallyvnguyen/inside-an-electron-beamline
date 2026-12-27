@@ -108,6 +108,7 @@ READING = (
     "best-settings",
     "findings",
     "research",
+    "better-machine",
     "notes",
     "changes",
     "continue",
