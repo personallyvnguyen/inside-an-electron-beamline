@@ -82,6 +82,8 @@ progress { display: block; width: 100%; max-width: 760px; height: 6px; margin: 1
 .beside { display: grid; grid-template-columns: minmax(0, 68ch) minmax(300px, 1fr); gap: 20px 44px; align-items: start; }
 .there { position: relative; height: 260px; background: var(--raised); overflow: hidden; } .intro .there { height: 300px; } .wide-view { height: min(56vh, 520px); margin: 22px 0 12px; }
 .there img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .there .on-light, [data-mode="light"] .there .on-dark { display: none; } [data-mode="light"] .there .on-light { display: block; }
+.there::after { content: "3D model, not a photograph"; position: absolute; z-index: 4; right: 8px; top: 8px; padding: 3px 9px; border-radius: 12px; background: color-mix(in srgb, var(--panel) 85%, transparent); font-size: var(--t2); line-height: 20px; pointer-events: none; }
+.scene .machine-view { left: 8px; bottom: 8px; }
 .scene { position: absolute; inset: 0; background: var(--room); } .scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .parts { display: flex; flex-wrap: wrap; gap: 6px; } .parts button { min-height: 38px; padding: 6px 13px; background: var(--raised); font-size: var(--t2); } .parts button:hover { background: var(--hover); } .parts button[aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 600; } #part-says { min-height: 1.5em; margin-top: 10px; }
 .live .pair { flex-wrap: nowrap; gap: 12px; min-height: 200px; } [data-figure="phase"] .pair { flex-wrap: wrap; gap: 26px 36px; }
