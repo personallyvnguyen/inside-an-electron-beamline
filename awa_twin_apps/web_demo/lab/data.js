@@ -15,7 +15,10 @@ export class Data {
   constructor(root) { this.root = root; this.files = new Map(); }
   async open() {
     const r = await fetch(`${this.root}index.json`); if (!r.ok) throw new Error(`the stored results did not load (${r.status})`);
-    this.index = await r.json(); this.axes = { ...this.index.zone1, ...this.index.zone2 };
+    this.index = await r.json();
+    // runs stored before export.py's middles(): a corrector's and a quadrupole's place was where it begins
+    if (this.index.z_is !== "middle") { for (const e of this.index.elements) if (e.kind === "corrector" || e.kind === "quadrupole") e.z_m += e.width_m / 2; this.index.z_is = "middle"; }
+    this.axes = { ...this.index.zone1, ...this.index.zone2 };
     this.where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])); this.stops = [...this.index.screens.z1, ...this.index.screens.z2]; this.end = this.where[this.stops[this.stops.length - 1]]; return this;
   }
   start() { return Object.fromEntries(Object.entries(this.axes).map(([k, xs]) => [k, xs.reduce((a, x) => Math.abs(x - this.index.base[k]) < Math.abs(a - this.index.base[k]) ? x : a)])); }

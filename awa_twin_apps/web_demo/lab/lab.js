@@ -24,7 +24,7 @@ let data, way, s, room, drawing, stale = true, thumbs = 0, last = 0, source = ""
 // --- the beam
 
 function take(beam, quick) {
-  const at = beam.at?.stats; if (at) { const name = data.index.stats, r = { ...beam, stats: Object.fromEntries(Object.entries(at).map(([k, v]) => [k, Object.fromEntries(name.map((n, i) => [n, v[i]]))])) }; const [, w, more] = Setting.live.where(beam); source = `${w}: computed in your browser by our own small tracker, not RF-Track${more ? `; ${more}` : ""}.`; beam = { ...fromLive(r), quick }; }
+  const at = beam.at?.stats; if (at) { const name = data.index.stats, r = { ...beam, stats: Object.fromEntries(Object.entries(at).map(([k, v]) => [k, Object.fromEntries(name.map((n, i) => [n, v[i]]))])) }; const [, w, more] = Setting.live.where(beam); source = `${w}: computed in your browser by our own small tracker, not RF-Track${more ? `; ${more}` : ""}. Its emittances are still being verified.`; beam = { ...fromLive(r), quick }; }
   else source = `A stored run of RF-Track with ${data.index.particles.toLocaleString("en")} macroparticles.`;
   const next = new Way(beam, data.where); if (next.stops.length < 2 || next.stops[0].x.length < 10) { say("Almost no electron gets through at this setting. The picture shows the last one that did."); return; }
   way = next; page.beam = beam; stale = true; thumbs = 0; if (s) feed(); if (page.part) card(); say();
@@ -68,6 +68,7 @@ function tick(now) {
 // --- the controls
 
 function knob(k, title, label, color, small) {
+  if (!Setting.known(k)) { const box = el("div", { className: "knob locked" }, el("h2", {}, title, el("small", { textContent: `${label}: locked while our tracker's vertical kick is verified` }))); box.show = () => {}; return box; }
   const a = Setting.about(k), [lo, hi] = data.axes[k] && !small ? [data.axes[k][0], data.axes[k].at(-1)] : [a.lo, a.hi], slide = el("input", { type: "range", min: lo, max: hi, step: "any" }), box = el("div", { className: "knob", style: `--c:var(--${color})` }), first = Setting.start(k), back = el("button", { type: "button", className: "back", textContent: "put back" });
   slide.setAttribute("aria-label", `${title}, ${label}`); const marks = el("i", { className: "marks" }); if (!small) for (const x of data.axes[k] || []) marks.append(el("i", { style: `--p:${(x - lo) / (hi - lo)}` }));
   const near = (v) => { for (const x of [...(data.axes[k] || []), first]) if (Math.abs(x - v) < (hi - lo) * 0.012) return x; const q = Setting.step(k); return Setting.clean(Math.round(v / q) * q); };
@@ -143,6 +144,7 @@ async function begin() {
   const to = document.querySelector('#way a[href$="data/"], .head a[href$="data/"]'); if (to) { const a = el("a", { id: "more", textContent: "Plots, scans and tables of this setting" }); a.dataset.to = to.getAttribute("href"); $("tools").append(a); }
   // on a phone the picture stands above the controls, its colours below them
   const settle = () => { const c = $("colours"), low = PHONE(); if (low !== (c.parentElement.id === "lab")) low ? $("lab").append(c) : $("looks").after(c); }; settle(); addEventListener("resize", settle);
+  const link = el("button", { type: "button", id: "link", textContent: "Copy link" }); Setting.share?.(link); $("calm").after(link);
   Terms.open("../", () => $("say"));
   const first = data.index.elements.find((e) => e.name === q.get("part"));
   requestAnimationFrame(tick); Setting.go();
