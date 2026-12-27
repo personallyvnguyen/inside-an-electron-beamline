@@ -35,7 +35,8 @@
 .wb .sets { padding-bottom: 6px; }
 .wb .set { height: var(--row); border-top: 1px solid color-mix(in srgb, var(--slot) 55%, transparent); }
 .wb .set:is(:hover, .scrubbed), .wb .set.shown { background: linear-gradient(90deg, transparent, var(--raised) 18px); }
-.wb .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; }
+/* a dot has its room before every name, so that nothing moves when a value changes */
+.wb .name { position: relative; padding-left: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; }
 .wb .name small { margin-left: 7px; }
 .wb .cell { position: relative; height: 100%; }
 .wb .value { width: 100%; height: 100%; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; text-align: right; font-variant-numeric: tabular-nums; cursor: ew-resize; touch-action: pan-y; }
@@ -49,19 +50,28 @@
 .wb .set:is(:hover, :focus-within, .scrubbed, .changed) .span { opacity: 1; }
 .wb .unit { padding-left: 2px; font-size: var(--t1); color: var(--ink-2); white-space: nowrap; }
 .wb .was { height: 100%; text-align: right; color: var(--ink-2); font-size: var(--t1); font-variant-numeric: tabular-nums; }
-.wb .set.changed .value, .wb .set.changed .name { font-weight: 600; }
-.wb .set.changed .name::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--ink); }
+.wb .set.changed .value { font-weight: 600; }
+.wb .set.changed .name::before { content: ""; position: absolute; left: 1px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .wb .set.changed .was { color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
 .wb .none { padding: 14px 0; color: var(--ink-2); }
-.wb .about { flex: none; height: 158px; overflow: hidden auto; scrollbar-width: thin; margin-right: 12px; padding: 9px 0; border-top: 1px solid var(--slot); font-size: var(--t1); line-height: 1.35; color: var(--ink-2); }
-.wb .about b, .wb .about .no { color: var(--ink); } .wb .about :is(.usual, label) { display: block; margin-top: 3px; }
-.wb .about .hand { display: flex; justify-content: space-between; font-size: var(--t2); } .wb .about output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; } .wb .about .slider { display: block; height: 36px; touch-action: none; }
-.wb .about input[type="text"] { width: 70px; height: 24px; padding: 0 6px; border: 0; border-radius: 4px; background: var(--room); text-align: right; }
+/* the slider for the setting in hand: always here, always this high */
+.wb .hand { flex: none; height: 78px; margin-right: 12px; padding: 10px 0 0; border-top: 1px solid var(--slot); }
+.wb .hand p { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; } .wb .hand b { overflow: hidden; text-overflow: ellipsis; } .wb .hand output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wb .hand .slider { display: block; height: 40px; touch-action: none; }
+
+/* --- the card with an explanation (card.js) */
+.wb .card { position: fixed; z-index: 45; display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; width: 292px; padding: 14px 16px 12px 14px; border-radius: 10px; background: var(--raised); box-shadow: 0 8px 30px rgba(0, 0, 0, .4); }
+.wb .card.open { width: 340px; } .wb .card.wrong { grid-template-columns: 1fr; }
+.wb .card b { display: block; } .wb .card p { margin: 3px 0 5px; line-height: 1.3; } .wb .card small { display: block; }
+.wb .card .sign svg { display: block; width: 52px; height: 52px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .wb .card .beam { fill: var(--glow); stroke: none; } .wb .card .faint { stroke: var(--edge); stroke-width: 2; } .wb .card .light { stroke: var(--ink-2); } .wb .card :is(.plate, .step) { fill: var(--ink-2); stroke: none; }
+.wb .card .more-of { min-height: 28px; font-size: var(--t1); color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; } .wb .card .more-of:hover { color: var(--ink); }
+.wb .card .rest { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--slot); font-size: var(--t1); color: var(--ink-2); } .wb .card .rest input { width: 70px; height: 26px; padding: 0 6px; border: 0; border-radius: 4px; background: var(--room); text-align: right; }
 
 /* --- results */
 .wb .results { grid-area: results; position: relative; min-width: 0; }
 .wb .results .tools { padding-top: 4px; }
-.wb .sure { display: flex; align-items: center; gap: 3px; margin-right: auto; cursor: help; color: var(--ink-2); white-space: nowrap; }
+.wb .sure, .wb [data-card] th { cursor: help; }
+.wb .sure { display: flex; align-items: center; gap: 3px; margin-right: auto; color: var(--ink-2); white-space: nowrap; }
 .wb .sure i { width: 14px; height: 6px; border-radius: 1px; background: linear-gradient(90deg, var(--edge) calc(100% * var(--part, 0)), var(--slot) 0); }
 .wb .sure i.on { background: var(--ink); }
 .wb .sure span { margin-left: 8px; }
@@ -118,11 +128,11 @@
 .wb .menu { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; width: 400px; max-height: min(620px, 74vh); overflow-y: auto; padding: 8px; border-radius: 8px; background: var(--raised); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
 .wb .results .menu { left: auto; right: 0; }
 .wb .menu .entry { display: block; width: 100%; min-height: 0; padding: 7px 10px; text-align: left; color: var(--ink); white-space: normal; } .wb .menu .entry b { font-weight: 600; } .wb .menu .entry span { display: block; font-size: var(--t1); color: var(--ink-2); } .wb .menu .entry:hover { background: var(--hover); }
-.wb .menu textarea { width: 100%; padding: 8px; border: 0; border-radius: 6px; background: var(--room); color: inherit; font: 14px/1.4 Barlow, sans-serif; resize: vertical; } .wb .menu hr { border: 0; border-top: 1px solid var(--slot); margin: 8px 0; } .wb .menu p { padding: 6px 10px; font-size: var(--t1); color: var(--ink-2); }
+.wb .menu textarea { width: 100%; padding: 8px; border: 0; border-radius: 6px; background: var(--room); color: inherit; font: 14px/1.4 Barlow, sans-serif; resize: vertical; } .wb .menu hr { border: 0; border-top: 1px solid var(--slot); margin: 8px 0; } .wb .menu > :is(p, a) { display: block; padding: 6px 10px; font-size: var(--t1); color: var(--ink-2); }
 
 /* a taller window: room for larger pictures */
 @media (min-width: 1700px) { .wb { --row: 30px; grid-template-columns: 460px minmax(0, 1fr); gap: 0 32px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 96px 48px 80px; } .wb .run { grid-template-columns: 28px 36px 36px minmax(0, 1fr) repeat(6, 100px); } .wb .does { right: 606px; } .wb .numbers :is(th, td) { height: 24px; } .wb .along { height: 230px; } }
-@media (max-width: 1240px) and (min-width: 861px) { .wb { grid-template-columns: 350px minmax(0, 1fr); gap: 0 16px; } .wb .name small { margin-left: 5px; } .wb .set .name { letter-spacing: -.01em; } .wb .results .tools { font-size: var(--t1); gap: 0; } .wb .results .tools button { padding: 0 6px; } .wb .push { padding: 0 6px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 68px 36px 54px; } .wb .run { grid-template-columns: 26px 26px 30px minmax(0, 1fr) repeat(3, 66px); } .wb .run :is(.c3, .c4, .c5) { display: none; } .wb .more { grid-template-columns: 372px minmax(0, 1fr); gap: 0 16px; } .wb .spaces figcaption { white-space: normal; line-height: 1.15; } .wb .numbers thead th { font-size: 13px; padding-left: 6px; } .wb .numbers thead th:first-child { padding-left: 0; } .wb .settings .tools.two button { padding: 0 7px; } .wb .settings .tools.two { margin-left: -7px; } .wb .numbers table { font-size: var(--t1); } .wb .screen { height: 38px; flex-wrap: wrap; padding: 0 2px; line-height: 1.1; } .wb .screen b { width: 100%; text-align: left; } .wb .does { right: 200px; } .wb .hint { display: none; } }
+@media (max-width: 1240px) and (min-width: 861px) { .wb { grid-template-columns: 364px minmax(0, 1fr); gap: 0 16px; } .wb .name small { margin-left: 5px; } .wb .set .name { letter-spacing: -.01em; } .wb .results .tools { font-size: var(--t1); gap: 0; } .wb .results .tools button { padding: 0 6px; } .wb .push { padding: 0 6px; } .wb .columns, .wb .set { grid-template-columns: minmax(0, 1fr) 68px 36px 50px; } .wb .run { grid-template-columns: 26px 26px 30px minmax(0, 1fr) repeat(3, 66px); } .wb .run :is(.c3, .c4, .c5) { display: none; } .wb .more { grid-template-columns: 372px minmax(0, 1fr); gap: 0 16px; } .wb .spaces figcaption { white-space: normal; line-height: 1.15; } .wb .numbers thead th { font-size: 13px; padding-left: 6px; } .wb .numbers thead th:first-child { padding-left: 0; } .wb .settings .tools.two button { padding: 0 7px; } .wb .settings .tools.two { margin-left: -7px; } .wb .numbers table { font-size: var(--t1); } .wb .screen { height: 38px; flex-wrap: wrap; padding: 0 2px; line-height: 1.1; } .wb .screen b { width: 100%; text-align: left; } .wb .does { right: 200px; } .wb .hint { display: none; } }
 
 /* --- a phone or a narrow window: the table, and one press away the results with the runs */
 @media (max-width: 860px) {
@@ -137,5 +147,5 @@
   .wb .more { grid-template-columns: minmax(0, 1fr); gap: 14px; } .wb .numbers table { font-size: var(--t1); } .wb .numbers thead th { white-space: normal; line-height: 1.1; vertical-align: bottom; } .wb .numbers .unit { padding-left: 4px; } .wb .numbers :is(th, td) { height: 30px; } .wb .hint { display: none; } .wb .runs .tools { justify-content: space-between; }
   .wb .run { grid-template-columns: 34px 30px minmax(0, 1fr) 60px 60px; } .wb .run :is(.count, .c2, .c3, .c4, .c5), .wb .run.titles > :nth-child(2) { display: none; } .wb .does { position: static; display: none !important; } .wb .lines { overflow: visible; }
   .wb input[type="checkbox"] { width: 22px; height: 22px; } .wb .menu { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } .wb .large { position: fixed; z-index: 7; padding: 8px 16px; } .wb .large header { flex-wrap: wrap; } .wb .large .tabs { order: 5; width: 100%; } .wb .large .btn { width: 44px; min-height: 44px; }
-  .wb .about { height: 104px; } .wb .about .slider { height: 44px; }
+  .wb .hand { height: 84px; } .wb .hand .slider { height: 48px; } .wb .card { width: calc(100vw - 24px) !important; }
 }
