@@ -70,10 +70,16 @@ export class Way {
   constructor(beam, where) {
     this.beam = beam; const zones = [beam.z1, beam.z2].filter(Boolean), names = Object.keys(beam.screens).filter((n) => beam.screens[n].x.length > 9).sort((a, b) => where[a] - where[b]);
     this.keys = Object.keys(zones[0]).filter((k) => k !== "z" && zones[0][k]?.length); this.line = Object.fromEntries(["z", ...this.keys].map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
+    this.names = names; this.where = where;
+  }
+  // {name, z, full: all that is there, x, y, ...: only those that are at every screen}: made when first asked for
+  get stops() {
+    if (this._stops) return this._stops; const { beam, where, names } = this;
     // only macroparticles that are at every screen can be followed from one to the next
     const sets = names.map((n) => new Set(beam.screens[n].id)), all = Array.from(beam.screens[names[0]]?.id || []).filter((i) => sets.every((s) => s.has(i)));
-    this.stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
+    return this._stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
   }
+  set stops(v) { this._stops = v; }
   numbers(z) {
     const w = this.line, n = w.z.length; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (w.z[m] <= z) a = m; else b = m; }
     const t = clamp((z - w.z[a]) / (w.z[b] - w.z[a] || 1), 0, 1); return Object.fromEntries(this.keys.map((k) => [k, mix(w[k][a], w[k][b], t)]));
