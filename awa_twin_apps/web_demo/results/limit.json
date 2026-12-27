@@ -1,0 +1,123 @@
+{
+ "rows": {
+  "100": {
+   "rftrack": 0.0044151678793533196,
+   "rftrack_sx": 0.004671046662443537,
+   "rftrack_sy": 0.004143517573634951,
+   "rftrack_kept": 0.9685,
+   "id": "a100_1pl",
+   "q": [
+    0.0,
+    0.0,
+    0.0,
+    3.003672937870579,
+    -7.719122864838056,
+    8.084224700592483,
+    -3.5012928554782046,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "finer": 0.004416544027873257,
+   "best": 0.0044151678793533196,
+   "ours": 0.004341121624093917,
+   "A": 0.002013545644545959,
+   "B": 0.0013886645173645505,
+   "eps": 0.5562227018924032,
+   "slice": 0.38240176503430556,
+   "dK": 14.303950401690301,
+   "k": {
+    "charge_pC": 100.0,
+    "laser_sigma_mm": 0.3,
+    "laser_length_ps": 2.9504,
+    "SolBF_current": 515.77,
+    "Gun_phid": -22.0865,
+    "SolM_current": 353.414,
+    "L1_phid": 4.080600000000004,
+    "SolL1_current": 350.0,
+    "L2_phid": -19.2654,
+    "SolL2_current": 32.410000000000004,
+    "SolL4_current": 104.202
+   },
+   "own": 0.005838461500589813,
+   "led": 0.00442376556977319
+  },
+  "2000": {
+   "rftrack": 0.01586471165116332,
+   "rftrack_sx": 0.013070350028291808,
+   "rftrack_sy": 0.01823579177570984,
+   "rftrack_kept": 0.9907,
+   "id": "m2000_2pl",
+   "q": [
+    0.0,
+    0.0,
+    0.0,
+    0.9972841086288285,
+    0.6231356949985696,
+    -6.573310588874945,
+    5.357120809313143,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "finer": 0.015856243122123186,
+   "best": 0.01586471165116332,
+   "ours": 0.018653102937011036,
+   "A": 0.010008316108152476,
+   "B": 0.004246413396092652,
+   "eps": 2.808995294098513,
+   "slice": 1.1658738071194472,
+   "dK": 87.42020624071408,
+   "k": {
+    "charge_pC": 2000.0,
+    "laser_sigma_mm": 0.589234,
+    "laser_length_ps": 12.125,
+    "SolBF_current": 506.424,
+    "Gun_phid": -10.155999999999999,
+    "SolM_current": 413.56399999999996,
+    "L1_phid": 0.4464000000000006,
+    "SolL1_current": 20.979,
+    "L2_phid": -2.605800000000002,
+    "SolL2_current": 2.1350000000000002,
+    "SolL4_current": 0.0
+   },
+   "own": 0.027300810358217693,
+   "led": 0.016034463707441486
+  }
+ },
+ "funnel": [
+  {
+   "name": "All 62 settings",
+   "power": 119.9,
+   "why": "every value the screen can tell apart"
+  },
+  {
+   "name": "The 14 used for the spot",
+   "power": 27.78,
+   "why": "steering only moves the spot; the others stay at the start setting"
+  },
+  {
+   "name": "The 10 before YAG4",
+   "power": 18.38,
+   "why": "the four magnets behind follow from formulas"
+  },
+  {
+   "name": "Tried by the quick calculation",
+   "power": 6.05,
+   "why": "it goes downhill and skips bad regions"
+  },
+  {
+   "name": "Tried by our tracker",
+   "power": 3.91,
+   "why": "only the best places and their surroundings"
+  },
+  {
+   "name": "Computed by RF-Track",
+   "power": 0.48,
+   "why": "one for each of three charges; one of them lost too many electrons"
+  }
+ ],
+ "quick": 1124798,
+ "tracker": 8072,
+ "rftrack": 3
+}
