@@ -16,7 +16,7 @@ const entry = (title, text, act) => { const b = make("button", { type: "button",
 
 // The settings that were searched for or tried on /results/ (its data.json), each in a few words
 const TRIES = {
-  spot: ["Smallest spot at the end", "Only the magnets DQ4 to DQ7 are on."], quads: ["Narrow tube, magnets only", "Only the magnets DQ4 to DQ7 are on."], tube: ["Narrow tube, everything set", "Laser, gun, coils and magnets together."],
+  small: ["Smallest spot at the end", "Laser, gun, coils and magnets together. 0.016 mm in RF-Track, about 0.02 here."], spot: ["Small spot, magnets only", "Only the magnets DQ4 to DQ7 are on."], quads: ["Narrow tube, magnets only", "Only the magnets DQ4 to DQ7 are on."], tube: ["Narrow tube, everything set", "Laser, gun, coils and magnets together."],
   solm430: ["Focusing coil SolM at 430 A", "The narrow place moves forward."], solm460: ["Focusing coil SolM at 460 A", "The beam is narrowest before YAG5."], charge100: ["Only 100 pC", "Few electrons hardly push each other."],
   gun_m20: ["Gun phase 20\u00b0 earlier", "The electrons start in a weaker field."], laser12: ["Laser spot of 1.2 mm", "More order at the start, more push."], pulse10: ["Laser pulse of 10 ps", "More room along the beam, less push."],
   soll1: ["Coil SolL1 at 100 A", "Catches the beam while it grows."], dq4: ["One four-pole magnet alone", "Thinner one way, wider the other."], l1phase: ["First cavity 20\u00b0 early", "Front and end get different energies."],
