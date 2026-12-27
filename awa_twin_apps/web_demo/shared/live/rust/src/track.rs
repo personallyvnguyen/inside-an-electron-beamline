@@ -11,6 +11,8 @@ use crate::space::{Cells, Size, Solver};
 use crate::{C_MM_PS, MASS_MEV};
 use std::sync::OnceLock;
 
+#[path = "again.rs"]
+mod again;
 #[path = "fast.rs"]
 mod fast;
 #[path = "flock.rs"]
@@ -26,7 +28,7 @@ const TWO_P: f64 = 60.0 / MASS_MEV;
 pub const COLUMNS: usize = 10;
 
 /// How finely a run is tracked
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Steps {
     /// the time step while electrons leave the cathode [mm/c], and the largest one
     pub first: f64,
@@ -118,8 +120,15 @@ pub struct Run {
     is: Vec<u8>,
     time: f64,
     emitted: f64,
-    /// the bunch once all are fast: the long steps are taken
+    /// the bunch in columns, in place of `p`, if the steps may be long
     flock: Option<flock::Flock>,
+    /// the next screen or plane that some have not come to [mm]
+    watch: f64,
+    /// the bunch is the settings' own, not a file's: `again`. The elements ahead before which it is kept [mm], the last first,
+    /// and where it was
+    usual: bool,
+    stops: Vec<f64>,
+    places: Vec<again::Place>,
     /// how strongly the solenoids turn and whether there is a linac, `fast::STIFF` mm apart; the bunch's ends and its mean
     /// energy after the last long step, and that step
     stiff: Vec<[f64; 2]>,
@@ -268,7 +277,9 @@ impl Grid {
 
 impl Run {
     pub fn new(k: &[f64], n: usize, steps: Steps) -> Self {
-        Self::with(k, Bunch::at_cathode(k, n), steps)
+        let mut r = Self::with(k, again::bunch(k, n), steps);
+        r.usual = true;
+        r
     }
 
     /// A run of the cathode bunch `p`
@@ -297,6 +308,10 @@ impl Run {
             time: first - 1e-9,
             emitted: last,
             flock: None,
+            watch: 0.0,
+            usual: false,
+            stops: vec![],
+            places: vec![],
             stiff: vec![],
             last: 0.0,
             place: [0.0; 3],
@@ -389,12 +404,18 @@ impl Run {
         if self.done {
             return;
         }
+        if self.count == 0 {
+            self.begin_again();
+        } else {
+            self.mark();
+        }
         self.count += 1;
         let s = self.steps;
-        if self.flock.is_none() && s.long > 0.0 && self.count % 8 == 0 && self.all_fast() {
+        if self.count == 1 && s.long > 0.0 && s.direct == 0.0 {
             self.flock = Some(flock::Flock::from(self));
         }
-        let largest = if self.flock.is_some() { self.limit() } else { s.largest };
+        let grown = self.flock.as_ref().is_some_and(|f| !f.young);
+        let largest = if grown { self.limit() } else { s.largest };
         let dt = if self.time < self.emitted {
             s.first
         } else {
@@ -941,10 +962,10 @@ fn two(e: Option<&Two>, k: &[f64], quads: &[[f64; 3]; 10], l: f64, v: &mut [f64;
 }
 
 /// An envelope's row at `z` [mm] of [x, y, ux, uy, t or z ps, energy MeV] of each macroparticle
-fn moments(z: f64, v: impl Iterator<Item = [f64; 6]> + Clone, charge: f64) -> [f64; COLUMNS + 1] {
-    let (mut n, mut m) = (0.0, [0.0; 6]);
-    for a in v.clone() {
-        n += 1.0;
+fn moments(z: f64, v: impl Iterator<Item = [f64; 6]>, charge: f64) -> [f64; COLUMNS + 1] {
+    let v: Vec<[f64; 6]> = v.collect();
+    let (n, mut m) = (v.len() as f64, [0.0; 6]);
+    for a in &v {
         for i in 0..6 {
             m[i] += a[i];
         }
@@ -997,21 +1018,32 @@ fn corners(n: Size, x: f32, y: f32, z: f32) -> [(usize, f32); 8] {
 /// The gradient of `phi` at the nodes: from both sides inside, from one at the edges (second order)
 fn gradient(size: Size, phi: &[f32], h: [f64; 3], g: &mut [F4]) {
     let Size(nx, ny, nz) = size;
-    let c = |i: usize, n: usize, s: usize, j: usize, f: f32| {
+    let f = h.map(|h| (0.5 / h) as f32);
+    let (three, four) = (F4::all(3.0), F4::all(4.0));
+    // of the four rows' numbers from `j` on, the step to the next node `s` and which one of `n` it is
+    let side = |i: usize, n: usize, s: usize, j: usize| {
+        let at = |j: usize| F4::of(&phi[j..]);
         if i == 0 {
-            f * (-3.0 * phi[j] + 4.0 * phi[j + s] - phi[j + 2 * s])
+            four * at(j + s) - three * at(j) - at(j + 2 * s)
         } else if i == n - 1 {
-            f * (3.0 * phi[j] - 4.0 * phi[j - s] + phi[j - 2 * s])
+            three * at(j) - four * at(j - s) + at(j - 2 * s)
         } else {
-            f * (phi[j + s] - phi[j - s])
+            at(j + s) - at(j - s)
         }
     };
-    let f = h.map(|h| (0.5 / h) as f32);
+    let (fx, fy, fz) = (F4::all(f[0]), F4::all(f[1]), F4::all(f[2]));
     for x in 0..nx {
         for z in 0..nz {
-            for y in 0..ny {
-                let j = (x * nz + z) * ny + y;
-                g[j] = F4::new([c(x, nx, nz * ny, j, f[0]), c(y, ny, 1, j, f[1]), c(z, nz, ny, j, f[2]), 0.0]);
+            let o = (x * nz + z) * ny;
+            let row = &phi[o..o + ny];
+            for y in (0..ny).step_by(4) {
+                let along = F4::new(std::array::from_fn(|k| match y + k {
+                    0 => -3.0 * row[0] + 4.0 * row[1] - row[2],
+                    i if i == ny - 1 => 3.0 * row[i] - 4.0 * row[i - 1] + row[i - 2],
+                    i => row[i + 1] - row[i - 1],
+                }));
+                let v = [side(x, nx, nz * ny, o + y) * fx, along * fy, side(z, nz, ny, o + y) * fz, F4::all(0.0)];
+                g[o + y..o + y + 4].copy_from_slice(&F4::turned(v));
             }
         }
     }
@@ -1092,7 +1124,22 @@ fn add<const KIND: u8>(
 /// power 1, the ones before at their own: the twin's autophase
 pub fn crests() -> &'static [f64; 7] {
     static C: OnceLock<[f64; 7]> = OnceLock::new();
-    C.get_or_init(|| {
+    C.get_or_init(|| if line::is_usual() { USUAL } else { find_crests() })
+}
+
+/// `find_crests()` of the usual line, whose search takes longer than a run
+const USUAL: [f64; 7] = [
+    2.3594942955143665,
+    1.9505910325385214,
+    4.653748326531507,
+    0.13022365348268822,
+    5.25327434971822,
+    0.2512698893042391,
+    5.823175062001225,
+];
+
+fn find_crests() -> [f64; 7] {
+    {
         let mut k = START;
         for i in [L1_P, L2_P, L3_P, L4_P, L5_P, L6_P, GUN_P] {
             k[i] = 1.0;
@@ -1146,7 +1193,7 @@ pub fn crests() -> &'static [f64; 7] {
             at = go(at, best);
         }
         res
-    })
+    }
 }
 
 /// The tracker against formulas: `cargo test --release -- --nocapture` prints each, what it gives and the difference
@@ -1187,6 +1234,13 @@ mod analytic {
     fn rms(p: &[f64]) -> f64 {
         let m = p.iter().sum::<f64>() / p.len() as f64;
         (p.iter().map(|x| (x - m).powi(2)).sum::<f64>() / p.len() as f64).sqrt()
+    }
+
+    #[test]
+    fn the_usual_crests() {
+        for (a, b) in find_crests().iter().zip(USUAL) {
+            assert!((a - b).abs() < 1e-6, "{a} {b}");
+        }
     }
 
     #[test]
