@@ -14,8 +14,8 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 |---|---|---|---|---|---|---|
 | As many electrons as possible through a narrow tube | 500 | mm | 1.01 | 0.292 | 0.337 | not run |
 | The smallest spot on the last screen | 500 | mm | 0.367 | 0.204 | 0.228 | not run |
-| As many electrons as possible through a narrow tube | 1000 | mm | 3.64 | 0.333 | 0.326 | not run |
-| The smallest spot on the last screen | 1000 | mm | 1.6 | 0.0836 | 0.101 | not run |
+| As many electrons as possible through a narrow tube | 1000 | mm | 3.63 | 0.329 | 0.326 | not run |
+| The smallest spot on the last screen | 1000 | mm | 1.59 | 0.0844 | 0.101 | not run |
 | As many electrons as possible through a narrow tube | 2000 | mm | 7.87 | 0.244 | not run | 0.593 |
 | The smallest spot on the last screen | 2000 | mm | 3.7 | 0.0737 | not run | not run |
 | As many electrons as possible through a narrow tube | 3000 | mm | 11.2 | 0.87 | 0.82 | not run |
