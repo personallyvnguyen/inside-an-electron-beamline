@@ -109,7 +109,7 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
   async function name(yes) {
     naming = yes; N.setAttribute("aria-pressed", String(yes)); if (yes) { Hold.want?.(); busy(); } const it = Hold.it; if (!it) return;
     if (yes && !called) {
-      const { names } = await import("./real/names.js"), n = await names(it.scene, F, { root: "./", fly: (to) => { close(); it.visit(to); did(); }, free: () => [...$("hands").children, document.querySelector(".head"), ...(F.classList.contains("busy") ? [] : [F.querySelector(".say"), $("gains")])] });
+      const { names } = await import("./real/names.js"), n = await names(it.scene, F, { root: "./", cut: (k) => { open = k; cut.value = k; it.cut(k); }, fly: (to) => { close(); it.visit(to); did(); }, free: () => [...$("hands").children, document.querySelector(".head"), ...(F.classList.contains("busy") ? [] : [F.querySelector(".say"), $("gains")])] });
       if (it !== Hold.it || called) return n.end(); called = n;
     }
     called?.show(naming); if (!naming) called?.close();

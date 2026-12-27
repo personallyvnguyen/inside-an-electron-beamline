@@ -14,7 +14,8 @@
 #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 9px var(--side); }
 #bar button, #more button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--edge); border-radius: 20px; padding: 5px 14px 6px; cursor: pointer; white-space: nowrap; }
 #bar button:hover, #more button:hover { border-color: var(--ink); } #bar button[aria-pressed="true"], #bar button[aria-expanded="true"], #more button[aria-pressed="true"] { background: var(--ink); color: var(--room); border-color: var(--ink); }
-#opener { display: flex; align-items: center; gap: 9px; } #open { width: 130px; height: 32px; accent-color: var(--ink); } #details { margin-left: auto; }
+.names-switch { display: flex; align-items: center; border: 2px solid var(--edge); border-radius: 20px; padding: 0 2px 0 13px; font-weight: 600; } .names-switch span { margin-right: 7px; } #bar .names-switch button { border: 0; border-radius: 16px; padding: 4px 11px 5px; margin: 2px 0; }
+#place { width: 176px; } #opener { display: flex; align-items: center; gap: 9px; } #open { width: 130px; height: 32px; accent-color: var(--ink); } #details { margin-left: auto; }
 #bar select, #more select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; padding: 5px 6px; max-width: 100%; }
 #more { position: absolute; right: 0; top: 0; bottom: 0; width: min(400px, 100%); overflow-y: auto; background: var(--panel); color: var(--ink); padding: 16px 20px 24px; box-shadow: -1px 0 0 var(--edge); }
 #more h2 { font-size: 19px; margin: 18px 0 6px; } #part h2 { margin-top: 0; padding-right: 76px; } #more p { margin: 0 0 9px; line-height: 1.42; } #less { float: right; } .set { display: flex; flex-wrap: wrap; gap: 9px 10px; align-items: center; margin: 10px 0 4px; }

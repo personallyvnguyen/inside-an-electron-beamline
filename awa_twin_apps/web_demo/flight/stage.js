@@ -72,33 +72,35 @@ export class Stage {
     this.held = false;
     this.names?.end();
     this.names = null;
-    this.name.hidden = !real;
-    if (real && this.named) this.call(true);
+    if (this.name) this.name.hidden = !real;
+    if (real && this.naming) this.call();
     was.end();
     was.renderer.forceContextLoss();
   }
-  // The button "Names": what everything in the real machine's room is called (../real/names.js)
-  _button(box) {
-    const b = this.name = Object.assign(document.createElement("button"), { type: "button", className: "names-button", textContent: "Names", hidden: !this.real, onclick: () => this.call(!this.named) });
-    b.setAttribute("aria-pressed", "false");
-    this.view.element.querySelector("label").append(b);
-    box.style.setProperty("--card-left", "20px");
-    box.style.setProperty("--card-bottom", "112px");
+  // "Names": what everything in the real machine's room is called (../real/names.js): all of it, what one points at, or nothing
+  async _button(box) {
+    const { switcher } = await import("../real/names.js");
+    this.naming = switcher(() => this.call(), "off");
+    this.name = this.naming.element;
+    this.name.hidden = !this.real;
+    this.view.element.querySelector("label").after(this.name);
+    box.style.setProperty("--card-left", "calc(var(--mv-left) + 0px)");
+    box.style.setProperty("--card-bottom", "calc(var(--mv-bottom) + 146px)");
+    this.on("press", (part, at) => { if (at && this.real && this.naming.now !== "off") this.names?.touch(...at); });
+    this.call();
   }
-  async call(yes) {
-    this.named = yes;
-    this.name.setAttribute("aria-pressed", String(yes));
-    const scene = this.scene, fly = (to, part) => {
+  async call() {
+    if (!this.real) return;
+    const mode = this.naming.now, scene = this.scene, fly = (to, part) => {
       if (part) { this.held = false; scene.emit("press", part); return; }
       this.held = this.free = true; this.moved(true); scene.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; scene.camera(to, 1.4);
     };
-    if (yes && !this.names) {
-      const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, body > .head")] });
+    if (mode !== "off" && !this.names) {
+      const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, cut: (k) => { scene.cut(k); this.view.opened(k); }, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, #say, body > .head")] });
       if (scene !== this.scene || this.names) return n.end();
       this.names = n;
     }
-    this.names?.show(this.named);
-    if (!yes) this.names?.close();
+    this.names?.mode(this.naming.now);
   }
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }

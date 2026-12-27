@@ -42,3 +42,7 @@ a small picture of the distances is drawn about four times a second while the vi
 `measures.js` lays the lengths over the same scene: the floor line of 17.79 m with a mark at each metre, the distances between cavities,
 screens and the first magnets of each group (all from `index.json`), the beam's height ("about 1.2 m": from the fit to the photograph of
 2012, the lattice does not say it) and a bar of one metre. While it is on, only the main parts keep their names.
+
+The switch "Names" has three positions: All, On hover (On tap where there is no pointer) and Off; the choice is remembered. `own` and `zone` in
+`names.json` say how far each thing reaches; the smallest one that holds the place under the pointer is what one points at. The place comes from
+the picture of the distances, so nothing is searched while the pointer moves. The thing is lit by `lit*` in `../beam3d/hall.js`, its box in the shader.
