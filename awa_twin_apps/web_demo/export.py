@@ -102,7 +102,6 @@ PAGES = {
     "words": ("words", "Words", "Learn"),
     "how-it-computes": ("computes", "Inside the simulators", "Learn"),
     "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
-    "model": ("model", "The trained model", "Learn"),
     "notes": ("notes", "Notes for the team", "Resources"),
     "continue": ("continue", "Continue this work", "Resources"),
     "changes": ("changes", "What changed", "Resources"),
@@ -159,6 +158,8 @@ MOVED = {
     "lab": ("lab", "simulator"),
     "explore": ("explore", "simulator"),
 }
+# Addresses that became a part of a page: {address: where they lead}
+INSIDE = {"model": "how-it-computes/#emulator"}
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
@@ -497,7 +498,7 @@ def _pages(out, index):
             lambda m: _table(answers, m[1].split(",") if m[1] else ANSWERS, k, root),
             p,
         )
-        p = _code(_photographs(p, s, root))
+        p = _errors(_code(_photographs(p, s, root)))
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
@@ -532,6 +533,13 @@ def _pages(out, index):
     for k, (n, to) in MOVED.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         (out / k / "index.html").write_text(_FORWARD.replace("simulator/", f"../{to}/"))
+    for k, to in INSIDE.items():
+        (out / k).mkdir(exist_ok=True)
+        (out / k / "index.html").write_text(
+            _FORWARD.replace(
+                '"simulator/" + location.search + location.hash', f'"../{to}"'
+            ).replace("simulator/", f"../{to}")
+        )
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(
@@ -856,6 +864,58 @@ def _counts(here: dict, index: dict) -> dict:
         "lines": f"{sum(len(x.read_text().splitlines()) for x in f):,}",
         "runs": str(sum(len(x) for x in index["stats2"])),
     }
+
+
+# How far off each simulator is, for the picture on how-it-computes/: its name, its words, its sign, the errors of size and
+# emittance in percent (usual, large; None: not known), its time, what it was compared with, as the note under its sign
+ERRORS = (
+    ("Pocketbeam, fine", "Hard to see", "1", (0.5, 1.2), (0.9, 4.9), "0.6 s"),
+    ("Pocketbeam, quick", "Visible at times", "2", (1.7, 7.6), (10, 25), "0.4 ms"),
+    ("Pocketbeam, coarse", "Visible at times", "1", (2.7, 8.4), (4.7, 24), "0.1 s"),
+    ("RF-Track", "3 percent apart: we do not know who is right", "3", (3.0, 3.9), (0.8, 2.7), "3 min"),
+    ("The trained emulator", "Clearly off", "4", (6.9, 24), (7.9, 19), "0.5 ms"),
+    ("The real beam of 2021 beside ours", "Clearly off", "5", (None, 34), None, ""),
+)
+ERROR_NOTES = {
+    "1": "Nine settings and four screens, against 50,000 particles of the same program. The line ends at the worst.",
+    "2": "415 new settings, at YAG4, against Pocketbeam, fine. 90 of 100 lie within the line.",
+    "3": "62 settings, at YAG7, both programs with 10,000 particles. The line ends at the worst.",
+    "4": "1,672 new runs, at YAG4, against the coarse Pocketbeam it learned from. 90 of 100 lie within the line.",
+    "5": "Beam heights in published measurements with the older gun: 17 to 34 percent away.",
+}
+
+
+def _errors(page: str) -> str:
+    """`page` with the picture of `ERRORS` for {{errors}}, and their rows as numbers for {{errors:table}}."""
+    if "{{errors" not in page:
+        return page
+    most, rows, table = 35, "", ""
+    for name, words, sign, size, emit, time in ERRORS:
+        real = size[0] is None
+        low, r = 17 if real else size[0], 30
+        band = "".join(
+            f'<circle class="{c}" cx="44" cy="44" r="{r}" stroke-width="{max(0.4, 2 * r * e / 100):.2f}"/>'
+            for c, e in (("far", size[1]), ("near", low))
+        )
+        marks = ""
+        for c, e in (("size", size), ("emit", emit)):
+            if e:
+                a = 17 if e[0] is None else 0
+                dot = "" if e[0] is None else f'<b style="left:{100 * e[0] / most:.2f}%"></b>'
+                marks += f'<div class="{c}"><i style="left:{100 * a / most:.2f}%;width:{100 * (e[1] - a) / most:.2f}%"></i>{dot}</div>'
+        rows += (
+            f'<li{" class=real" if real else ""}><svg viewBox="0 0 88 88" aria-hidden="true">{band}<circle class="true" cx="44" cy="44" r="{r}"/></svg>'
+            f'<div class="who"><b>{name}<sup>{sign}</sup></b><span>{words}</span></div><div class="far-off">{marks}</div><span class="took">{time}</span></li>'
+        )
+        say = lambda e: "not compared" if not e else "17 to 34 %" if e[0] is None else f"usually {e[0]} %, up to {e[1]} %"
+        table += f'<tr><th scope="row">{name}</th><td data-of="Beam size">{say(size)}</td><td data-of="Emittance">{say(emit)}</td><td data-of="Compared with">{ERROR_NOTES[sign]}</td></tr>'
+    axis = "".join(f'<i style="left:{100 * x / most:.2f}%">{x} %</i>' for x in (0, 10, 20, 30))
+    notes = "".join(f"<li><sup>{k}</sup> {v}</li>" for k, v in ERROR_NOTES.items())
+    picture = (
+        '<div class="offs"><p class="key"><span class="size">Beam size</span> <span class="emit">Emittance</span> The dot is the usual error, the line a large one.</p>'
+        f'<div class="offs-head" aria-hidden="true"><span></span><span></span><span class="axis">{axis}</span><span>One run</span></div><ol>{rows}</ol><ul class="notes">{notes}</ul></div>'
+    )
+    return page.replace("{{errors}}", picture).replace("{{errors:table}}", table)
 
 
 def _code(page: str) -> str:
