@@ -18,3 +18,7 @@ article details + h4 { display: inline-block; margin-top: 8px; }
 #take h4 { display: block; margin-top: 16px; }
 #none { margin-top: 44px; max-width: 66ch; }
 @media (max-width: 560px) { article summary { margin-right: 0; } }
+/* an entry: what it is at the left, its picture at the right */
+@media (min-width: 861px) { article:has(> .pic) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 0 56px; align-content: start; } article:has(> .pic) > * { grid-column: 1; } article:has(> .pic) > .pic { grid-column: 2; grid-row: 1 / span 6; } article:has(> .pic) > .link { grid-column: 1 / -1; } article:has(> .pic) > details { align-self: start; } article:has(> .pic) > .pic { margin-right: 64px; } }
+.errs p { font-size: var(--t2); line-height: 1.35; color: var(--ink-2); margin-bottom: 10px; } .pic.errs svg { max-width: 480px; } .errs text { fill: var(--ink-2); font-size: 16px; } .errs .grid { stroke: var(--edge); opacity: .5; } .errs .thin { stroke: var(--solenoid); stroke-width: 2; } .errs .thick { stroke: var(--solenoid); stroke-width: 9; } .errs circle { fill: var(--ink); stroke: var(--room); stroke-width: 2; }
+article details table { max-width: 520px; margin: 4px 0 10px 24px; } article details .look { display: block; padding: 2px 0 4px 24px; } article details .wait { margin: 0; }
