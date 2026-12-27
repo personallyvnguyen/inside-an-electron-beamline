@@ -74,7 +74,7 @@ on the finer one, at the same setting. A bunch drawn at random needs far more pa
 
 The difference in size is nearly the same everywhere, so it does not disturb a comparison of settings. How the electrons are pushed just in front of the
 cathode is being checked, in both programs. At settings with a sharp focus or a small laser spot the differences are larger.
-The version of the tracker used here needed 1.5 seconds on one thread where RF-Track needed 56 ([times](../data/times.csv)); today's is faster.
+The version of the tracker used here needed 1.5 seconds on one thread where RF-Track needed 56 ([times](../data/times.csv)); today's is faster, and its sizes are 3 to 4 percent smaller than RF-Track's.
 `python3 research/scripts/make.py programs times`
 
 ## 6. A small trained model finds the important knobs, not yet the numbers

@@ -36,7 +36,7 @@ const OTHERS = {
   push: ["Push after YAG4", "apart", "Electrons push there too. The twin ignores it.", "The digital twin leaves out the electrons' push behind YAG4, and so do the numbers here until you tick this. With it, every change of a magnet there is computed anew, which takes seconds."],
   fit: ["Fit each picture", "frame", "Gives every picture a scale of its own.", ""],
 };
-const EXACT = "Everything here is computed in your browser by Pocketbeam, our own small tracker, not measured. Until 27 December its version stayed within 6 % of RF-Track in size and 7 % in emittance in 95 of 100 comparisons with 2,000 particles. The new version is being compared.";
+const EXACT = "Everything here is computed in your browser by Pocketbeam, our own small tracker, not measured. In 95 of 100 comparisons with 2,000 particles in both it stayed within 8 % of RF-Track in size and 7 % in emittance.";
 
 let terms = {};
 fetch("../terms.json").then((r) => r.json()).then((d) => { terms = d; }).catch(() => {});
