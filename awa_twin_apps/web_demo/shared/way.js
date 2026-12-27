@@ -74,8 +74,22 @@ const Way = {
     if (!hits.length) list.textContent = "Nothing found.";
   },
 
+  // The setting in the address (the simulator's form, which /original/ has too) goes along between the two pages
+  carry() {
+    const last = (p) => /([^/]*)\/?$/.exec(p.replace(/index\.html$/, ""))[1], both = ["simulator", "original"], here = last(location.pathname);
+    if (!both.includes(here)) return;
+    for (const w of ["pointerdown", "click", "focusin", "contextmenu"]) document.addEventListener(w, (e) => {
+      const a = e.target.closest?.("a[href]");
+      if (!a || a.origin !== location.origin || last(a.pathname) === here || !both.includes(last(a.pathname)) || (a.search && !("carried" in a.dataset))) return;
+      const q = new URLSearchParams(location.search);
+      for (const k of ["mode", "scan", "task", "hold", "z", "plane"]) q.delete(k);
+      a.dataset.carried = ""; a.search = String(q);
+    }, true);
+  },
+
   start() {
     this.lay();
+    this.carry();
     this.sections();
     this.wide.addEventListener("change", () => this.lay());
     this.opener.addEventListener("click", () => this.turn());

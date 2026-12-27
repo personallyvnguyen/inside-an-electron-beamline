@@ -4,7 +4,7 @@
   the browser from the stored runs (`old/adapter.js`) and a note, a line where the measured image would be and the
   credit added to its page (`_old_page()`);
 - `OUT/new`: the web demo's own pages (`PAGES`), each in its directory, with one head and foot (`shared/`), and the runs
-  once for all of them.
+  once for all of them. Its page `original/` shows the same viewer in a frame (`original/viewer/`), on those runs.
 
 Each is complete on its own: the runs (`data/`), the license and headers that keep it out of search engines.
 
@@ -29,6 +29,8 @@ from awa_twin_apps import twin_viewer
 HEADERS = (
     "/*\n  X-Robots-Tag: noindex\n/data/*\n  Cache-Control: public, max-age=3600\n"
 )
+# Where the new site is, for the old one's way to it
+SITE = "https://awa-twin-new.funplannrweb.workers.dev/"
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
 # The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
@@ -39,6 +41,7 @@ PAGES = {
     "simulator": ("new", "Simulator", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
+    "original": ("original", "Original viewer", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
     "parts": ("parts", "Piece by piece", "Understand"),
     "how-it-computes": ("computes", "How it computes", "Understand"),
@@ -68,12 +71,9 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "explore")
+WHOLE = ("story", "simulator", "explore", "original")
 # What the sidebar links after a page
 OUTSIDE = {
-    "simulator": (
-        ("https://awa-twin-old.funplannrweb.workers.dev/", "Original viewer"),
-    ),
     "how-it-was-made": (
         (
             "https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website",
@@ -95,7 +95,15 @@ _ADDED = (
         '<link rel="stylesheet" href="style.css">',
         '<meta name="robots" content="noindex">\n',
     ),
-    ("</head>", '<link rel="stylesheet" href="adapter.css">\n'),
+    (
+        "</head>",
+        '<link rel="stylesheet" href="adapter.css">\n<script src="framed.js"></script>\n',
+    ),
+    (
+        "<header>",
+        f'<nav class="demo-site" aria-label="The website this belongs to"><span>Part of <a href="{SITE}">Inside an '
+        f'Electron Beamline</a></span><a href="{SITE}original/">Open this viewer inside the website</a></nav>\n',
+    ),
     (
         "<main>",
         '<div class="demo-note"><p>This is RadiaSoft\'s viewer for its digital twin of a real electron beamline, the '
@@ -140,8 +148,7 @@ def export(runs, out) -> list:
         d = pathlib.Path(out) / n
         (d / "data").mkdir(parents=True, exist_ok=True)
         if n == "old":
-            for f in (*VIEWER.iterdir(), *(STATIC / n).iterdir()):
-                shutil.copyfile(f, d / f.name)
+            _viewer(d)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
             _pages(d, index)
@@ -151,8 +158,6 @@ def export(runs, out) -> list:
             shutil.copyfile(f, d / "data" / f.name)
         (d / "_headers").write_text(HEADERS)
         res.append(d)
-    p = res[0] / "index.html"
-    p.write_text(_old_page(p.read_text()))
     return res
 
 
@@ -164,9 +169,11 @@ def middles(index: dict) -> dict:
     if index.get("z_is") == "middle":
         return index
     e = [
-        {**x, "z_m": round(x["z_m"] + x["width_m"] / 2, 6)}
-        if x["kind"] in ("corrector", "quadrupole")
-        else x
+        (
+            {**x, "z_m": round(x["z_m"] + x["width_m"] / 2, 6)}
+            if x["kind"] in ("corrector", "quadrupole")
+            else x
+        )
         for x in index["elements"]
     ]
     return {
@@ -186,8 +193,9 @@ def main():
         print(f"wrote {d}")
 
 
-def _old_page(page: str) -> str:
-    """The twin viewer's `page` with the demo's additions (`_ADDED`), nothing taken out.
+def _old_page(page: str, root: str = "") -> str:
+    """The twin viewer's `page` with the demo's additions (`_ADDED`), nothing taken out; the stored runs, their script
+    and the license are at `root` from it.
 
     Raises:
         ValueError: a place the demo adds to is not there once
@@ -195,6 +203,8 @@ def _old_page(page: str) -> str:
     for at, added in _ADDED:
         if page.count(at) != 1:
             raise ValueError(f"the twin viewer's page has not one {at!r}")
+        for f in ("runs.js", "LICENSE.txt"):
+            added = added.replace(f'"{f}"', f'"{root}{f}"')
         page = page.replace(at, added + at)
     return page
 
@@ -234,6 +244,8 @@ def _pages(out, index):
             flags=re.DOTALL,
         )
         (out / k / "index.html").write_text(p)
+    if "original" in here:
+        _viewer(out / "original" / "viewer", "../../")
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
@@ -330,6 +342,15 @@ def _way(page: str, here: dict) -> str:
         for u, t in OUTSIDE.get(k, ()):
             res.append(f'<li><a href="{u}">{t}</a></li>')
     return "\n".join(res) + "</ul>"
+
+
+def _viewer(out, root: str = ""):
+    """The twin viewer in `out`: its style and script as they are, its page with the demo's additions (`_old_page()`)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for f in (*VIEWER.iterdir(), *(STATIC / "old").iterdir()):
+        shutil.copyfile(f, out / f.name)
+    p = out / "index.html"
+    p.write_text(_old_page(p.read_text(), root))
 
 
 if __name__ == "__main__":
