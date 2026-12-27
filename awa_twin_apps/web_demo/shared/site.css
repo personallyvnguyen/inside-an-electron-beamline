@@ -93,6 +93,8 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 /* the simulator has its play button in the head: where both do not fit, the links are in the sheet */
 @media (min-width: 1121px) and (max-width: 1490px) { body:has(#rig) .head nav a[href$="original/"] { display: none; } }
 @media (min-width: 1121px) and (max-width: 1340px) { body:has(#rig) .head nav a:not(.code) { display: none; } }
+/* a narrow window: the original viewer is in the sheet of all pages */
+@media (min-width: 861px) and (max-width: 1040px) { .head { column-gap: 17px; } .head nav { column-gap: 17px; } .head nav a[href$="original/"] { display: none; } }
 /* the head stays in view on every page that scrolls; a place jumped to stops below it */
 body > .head { position: sticky; top: 0; z-index: 21; background: var(--room); }
 html { scroll-padding-top: 58px; }
