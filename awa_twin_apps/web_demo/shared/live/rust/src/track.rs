@@ -2,7 +2,9 @@
 
 use crate::bunch::Bunch;
 use crate::knobs::*;
-use crate::line::{self, Field, Kind, Map, Trim, Two, K, SCREENS, TWO, ZONE2};
+use crate::line::{self, machine, Field, Kind, Map, Trim, Two, K};
+#[cfg(test)]
+use crate::line::{SCREENS, TWO, ZONE2};
 use crate::sheet::Sheet;
 use crate::space::{Cells, Size, Solver};
 use crate::{C_MM_PS, MASS_MEV};
@@ -80,7 +82,7 @@ pub const PLANES: usize = 96;
 
 /// Where plane `i` is [mm]; the last is the last screen of zone 1
 pub fn plane(i: usize) -> f64 {
-    ZONE2 * ((i + 1) as f64 / PLANES as f64).powf(1.5)
+    machine().zone2() * ((i + 1) as f64 / PLANES as f64).powf(1.5)
 }
 
 /// The macroparticles that crossed a screen: x, y [mm], ux, uy, uz [m c], t [mm/c]; NaN for one that did not
@@ -238,7 +240,7 @@ impl Run {
             before: [z(), z(), z(), z(), z()],
             solved_before: f64::MIN,
             grid: Grid::new(steps.grid),
-            screens: vec![Screen(vec![[f64::NAN; 6]; n]); SCREENS.len()],
+            screens: vec![Screen(vec![[f64::NAN; 6]; n]); machine().screens.len()],
             side: Screen(vec![[f64::NAN; 6]; n]),
             planes: vec![],
             plane: vec![0; n],
@@ -311,7 +313,7 @@ impl Run {
         if self.done {
             1.0
         } else {
-            (self.time / ZONE2).clamp(0.0, 0.999)
+            (self.time / machine().zone2()).clamp(0.0, 0.999)
         }
     }
 
@@ -380,8 +382,8 @@ impl Run {
             }
             let h = 0.5 * d[i] / (1.0 + p.ux[i] * p.ux[i] + p.uy[i] * p.uy[i] + p.uz[i] * p.uz[i]).sqrt();
             let z = p.z[i] + h * p.uz[i];
-            if z > SCREENS[0].1 - 1.0 {
-                for (j, s) in SCREENS[..4].iter().enumerate() {
+            if z > machine().screens[0].1 - 1.0 {
+                for (j, s) in machine().screens[..4].iter().enumerate() {
                     if p.z[i] < s.1 && z >= s.1 {
                         let f = (s.1 - p.z[i]) / p.uz[i];
                         let t = end - 0.5 * d[i] * (after + 1.0 - f / h);
@@ -510,7 +512,7 @@ impl Run {
                 }
                 m += 1.0;
                 z += self.p.z[i];
-                left |= self.p.z[i] < ZONE2;
+                left |= self.p.z[i] < machine().zone2();
             } else {
                 left |= self.is[i] == 0;
             }
@@ -525,7 +527,7 @@ impl Run {
             self.envelope.push(moments(z, v, self.charge));
             self.next = z + 25.0;
         }
-        if !left || self.time > ZONE2 + 1000.0 {
+        if !left || self.time > machine().zone2() + 1000.0 {
             self.zone2();
             self.done = true;
         }
@@ -680,12 +682,12 @@ impl Run {
             v[2] /= v[4];
             v[3] /= v[4];
         }
-        let mut stops: Vec<(f64, usize)> = vec![(SCREENS[4].1 - ZONE2, 4), (SCREENS[5].1 - ZONE2, 5), (line::SIDE.entrance, 8)];
+        let mut stops: Vec<(f64, usize)> = vec![(machine().screens[4].1 - machine().zone2(), 4), (machine().screens[5].1 - machine().zone2(), 5), (machine().side.entrance, 8)];
         let end = stops[1].0;
         stops.extend((0..=128).map(|i| (end * i as f64 / 128.0, 9)));
         stops.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut z = 0.0;
-        let mut el = TWO.iter().peekable();
+        let mut el = machine().two.iter().peekable();
         for (s, what) in stops {
             while z < s - 1e-9 {
                 // the element here, or the drift to the next one
@@ -715,7 +717,7 @@ impl Run {
             }
             if what == 8 {
                 for (i, v) in &a {
-                    if let Some(v) = line::SIDE.through(&[v[0], v[1], v[2] * v[4], v[3] * v[4], v[4], v[5]], self.k[EEX_D1_P] / MASS_MEV) {
+                    if let Some(v) = machine().side.through(&[v[0], v[1], v[2] * v[4], v[3] * v[4], v[4], v[5]], self.k[EEX_D1_P] / MASS_MEV) {
                         self.side.0[*i] = v;
                     }
                 }
@@ -729,7 +731,7 @@ impl Run {
                     let e = ((1.0 + x * x + y * y + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
                     [v[0], v[1], x, y, v[5] / C_MM_PS, e]
                 });
-                self.two.push(moments(ZONE2 + z, v, self.charge));
+                self.two.push(moments(machine().zone2() + z, v, self.charge));
             }
         }
     }
@@ -809,7 +811,7 @@ impl Run {
 
     /// Zone 1's (`two` false) or zone 2's envelope at `n` evenly spaced points, column after column
     pub fn envelope(&self, two: bool, n: usize) -> Vec<f64> {
-        let (a, z0, z1) = if two { (&self.two, ZONE2, SCREENS[5].1) } else { (&self.envelope, 0.0, ZONE2) };
+        let (a, z0, z1) = if two { (&self.two, machine().zone2(), machine().screens[5].1) } else { (&self.envelope, 0.0, machine().zone2()) };
         let mut r = vec![f64::NAN; n * COLUMNS];
         if a.is_empty() {
             return r;
@@ -837,7 +839,7 @@ fn two(e: Option<&Two>, k: &[f64], quads: &[[f64; 3]; 10], l: f64, v: &mut [f64;
         Some(Two::Quad(_, _, i)) => {
             // K1 is for the design momentum; positive focuses in x
             let q = k[*i] * 1e-6 * TWO_P / u;
-            let n = TWO.iter().filter(|e| matches!(e, Two::Quad(_, _, j) if j < i)).count();
+            let n = machine().two.iter().filter(|e| matches!(e, Two::Quad(_, _, j) if j < i)).count();
             let [dx, dy, roll] = quads[n];
             let (s, c) = roll.sin_cos();
             // into the magnet's own axes, and back

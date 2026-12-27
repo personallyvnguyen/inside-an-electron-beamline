@@ -11,33 +11,101 @@ async function setting(values) {
   return { beam, spot: (screen) => spotOf(Runs.stats(at, screen)), at };
 }
 
-// what each control is, always beside it: [name, what turning it does, colour, its value, its drawing in terms.json]
+// what each control is, always beside it: [name, what turning it does, its colour in the machine, its value, its drawing
+// in terms.json, its place on the line, what experts call it]
 const KNOBS = {
-  charge_pC: ["How many electrons", "To the right: more. They push each other apart harder.", "--glow", (v) => `${(v * 0.0062415).toFixed(1)} billion, ${v} pC`, "charge", "Gun"],
-  SolM_current: ["The lens", "To the right: the ring of wire squeezes harder.", "--solenoid", (v) => `${Math.round(v)} A`, "solenoid", "SolM"],
-  DT8_strength_x: ["The steering", "Pushes the whole beam to one side.", "--corrector", (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v)} T\u00b7mm`, "corrector", "DT8"],
-  DQ4_K1: ["The squeezer", "In from two sides, out on the other two.", "--quadrupole", (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v)} 1/m\u00b2`, "quadrupole", "DQ4"],
+  charge_pC: ["Bunch charge", "To the right: more electrons. They push each other apart harder.", "--glow", (v) => `${(v * 0.0062415).toFixed(1)} billion, ${v} pC`, "charge", "Gun", "how many electrons"],
+  SolM_current: ["Focusing coil", "To the right: the ring of wire squeezes harder.", "--solenoid", (v) => `${Math.round(v)} A`, "solenoid", "SolM", "solenoid SolM"],
+  DT8_strength_x: ["Steering magnet", "Pushes the whole beam to one side.", "--corrector", (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v)} T\u00b7mm`, "corrector", "DT8", "corrector DT8"],
+  DQ4_K1: ["Four-pole magnet", "In from two sides, out on the other two.", "--quadrupole", (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v)} 1/m\u00b2`, "quadrupole", "DQ4", "quadrupole DQ4"],
 };
 const FLY_S = 1.15, narrow = matchMedia("(max-width: 860px)");
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const kept = { read() { try { return JSON.parse(localStorage.getItem("learn")) || []; } catch { return []; } }, add(id) { try { localStorage.setItem("learn", JSON.stringify([...new Set([...this.read(), id])])); } catch { /* not kept then */ } } };
+// the steps that are done, kept in this browser
+const kept = {
+  read() { try { return JSON.parse(localStorage.getItem("learn")) || []; } catch { return []; } },
+  add(id) { try { localStorage.setItem("learn", JSON.stringify([...new Set([...this.read(), id])])); } catch { /* not kept then */ } },
+  clear() { try { localStorage.removeItem("learn"); } catch { /* nothing was kept */ } },
+};
 
 let words = {}, light, line, m, now;
 // `now`: values, goal (its number), shown (what is on the screen), next (what is on its way), fly [s], tried {measure: [values]}
 const turnable = () => (now.goal && m.then) || m.turn;
 
 function begin(id) {
-  if (m) { const e = document.querySelector("#desk .after"); if (e) document.getElementById(m.id).append(e); }
-  m = MISSIONS.find((x) => x.id === id) || MISSIONS.find((x) => !kept.read().includes(x.id)) || MISSIONS[0];
+  if (m) { const e = document.querySelector("#desk .after"); if (e) $(m.id).append(e); }
+  m = MISSIONS.find((x) => x.id === id);
   now = { values: { ...START, ...m.set }, goal: 0, shown: null, next: null, fly: null, tried: {}, ask: 0, touched: false, pull: false, flash: null };
-  for (const e of document.querySelectorAll(".mission")) { e.classList.toggle("on", e.id === m.id); e.classList.remove("won"); for (const h of e.querySelectorAll("details")) h.open = false; }
+  $(m.id).classList.remove("won");
+  for (const h of $(m.id).querySelectorAll("details")) h.open = false;
   for (const e of document.querySelectorAll("#deeper .lesson")) e.classList.toggle("on", e.id === `deeper-${m.lesson}`);
-  for (const a of document.querySelectorAll("#route li:not(.more) a")) { const i = a.hash.slice(1); if (i === m.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); a.classList.toggle("done", kept.read().includes(i)); a.setAttribute("aria-label", `${a.textContent.trim()}${kept.read().includes(i) ? ", done" : ""}`); }
-  document.querySelector(`#${m.id} .deep`).hidden = !document.getElementById(`deeper-${m.lesson}`);
-  document.title = `${document.querySelector(`#${m.id} h2`).textContent.trim()}: learn by playing`;
   goals(); controls(); measures(); says(m.fire ? "The screen is dark. Nothing has been fired yet." : "");
   if (!m.fire) send(false);
   again();
+}
+
+// --- from view to view (sheets.js): the seven steps, then the riddles and the rest
+
+let why, restart;
+
+// A lesson's address (words on other pages lead to it) is the step that it belongs to, with the lesson open
+function stepOf(id) {
+  if (!id.startsWith("deeper-")) return null;
+  const has = (x) => x && `deeper-${x.lesson}` === id;
+  const step = has(m) && Views.now?.id === m.id ? m : MISSIONS.find(has);
+  return step ? $(step.id) : null;
+}
+const firstOpen = () => $((MISSIONS.find((x) => !kept.read().includes(x.id)) || MISSIONS[0]).id);
+
+function arrive(view, id) {
+  const step = MISSIONS.some((x) => x.id === view.id);
+  document.body.dataset.at = step ? "step" : "more";
+  if (step && (m?.id !== view.id || !id.startsWith("deeper-"))) begin(view.id);
+  if (!m) begin(MISSIONS[0].id);
+  lesson(id.startsWith("deeper-"));
+  why.hidden = !step;
+  document.title = `${view.dataset.sheet}: learn by playing`;
+  ticks();
+}
+
+// The lesson beside the task; on a phone in its place
+function lesson(open) {
+  document.body.toggleAttribute("data-why", open);
+  why.setAttribute("aria-expanded", String(open));
+  why.textContent = !open ? "Why?" : narrow.matches ? "Back to the task" : "Close the lesson";
+  $("deeper").scrollTop = 0;
+  again();
+}
+
+// Which steps are done; a step just done invites to the next
+function ticks() {
+  const done = kept.read();
+  for (const a of document.querySelectorAll("#route a:not(.more)")) {
+    const is = done.includes(a.hash.slice(1));
+    a.classList.toggle("done", is);
+    a.setAttribute("aria-label", `${a.textContent.trim().replace(/\s+/g, " ")}${is ? ", done" : ""}`);
+  }
+  restart.hidden = !done.length;
+  Views.next.classList.toggle("main", document.body.dataset.at === "step" && $(m.id).classList.contains("won"));
+}
+
+function fromTheStart() {
+  kept.clear();
+  if (Views.now.id === MISSIONS[0].id) { begin(MISSIONS[0].id); lesson(false); ticks(); } else location.hash = MISSIONS[0].id;
+}
+
+function openViews() {
+  why = make("button", { type: "button", className: "btn", id: "why" });
+  why.setAttribute("aria-controls", "deeper");
+  why.addEventListener("click", () => { lesson(!document.body.hasAttribute("data-why")); if (narrow.matches) scrollTo(0, 0); });
+  restart = make("button", { type: "button", className: "btn plain", id: "restart", textContent: "Start again", title: "Forget which steps are done and go to step 1" });
+  restart.addEventListener("click", fromTheStart);
+  // a phone shows the riddle first, and how to read it when asked
+  const fold = () => { document.querySelector(".how").open = !narrow.matches; };
+  fold();
+  narrow.addEventListener("change", () => { fold(); lesson(document.body.hasAttribute("data-why")); });
+  Views.open({ find: stepOf, show: arrive, start: firstOpen });
+  Views.back.after(make("div", { className: "between" }, why, restart));
 }
 
 function goals() {
@@ -48,24 +116,24 @@ const says = (t) => { $("says").textContent = t; };
 function controls() {
   const box = $("controls");
   if (m.fire) {
-    const pull = make("input", { type: "checkbox" }), flash = make("button", { type: "button", className: "flash", textContent: "Flash the laser" });
+    const pull = make("input", { type: "checkbox" }), flash = make("button", { type: "button", className: "btn main flash", textContent: "Flash the laser" });
     pull.addEventListener("change", () => { now.pull = pull.checked; again(); });
     flash.addEventListener("click", () => { now.flash = 0; now.touched = true; if (now.pull) send(true); else { says(""); now.next = null; } again(); });
-    box.replaceChildren(drawn("gun", "The gun", "A flash of light on a metal plate, and a field that can pull.", make("label", { className: "pull" }, pull, "Pull: radio field in the gun"), flash));
+    box.replaceChildren(drawn("gun", "The gun", "A flash of light on a metal plate, and a field that can pull.", make("label", { className: "switch pull" }, "Pull: radio field in the gun", pull), flash));
     return;
   }
   box.replaceChildren(...turnable().map((k) => {
-    const [name, what, color, say, term] = KNOBS[k], xs = Runs.axes()[k], i = make("input", { type: "range", id: `k-${k}`, min: 0, max: xs.length - 1, step: 1, value: xs.indexOf(now.values[k]) }), o = make("output", { id: `k-${k}-now`, textContent: say(now.values[k]) }), l = make("label", { htmlFor: i.id, textContent: k === "charge_pC" ? "" : KNOBS[k][5] });
+    const [name, what, , say, term, , expert] = KNOBS[k], xs = Runs.axes()[k], i = make("input", { type: "range", id: `k-${k}`, min: 0, max: xs.length - 1, step: 1, value: xs.indexOf(now.values[k]) }), o = make("output", { id: `k-${k}-now`, textContent: say(now.values[k]) }), l = make("label", { htmlFor: i.id, textContent: expert });
     l.setAttribute("aria-label", name);
     i.setAttribute("aria-valuetext", o.textContent);
     i.addEventListener("input", () => { now.values = { ...now.values, [k]: xs[Number(i.value)] }; o.textContent = say(now.values[k]); i.setAttribute("aria-valuetext", o.textContent); now.touched = true; send(true); });
-    const t = make("div", { className: "turn" }, l, o, i); t.style.setProperty("--c", `var(${color})`);
+    const t = make("div", { className: "turn" }, l, o, i);
     return drawn(term, name, what, t);
   }));
 }
 function drawn(term, name, what, ...rest) {
   const e = make("div", { className: "knob" }), w = words[term]; e.innerHTML = w ? w.drawing : "<svg></svg>";
-  e.append(make("p", {}, make("b", { textContent: name }), make("br"), what), ...rest.map((r) => { r.style.gridColumn = "1 / -1"; return r; }));
+  e.append(make("p", {}, make("b", { textContent: name }), make("span", { className: "what", textContent: what })), ...rest.map((r) => { r.style.gridColumn = "1 / -1"; return r; }));
   return e;
 }
 
@@ -95,8 +163,7 @@ function land(quiet) {
   if (!g || !reached(g, s, now.shown.values)) { says(g ? comment(s, g) : ""); return; }
   now.goal++;
   if (now.goal < m.goals.length) { says(m.goals[now.goal].free ? "There it is." : "Yes. Now the next one."); goals(); if (m.then) controls(); measures(); return; }
-  goals(); kept.add(m.id); document.getElementById(m.id).classList.add("won");
-  const a = document.querySelector(`#route a[href="#${m.id}"]`); a.classList.add("done"); a.setAttribute("aria-label", `${a.textContent.trim()}, done`);
+  goals(); kept.add(m.id); $(m.id).classList.add("won"); ticks();
   says(best(s)); measures();
   // on a phone the words come to where the hand is
   if (narrow.matches) $("says").after(document.querySelector(`#${m.id} .after`));
@@ -131,7 +198,7 @@ function measures() {
     const e = make("div", { className: "measure" }, make("span", { textContent: name }), make("b", { textContent: s ? `${num(f(s), n)} ${unit}` : "none yet" }), c);
     requestAnimationFrame(() => {
       const { c: x, w } = size(c), max = k === "pC" ? 19 : k === "x" ? m.mm : Math.max(m.mm / 1.7, 5), min = k === "x" ? -max : 0, at = (v) => 5 + clamp((v - min) / (max - min), 0, 1) * (w - 10), a = at(Math.max(lo, min)), b = at(Math.min(hi, max));
-      x.fillStyle = css("--slot"); x.fillRect(0, 14, w, 8); x.fillStyle = css("--glow"); x.globalAlpha = 0.55; x.fillRect(a - (b - a < 6 ? 4 : 0), 14, Math.max(b - a, 8), 8); x.globalAlpha = 1;
+      x.fillStyle = css("--slot"); x.fillRect(0, 14, w, 8); x.fillStyle = css("--ink-2"); x.globalAlpha = 0.6; x.fillRect(a - (b - a < 6 ? 4 : 0), 14, Math.max(b - a, 8), 8); x.globalAlpha = 1;
       for (const v of (now.tried[k] || []).slice(0, -1)) dot(x, at(v), 18, 3, css("--ink-2"));
       if (s) { x.fillStyle = css("--ink"); x.beginPath(); x.moveTo(at(f(s)), 12); x.lineTo(at(f(s)) - 7, 1); x.lineTo(at(f(s)) + 7, 1); x.fill(); x.fillRect(at(f(s)) - 1.5, 10, 3, 14); }
       text(x, k === "pC" ? "goal: 12 or more" : k === "x" ? "goal" : hi > 90 ? `goal: over ${lo}` : `goal: under ${hi}`, clamp((a + b) / 2, k === "x" ? 20 : 48, w - 58), 36, { px: 15, color: css("--ink-2"), align: "center" });
@@ -198,10 +265,7 @@ async function init() {
   try { words = await (await fetch("../terms.json")).json(); } catch { words = {}; }
   if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
   light = new Light($("light"), false);
-  const byHash = () => { const id = location.hash.slice(1), l = id.startsWith("deeper-") && MISSIONS.find((x) => `deeper-${x.lesson}` === id); return l ? l.id : id; };
-  begin(byHash()); band(); view(); lessons();
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "deeper") return; if (h === "meaning" || h === "learn-more" || h.startsWith("read-a-beam")) { document.getElementById(h).scrollIntoView(); return; } if (byHash() !== m.id || !h.startsWith("deeper-")) begin(byHash()); if (MISSIONS.some((x) => x.id === h)) scrollTo({ top: 0 }); else document.getElementById(h)?.scrollIntoView(); });
-  if (/^#(deeper-|read-a-beam)/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
+  openViews(); band(); view(); lessons();
   document.addEventListener("mode", () => { again(); measures(); });
   addEventListener("resize", () => measures());
   requestAnimationFrame(tick);
