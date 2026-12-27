@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""The beamline at any setting, from the command line, for people and programs: our own small tracker, NOT RF-Track.
+
+  beamline run settings.yaml --json          sizes, position, energy, emittance and losses at every screen
+  beamline scan SolM_current=380:460:9       one or more knobs in even steps (start:end:count)
+  beamline best --charge 2000 --screen YAG7 --goal size --budget 400
+  beamline explain SolM_current              what a knob is, and what a small change of it does
+  beamline knobs                             every knob with its unit, start value and usual range
+
+A settings file has KNOB: value lines (YAML or JSON); knobs left out are at the start state. AGENTS.md has units, ranges
+and worked examples.
+"""
+
+import argparse
+import itertools
+import json
+import math
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "python"))
+
+import fast_twin
+import numpy
+
+SAYS = "our own small tracker, not RF-Track"
+# goal: the column of STATS, made as small as it goes; `size` is the root of the mean of both planes' squares
+GOALS = {
+    "size": ("rms_x_mm", "rms_y_mm"),
+    "emittance": ("emit_x_um", "emit_y_um"),
+    "length": ("length_ps",),
+    "spread": ("spread_kev",),
+}
+# The beam `best` accepts keeps this part of the charge
+KEPT = 0.98
+# How far each knob is moved to see how forgiving a setting is
+CHANGE = 0.02
+
+
+def main():
+    p = argparse.ArgumentParser(
+        prog="beamline", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    s = p.add_subparsers(dest="command", required=True)
+    for n, h in (
+        ("run", "one setting"),
+        ("scan", "one or more knobs in even steps"),
+        ("best", "search for the best setting"),
+        ("explain", "a knob, and what a small change does"),
+        ("knobs", "every knob"),
+    ):
+        c = s.add_parser(n, help=h)
+        c.add_argument("--json", action="store_true", help="JSON, for programs")
+        if n == "knobs":
+            continue
+        c.add_argument("--set", action="append", default=[], metavar="KNOB=VALUE", help="over the file's")
+        c.add_argument("--particles", type=int, default=2000, help="macroparticles (%(default)s)")
+        c.add_argument("--rough", action="store_true", help="coarser steps, three times as fast")
+        if n == "explain":
+            c.add_argument("knob")
+        elif n == "scan":
+            c.add_argument("vary", nargs="+", metavar="KNOB=START:END:COUNT")
+        if n == "run":
+            c.add_argument("settings", nargs="?", help="a file, or - for standard input (default: the start state)")
+            c.add_argument("--along", action="store_true", help="with --json: the beam along the line as well")
+        else:
+            c.add_argument("--settings", help="a file of the other knobs' values, or -")
+        if n in ("scan", "best"):
+            c.add_argument("--screen", default="YAG7" if n == "best" else None, choices=fast_twin.SCREENS)
+            c.add_argument("--threads", type=int, help="default: every core")
+        if n == "best":
+            c.add_argument("--goal", default="size", choices=GOALS, help="what to make small (%(default)s)")
+            c.add_argument("--charge", type=float, help="pC")
+            c.add_argument("--vary", action="append", default=[], metavar="KNOB=LOW:HIGH")
+            c.add_argument("--budget", type=int, default=400, help="runs (%(default)s)")
+    a = p.parse_args()
+    try:
+        r = {"tracker": SAYS, "agreement": _agreement(), **globals()[f"_{a.command}"](a)}
+    except (KeyError, ValueError, OSError) as e:
+        m = e.args[0] if isinstance(e, KeyError) else str(e)
+        print(json.dumps({"error": m}) if a.json else f"beamline: {m}", file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps(_plain(r)) if a.json else _text(a.command, r))
+
+
+def _agreement() -> str:
+    f = HERE / "COMPARISON.json"
+    if not f.is_file():
+        return "not compared"
+    return json.loads(f.read_text())["sentence"]
+
+
+def _best(a) -> dict:
+    s, m = _settings(a)
+    if m:
+        raise ValueError("best does not take misalignments")
+    if a.charge is not None:
+        s["charge_pC"] = a.charge
+    k = _table()
+    v = {}
+    for x in a.vary:
+        n, r = _pair(x)
+        v[n] = _numbers(r, 2)
+    if not v:
+        # those that act before the screen
+        v = {n: k[n]["range"] for n in ("SolM_current", "SolBF_current", "Gun_phid")}
+        if a.screen == "YAG7":
+            v.update({n: k[n]["range"] for n in ("DQ4_K1", "DQ5_K1", "DQ6_K1")})
+    for n, (l, h) in v.items():
+        _known(n)
+        if not l < h:
+            raise ValueError(f"{n}: {l} is not under {h}")
+    if a.budget < 20:
+        raise ValueError("a budget under 20 runs finds nothing")
+    lo, hi = numpy.array(list(v.values()), dtype=float).T
+    rng = numpy.random.default_rng(1)
+    i = fast_twin.SCREENS.index(a.screen)
+    c = [fast_twin.STATS.index(x) for x in GOALS[a.goal]]
+
+    def cost(u, rough=True):
+        st = [{**s, **dict(zip(v, lo + x * (hi - lo)))} for x in u]
+        r = fast_twin.run_many(st, 500 if rough else a.particles, rough, a.threads)[:, i]
+        w = numpy.sqrt((r[:, c] ** 2).mean(axis=1))
+        q = numpy.array([x.get("charge_pC", fast_twin.knobs()["charge_pC"]) for x in st])
+        kept = r[:, 1] / numpy.maximum(q, 1e-30)
+        return numpy.where((kept >= KEPT) & numpy.isfinite(w), w, 1e9 * (2 - kept)), r
+
+    d, left = len(v), a.budget
+    # even random points, then differential evolution on the best of them, all with few macroparticles
+    m = min(max(12, left // 4), left)
+    u = (numpy.argsort(rng.random((d, m)), axis=1).T + rng.random((m, d))) / m
+    w, _ = cost(u)
+    left -= m
+    n = min(m, max(12, 4 * d))
+    o = numpy.argsort(w)[:n]
+    u, w = u[o], w[o]
+    while left >= n + 8:
+        j = numpy.array([rng.choice(n, 2, replace=False) for _ in range(n)])
+        f = rng.uniform(0.4, 0.9, (n, 1))
+        t = u + f * (u[rng.integers(0, max(2, n // 5), n)] - u) + f * (u[j[:, 0]] - u[j[:, 1]])
+        t = numpy.where(rng.random((n, d)) < 0.9, t, u)
+        # back inside
+        t = numpy.clip(numpy.where(t < 0, u / 2, numpy.where(t > 1, (u + 1) / 2, t)), 0, 1)
+        x, _ = cost(t)
+        left -= n
+        b = x < w
+        u[b], w[b] = t[b], x[b]
+        o = numpy.argsort(w)
+        u, w = u[o], w[o]
+    # the first few again with all macroparticles
+    q = u[: min(8, n)]
+    w, r = cost(q, rough=False)
+    b = int(numpy.argmin(w))
+    if w[b] >= 1e8:
+        raise ValueError(f"no setting tried brings {KEPT:.0%} of the charge to {a.screen}")
+    best = dict(zip(v, (lo + q[b] * (hi - lo)).tolist()))
+    e = []
+    for x in best:
+        for g in (-1, 1):
+            e.append({**s, **best, x: best[x] + g * CHANGE * max(abs(best[x]), 0.1 * (v[x][1] - v[x][0]))})
+    f = fast_twin.run_many(e, a.particles, a.rough, a.threads)[:, i]
+    f = numpy.sqrt((f[:, c] ** 2).mean(axis=1)) / w[b] - 1
+    at = [x for x, (l, h) in v.items() if min(best[x] - l, h - best[x]) < 0.01 * (h - l)]
+    return {
+        "goal": a.goal,
+        "screen": a.screen,
+        "settings": {**s, **best},
+        "value": w[b],
+        "numbers": dict(zip(fast_twin.STATS, r[b])),
+        "change_when_a_knob_moves_2_percent": {x: float(max(f[2 * j : 2 * j + 2])) for j, x in enumerate(best)},
+        "at_the_edge_of_its_range": at,
+        "runs": a.budget - left + len(q) + len(e),
+        "note": "the best found, not proven the best; run the twin (RF-Track) at it before relying on it",
+    }
+
+
+def _explain(a) -> dict:
+    _known(a.knob)
+    t, (s, m) = _table()[a.knob], _settings(a)
+    v = {**fast_twin.knobs(), **s}[a.knob]
+    h = 0.02 * (t["range"][1] - t["range"][0])
+    r = [fast_twin.run({**s, a.knob: x}, a.particles, a.rough, m)["stats"] for x in _around(a.knob, v, h)]
+    return {
+        "knob": a.knob,
+        **t,
+        "value": v,
+        "from": _around(a.knob, v, h)[0],
+        "to": _around(a.knob, v, h)[1],
+        "effect": {
+            n: {x: [r[0][n][x], r[1][n][x]] for x in ("rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev", "emit_x_um")}
+            for n in fast_twin.SCREENS
+        },
+    }
+
+
+def _around(knob: str, v: float, h: float) -> tuple:
+    return (max(0.0, v - h) if fast_twin.not_negative(knob) else v - h), v + h
+
+
+def _knobs(a) -> dict:
+    k = fast_twin.knobs()
+    return {"knobs": {n: {**t, "start": k[n]} for n, t in _table().items()}}
+
+
+def _known(n: str):
+    if n not in _table():
+        import difflib
+
+        c = difflib.get_close_matches(n, _table(), 3, 0.4)
+        raise KeyError(f"not a knob: {n}" + (f" (perhaps {', '.join(c)})" if c else "; see beamline knobs"))
+
+
+def _numbers(text: str, n: int) -> list:
+    v = [float(x) for x in text.split(":")]
+    if len(v) != n or not all(map(math.isfinite, v)):
+        raise ValueError(f"not {n} numbers with colons between: {text}")
+    return v
+
+
+def _pair(text: str) -> tuple:
+    n, e, v = text.partition("=")
+    if not e:
+        raise ValueError(f"not KNOB=...: {text}")
+    _known(n)
+    return n, v
+
+
+def _plain(v):
+    if isinstance(v, dict):
+        return {k: _plain(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple, numpy.ndarray)):
+        return [_plain(x) for x in v]
+    if isinstance(v, (float, numpy.floating)):
+        return float(f"{v:.6g}") if math.isfinite(v) else None
+    return v
+
+
+def _run(a) -> dict:
+    s, m = _settings(a)
+    r = fast_twin.run(s, a.particles, a.rough, m)
+    res = {"settings": s, "screens": r["stats"]}
+    for v in r["stats"].values():
+        v["lost_percent"] = 100 * (1 - v["macroparticles"] / a.particles)
+    if m:
+        res["misalignments"] = m
+    if a.along:
+        res["along"] = {k: numpy.concatenate([r["z1"][k], r["z2"][k][1:]]) for k in r["z1"]}
+    return res
+
+
+def _scan(a) -> dict:
+    s, m = _settings(a)
+    if m:
+        raise ValueError("scan does not take misalignments")
+    v = {}
+    for x in a.vary:
+        n, r = _pair(x)
+        l, h, c = _numbers(r, 3)
+        if c != int(c) or c < 1:
+            raise ValueError(f"{n}: not a count: {c}")
+        v[n] = numpy.linspace(l, h, int(c)).tolist()
+    g = [dict(zip(v, x)) for x in itertools.product(*v.values())]
+    if len(g) > 100000:
+        raise ValueError(f"{len(g)} settings are too many for one scan")
+    r = fast_twin.run_many([{**s, **x} for x in g], a.particles, a.rough, a.threads)
+    n = [a.screen] if a.screen else list(fast_twin.SCREENS)
+    return {
+        "settings": s,
+        "varied": v,
+        "rows": [
+            {**x, "screens": {y: dict(zip(fast_twin.STATS, z[fast_twin.SCREENS.index(y)])) for y in n}}
+            for x, z in zip(g, r)
+        ],
+    }
+
+
+def _settings(a) -> tuple:
+    """({knob: value}, misalignments) of the file and the --set"""
+    s, m = {}, None
+    if a.settings:
+        t = sys.stdin.read() if a.settings == "-" else pathlib.Path(a.settings).read_text()
+        try:
+            s = json.loads(t)
+        except ValueError:
+            import yaml
+
+            try:
+                s = yaml.safe_load(t) or {}
+            except yaml.YAMLError as e:
+                raise ValueError(f"the settings are neither JSON nor YAML: {e}")
+        if not isinstance(s, dict):
+            raise ValueError("the settings are not KNOB: value lines")
+        m = s.pop("misalignments", None)
+        s = {**s.pop("settings", {}), **s}
+    s.update(_pair(x) for x in a.set)
+    for k, v in s.items():
+        _known(k)
+        try:
+            s[k] = float(v)
+        except (TypeError, ValueError):
+            raise ValueError(f"{k} is not a number: {v}")
+    return s, m
+
+
+def _table() -> dict:
+    return json.loads((HERE / "python" / "knobs.json").read_text())
+
+
+def _text(command: str, r: dict) -> str:
+    f = lambda v: "none" if v is None or not math.isfinite(v) else f"{v:.4g}"
+    o = []
+
+    def rows(h, b):
+        w = [max(len(x[i]) for x in [h, *b]) for i in range(len(h))]
+        o.extend("  ".join(x.rjust(n) for x, n in zip(y, w)) for y in [h, *b])
+
+    c = ("rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev", "emit_x_um", "emit_y_um", "length_ps", "charge_pc")
+    if command == "run":
+        rows(["screen", *c, "lost_%"], [[n, *(f(v[x]) for x in c), f(v["lost_percent"])] for n, v in r["screens"].items()])
+    elif command == "scan":
+        k = list(r["varied"])
+        b = [[*(f(x[y]) for y in k), n, *(f(v[y]) for y in c)] for x in r["rows"] for n, v in x["screens"].items()]
+        rows([*k, "screen", *c], b)
+    elif command == "best":
+        o.append(f"smallest {r['goal']} found at {r['screen']}: {f(r['value'])} ({r['runs']} runs)")
+        o.extend(f"{k}: {v:.6g}" for k, v in r["settings"].items())
+        e = r["change_when_a_knob_moves_2_percent"]
+        o.append("a 2 percent change makes it worse by: " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in e.items()))
+        if r["at_the_edge_of_its_range"]:
+            o.append("at the edge of its range, try a wider one: " + ", ".join(r["at_the_edge_of_its_range"]))
+        o.append(r["note"])
+    elif command == "explain":
+        o.append(f"{r['knob']}: {r['label']} [{r['unit'] or 'a factor'}], {r['note'] or 'a magnet of the line'}")
+        o.append(f"now {f(r['value'])}, usual range {r['range'][0]} to {r['range'][1]}; from {f(r['from'])} to {f(r['to'])}:")
+        h = list(next(iter(r["effect"].values())))
+        rows(["screen", *h], [[n, *(f"{f(p)} > {f(q)}" for p, q in v.values())] for n, v in r["effect"].items()])
+    else:
+        b = [[n, v["unit"] or "-", f(v["start"]), "{} to {}".format(*v["range"]), v["label"]] for n, v in r["knobs"].items()]
+        rows(["knob", "unit", "start", "usual range", "what"], b)
+    return "\n".join([*o, f"[{r['tracker']}; {r['agreement']}]"])
+
+
+if __name__ == "__main__":
+    main()

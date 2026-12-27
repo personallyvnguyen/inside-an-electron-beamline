@@ -1,0 +1,161 @@
+//! The plain C interface: the browser's module (../fast_twin.js) and the Python one (../python/fast_twin.py) use it. Every
+//! pointer is to memory the caller made (`ft_alloc` in the browser).
+
+use crate::track::{Run, Steps, COLUMNS};
+use crate::{knobs, C_MM_PS, MASS_MEV};
+
+/// A run's numbers at a screen (`Run::stats`)
+const STATS: usize = 11;
+/// The screens
+const SCREENS: usize = crate::line::SCREENS.len();
+
+fn steps(rough: i32) -> Steps {
+    if rough != 0 {
+        Steps::ROUGH
+    } else {
+        Steps::FINE
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn ft_alloc(numbers: usize) -> *mut f64 {
+    Box::into_raw(vec![0f64; numbers].into_boxed_slice()) as *mut f64
+}
+
+/// # Safety
+/// `p` is `ft_alloc(numbers)`'s
+#[no_mangle]
+pub unsafe extern "C" fn ft_release(p: *mut f64, numbers: usize) {
+    drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(p, numbers)));
+}
+
+#[no_mangle]
+pub extern "C" fn ft_knobs() -> usize {
+    knobs::COUNT
+}
+
+/// The start state's value of knob `i`
+#[no_mangle]
+pub extern "C" fn ft_start(i: usize) -> f64 {
+    knobs::START.get(i).copied().unwrap_or(f64::NAN)
+}
+
+/// Letter `j` of knob `i`'s name, 0 past its end
+#[no_mangle]
+pub extern "C" fn ft_name(i: usize, j: usize) -> u8 {
+    knobs::NAMES.get(i).and_then(|n| n.as_bytes().get(j)).copied().unwrap_or(0)
+}
+
+/// A run at the `ft_knobs()` values `k` with `n` macroparticles
+///
+/// # Safety
+/// `k` has that many numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_new(k: *const f64, n: usize, rough: i32) -> *mut Run {
+    let k = std::slice::from_raw_parts(k, knobs::COUNT);
+    Box::into_raw(Box::new(Run::new(k, n, steps(rough))))
+}
+
+/// Moves an element [mm] and turns it [mrad]: 1 to 6 are L1 to L6, 7 to 11 SolBF, SolM, SolL1, SolL2, SolL4, 101 to 110 DQ1 to
+/// DQ10 (their turns about x and y have next to no effect and are left out). 0 if there is none
+///
+/// # Safety
+/// `r` is `ft_new()`'s
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn ft_misalign(
+    r: *mut Run,
+    element: usize,
+    dx: f64,
+    dy: f64,
+    dz: f64,
+    roll: f64,
+    pitch: f64,
+    yaw: f64,
+) -> i32 {
+    (*r).misalign(element, [dx, dy, dz], [roll * 1e-3, pitch * 1e-3, yaw * 1e-3]) as i32
+}
+
+/// At most `count` more steps in time; how far the run is, 1 when it is done
+///
+/// # Safety
+/// `r` is `ft_new()`'s
+#[no_mangle]
+pub unsafe extern "C" fn ft_step(r: *mut Run, count: usize) -> f64 {
+    for _ in 0..count {
+        (*r).step();
+    }
+    (*r).progress()
+}
+
+/// # Safety
+/// `r` is `ft_new()`'s, `out` has 6 screens by 11 numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_stats(r: *const Run, out: *mut f64) {
+    let o = std::slice::from_raw_parts_mut(out, SCREENS * STATS);
+    for (i, o) in o.chunks_exact_mut(STATS).enumerate() {
+        o.copy_from_slice(&(*r).stats(i));
+    }
+}
+
+/// Zone 1's (`two` 0) or zone 2's envelope at `n` even points: 10 columns of `n`
+///
+/// # Safety
+/// `r` is `ft_new()`'s, `out` has 10 `n` numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_envelope(r: *const Run, two: i32, n: usize, out: *mut f64) {
+    std::slice::from_raw_parts_mut(out, COLUMNS * n).copy_from_slice(&(*r).envelope(two != 0, n));
+}
+
+/// Each macroparticle at a screen: x, y [mm], the slopes [mrad], time [ps] and energy [keV] from the means; NaN if it did not
+/// arrive
+///
+/// # Safety
+/// `r` is `ft_new()`'s of n macroparticles, `out` has 6 n numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_particles(r: *const Run, screen: usize, out: *mut f64) {
+    let (r, m) = (&*r, (*r).stats(screen)[9]);
+    let s = &r.screens[screen].0;
+    let o = std::slice::from_raw_parts_mut(out, 6 * s.len());
+    let there: Vec<_> = s.iter().filter(|v| v[0].is_finite()).collect();
+    let t = there.iter().map(|v| v[5]).sum::<f64>() / there.len().max(1) as f64;
+    for (o, v) in o.chunks_exact_mut(6).zip(s) {
+        let e = ((1.0 + v[2] * v[2] + v[3] * v[3] + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
+        o.copy_from_slice(&[v[0], v[1], v[2] / v[4] * 1e3, v[3] / v[4] * 1e3, (v[5] - t) / C_MM_PS, (e - m) * 1e3]);
+    }
+}
+
+/// # Safety
+/// `r` is `ft_new()`'s, not used again
+#[no_mangle]
+pub unsafe extern "C" fn ft_free(r: *mut Run) {
+    drop(Box::from_raw(r));
+}
+
+/// `m` runs, on `threads` threads, of the settings `k` (`m` rows of `ft_knobs()`), each run's `ft_stats()` to `out`
+///
+/// # Safety
+/// `k` and `out` are that long
+#[cfg(not(target_arch = "wasm32"))]
+#[no_mangle]
+pub unsafe extern "C" fn ft_many(k: *const f64, m: usize, n: usize, rough: i32, threads: usize, out: *mut f64) {
+    use std::sync::Mutex;
+    let k = std::slice::from_raw_parts(k, m * knobs::COUNT);
+    let o = std::slice::from_raw_parts_mut(out, m * SCREENS * STATS);
+    let todo = Mutex::new(k.chunks_exact(knobs::COUNT).zip(o.chunks_exact_mut(SCREENS * STATS)));
+    std::thread::scope(|s| {
+        for _ in 0..threads.max(1) {
+            s.spawn(|| loop {
+                let next = todo.lock().unwrap().next();
+                let Some((k, o)) = next else { break };
+                let mut r = Run::new(k, n, steps(rough));
+                while !r.done {
+                    r.step();
+                }
+                for (i, o) in o.chunks_exact_mut(STATS).enumerate() {
+                    o.copy_from_slice(&r.stats(i));
+                }
+            });
+        }
+    });
+}
