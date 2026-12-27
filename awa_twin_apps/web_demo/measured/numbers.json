@@ -1,12 +1,12 @@
 {
- "real-first-n": "23",
- "real-first-heights-rftrack": "25",
- "real-first-heights-ours": "25",
+ "real-first-n": "51",
+ "real-first-heights-rftrack": "24",
+ "real-first-heights-ours": "23",
  "real-first-directions-rftrack": "55",
- "real-first-directions-ours": "53",
- "real-best-n": "7",
+ "real-first-directions-ours": "54",
+ "real-best-n": "51",
  "real-best-heights-rftrack": "5",
- "real-best-heights-ours": "4",
- "real-best-directions-rftrack": "59",
- "real-best-directions-ours": "59"
+ "real-best-heights-ours": "5",
+ "real-best-directions-rftrack": "57",
+ "real-best-directions-ours": "56"
 }

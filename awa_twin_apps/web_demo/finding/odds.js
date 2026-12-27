@@ -30,13 +30,13 @@ export function curve(box, data, ways = ["centred", "all"]) {
   }
   for (const v of small ? [10, 1, .1, .01] : [10, 3, 1, .3, .1, .03, .01]) svg.append(el("text", { x: x(v), y: H - B + 24, "text-anchor": small && v === .01 ? "end" : "middle" }, `${v} mm`));
   svg.append(el("text", { x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle" }, small ? "size of the spot, smaller to the right" : "size of the spot on the last screen, smaller to the right"));
+  for (const [v, t] of [[data.best.today, "today"], [data.best.best, "best checked"]]) svg.append(el("line", { class: "mark", x1: x(v), x2: x(v), y1: T, y2: H - B }), el("text", { class: "who", x: small && x(v) > W - 70 ? W - 2 : x(v), y: T - 12, "text-anchor": small && x(v) > W - 70 ? "end" : "middle" }, t));
   for (const w of ways) {
     const s = data.ways[w].shares, on = sizes.filter(v => s[v]), up = on.map(v => `${x(v)} ${y(s[v][2])}`), down = on.map(v => `${x(v)} ${y(s[v][1] || low)}`).reverse();
     svg.append(el("path", { class: `band ${w}`, d: `M${[...up, ...down].join("L")}Z` }), el("path", { class: `line ${w}`, d: `M${on.map(v => `${x(v)} ${y(s[v][0])}`).join("L")}` }));
-    const last = on.at(-1), words = { all: ["every setting", "at random"], centred: ["beam already", "in the middle"], charge: ["any charge"] }[w];
+    const last = on.at(-1), words = { all: ["every setting", "at random"], centred: ["beam", "already in", "the middle"], charge: ["any charge"] }[w];
     if (!small) words.forEach((t, i) => svg.append(el("text", { class: "who", x: x(last) + 12, y: y(s[last][0]) + 5 + i * 19 }, t)));
   }
-  for (const [v, t] of [[data.best.today, "today"], [data.best.best, "best checked"]]) svg.append(el("line", { class: "mark", x1: x(v), x2: x(v), y1: T, y2: H - B }), el("text", { class: "who", x: small && x(v) > W - 70 ? W - 2 : x(v), y: T - 12, "text-anchor": small && x(v) > W - 70 ? "end" : "middle" }, t));
   box.replaceChildren(svg);
 }
 
