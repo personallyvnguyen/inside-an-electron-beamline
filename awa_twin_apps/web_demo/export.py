@@ -86,6 +86,7 @@ PAGES = {
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
+    "play": ("play", "Try each part", "Learn"),
     "accelerators": ("world", "What an accelerator is", "Learn"),
     "parts": ("parts", "Piece by piece", "Learn"),
     "how-it-computes": ("computes", "How it computes", "Learn"),

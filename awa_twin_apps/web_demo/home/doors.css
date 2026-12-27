@@ -7,7 +7,6 @@
 .door b { display: block; margin-top: 10px; font-size: 27px; line-height: 1.1; font-weight: 600; } .door.wide b { font-size: 36px; }
 .door b + span { display: block; margin-top: 3px; font-size: 19px; line-height: 1.25; color: var(--ink-2); } .door.wide b + span { font-size: 21px; }
 .door:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; } .door:active .see { transform: translateY(2px); }
-#doors .more { grid-column: 1 / -1; font-size: 18px; line-height: 1.7; } #doors .more a { margin-right: 22px; white-space: nowrap; }
 .near[data-film="simulator"] .see, html:not(.js) [data-film="simulator"] .see { background-image: url(door-simulator-dark.webp); } [data-mode="light"] .near[data-film="simulator"] .see { background-image: url(door-simulator-light.webp); }
 .near[data-film="film"] .see, html:not(.js) [data-film="film"] .see { background-image: url(door-film-dark.webp); } [data-mode="light"] .near[data-film="film"] .see { background-image: url(door-film-light.webp); }
 .near[data-film="ride"] .see, html:not(.js) [data-film="ride"] .see { background-image: url(door-ride-dark.webp); } [data-mode="light"] .near[data-film="ride"] .see { background-image: url(door-ride-light.webp); }
@@ -25,10 +24,9 @@
 .calm[data-film="report"] i { background-image: url(door-report-dark-small.webp); } [data-mode="light"] .calm[data-film="report"] i { background-image: url(door-report-light-small.webp); }
 .calm[data-film="film"] i { background-image: url(door-film-dark-small.webp); } [data-mode="light"] .calm[data-film="film"] i { background-image: url(door-film-light-small.webp); }
 
-@media (min-width: 1900px) { .door b { font-size: 34px; } .door.wide b { font-size: 46px; } .door b + span { font-size: 23px; } .door.wide b + span { font-size: 26px; } #doors { gap: 42px 30px; } #doors .more { font-size: 21px; } }
+@media (min-width: 1900px) { .door b { font-size: 34px; } .door.wide b { font-size: 46px; } .door b + span { font-size: 23px; } .door.wide b + span { font-size: 26px; } #doors { gap: 42px 30px; max-width: none; } }
 @media (max-width: 860px) {
   #doors { grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-top: 16px; } .door { grid-column: span 1; } .door.wide { grid-column: 1 / -1; }
   .door b { font-size: 21px; } .door.wide b { font-size: 28px; } .door b + span { font-size: 16px; } .door.wide b + span { font-size: 18px; }
-  #doors .more { line-height: 2.5; }
   #film .say .calm[data-film] { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 5px; height: auto; padding: 0 0 6px; margin: 8px 0 0; font-size: 15px; text-align: center; } .calm[data-film] i { width: auto; height: 46px; margin: 2px 2px 0; }
 }
