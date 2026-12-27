@@ -67,7 +67,7 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("new", "Simulator", "Play"),
+    "simulator": ("simulator", "Simulator", "Play"),
     "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
@@ -188,6 +188,10 @@ def export(runs, out) -> list:
             shutil.copyfile(f, d / "data" / f.name)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
+    # the runs in the packed format with all six values of a macroparticle (`runs.py`), beside the first ones
+    packed = runs.with_name(runs.name + "2")
+    if (packed / "index.json").is_file():
+        shutil.copytree(packed, res[1] / "data2", dirs_exist_ok=True)
     _packed(res[1])
     _fixed(res[1])
     return res
