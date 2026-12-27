@@ -7,7 +7,8 @@ Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.co
 [Original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
-make it a bit better, with Claude. Corrections are very welcome in the
+make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
+an AI, so take what is useful and check it before you rely on it. Corrections are very welcome in the
 [issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
