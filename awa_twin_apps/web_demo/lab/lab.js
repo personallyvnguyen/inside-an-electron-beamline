@@ -126,10 +126,13 @@ function write() {
   if ($("numbers").children.length !== q.length) $("numbers").replaceChildren(...q.map(([a, , u, term]) => el("div", {}, el("dt", {}, el("span", { "data-term": term, tabIndex: 0, textContent: a })), el("dd", {}, el("b"), ` ${u}`)))); q.forEach(([, x], i) => { $("numbers").children[i].querySelector("b").textContent = few(Math.abs(x) < 0.005 ? 0 : x); });
   const ns = (blend?.to || way).clock.at(page.z).toFixed(1); $("place").firstChild.replaceChildren(`${page.z.toFixed(2)} m`, el("small", { textContent: `${ns} ns` })); $("place").lastChild.textContent = PHONE() ? `${ns} ns${screenAt(page.z) ? `, ${screenAt(page.z)}` : ""}` : `${whereabouts()}, ${few(n.energy_mev)} MeV`; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns} nanoseconds after the start, ${whereabouts()}`);
 }
+let slow = 0.016, odd = false;
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (page.flying) { const z = page.z + dt * 1.5; z >= data.end ? (go(data.end), page.pause = (page.pause || 0) + dt) : go(z); if (page.pause > 1.6) { page.pause = 0; go(0); } }
-  if (wanted) { const v = wanted, c0 = performance.now(); wanted = null; take({ ...redo(page.base, v, data.where, page.moving), values: v }, page.moving); page.cost.carry += performance.now() - c0; }
-  if (feeding && s && !(page.moving && page.beam.carried && now - fed < 80)) { feeding = false; fed = now; const c0 = performance.now(); feed(); page.cost.scene += performance.now() - c0; } if (stale) { const c0 = performance.now(); picture(); page.cost.pictures += performance.now() - c0; if (page.flat) drawing.draw(blend?.to || way, page.z, page.part); } else if (small?.left) smalls(2); if (written && (!moving() || performance.now() - wrote > 100)) write(); if (page.part) lead(); explain(now);
+  // where a frame takes long: the new beam in one, its pictures in the next; the 3D scene goes on in each
+  slow += (dt - slow) * 0.1; const both = !(moving() && slow > 0.021), turn = both || (odd = !odd);
+  if (wanted && turn) { const v = wanted, c0 = performance.now(); wanted = null; take({ ...redo(page.base, v, data.where, page.moving), values: v }, page.moving); page.cost.carry += performance.now() - c0; }
+  if (feeding && s && !(page.moving && page.beam.carried && now - fed < (slow > 0.021 ? 160 : 80))) { feeding = false; fed = now; const c0 = performance.now(); feed(); page.cost.scene += performance.now() - c0; } if (stale && (both || !turn)) { const c0 = performance.now(); picture(); page.cost.pictures += performance.now() - c0; if (page.flat) drawing.draw(blend?.to || way, page.z, page.part); } else if (small?.left && !stale) smalls(2); if (written && (!moving() || performance.now() - wrote > 100)) write(); if (page.part) lead(); explain(now);
 }
 
 // --- the controls
