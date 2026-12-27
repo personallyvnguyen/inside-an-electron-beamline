@@ -14,17 +14,10 @@ quads:
     DQ6_K1: 1.4817
     DQ7_K1: 2.9115
 tube:
-  name: "Everything changed at once, for the narrow tube"
+  name: "The best setting for the narrow tube"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ1_K1: 2.5655
-    DQ2_K1: -2.3887
-    DQ3_K1: -2.9592
-    DQ4_K1: 2.7829
-    DQ5_K1: 1.6524
-    DQ6_K1: -2.5055
-    DQ7_K1: -0.6486
     laser_sigma_mm: 1.0161
     laser_length_ps: 6.8728
     SolBF_current: 616.1511
@@ -35,15 +28,19 @@ tube:
     L2_phid: -12.3894
     SolL2_current: 89.7663
     SolL4_current: 178.4835
+    DQ4_K1: 4.2847
+    DQ5_K1: -6.3111
+    DQ6_K1: 0.0003
+    DQ7_K1: 2.1738
 spot:
   name: "The best setting for a small spot on YAG7"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ4_K1: 0.9085
-    DQ5_K1: 2.9934
-    DQ6_K1: -1.5255
-    DQ7_K1: -2.9203
+    DQ4_K1: 0.2119
+    DQ5_K1: -1.8999
+    DQ6_K1: 6.7592
+    DQ7_K1: -5.4766
 solm430:
   name: "Main solenoid at 430 A"
   status: fast program only

@@ -16,37 +16,47 @@ spot7_500pC:
     DQ6_K1: 3.6708
     DQ7_K1: -4.2051
 structure_1000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 1000.0
-    DQ4_K1: -4.4806
-    DQ5_K1: 4.1297
-    DQ6_K1: 5.6009
-    DQ7_K1: -6.1162
+    DQ4_K1: 5.197
+    DQ5_K1: -7.7524
+    DQ6_K1: -0.9432
+    DQ7_K1: 4.4889
 spot7_1000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 1000.0
-    DQ4_K1: -0.0799
-    DQ5_K1: -0.259
-    DQ6_K1: 5.204
-    DQ7_K1: -5.2859
+    DQ4_K1: -0.2862
+    DQ5_K1: 0.207
+    DQ6_K1: 4.9087
+    DQ7_K1: -5.2539
 structure_2000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ4_K1: 5.7694
-    DQ5_K1: -9.3024
-    DQ6_K1: 1.4817
-    DQ7_K1: 2.9115
+    laser_sigma_mm: 1.0161
+    laser_length_ps: 6.8728
+    SolBF_current: 616.1511
+    Gun_phid: -12.5389
+    SolM_current: 401.0451
+    L1_phid: -18.7087
+    SolL1_current: 94.6892
+    L2_phid: -12.3894
+    SolL2_current: 89.7663
+    SolL4_current: 178.4835
+    DQ4_K1: 4.2847
+    DQ5_K1: -6.3111
+    DQ6_K1: 0.0003
+    DQ7_K1: 2.1738
 spot7_2000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ4_K1: 0.2555
-    DQ5_K1: -2.2485
-    DQ6_K1: 7.0007
-    DQ7_K1: -5.4119
+    DQ4_K1: 0.2119
+    DQ5_K1: -1.8999
+    DQ6_K1: 6.7592
+    DQ7_K1: -5.4766
 structure_3000pC:
   status: RF-Track, being repeated with 300 emission steps
   knobs:
