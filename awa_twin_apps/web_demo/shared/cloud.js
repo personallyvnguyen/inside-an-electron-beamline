@@ -1,5 +1,6 @@
 // Many points on a 2D canvas, drawn by the graphics chip in one go instead of one by one: the same small pictures, added in
-// the same way, so that the result looks the same. A page has one hidden WebGL canvas for all its pictures.
+// the same way, so that the result looks the same. A page has two hidden WebGL
+// canvases, one for large pictures and one for small ones: handing one over copies all of it.
 //
 //   cloud(g, [X, Y, w, h], at, n, { sprite })            // at: x, y [CSS px] of each point; `sprite` a canvas, light is added up
 //   cloud(g, box, at, n, { r, color: [r, g, b, a] })     // discs of radius r, one over the other; `colors`: r, g, b of each
@@ -15,21 +16,21 @@ const DISC = `#version 300 es
 precision highp float; in vec2 at; in vec3 tone; uniform float size, r, a; uniform vec3 color; out vec4 o;
 void main() { float k = a * clamp(r + 0.5 - length(at - 0.5) * size, 0.0, 1.0); o = vec4(tone * color * k, k); }`;
 
-let one;
-function open() {
+const kept = [undefined, undefined];
+function open(size) {
   const canvas = document.createElement("canvas"), g = canvas.getContext("webgl2", { antialias: false, depth: false, failIfMajorPerformanceCaveat: true }); if (!g) return null;
   const build = (f) => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, VERTEX], [g.FRAGMENT_SHADER, f]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); g.attachShader(p, o); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return { p, u: Object.fromEntries(["view", "size", "r", "a", "color"].map((n) => [n, g.getUniformLocation(p, n)])) }; };
   const light = build(LIGHT), disc = build(DISC), places = g.createBuffer(), colors = g.createBuffer(); g.bindVertexArray(g.createVertexArray());
   g.bindBuffer(g.ARRAY_BUFFER, places); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.vertexAttribDivisor(0, 1); g.bindBuffer(g.ARRAY_BUFFER, colors); g.vertexAttribPointer(1, 3, g.FLOAT, false, 0, 0); g.vertexAttribDivisor(1, 1); g.vertexAttrib3f(1, 1, 1, 1);
-  g.enable(g.BLEND); g.enable(g.SCISSOR_TEST); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); canvas.addEventListener("webglcontextlost", () => { one = null; }); return { canvas, g, light, disc, places, colors, textures: new WeakMap() };
+  g.enable(g.BLEND); g.enable(g.SCISSOR_TEST); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); canvas.addEventListener("webglcontextlost", () => { kept[size] = null; }); return { canvas, g, light, disc, places, colors, textures: new WeakMap() };
 }
 function texture(o, sprite) {
   let t = o.textures.get(sprite); const { g } = o; if (t) { g.bindTexture(g.TEXTURE_2D, t); return; } t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, sprite);
   for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); o.textures.set(sprite, t);
 }
 export function cloud(to, [X, Y, w, h], at, n, { sprite, r = 1, color = [1, 1, 1, 1], colors }) {
-  if (one === undefined) { try { one = open(); } catch (e) { console.warn(e); one = null; } } if (!one || !(n > 0) || w < 1 || h < 1) return Boolean(one);
-  const { canvas, g } = one, k = to.getTransform().a, W = Math.ceil(w * k), H = Math.ceil(h * k); if (canvas.width < W || canvas.height < H) { canvas.width = Math.max(W, canvas.width); canvas.height = Math.max(H, canvas.height); }
+  const k = to.getTransform().a, W = Math.ceil(w * k), H = Math.ceil(h * k), size = W * H > 2e5 ? 1 : 0; if (kept[size] === undefined) { try { kept[size] = open(size); } catch (e) { console.warn(e); kept[size] = null; } } const one = kept[size]; if (!one || !(n > 0) || w < 1 || h < 1) return Boolean(one);
+  const { canvas, g } = one; if (canvas.width < W || canvas.height < H) { canvas.width = Math.max(W, canvas.width); canvas.height = Math.max(H, canvas.height); }
   // the picture stands in the canvas's upper left corner
   g.viewport(0, canvas.height - H, W, H); g.scissor(0, canvas.height - H, W, H); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); const { p, u } = sprite ? one.light : one.disc, p2 = new Float32Array(2 * n); g.useProgram(p); for (let i = 0; i < n; i++) { p2[2 * i] = (at[2 * i] - X) * k; p2[2 * i + 1] = (at[2 * i + 1] - Y) * k; }
   g.bindBuffer(g.ARRAY_BUFFER, one.places); g.bufferData(g.ARRAY_BUFFER, p2, g.STREAM_DRAW); g.uniform2f(u.view, W, H);
