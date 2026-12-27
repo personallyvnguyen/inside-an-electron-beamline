@@ -1,0 +1,5 @@
+# MADE UP: simulated by Pocketbeam with a hidden error and 3 percent of noise. Not a measurement of the real machine.
+screen,size_x_mm,size_x_error,size_y_mm,size_y_error
+YAG2,4.591,0.135,4.419,0.135
+YAG3,4.425,0.132,4.422,0.132
+YAG5,4.578,0.144,4.532,0.144

@@ -9,7 +9,7 @@ Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.co
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
 an AI, so take what is useful and check it before you rely on it. Corrections are very welcome in the
-[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues) or by mail to [vnnguyen@utexas.edu](mailto:vnnguyen@utexas.edu).
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
 > that we run the simulation in ways we did not find in the original, and write down what we see.
@@ -19,7 +19,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 | | Original, by RadiaSoft | Added here |
 |---|---|---|
 | Purpose | A digital twin of the beamline for the people who run it | Explaining it to anyone, and trying new questions on it |
-| Simulation | RF-Track, run by [`twin.py`](../awa_twin_apps/twin.py) | Stored RF-Track runs, and [our own small tracker in Rust](../awa_twin_apps/web_demo/shared/live) that runs in a browser |
+| Simulation | RF-Track, run by [`twin.py`](../awa_twin_apps/twin.py) | Stored RF-Track runs, and [Pocketbeam, our own small tracker in Rust](../awa_twin_apps/web_demo/shared/live) that runs in a browser |
 | Viewer | [Twin viewer](../awa_twin_apps/twin_viewer), needs a server | [A website](../awa_twin_apps/web_demo) that needs none |
 | Written up in | [The original README](../README.md), [`reports/`](../reports) | [Notes for the team](../docs/web_demo_notes.md), [comparison with research](../docs/research.md) |
 
@@ -58,7 +58,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 | Folder | Whose | What |
 |---|---|---|
 | [`awa_twin_apps/web_demo/`](../awa_twin_apps/web_demo) | new | the whole website, with its stored-run and export scripts |
-| [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | the tracker: Rust source and its WebAssembly build |
+| [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | Pocketbeam, the tracker: Rust source and its WebAssembly build |
 | [`docs/`](../docs) | new | notes for the team, comparison with research |
 | the rest of [`awa_twin_apps/`](../awa_twin_apps), [`lattices/`](../lattices), [`notebooks/`](../notebooks), [`reports/`](../reports), [`utils/`](../utils), [`phoebus/`](../phoebus) | original | the twin, its viewers, fits, lattices and virtual accelerator |
 
@@ -75,7 +75,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 ## Known limits
 
 - The simulator page varies four knobs, at settings that were run ahead of time. More are being added.
-- Our tracker is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
+- Pocketbeam, our tracker, is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
   at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
   more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
 - We do not have AWA's measurements, so nothing here is compared with the real beam.

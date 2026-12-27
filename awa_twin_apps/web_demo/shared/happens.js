@@ -9,6 +9,8 @@
 //                // the same object for every z between `from` and `to`, so that a page writes only when it changes
 //   f.shape(z)   // one sentence: what the beam's cross section looks like there, and why
 //   f.reads(z, "shape" | "x" | "y" | "energy")   // what the graph of that kind says there: a tilt, a thin line, an S, a slope
+//   f.brief(z)   // for a player: {now: the part, its setting, what it does; much: "fast", "slowly" or "hardly", how much the
+//                // beam is changing; next: {name, z, far: metres until it, does} or null; since: where this stretch began}
 //   f.stops      // [{z, title, name: the part's, if it is one}, ...] in the order of the flight: its main changes, at most `most`
 //
 // `beam` is anything with `numbers(z)` (the envelope's numbers there: rms_x_mm, rms_y_mm, x_mm, y_mm, energy_mev, emit_x_um,
@@ -95,6 +97,21 @@ class Flight {
     if (no) out.text += ` Behind ${UNPUSHED} the simulation leaves the push between the electrons out.`; return out;
   }
 
+  // --- for a player
+
+  // How much the beam changes there, as a part of its size in each metre: width, height, place, and the energy
+  _much(z) { const a = this.beam.numbers(Math.max(0, z - 0.15)), b = this.beam.numbers(Math.min(this.line.end, z + 0.15)), rel = (k) => Math.abs(Math.log((b[k] || 1e-6) / (a[k] || 1e-6))) / 0.3, r = Math.max(rel("rms_x_mm"), rel("rms_y_mm"), rel("energy_mev") / 2, Math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm) / 0.3 / (b.rms_x_mm + b.rms_y_mm)); return z < 0.3 || r > 0.25 ? "fast" : r > 0.05 ? "slowly" : "hardly"; }
+  _does(p) {
+    const a = this._n(p.from), b = this._n(p.to), v = (k) => this.value(`${p.name}_${k}`) || 0; return { gun: () => `frees the electrons and takes them to ${few(b.energy_mev)} MeV`, solenoid: () => "squeezes from all sides", quadrupole: () => v("K1") > 0 ? "squeezes the width, stretches the height" : "squeezes the height, stretches the width", cavity: () => `${b.energy_mev >= a.energy_mev ? "adds" : "takes away"} ${few(Math.abs(b.energy_mev - a.energy_mev))} MeV`,
+      corrector: () => `pushes the beam ${[Math.abs(b.hx - a.hx) > 0.005 && (b.hx < a.hx ? "left" : "right"), Math.abs(b.hy - a.hy) > 0.005 && (b.hy < a.hy ? "down" : "up")].filter(Boolean).join(" and ") || "a little"}` }[p.kind](); }
+  _named(p) { const v = (k) => this.value(`${p.name}_${k}`) || 0; return { gun: () => "the electron gun", solenoid: () => `solenoid ${p.name}, ${short(v("current"))} A`, quadrupole: () => `quadrupole ${p.name}, ${short(v("K1"))} 1/m\u00b2`, cavity: () => `cavity ${p.name}, power ${short(v("P_actual"))}`, corrector: () => `steering magnet ${p.name}, ${[v("strength_x") && `${short(v("strength_x"))} sideways`, v("strength_y") && `${short(v("strength_y"))} up`].filter(Boolean).join(", ")} T\u00b7mm` }[p.kind](); }
+  brief(z) {
+    const p = this.parts.find((q) => z < q.to - 1e-6) || this.parts.at(-1), much = this._much(z), next = p.after?.kind === "free" ? p.after.after : p.after, end = this.line.end; let now;
+    if (p.kind !== "free") now = `${this._named(p)}: ${this._does(p)}`; else {
+      const e = this.line.elements.find((q) => (q.kind === "cavity" || q.kind === "solenoid") && q.name !== "SolBF" && Math.abs(q.z_m - z) <= q.width_m / 2), n = this._n(clamped(z, p)), s = Math.max(Math.abs(n.sx), Math.abs(n.sy)), split = Math.abs(n.sx - n.sy) > 0.1 && n.sx * n.sy < 0; now = e ? this._faint(e) ? `solenoid ${e.name}, ${short(this.value(`${e.name}_current`))} A, very weak: hardly squeezes` : `${e.kind} ${e.name}, switched off` : `free flight, no magnet acts${much === "hardly" || s < 0.05 ? ": the picture hardly changes" : split ? `: the width ${n.sx > 0 ? "grows" : "shrinks"}, the height ${n.sy > 0 ? "grows" : "shrinks"}` : `: the beam gets ${n.sx + n.sy > 0 ? "wider" : "narrower"}`}`; }
+    return { now, much, since: p.from, next: next ? { name: this._named(next), z: next.from, far: Math.max(0, next.from - z), does: this._does(next) } : z < end - 0.005 ? { name: `the last screen ${this.line.stops.at(-1)}`, z: end, far: end - z, does: "" } : null };
+  }
+
   // --- the cross section, and the graphs
 
   _look(z) { const p = raw(this.beam.at(z)), x = pair(p.x, p.xp), y = pair(p.y, p.yp), n = this.beam.numbers(z); let r2 = 0, r4 = 0, near = 0, c = 0; for (let i = 0; i < p.x.length; i++) { const u = (p.x[i] - x.a) / x.sa, v = (p.y[i] - y.a) / y.sa, q = u * u + v * v; if (q !== q) continue; c++; r2 += q; r4 += q * q; if (q < 0.49) near++; } return { p, x, y, n, core: near / c, halo: r4 * c / (r2 * r2) }; }
@@ -129,6 +146,8 @@ class Flight {
   }
 }
 
+// So that a stretch asks for few places: every 25 cm
+const clamped = (z, p) => Math.min(p.to, Math.max(p.from, Math.round(z * 4) / 4));
 const raw = (p) => p.raw || p, name = (p) => p.kind === "gun" ? "the gun" : p.name;
 const verb = (s) => Math.abs(s) < 0.05 ? "stays" : `${s > 0 ? "grows" : "shrinks"} by ${few(Math.abs(s))} mm in each metre`, way = (s) => Math.abs(s) < 0.05 ? "neither widening nor narrowing" : `${s > 0 ? "widening" : "narrowing"} by ${few(Math.abs(s))} mm in each metre`;
 function mean(v) { let s = 0, n = 0; for (const x of v) if (x === x) { s += x; n++; } return s / n; }

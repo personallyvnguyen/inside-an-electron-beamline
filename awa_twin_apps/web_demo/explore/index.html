@@ -24,6 +24,7 @@
     <section id="card" data-words aria-live="polite"></section>
     <svg id="axes" aria-hidden="true"></svg>
     <svg id="ruler" aria-hidden="true"></svg>
+    <svg id="over" aria-hidden="true"></svg>
     <p id="numbers"></p>
     <section id="now" aria-live="polite" hidden></section>
   </div>
@@ -34,23 +35,36 @@
     <label id="opener"><span>Closed</span><input type="range" id="open" min="0" max="1" step="0.01" value="1" aria-label="The machine, from closed to cut open"><span>Cut open</span></label>
     <button type="button" id="whole">Whole machine</button>
   </div>
+  <p id="when"></p>
   <div id="ride"></div>
     <fieldset id="bunch"><legend>The bunch</legend>
       <button type="button" id="see">Look at it</button>
+      <div class="choice" id="tabs" role="group" aria-label="What to see of the bunch"></div>
+      <div class="tab" data-tab="shape">
+      <p id="looks"></p>
       <div class="choice" id="space" role="group" aria-label="Show the bunch as"><p>Show it as</p></div>
       <div id="own" hidden></div>
-      <div class="choice" id="colour" role="group" aria-label="Colour of the electrons"><p>Colour each electron by</p></div>
-      <div id="legend" hidden><div id="scale"></div><div id="marks"></div></div>
-      <p id="tells"></p>
-      <p id="at" hidden></p>
-      <label><input type="checkbox" id="slice"> One slice only <input type="range" id="cut" min="0" max="100" value="50" aria-label="Which slice, from the bunch's end to its front" disabled></label>
-      <label><input type="checkbox" id="real"> Its real size</label>
-      <p id="size"></p>
       <p id="help"></p>
       <p id="orderly" hidden></p>
+      <label><input type="checkbox" id="real"> Its real size</label>
+      <p id="size"></p>
+      </div>
+      <div class="tab" data-tab="colour" hidden>
+      <div class="choice" id="colour" role="group" aria-label="Colour of the electrons"><p>Colour each electron by</p></div>
+      <p id="tells"></p>
+      </div>
+      <div class="tab" data-tab="forces" hidden><div id="forces"></div></div>
+      <div class="tab" data-tab="one" hidden><div id="one"></div></div>
+      <div class="tab" data-tab="slices" hidden>
+      <div id="slices"></div>
+      <label><input type="checkbox" id="slice"> Only slice <b id="which-slice">6</b> <input type="range" id="cut" min="1" max="12" value="6" aria-label="Which slice, from the back of the bunch to its front"></label>
+      <p id="slice-says"></p>
+      </div>
+      <div id="legend" hidden><p id="which"></p><div id="scale"></div><div id="marks"></div></div>
+      <p id="at" hidden></p>
       <p id="said" role="status"></p>
     </fieldset>
-  <p id="true">Computed, not measured. Positions, lengths and proportions are the machine's as far as they are known; the outsides are drawn by us after <a href="{{root}}parts/">photographs of 2012 and 2013</a>, cut open, and the hall is filled in after them. The beam is drawn 4 times wider and the bunch 30 times longer than they are. Between two screens the single electrons' paths are filled in, at the simulated size of the bunch.</p>
+  <p id="true">Computed, not measured. Positions, lengths and proportions are the machine's as far as they are known; the outsides are drawn by us after <a href="{{root}}parts/">photographs of 2012 and 2013</a>, cut open, and the hall is filled in after them. The beam is drawn 4 times wider and the bunch 30 times longer than they are. Between two screens the single electrons' paths are filled in at the simulated size of the bunch; once our own tracker has computed them (for colours, forces, one electron and slices), they are its paths.</p>
 </main>
 {{footer}}
 <noscript><p>The 3D scene needs JavaScript.</p></noscript>

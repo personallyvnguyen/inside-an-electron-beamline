@@ -98,3 +98,6 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 /* the head stays in view on every page that scrolls; a place jumped to stops below it */
 body > .head { position: sticky; top: 0; z-index: 21; background: var(--room); }
 html { scroll-padding-top: 58px; }
+/* who took a photograph */
+.by { display: block; font-size: 15px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.dated { color: var(--ink-2); margin: -4px 0 16px; }
