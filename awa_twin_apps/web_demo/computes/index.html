@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>How the simulation computes</title>
+<meta name="description" content="From electrons at the cathode to a spot on a screen: how the beamline is simulated, one small step at a time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="computes.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>How it computes</h1>
+<p class="first">A simulation asks one question again and again: where is each electron a moment later? A few thousand such moments carry the bunch 18 metres.</p>
+
+<section id="loop">
+<h2>One small step, over and over</h2>
+<div class="bench">
+<canvas id="stage" role="img" aria-label="A bunch of dots goes through four phases: counted on a grid, pushed apart, squeezed by a magnet, moved"></canvas>
+<ol id="phases">
+<li><b>Count.</b> How much charge lies in each box?</li>
+<li><b>Push.</b> The boxes give the force that drives the dots apart.</li>
+<li><b>Machine.</b> Add the magnets and the cavities.</li>
+<li><b>Move.</b> Turn the forces into speed, and speed into a new place.</li>
+</ol>
+</div>
+<div class="keys"><button type="button" id="run">Pause</button><button type="button" id="one">One phase</button><button type="button" id="own" aria-pressed="true">Own push on</button><button type="button" id="lens" aria-pressed="true">Magnet on</button><button type="button" id="again">Start again</button><output id="say"></output></div>
+<p class="small">A sketch in a plane, computed here by these same four phases with 500 dots. The real run has 2,000 in space. Switch the push off and the magnet squeezes the dots far smaller.</p>
+<details><summary>For experts</summary>
+<p>Each macroparticle stands for about 6 million electrons at 2,000 pC. Its momentum <i>u</i> = &gamma;&beta; follows the Lorentz force:</p>
+<p class="math">d<i>u</i>/d<i>t</i> = (<i>q</i>/<i>mc</i>) (<i>E</i> + <i>v</i> &times; <i>B</i>), &emsp; d<i>x</i>/d<i>t</i> = <i>cu</i>/&gamma;</p>
+<p>RF-Track integrates this with a Runge-Kutta method of order 4 and 5 that chooses its own step (tolerance 10<sup>&minus;6</sup>). Our tracker drifts half a step, takes the fields there, pushes with Boris' scheme (half the electric kick, the magnetic turn, the other half) and drifts the second half. Its steps grow from 0.05 to 2 mm of flight at the speed of light.</p>
+</details>
+</section>
+
+<section id="start">
+<h2>The start: a flash on metal</h2>
+<p>A laser pulse knocks electrons out of the cathode for about 6 picoseconds. The computer places them evenly, not by dice, so that 2,000 can stand for 12 billion.</p>
+<div class="pair"><figure><canvas id="dice" role="img" aria-label="400 dots placed by dice: clumps and holes"></canvas><figcaption>By dice: clumps and holes</figcaption></figure><figure><canvas id="even" role="img" aria-label="400 dots placed in a quasi-random order: even"></canvas><figcaption>Quasi-random: even, without a pattern</figcaption></figure></div>
+<details><summary>For experts</summary>
+<p>A uniform disk of 1.875 mm rms, a plateau of 6 ps with edges of 0.3 ps, photons of 4.73 eV on a work function of 3.5 eV (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L430-L458">the settings</a>). Our tracker draws from Halton sequences, so the same settings always give the same bunch. Clumps would act as a real force between macroparticles; that is why the even start matters.</p>
+</details>
+</section>
+
+<section id="machine">
+<h2>The machine's own fields</h2>
+<p>Every coil and cavity comes with a table of its field, often only along the middle of the pipe. What acts beside the middle then follows from the laws of electricity and magnetism.</p>
+<div class="wide"><canvas id="field" role="img" aria-label="Field lines of a coil spread where the field on the axis changes"></canvas></div>
+<p class="keys"><label for="off">Distance from the middle</label><input type="range" id="off" min="0" max="20" value="8"><output id="offsay" for="off"></output></p>
+<details><summary>For experts</summary>
+<p>For a solenoid with <i>B</i>(<i>z</i>) on the axis:</p>
+<p class="math"><i>B<sub>z</sub></i>(<i>r</i>) = <i>B</i> &minus; <i>r</i><sup>2</sup><i>B</i>&Prime;/4, &emsp; <i>B<sub>r</sub></i>(<i>r</i>) = &minus;<i>rB</i>&prime;/2 + <i>r</i><sup>3</sup><i>B</i>&Prime;&prime;/16</p>
+<p>The one-dimensional map in RF-Track 2.7.3 stops at the first order: <i>B<sub>z</sub></i> is the same at every radius. Our tracker takes the next terms too. How much of the difference between the two comes from this is being measured.</p>
+<p>The gun is expanded from its field on the axis as well, the linacs use AWA's two-dimensional map. Their fields in the two programs agree to 0.13 and 0.02 percent of the peak. Each cavity's phase is first searched for the highest energy; the settings are counted from there.</p>
+</details>
+</section>
+
+<section id="push">
+<h2>The push among themselves</h2>
+<p>Asking every electron about every other would take 2 million pairs a step, even for 2,000 dots. Instead the dots are counted in 8,192 boxes, and the boxes are asked.</p>
+<div class="pair"><figure><canvas id="pairs" role="img" aria-label="Lines from every dot to every other"></canvas><figcaption>Every pair</figcaption></figure><figure><canvas id="boxes" role="img" aria-label="The same dots counted in boxes"></canvas><figcaption>Counted in boxes</figcaption></figure></div>
+<p>It is solved in a frame that flies with the bunch, where the electrons are nearly at rest and only the electric push is left. Seen from the laboratory, a fast bunch hardly pushes itself apart any more: its magnetic field pulls back.</p>
+<div class="keys"><label for="speed">Energy</label><input type="range" id="speed" min="0" max="100" value="0"><output id="speedsay" for="speed"></output></div>
+<div class="bar" aria-hidden="true"><i id="left"></i></div>
+<details><summary>For experts</summary>
+<p>The charge goes to the eight nearest nodes of a grid of 16 &times; 16 &times; 32. The potential is its convolution with 1/<i>r</i> averaged over a cell (the integrated Green's function), done with fast Fourier transforms on a doubled grid, which keeps the bunch free of false copies (Hockney's method). Its gradient comes back to the particles by the same eight nodes. In the laboratory:</p>
+<p class="math"><i>E</i><sub>&perp;</sub> = &gamma;<i>E</i>&prime;<sub>&perp;</sub>, &emsp; <i>B</i><sub>&perp;</sub> = &beta; &times; <i>E</i><sub>&perp;</sub>/<i>c</i>, &emsp; so the net force is <i>F</i> = <i>qE</i><sub>&perp;</sub>/&gamma;<sup>2</sup></p>
+<p>Near the cathode the metal answers with an image of the bunch behind it, of opposite charge. It is added as a second convolution with a shifted kernel.</p>
+<p>This describes our tracker. RF-Track is set to a grid of the same size, solved every 1 mm of flight, with a mirror at the cathode (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L460-L486">its settings</a>).</p>
+</details>
+</section>
+
+<section id="after">
+<h2>After 11 metres it gets easier</h2>
+<p>Behind the screen YAG4 the bunch is fast, and its own push is left out. Each magnet is then one formula, not hundreds of steps. That is why turning DQ4 or DT8 costs a fraction of a second.</p>
+<details><summary>For experts</summary>
+<p>A quadrupole of strength <i>k</i> and length <i>l</i>, with &phi; = &radic;<i>k l</i>, in the plane it focuses:</p>
+<p class="math"><i>x</i> &rarr; <i>x</i> cos &phi; + <i>x</i>&prime; sin &phi; / &radic;<i>k</i>, &emsp; <i>x</i>&prime; &rarr; &minus;<i>x</i> &radic;<i>k</i> sin &phi; + <i>x</i>&prime; cos &phi;</p>
+<p>In the other plane sin and cos become sinh and cosh. <i>k</i> is scaled by each particle's own momentum.</p>
+</details>
+</section>
+
+<section id="screen">
+<h2>A screen catches them</h2>
+<p>When a dot passes a screen's place, its position is written down. The spot you see is all of them together, and the width is their typical distance from the middle.</p>
+<p><a href="{{root}}simulator/">See it in the simulator</a></p>
+</section>
+
+<section id="ways">
+<h2>Three ways to get an answer</h2>
+<div class="scroll"><table class="ways"><thead><tr><td></td><th scope="col">RF-Track</th><th scope="col">Our tracker</th><th scope="col">A neural network</th></tr></thead><tbody>
+<tr><th scope="row">What it is</th><td data-of="RF-Track">CERN's program, used by the project</td><td data-of="Our tracker">A small program for this beamline, in Rust</td><td data-of="A neural network">A formula fitted to many finished runs</td></tr>
+<tr><th scope="row">Knows physics</th><td data-of="RF-Track">yes</td><td data-of="Our tracker">yes, less of it</td><td data-of="A neural network">no, it imitates examples</td></tr>
+<tr><th scope="row">One run</th><td data-of="RF-Track">about a minute, 4 threads</td><td data-of="Our tracker">0.7 s, 1 thread</td><td data-of="A neural network">far below a second</td></tr>
+<tr><th scope="row">On this site</th><td data-of="RF-Track">every beam you see today</td><td data-of="Our tracker">coming</td><td data-of="A neural network">not used</td></tr>
+</tbody></table></div>
+<p>Why no network: it can be wrong without a sign, above all outside its examples. The step-by-step way is already fast enough.</p>
+</section>
+
+<section id="good">
+<h2>How good is it?</h2>
+<p>Every beam shown on the site comes from RF-Track. These are the checks of our own tracker, which is not on the site yet.</p>
+<h3>Against formulas from the textbook</h3>
+<table class="nums"><tbody>
+<tr><th scope="row">Flight without forces, thick quadrupole</th><td>exact</td></tr>
+<tr><th scope="row">Solenoid, focal length</th><td>0.02 %</td></tr>
+<tr><th scope="row">Linac, energy gained</th><td>&minus;0.02 %</td></tr>
+<tr><th scope="row">Pull of the image in the cathode</th><td>&minus;0.4 %</td></tr>
+<tr><th scope="row">A charged ball that flies apart</th><td>&minus;0.5 %</td></tr>
+<tr><th scope="row">The field inside that ball, on the usual grid</th><td>&minus;3.0 %</td></tr>
+</tbody></table>
+<h3>Against RF-Track, 875 settings</h3>
+<p>Half of the spot sizes agree within 0.7 to 1.4 percent, depending on the screen, and 95 of 100 within 4.1. The worst is 7.8 percent, at spots under 0.6 mm. The mean energy agrees within 0.01 percent.</p>
+<h3>With finer steps</h3>
+<p>A grid of 32 &times; 32 &times; 64 changes the size by 1 to 2 percent. The emittance moves by up to 6 percent at the usual steps; the cause is being looked for.</p>
+<p class="wait"><b>Being measured:</b> how each setting changes the result, emittance against a finer reference, and settings between the 875.</p>
+</section>
+
+<section id="out">
+<h2>What is left out</h2>
+<ul>
+<li>The wake: fields the bunch leaves behind in cavities and pipe.</li>
+<li>Single electrons that hit each other.</li>
+<li>Electrons the bunch did not bring: dark current, and those knocked out of the wall.</li>
+<li>The bunch's own push after YAG4.</li>
+<li>Whatever is not as drawn: real magnets sit a little off, real laser spots are uneven.</li>
+</ul>
+<p>So a simulated beam is a very good guess, not a measurement. <a data-needs="notes" href="{{root}}notes/#numbers">How far to trust the numbers</a></p>
+</section>
+
+<section id="files">
+<h2>Read the code</h2>
+<ul>
+<li><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py">Zone 1: every element, the bunch and the settings</a></li>
+<li><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone2_source.py">Zone 2: the magnets after YAG4</a></li>
+<li><a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py">The twin that runs both</a></li>
+<li><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/website/awa_twin_apps/web_demo/runs.py">How the site's runs are made</a></li>
+<li>Our tracker: its code is not public yet.</li>
+</ul>
+</section>
+</main>
+{{footer}}
+<script src="computes.js"></script>
+</body>
+</html>

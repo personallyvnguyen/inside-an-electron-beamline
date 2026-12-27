@@ -48,9 +48,38 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 @media (max-width: 860px) {
   :root { --side: 16px; }
-  .head { flex-wrap: wrap; position: relative; padding: 10px var(--side) 0; gap: 0 18px; }
-  .head .site { width: calc(100% - 44px); font-size: 21px; line-height: 24px; }
-  .head nav { gap: 0 18px; }
-  .head nav a { padding: 5px 0 4px; }
-  .head #mode { position: absolute; right: calc(var(--side) - 5px); top: 3px; }
+  .head { gap: 12px; padding: 5px var(--side) 3px; } .head nav, #way-open span { display: none; }
+  .head .site { flex: 1; font-size: 20px; }
+  #way-open { width: 44px; height: 44px; margin: 0 -6px 0 -12px; justify-content: center; } #mode { width: 44px; height: 44px; margin-right: -12px; }
 }
+
+/* the way through all the pages (way.js): beside the text of a reading page, a sheet elsewhere and on a phone */
+#way-open { display: flex; align-items: center; gap: 9px; line-height: 28px; } #way-open:hover span { text-decoration: underline; text-underline-offset: 3px; }
+#way { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(320px, 100vw); height: 100%; max-height: none; margin: 0; padding: 14px 20px 28px var(--side); border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--room); color: var(--ink); font-size: 17px; }
+#way::backdrop { background: var(--dusk); }
+#way:modal { border-right: 2px solid var(--edge); }
+#way form { display: flex; gap: 12px; align-items: center; }
+#way form { margin: 0; padding: 0; } #find { flex: 1; min-width: 0; margin: 0; height: 40px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 0; background: none; appearance: none; -webkit-appearance: none; }
+#find::placeholder { color: var(--ink-2); opacity: 1; }
+#way-close { min-height: 40px; }
+#way h2 { margin: 20px 0 3px; font-size: 16px; line-height: 22px; color: var(--ink-2); }
+#way ul { list-style: none; padding: 0; }
+#way li a { display: block; padding: 5px 0; line-height: 22px; text-decoration: none; } #way li a:hover { text-decoration: underline; }
+#way a[aria-current="page"] { font-weight: 600; }
+#way .own { margin: 1px 0 7px; border-left: 2px solid var(--raised); } #way .own a { margin-left: -2px; padding: 4px 0 4px 14px; border-left: 2px solid transparent; font-size: 16px; line-height: 20px; color: var(--ink-2); }
+#way .own a[aria-current] { color: var(--ink); border-color: var(--ink); }
+#found { margin-top: 14px; } #found li { padding: 7px 0; border-top: 1px solid var(--raised); line-height: 21px; } #found li a { padding: 0; font-weight: 600; } #found span { color: var(--ink-2); }
+.onward { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 20px var(--side); font-size: 19px; }
+.onward a { font-weight: 600; } .onward span { font-weight: 400; color: var(--ink-2); } .onward .next { margin-left: auto; }
+@media (min-width: 1100px) {
+  body:has(#way[data-beside]) { --way: 272px; }
+  :root:not([data-way="folded"]) body:has(#way[data-beside]) { padding-left: var(--way); }
+  #way:not(:modal) { inset: 47px auto 0 max(0px, calc((100vw - 1920px) / 2)); width: 272px; height: auto; } #way:not(:modal) #way-close { display: none; }
+  :root:not([data-way="folded"]) body:has(#way[data-beside]) > .head { margin-left: calc(-1 * var(--way)); position: sticky; top: 0; z-index: 21; background: var(--room); }
+  :root[data-way="folded"] #way:not(:modal) { display: none; }
+}
+@media (max-width: 1099px) { #way:not(:modal) { display: none; } }
+@media print { #way, .onward { display: none; } }
+/* the simulator has its play button in the head: where both do not fit, the links are in the sheet */
+@media (min-width: 1121px) and (max-width: 1490px) { body:has(#rig) .head nav a[href*="twin-old"] { display: none; } }
+@media (min-width: 1121px) and (max-width: 1340px) { body:has(#rig) .head nav a:not(.code) { display: none; } }
