@@ -103,17 +103,17 @@ pub struct Trim {
     pub kick: [f64; 2],
 }
 
-/// Zone 1's cavities {name, map's start [mm], power's knob, phase's knob}. A linac's 2D map starts 3.567 mm after its
+/// Zone 1's cavities {name, map's start [mm], power's knob, phase's knob}. A linac's 2D map starts 3.565 mm after its
 /// element's 1D map, so that the fields' centres agree (lattices/README.md)
 const NO_PHASE: usize = usize::MAX;
 const CAVITIES: [(&str, f64, usize, usize); 7] = [
     ("Gun", 0.0, GUN_P, GUN_PHID),
-    ("L1", 583.883 + 3.567, L1_P, L1_PHID),
-    ("L2", 3250.883 + 3.567, L2_P, L2_PHID),
-    ("L3", 4800.283 + 3.567, L3_P, NO_PHASE),
-    ("L4", 6918.135 + 3.567, L4_P, NO_PHASE),
-    ("L5", 8254.683 + 3.567, L5_P, NO_PHASE),
-    ("L6", 9664.383 + 3.567, L6_P, NO_PHASE),
+    ("L1", 583.883 + 3.565, L1_P, L1_PHID),
+    ("L2", 3250.883 + 3.565, L2_P, L2_PHID),
+    ("L3", 4800.283 + 3.565, L3_P, NO_PHASE),
+    ("L4", 6918.135 + 3.565, L4_P, NO_PHASE),
+    ("L5", 8254.683 + 3.565, L5_P, NO_PHASE),
+    ("L6", 9664.383 + 3.565, L6_P, NO_PHASE),
 ];
 /// Zone 1's solenoids {name, map, map's start [mm], current's knob}
 const SOLENOIDS: [(&str, usize, f64, usize); 5] = [
@@ -213,8 +213,9 @@ pub fn trims(k: &[f64]) -> Vec<Trim> {
         .collect()
 }
 
-/// What a trim's integrated field [T mm] of the knobs `i`, `i` + 1 gives an electron a mm [m c / mm]
+/// What a trim's integrated field [T mm] of the knobs `i`, `i` + 1 gives an electron a mm [m c / mm]: a positive one of x
+/// steers it to -x, a positive one of y to +y, as RF-Track's
 pub fn kick(k: &[f64], i: usize, length: f64) -> [f64; 2] {
     let f = -FIELD * C_MM_NS / length;
-    [f * k[i], f * k[i + 1]]
+    [f * k[i], -f * k[i + 1]]
 }
