@@ -190,6 +190,7 @@ DATED = (
     "report",
 )
 WHOLE = (
+    "room",
     "ride",
     "laboratory",
     "story",
@@ -374,7 +375,12 @@ def _pages(out, index):
                 out / f.name,
                 dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns(
-                    "rust", "python", "beamline", "build.sh", "*.md"
+                    "rust",
+                    "python",
+                    "beamline",
+                    "build.sh",
+                    "make",
+                    "*.md",
                 ),
             )
         elif f.suffix != ".html":

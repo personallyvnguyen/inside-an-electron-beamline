@@ -1,23 +1,24 @@
-#real { max-width: 1280px; margin: 0 auto; padding: 20px var(--side) 56px; }
-#real h1 { font-size: clamp(24px, 3vw, 36px); line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
-#real .say { margin: 0 0 14px; max-width: 70ch; color: var(--ink-2); }
-#stage { position: relative; aspect-ratio: 1549 / 1155; max-height: calc(100svh - 284px); margin: 0 auto; max-width: calc((100svh - 284px) * 1.341); overflow: hidden; background: #20221f; border-radius: 4px; }
-#stage > img, #scene, #other, #other img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#stage > img, #other img { object-fit: cover; }
-#scene { touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .35s; } #scene.on { opacity: 1; } #scene:active { cursor: grabbing; }
-#scene:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
-#other { clip-path: inset(0 calc(100% - var(--at, 50%)) 0 0); } #other[hidden], #split[hidden], .tag[hidden] { display: none; }
-#stage.two::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--at, 50%) - 1px); width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45); pointer-events: none; }
-#split { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-#split:focus-visible ~ .tag { outline: 3px solid var(--glow); }
-.tag { position: absolute; bottom: 12px; padding: 5px 10px; background: rgba(12, 13, 12, .78); color: #fff; font-size: 15px; border-radius: 3px; pointer-events: none; max-width: 44%; } #left { left: 12px; } #right { right: 12px; }
-#beam { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0 0; } #beam [hidden] { display: none; }
-#beam button { font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 8px 16px; color: var(--ink); background: var(--raised); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; } #beam button:hover { background: var(--hover); } #beam button:active { translate: 0 1px; } #beam button[aria-pressed="true"] { background: var(--ink); color: var(--room); }
-#beam label { display: flex; gap: 10px; align-items: center; color: var(--ink-2); } #z { width: min(260px, 40vw); min-height: 44px; accent-color: var(--glow); } #nums { color: var(--ink); font-variant-numeric: tabular-nums; }
-#ways { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 4px; }
-#ways button, #ways select { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 14px; color: var(--ink); background: var(--raised); border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
-#ways button:hover { background: var(--hover); } #ways button:active { translate: 0 1px; } #ways button[aria-pressed="true"] { background: var(--ink); color: var(--room); }
-#ways label { margin-left: auto; color: var(--ink-2); } #state { min-height: 1.5em; margin: 0; color: var(--ink-2); font-size: 15px; }
-#real section { max-width: 72ch; margin-top: 22px; } #real h2 { font-size: 22px; margin: 0 0 6px; } #real section p { margin: 0 0 10px; }
-@media (max-width: 700px) { #stage { max-height: none; max-width: none; } #ways button { flex: 1 1 100%; } #ways label { margin: 0; } }
-@media (prefers-reduced-motion: reduce) { #scene { transition: none; } }
+#real { flex: none; display: flex; flex-direction: column; height: calc(100svh - 45px); min-height: 460px; padding: 0; max-width: none; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #20221f; }
+#scene, #still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#still { object-fit: cover; transition: opacity .5s; pointer-events: none; } #still.gone { opacity: 0; }
+#scene { touch-action: none; cursor: grab; } #scene:active { cursor: grabbing; } #scene:focus-visible { outline: 3px solid var(--glow); outline-offset: -3px; }
+/* the photograph lies exactly over the same view: as high as the window, or as wide where that is narrower */
+#photo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); aspect-ratio: 1549 / 1155; width: min(100%, calc(var(--h, 100vh) * 1.341)); clip-path: inset(0 calc(100% - var(--at, 50%)) 0 0); }
+#photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#split { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(100%, calc(var(--h, 100vh) * 1.341)); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+#stage.two::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--line, 50%); width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none; }
+.tag { position: absolute; bottom: 14px; padding: 4px 10px; border-radius: 4px; background: rgba(0, 0, 0, .72); color: #fff; font-weight: 600; } #left { left: 14px; } #right { right: 14px; }
+[hidden] { display: none !important; }
+#state { position: absolute; top: 12px; left: 14px; right: 14px; color: #fff; text-shadow: 0 0 6px #000, 0 0 2px #000; font-weight: 600; pointer-events: none; }
+#bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 9px var(--side); }
+#bar button, #more button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--edge); border-radius: 20px; padding: 5px 14px 6px; cursor: pointer; white-space: nowrap; }
+#bar button:hover, #more button:hover { border-color: var(--ink); } #bar button[aria-pressed="true"], #bar button[aria-expanded="true"], #more button[aria-pressed="true"] { background: var(--ink); color: var(--room); border-color: var(--ink); }
+#opener { display: flex; align-items: center; gap: 9px; } #open { width: 130px; height: 32px; accent-color: var(--ink); } #details { margin-left: auto; }
+#bar select, #more select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; padding: 5px 6px; max-width: 100%; }
+#more { position: absolute; right: 0; top: 0; bottom: 0; width: min(400px, 100%); overflow-y: auto; background: var(--panel); color: var(--ink); padding: 16px 20px 24px; box-shadow: -1px 0 0 var(--edge); }
+#more h2 { font-size: 19px; margin: 18px 0 6px; } #part h2 { margin-top: 0; padding-right: 76px; } #more p { margin: 0 0 9px; line-height: 1.42; } #less { float: right; } .set { display: flex; flex-wrap: wrap; gap: 9px 10px; align-items: center; margin: 10px 0 4px; }
+@media (max-width: 860px) {
+  #bar { gap: 8px 10px; padding: 8px 12px; } #where { flex: 1 1 100%; order: 9; display: flex; gap: 8px; align-items: center; } #place { flex: 1; min-width: 0; } #open { width: 84px; } #compare { flex: 1; }
+  #more { top: auto; width: 100%; height: 72%; box-shadow: 0 -1px 0 var(--edge); }
+}

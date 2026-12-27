@@ -9,12 +9,12 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (
 export const LOOP = 16;
 // Two framings, each cropped at its sides by a narrower window, as `background-size: cover` crops its picture. The camera
 // goes `way` metres to each side of x
-const WIDE = { x: 5.1, way: 1.1, y: -0.4, az: 35, el: 14, d: 4.8, fov: 42, shift: 0.2 }, PHONE = { x: 4.9, way: 0.7, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18 };
+const WIDE = { x: 1.55, way: 0.35, y: -0.10, az: 42, el: 12, d: 2.5, fov: 36, shift: 0.12 }, PHONE = { x: 1.5, way: 0.3, y: -0.12, az: 60, el: 11, d: 3.1, fov: 44, shift: 0.14 };
 // A bunch each PASS seconds; it needs FLIGHT to the screen AIM. At 0 s one is under way
-const PASS = 4, FLIGHT = 2.7, FIRST = 1.75, AIM = "YAG2";
+const PASS = 4, FLIGHT = 2.7, FIRST = 1.75, AIM = "YAG1";
 
 export async function hero(canvas, Runs) {
-  const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true, quiet: true, hands: false }), beam = await Runs.beam(Runs.find({})); await s.rest(true);
+  const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true, quiet: true, hands: false, real: true, first: 1.2 }), beam = await Runs.beam(Runs.find({})); await s.rest(true);
   // as home.css chooses its picture
   const narrow = matchMedia("(max-aspect-ratio: 9/10)"), aim = s.index.elements.find((e) => e.name === AIM).z_m;
   let t = 0, on = false, slow = 0, other = null, off = 0, was = null, home = false;
@@ -34,14 +34,14 @@ export async function hero(canvas, Runs) {
     // the scene steps back in a narrow window; here the window crops
     s.look({ x: mix(was, 8.9, away), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
     const u = (t + FIRST) % PASS, q = u - FLIGHT, hit = q > 0 ? Math.exp(-q * 3.4) : 0, z = Math.min(aim + 0.012, -0.1 + (aim + 0.1) * u / FLIGHT);
-    s.light = q > 0 ? 3.6 * hit : 1.9; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 1.7 * hit : 1.7;
+    s.light = q > 0 ? 3.6 * hit : 1.9; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 0.7 * hit : 0.7;
     const born = clamp(u / 0.15, 0, 1), side = f.az * Math.PI / 180, size = q > 0 ? 1 + 1.5 * Math.sqrt(hit) : 0.72; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = q > 0 ? 1.15 * hit : born;
     streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, 0.03); streak.material.uniforms.k.value = q > 0 ? 0.8 * hit : 0.8 * born; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
     lamp.intensity = 2.8 * hit; s.flash.intensity = 0.3 * Math.exp(-u * 5);
     // a whole number of dashes of every kind of line goes by in one round
     s.flow = 4.95 * t / LOOP; s.field(null); let warm = 0; const dim = q > 0 ? hit : 1;
     for (const e of s.index.elements) if (e.kind === "cavity" || e.kind === "solenoid") {
-      const k = dim * near(Math.abs(z - e.z_m), 0.3, 1); if (!k) continue;
+      const k = 0.35 * dim * near(Math.abs(z - e.z_m), 0.3, 1); if (!k) continue;
       s.field(e.name, (e.kind === "cavity" ? 0.6 : 1) * k); if (e.kind === "cavity") warm = Math.max(warm, dim * near(Math.abs(z - e.z_m), 0.2, 0.75)); else s.field(`${e.name} current`, 0.9 * k);
     }
     s.sweep.position.set(z, 0.28, 0.6); s.sweep.intensity = 3.6 * warm;

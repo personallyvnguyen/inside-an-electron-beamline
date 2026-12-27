@@ -1,47 +1,55 @@
-import { open, possible } from "../real/real.js";
-const $ = (id) => document.getElementById(id), stage = $("stage"), canvas = $("scene"), split = $("split"), state = $("state"), PICTURES = { photo: ["data/photo.jpg", "Photograph, 2012"], old: ["data/old.jpg", "3D view until now"] };
-let s = null, size = 0, want = new URLSearchParams(location.search).get("detail") || "auto", took = 0;
-const weak = () => matchMedia("(pointer: coarse)").matches || innerWidth < 700 || (navigator.deviceMemory || 8) < 4;
-const say = (t) => { state.textContent = t; };
+// The whole room: the scene of ../beam3d/ with the photorealistic machine (`real`), a stored run's bunch flying through it, and
+// the photograph of 2012 to lay over it from the place where it was taken.
+import { open, possible } from "../beam3d/beam3d.js";
+import { ride } from "../beam3d/ride.js";
+const $ = (id) => document.getElementById(id), stage = $("stage"), ASPECT = 1549 / 1155, RAD = Math.PI / 180, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, q = new URLSearchParams(location.search);
+const KIND = { cavity: ["Accelerating cavity", "Copper cells full of radio waves push the bunch on."], solenoid: ["Focusing coil", "Current runs round and round in it and draws the electrons together."], corrector: ["Steering magnet", "It pushes the whole bunch aside. No photograph shows it: its shape is ours."], quadrupole: ["Four-pole magnet", "It presses the bunch narrow one way and stretches it the other way."], screen: ["Glowing screen", "A crystal plate that is lowered into the beam and glows where electrons hit it."] };
+let s, trip, part = null, comparing = false, followed = false;
+const say = (t) => { $("state").textContent = t; }, press = (b, v) => b.setAttribute("aria-pressed", String(v));
 
-async function start(n) {
-  size = n; if (!n || !possible()) { size = 0; say("You see a still picture. This device draws no 3D here, or you chose it so."); return; }
-  try { const t = performance.now(); s = await open(canvas, { size: n }); took = performance.now() - t; canvas.classList.add("on"); say(""); window.real = { scene: s, size: n, took }; if (want === "auto") watch(); } catch (e) { console.error(e); size = 0; say("The 3D view did not load, so you see a still picture of it."); }
+// The photographer's place, found by laying the 2012 picture over the scene. In a narrow window the view is as wide as the picture
+function photographer() {
+  const a = s.cssw / s.cssh, k = a < ASPECT ? ASPECT / a : 1, tall = Math.min(1.9, Math.max(1, 1.25 / a)), d = 2.05 / (1 + (tall - 1) * 0.62);
+  s.shift = 192 / 1155 / k; return { x: 2.174, y: 0.098, z: 0.067, az: 40.7, el: 6.48, d, fov: 2 * Math.atan(577.5 / 1105 * k) / RAD };
 }
-// If moving is not smooth here, first fewer points, then the light version
-let slow = 0, last = 0; function watch() { const f = (t) => { if (s?.goal && last && t - last < 400 && moving) { slow += t - last > 25 ? 1 : -0.5; if (slow > 25) { slow = 0; s.density(1); if (size === 4096 && devicePixelRatio <= 1) { location.search = "detail=2048"; return; } } slow = Math.max(0, slow); } last = moving ? t : 0; requestAnimationFrame(f); }; requestAnimationFrame(f); }
-
-const ends = () => { $("fly").textContent = s.busy ? "Stop the bunch" : "Let the bunch fly to the screen"; };
-function where(z) { const q = s.numbers(Math.min(z, s.end)); $("z").value = Math.round(q.z * 1000); $("nums").textContent = `${q.z.toFixed(2)} m from the cathode, ${q.energy_mev.toFixed(1)} MeV, ${q.rms_x_mm.toFixed(1)} mm wide (rms)`; }
-async function inside(on) {
-  if (!s) { say("The look inside needs the 3D view."); return; }
-  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("../real/data/bunch.json")).json()); s.ended = ends; }
-  if (on) { compare(null); if (s.z === null) s.at(1.9); where(s.z); } else s.pause();
-  s.inside(on ? 1 : 0); $("inside").setAttribute("aria-pressed", String(on)); for (const n of ["fly", "along", "nums"]) $(n).hidden = !on;
+const PLACES = { gun: { x: 0.35, y: 0.02, z: 0, az: 46, el: 14, d: 1.35, fov: 44 }, tank: { x: 5.35, y: 0.0, z: 0, az: 38, el: 13, d: 1.7, fov: 44 }, quads: { x: 13.75, y: -0.02, z: 0, az: 52, el: 14, d: 1.6, fov: 44 }, end: { x: 16.6, y: -0.12, z: 0.05, az: 62, el: 8, d: 3.1, fov: 52 } };
+function stand(name, seconds = calm ? 0 : 1.8) {
+  $("place").value = name; trip.look("still"); if (name === "ride") { trip.look("side"); trip.play(); fly(true, true); return; }
+  if (name !== "photo") s.shift = 0; s.camera(name === "photo" ? photographer() : PLACES[name], seconds); s.start();
 }
-$("inside").addEventListener("click", () => inside($("inside").getAttribute("aria-pressed") !== "true"));
-$("fly").addEventListener("click", () => { if (s.busy) s.pause(); else { s.play(matchMedia("(prefers-reduced-motion: reduce)").matches ? 99 : 0.75, where); ends(); } });
-$("z").addEventListener("input", () => { s.pause(); s.at($("z").value / 1000); where(s.z); });
+let flying = false;
+function fly(yes, riding) { flying = yes; $("play").textContent = yes ? "Stop the bunch" : "Let the bunch fly"; if (riding) return; if (yes) s.play(1.1); else { s.pause(); trip.stop(); } }
 
-let moving = false; const fingers = new Map(); let gap = 0;
-canvas.addEventListener("pointerdown", (e) => { if (!s) return; canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); moving = true; });
-canvas.addEventListener("pointermove", (e) => {
-  const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; fingers.set(e.pointerId, [e.clientX, e.clientY]); const k = 60 / canvas.clientWidth, g = s.goal;
-  if (fingers.size > 1) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) s.to(g.az, g.el, g.near * gap / d); gap = d; } else s.to(g.az - dx * k, g.el + (e.pointerType === "touch" ? 0 : dy * k * 0.7), g.near);
-});
-for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; moving = fingers.size > 0; });
-canvas.addEventListener("wheel", (e) => { if (!s) return; const g = s.goal, n = g.near * Math.exp(e.deltaY * 0.0012); if ((n < 0.5 && g.near <= 0.5) || (n > 1.12 && g.near >= 1.12)) return; e.preventDefault(); s.to(g.az, g.el, n); }, { passive: false });
-canvas.addEventListener("keydown", (e) => { const m = { ArrowLeft: [-4, 0, 1], ArrowRight: [4, 0, 1], ArrowUp: [0, -2, 1], ArrowDown: [0, 2, 1], "+": [0, 0, 0.92], "-": [0, 0, 1.08] }[e.key]; if (!s) return; if (e.key === "0") s.home(); else if (m) s.to(s.goal.az + m[0], s.goal.el + m[1], s.goal.near * m[2]); else return; e.preventDefault(); });
-
-const place = (v) => { stage.style.setProperty("--at", `${v / 10}%`); split.value = v; };
-function compare(k) {
-  for (const b of document.querySelectorAll("[data-with]")) b.setAttribute("aria-pressed", String(b.dataset.with === k));
-  const on = Boolean(k); for (const e of [$("other"), split, $("left"), $("right")]) e.hidden = !on; stage.classList.toggle("two", on); if (!on) return;
-  if ($("inside").getAttribute("aria-pressed") === "true") inside(false);
-  const [src, name] = PICTURES[k]; $("other").firstElementChild.src = src; $("left").textContent = name; s?.home(); place(500); say("Move the line to the left or right. Press the same button again to look round freely.");
+function line(v) { const w = Math.min(s?.cssw || stage.clientWidth, stage.clientHeight * ASPECT), x = (stage.clientWidth - w) / 2 + w * v / 1000; stage.style.setProperty("--at", `${v / 10}%`); stage.style.setProperty("--line", `${x - 1}px`); }
+function compare(yes) {
+  comparing = yes; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; if (!yes) { say(""); return; }
+  const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
+  say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
-split.addEventListener("input", () => place(Number(split.value)));
-for (const b of document.querySelectorAll("[data-with]")) b.addEventListener("click", () => { const off = b.getAttribute("aria-pressed") === "true"; compare(off ? null : b.dataset.with); if (off) say(""); });
-$("home").addEventListener("click", () => s?.home());
-$("size").value = want; $("size").addEventListener("change", (e) => { location.search = e.target.value === "auto" ? "" : `detail=${e.target.value}`; });
-const begin = () => start(want === "auto" ? (weak() ? 2048 : 4096) : Number(want)); if ($("still").complete) begin(); else $("still").addEventListener("load", begin, { once: true });
+function details(yes) { $("more").hidden = !yes; $("details").setAttribute("aria-expanded", String(yes)); }
+function choose(p) {
+  part = p; if (followed) { followed = false; s.wires(null); } press($("follow"), false); $("follow").hidden = !s.machine.wires?.has(p.name);
+  const [name, text] = p.name === "Gun" ? ["Electron gun", "A laser flash knocks electrons out of the plate at its closed end, and a radio wave pulls them away."] : KIND[p.kind], h = document.createElement("h2"), t = document.createElement("p");
+  h.textContent = `${name} ${p.name === "Gun" ? "" : p.name}, at ${p.z_m.toFixed(2)} m`; t.textContent = text; $("part").replaceChildren(h, t); details(true);
+}
+
+async function begin() {
+  stage.style.setProperty("--h", `${stage.clientHeight}px`);
+  if (!possible()) { say("This browser cannot draw in 3D, so you see a still picture of the room."); $("bar").hidden = true; return; }
+  Runs.root = "../"; await Runs.open(); const want = q.get("detail");
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: 1.5 }), Runs.beam(Runs.find({}))]);
+  s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
+  if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
+  const first = q.get("at"); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); s.start(); window.room = { stand, compare, details, choose }; if (q.has("compare")) compare(true);
+  new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
+  s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
+  document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
+  $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); });
+  $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
+  $("details").addEventListener("click", () => details($("more").hidden)); $("less").addEventListener("click", () => details(false));
+  $("wiring").addEventListener("click", () => { const on = $("wiring").getAttribute("aria-pressed") !== "true"; press($("wiring"), on); s.wiring(on); });
+  $("follow").addEventListener("click", () => { followed = !followed; press($("follow"), followed); const w = s.wires(followed ? part.name : null); if (w) { const far = w.way.at(-1)[0]; s.shift = 0; s.camera({ x: part.z_m + 0.3 * (far - part.z_m), y: 0.42, z: -0.5, az: far > part.z_m ? -54 : 54, el: 3, d: Math.min(3.4, 2 + Math.abs(far - part.z_m) * 0.3), fov: 62 }, calm ? 0 : 1.8); } });
+  $("size").value = want || "auto"; $("size").addEventListener("change", () => { const v = $("size").value; v === "auto" ? q.delete("detail") : q.set("detail", v); location.search = q; });
+  $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else return; e.preventDefault(); s.start(); });
+}
+begin().catch((e) => { console.error(e); say("The 3D room did not load, so you see a still picture of it."); });

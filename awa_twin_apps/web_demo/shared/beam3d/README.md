@@ -90,3 +90,22 @@ For a soft change from the film to the simulator, both pages' styles may say `@v
 `index.json` marked `"z_is": "middle"` has every part's middle as `z_m`; in an older one a corrector's and a quadrupole's is its entrance, and the scene adds half the length (`index.elements` of the scene has the
 middles: use those). `show()` takes the bunch's length from `z2.length_ps`, or from `length_mm` beside `z1`, else 0.59 mm (2,000 pC).
 `field(name, strength)`: strength below 0 turns the field round.
+
+## The photorealistic machine (`real`)
+
+`open(canvas, { index, real: true, first: 1.5 })` draws the same beam in the machine and bunker rebuilt after photographs, with light computed
+ahead of time (`hall.js`, files in `../real/line/`). All calls stay as they are. What is different:
+
+| | |
+|---|---|
+| `real` | `true`: chosen for the device; `"full"`: up to 20.5 MB, little by little; `"light"`: about 4 MB, textures of 1024, without bolts |
+| `first` | the place [m] whose piece is loaded first; `open()` is done when it is there, `s.machine.rest` when all six are |
+| side | the viewer stands in the aisle, as the photographers did: the wall is behind the beam, the beam runs from right to left. The angles `az` of all views are the same numbers, seen in a mirror |
+| `cut(k)` | takes the side towards the aisle off, round the beam |
+| `apart(name)` | lays the piece that was cut off into the aisle |
+| `wires(name)` | lights one part's own cables up to their supply and gives `{way, to, kind}`; null puts them out. The ways are ours |
+| `wiring(true)` | only cables and hoses, all else as thin glass |
+| `theme("dark")` | the same room with its lamps turned down |
+
+No depth of field and no shadows of the page's own. The light is right from one direction (22 degrees to the end of the line, 14 above the beam);
+from others the change of the reflections is added. /lab/hall.js reaches into the old machine's parts and still uses that one.
