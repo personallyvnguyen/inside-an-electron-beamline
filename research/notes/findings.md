@@ -8,7 +8,7 @@ Simulated, not measured, not peer reviewed. Each finding names its data and the 
 | [2. The narrowest beams a search found](#2-the-narrowest-beams-a-search-found) | computed with two programs for five charges; not tried on the machine |
 | [3. More charge needs a stronger solenoid](#3-more-charge-needs-a-stronger-solenoid) | computed with RF-Track |
 | [4. 2,000 macroparticles are not enough for an emittance](#4-2000-macroparticles-are-not-enough-for-an-emittance) | computed with RF-Track |
-| [5. Our small tracker follows RF-Track within a few percent](#5-our-small-tracker-follows-rf-track-within-a-few-percent) | 125 settings compared; the cause of a steady difference in size is being checked |
+| [5. Our small tracker follows RF-Track within a few percent](#5-our-small-tracker-follows-rf-track-within-a-few-percent) | 130 settings compared, both programs computing finely; the cause of a steady difference in size is being checked |
 | [6. A small trained model finds the important knobs, not yet the numbers](#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | tested on 1,672 unseen runs |
 | [7. Sizes at one setting leave the source open](#7-sizes-at-one-setting-leave-the-source-open) | likely |
 
@@ -66,6 +66,14 @@ on the finer one, at the same setting. A bunch drawn at random needs far more pa
 
 ![Two programs](../figures/programs.png)
 
+| 130 settings, 10,000 macroparticles and a fine grid in both, tracker of 27 December | Half of the settings below | 95 of 100 below | Worst |
+|---|---|---|---|
+| size at YAG7 | 2.9 % | 3.3 % | 4.2 % |
+| emittance at YAG7 | 0.8 % | 3.6 % | 6.4 % |
+
+With 2,000 macroparticles and the coarse grid our tracker is 5.9, 6.3 and 7.7 percent in size and 2.8, 7.1 and 22 percent in emittance from the same RF-Track runs.
+The figure shows an older comparison, with our tracker of 26 December and few particles in both:
+
 | 125 settings, 2,000 macroparticles in both | Half of the settings below | 95 of 100 below | Worst |
 |---|---|---|---|
 | size at YAG7 | 2.2 % | 2.4 % | 3.4 % |
@@ -73,7 +81,7 @@ on the finer one, at the same setting. A bunch drawn at random needs far more pa
 
 The difference in size is nearly the same everywhere, so it does not disturb a comparison of settings. How the electrons are pushed just in front of the
 cathode is being checked, in both programs. At settings with a sharp focus or a small laser spot the differences are larger.
-The version of the tracker used here needed 1.5 seconds on one thread where RF-Track needed 56 ([times](../data/times.csv)); today's is faster, and its sizes are 3 to 4 percent smaller than RF-Track's.
+The version of the tracker used here needed 1.5 seconds on one thread where RF-Track needed 56 ([times](../data/times.csv)); today's is faster.
 `python3 research/scripts/make.py programs times`
 
 ## 6. A small trained model finds the important knobs, not yet the numbers

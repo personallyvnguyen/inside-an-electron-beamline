@@ -61,12 +61,13 @@ repository: [release files](RELEASE-FILES.md). The runs of the engineering study
 
 - **Emittances with 2,000 macroparticles are too large**, by 5 to 20 percent at the settings we checked, and with a random start bunch by up to 60
   percent (`rftrack_numerics.csv.gz`). Use them to compare settings, not as values.
-- **The programs differ.** Our tracker gives sizes about 2 percent smaller than RF-Track at 2,000 pC, nearly the same everywhere. How the
+- **The programs differ.** In these tables our tracker gives sizes about 2 percent smaller than RF-Track at 2,000 pC, nearly the same everywhere. How the
   electrons are pushed just in front of the cathode is being checked, in both programs.
 - **Small laser spots lose electrons at the cathode**, and how many depends on the numerics. The tracker version used here loses none.
 - **After YAG4 there is no push between the electrons** in these tables, as in the twin.
 - The tracker has been improved since. At five settings the newer version gave sizes up to 4 percent smaller, and
-  emittances up to 2 percent larger.
+  emittances up to 2 percent larger. Computed finely in both programs, its sizes at the last screen are 2.9 percent
+  smaller than RF-Track's at the middle one of 130 settings, 4.2 at worst; emittances differ by 0.8 and 6.4 percent.
 - RF-Track 2.7.3 through the [twin](../../awa_twin_apps/twin.py) at commit 093de36; our tracker as it was on 26 December 2026 (the search
   with a version a few hours older); Python 3.12 to 3.14, numpy 2.5; Linux. All runs are from 26 and 27 December 2026.
 

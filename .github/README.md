@@ -47,8 +47,8 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 | Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case |
 | 875 stored runs of RF-Track, about 55,000 runs of our own, all [public](../research/data/README.md) | How the results are spread over all settings: one in how many is good? | A check by the people who run the machine |
 | Best settings for five charges, computed with two programs | A search that needs few runs, and works for other machines too | Try the best settings on the real machine |
-| The machine in 3D, [as files](../research/3d/README.md) | A fit to the measurements of 2021, with RF-Track and with our program | Run the tracker's own tests again after the changes of today |
-| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 17 to 34 percent off | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft](https://pocketbeam.pages.dev/report/) is not verified |
+| The machine in 3D, [as files](../research/3d/README.md) | The last RF-Track runs beside the measurements of 2021, and what makes the real beam less orderly | Run the tracker's own tests again after the changes of today |
+| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 12.5 percent off at settings the fit had not seen; the real beam is less orderly, in RF-Track as in ours | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft](https://pocketbeam.pages.dev/report/) is not verified |
 
 ### The simulators, from quick to slow
 
@@ -57,7 +57,7 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 | Pocketbeam, quick | 12 slices of the bunch | 0.4 ms | 1.9 % usually, 7.1 % or less in 90 of 100 settings |
 | Pocketbeam, coarse | 2,000 particles | about 0.1 s | 2.7 % usually, 8.4 % at worst |
 | Pocketbeam, fine | 10,000 particles | about 0.6 s | 0.5 % usually, 1.2 % at worst |
-| RF-Track (CERN) | 10,000 particles | about 3 minutes | not known; about 3 % from Pocketbeam, fine |
+| RF-Track (CERN) | 10,000 particles | about 3 minutes | not known; 2.9 % from Pocketbeam, fine, usually, 4.2 % at worst (130 settings) |
 
 Ours ran in a browser on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ultra 9. The quick one was compared with the fine one at 415 new settings, the other two with 50,000 particles at nine settings. All this says how far they are from a slower calculation, not from the real beam.
 
