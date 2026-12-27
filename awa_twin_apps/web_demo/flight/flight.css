@@ -29,7 +29,8 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   /* Show fills the window: head and row lie over the picture and leave it together */
   body:has(> .siblings):has([data-way="show"]) > :is(.head, .siblings) { background: none; }
   body:has(> .siblings):has([data-way="show"]) > .head::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -60px; background: linear-gradient(color-mix(in srgb, var(--room) 92%, transparent) 45%, transparent); pointer-events: none; }
-  body:has(> .siblings) #flight[data-way="show"], [data-way="show"] body:has(> .siblings) #flight, body[data-way="show"]:has(> .siblings) #flight { margin-top: 0; height: 100dvh; }
+  body:has(> .siblings):has([data-way="show"]) > .siblings { z-index: 22; } body:has([data-way="show"]) > .siblings a { color: var(--ink); }
+  body:has(> .siblings) #flight[data-way="show"] { margin-top: 0; height: 100dvh; } #flight[data-way="show"] :is(#doors, #corner, .whatis) { margin-top: var(--row, 0px); }
 }
 @media (max-width: 860px) { body > .siblings { display: none; } }
 
