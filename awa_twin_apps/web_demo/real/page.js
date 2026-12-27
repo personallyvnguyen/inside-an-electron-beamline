@@ -3,10 +3,11 @@
 import { open, possible } from "../beam3d/beam3d.js";
 import { ride } from "../beam3d/ride.js";
 import { views } from "../views.js";
-import { names } from "../real/names.js";
+import { names, switcher } from "../real/names.js";
+import { inventory } from "../real/inventory.js";
 import { measures } from "../real/measures.js";
 const $ = (id) => document.getElementById(id), stage = $("stage"), ASPECT = 1549 / 1155, RAD = Math.PI / 180, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, q = new URLSearchParams(location.search);
-let s, trip, called, lengths, part = null, comparing = false, followed = false;
+let s, trip, called, naming, list, lengths, part = null, comparing = false, followed = false;
 const say = (t) => { $("state").textContent = t; }, press = (b, v) => b.setAttribute("aria-pressed", String(v));
 
 // The photographer's place, found by laying the 2012 picture over the scene. In a narrow window the view is as wide as the picture
@@ -29,7 +30,7 @@ function fly(yes, riding) { flying = yes; $("play").textContent = yes ? "Stop th
 
 function line(v) { const w = Math.min(s?.cssw || stage.clientWidth, stage.clientHeight * ASPECT), x = (stage.clientWidth - w) / 2 + w * v / 1000; stage.style.setProperty("--at", `${v / 10}%`); stage.style.setProperty("--line", `${x - 1}px`); }
 function compare(yes) {
-  comparing = yes; $("place").disabled = yes; $("where").classList.toggle("off", yes); $("where").title = yes ? "The photograph was taken from one place only. End the comparison to stand elsewhere." : ""; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; called.show(!yes && $("names").getAttribute("aria-pressed") === "true"); lengths.show(!yes && $("measures").getAttribute("aria-pressed") === "true"); if (yes) called.close(); if (!yes) { say(""); return; }
+  comparing = yes; $("place").disabled = yes; $("where").classList.toggle("off", yes); $("where").title = yes ? "The photograph was taken from one place only. End the comparison to stand elsewhere." : ""; s.theme(yes ? "light" : document.documentElement.dataset.mode); press($("compare"), yes); stage.classList.toggle("two", yes); for (const n of ["photo", "split", "left", "right"]) $(n).hidden = !yes; called.mode(yes ? "off" : naming.now); lengths.show(!yes && $("measures").getAttribute("aria-pressed") === "true"); if (yes) { called.close(); list?.show(false); } if (!yes) { say(""); return; }
   const i = $("photo").firstElementChild; if (!i.src) i.src = "data/photo.jpg"; details(false); s.cut(0); $("open").value = 0; stand("photo", 0); $("split").value = 500; line(500);
   say("Move the line. In 2012 the beamline ended here; the rest was built later.");
 }
@@ -53,23 +54,24 @@ async function begin() {
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, real: { full: "full", light: "light" }[want] || true, first: z ?? 1.5, progress: far }), Runs.beam(mine || Runs.find({}))]);
   s = window.scene3d = scene; s.show(beam); s.tube.material.uniforms.k.value = 0.35; s.at(1.0); trip = ride(s, { calm, strength: () => 1 });
   lengths = measures(s, stage, { again: () => called?.redraw() });
-  called = await names(s, stage, { root: "../", taken: () => lengths.taken, free: () => [$("more"), $("ways"), $("whose"), $("recenter")], fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); $("recenter").hidden = false; s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
-  called.show(q.get("names") !== "0"); press($("names"), called.on);
+  called = await names(s, stage, { root: "../", taken: () => lengths.taken, free: () => [$("more"), $("ways"), $("whose"), $("recenter")], cut: (k) => { s.cut(k); $("open").value = k; }, fly: (to) => { if (flying) fly(false); trip.look("still"); s.shift = 0; s.camera(to, calm ? 0 : 1.6); $("recenter").hidden = false; s.start(); }, onopen: (p) => { $("whose").hidden = !document.querySelector(".name-card").hidden; if (p) choose(p, false); } });
+  naming = switcher((m) => { if (comparing) compare(false); called.mode(m); }); $("names").replaceWith(naming.element); const asked = { 0: "off", off: "off", all: "all", hover: "hover" }[q.get("names")]; if (asked) naming.set(asked); called.mode(naming.now);
+  list = inventory(called, stage, { button: $("inventory"), space: (px) => { stage.style.setProperty("--card-left", `${px + 14}px`); if (px) $("whose").style.left = `${px + 14}px`; else $("whose").style.left = ""; if (px) details(false); s.side = -px / 2 / s.cssw; s.dirty = true; } });
+  $("inventory").addEventListener("click", () => { if (comparing) compare(false); list.show(!list.on); });
   if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   if (z !== null) { PLACES.brought = { x: z, y: 0, z: 0, az: 44, el: 13, d: 1.7, fov: 44 }; $("place").add(new Option(`at the place you came from, ${z.toFixed(2)} m`, "brought"), 0); }
-  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); $("load").hidden = true; if ($("state").textContent.startsWith("Loading")) say(""); s.start(); window.room = { names: called, measure, stand, compare, details, choose }; if (q.has("compare")) compare(true);
+  const first = q.get("at") || (z !== null ? "brought" : ""); stand(first === "photo" || PLACES[first] || first === "ride" ? first : "photo", 0); if (first === "brought") { fly(false); s.at(z); } else if (first !== "ride") fly(!calm); s.render(); $("still").classList.add("gone"); $("load").hidden = true; if ($("state").textContent.startsWith("Loading")) say(""); s.start(); window.room = { names: called, list, measure, stand, compare, details, choose }; if (q.has("compare")) compare(true);
   new ResizeObserver(() => { stage.style.setProperty("--h", `${stage.clientHeight}px`); s.size(); if (comparing) { s.camera(photographer(), 0); line(Number($("split").value)); } }).observe(stage);
-  s.on("press", (p) => { if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
+  s.on("press", (p, at) => { if (naming.now !== "off" && !comparing && at) called.touch(...at); else if (p) choose(p); }).on("turn", () => { if (comparing) compare(false); }).on("lost", () => { $("still").classList.remove("gone"); say("The graphics stopped. Load the page again."); });
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   // moved by hand: one press leads back to the chosen place
   const moved = () => { if (!comparing) $("recenter").hidden = false; }, back = () => { if ($("recenter").hidden) return; $("recenter").hidden = true; stand($("place").value); };
   $("scene").addEventListener("wheel", moved, { passive: true }); $("scene").addEventListener("keydown", (e) => { if (/^(Arrow|[+-])/.test(e.key)) moved(); }); s.on("turn", moved);
   $("recenter").addEventListener("click", back); $("place").addEventListener("change", () => { $("recenter").hidden = true; }); document.addEventListener("keydown", (e) => { if (e.key === "0" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) back(); });
   $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); called.again(); });
-  $("names").addEventListener("click", () => { if (comparing) compare(false); const on = !called.on; called.show(on); press($("names"), on); if (!on) called.close(); });
-  $("measures").addEventListener("click", () => { if (comparing) compare(false); measure(!lengths.on); }); if (q.has("measures")) measure(true);
+  $("measures").addEventListener("click", () => { if (comparing) compare(false); measure(!lengths.on); }); if (q.has("measures")) measure(true); if (q.has("inventory")) list.show(true);
   $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
-  $("details").addEventListener("click", () => { called.close(); details($("more").hidden); }); $("less").addEventListener("click", () => details(false));
+  $("details").addEventListener("click", () => { called.close(); if (list.on) list.show(false); details($("more").hidden); }); $("less").addEventListener("click", () => details(false));
   $("wiring").addEventListener("click", () => { const on = $("wiring").getAttribute("aria-pressed") !== "true"; press($("wiring"), on); s.wiring(on); });
   $("follow").addEventListener("click", () => { followed = !followed; press($("follow"), followed); const w = s.wires(followed ? part.name : null); if (w) { const far = w.way.at(-1)[0]; s.shift = 0; s.camera({ x: part.z_m + 0.3 * (far - part.z_m), y: 0.42, z: -0.5, az: far > part.z_m ? -54 : 54, el: 3, d: Math.min(3.4, 2 + Math.abs(far - part.z_m) * 0.3), fov: 62 }, calm ? 0 : 1.8); } });
   $("size").value = want || "auto"; $("size").addEventListener("change", () => { const v = $("size").value; v === "auto" ? q.delete("detail") : q.set("detail", v); location.search = q; });

@@ -78,11 +78,14 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("flight", "Simulator", "Simulate"),
-    "room": ("real", "The real room, rebuilt in 3D", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
+    "argonne": ("argonne", "Argonne, and what it is for", "Machine"),
+    "room": ("real", "The room in 3D", "Machine"),
+    "parts": ("parts", "Every part, one by one", "Machine"),
+    "photographs": ("photographs", "Photographs of the real one", "Machine"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
@@ -96,8 +99,6 @@ PAGES = {
     "learn": ("learn", "Lessons and riddles", "Learn"),
     "play": ("play", "Try each part", "Learn"),
     "accelerators": ("world", "What an accelerator is", "Learn"),
-    "parts": ("parts", "Piece by piece", "Learn"),
-    "argonne": ("argonne", "Argonne", "Learn"),
     "words": ("words", "Words", "Learn"),
     "how-it-computes": ("computes", "Inside the simulators", "Learn"),
     "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
@@ -105,10 +106,42 @@ PAGES = {
     "continue": ("continue", "Continue this work", "Resources"),
     "changes": ("changes", "What changed", "Resources"),
     "how-it-was-made": ("made", "How it was made", "Resources"),
-    "photographs": ("photographs", "Photographs", "Resources"),
 }
 # A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
 PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
+# One line for each page in the menu that opens under a group's name
+ABOUT = {
+    "simulator": "Change settings, see the beam",
+    "data": "All 63 settings, stored runs, download",
+    "compare": "Load your pictures and compare",
+    "wakefield": "A second bunch rides the first one's wave",
+    "original": "The viewer of the project's own team",
+    "argonne": "The laboratory near Chicago, and its aim",
+    "room": "Walk through it, with names and measures",
+    "parts": "Open each magnet and cavity, take it apart",
+    "photographs": "What the 3D model was built from",
+    "results": "How small the beam can get, and how sure",
+    "best-settings": "The best setting for each wish",
+    "findings": "What came out, one by one",
+    "better-machine": "Eight changes that might help",
+    "what-we-learned": "Seven rules from 55,000 runs",
+    "real-beam": "Our beam beside real measurements",
+    "research": "What papers say, beside our numbers",
+    "tried": "What helped, and what did not",
+    "next": "What should be measured first",
+    "report": "The draft paper, with every check",
+    "learn": "Seven small missions, then riddles",
+    "play": "Turn one part at a time",
+    "accelerators": "What they are, and where they are used",
+    "words": "Every word and unit, in plain language",
+    "how-it-computes": "Five ways to compute one beam",
+    "from-pictures-to-twin": "How camera pictures became a simulation",
+    "model": "The network that learned from runs",
+    "notes": "Ten questions the team may ask",
+    "continue": "Everything needed to go on with it",
+    "changes": "What is new beside the original",
+    "how-it-was-made": "Who made it, and how",
+}
 # Pages with an address and no place in the menu, the search, or next and back
 HIDDEN = {
     # what the simulator links for experts: the forces, the slices, one electron alone; the laboratory with its own axes
@@ -449,6 +482,7 @@ def _pages(out, index):
         for x, t in (
             ("header", (s / "header.html").read_text()),
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
+            ("smaller", (s / "smaller.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
             ("beside", ""),
@@ -1260,7 +1294,8 @@ def _way(page: str, here: dict) -> str:
             res.append(f"</ul><h3>{PARTS[k]}</h3><ul>")
         u = k + "/" if k else ""
         c = " aria-current=page" if k == page else ""
-        res.append(f'<li><a href="{{{{root}}}}{u}"{c}>{name}</a></li>')
+        about = f"<small>{ABOUT[k]}</small>" if k in ABOUT else ""
+        res.append(f'<li><a href="{{{{root}}}}{u}"{c}>{name}{about}</a></li>')
         for u, t in OUTSIDE.get(k, ()):
             res.append(f'<li><a href="{u}">{t}</a></li>')
     return "\n".join(res) + "</ul>"

@@ -18,6 +18,7 @@
 | `clock.js` | the bunch's time at a place, and its place at a time |
 | `happens.js` | what is happening to the beam at a place, in words |
 | `sheets.js`, `sheets.css` | a page of several views, one at a time: the frozen row, Back and Next, arrow keys, a swipe (/learn/, /parts/) |
+| `smaller.html`, `smaller.css`, `smaller.js` | why a smaller beam is wanted: a slider and three uses, on the front page and in the results (`{{smaller}}`) |
 | `stage.js`, `stage.css` | the machine and the beam as a flat drawing, for the front page and the lessons |
 | `spot.js`, `glow.js` | macroparticles as a sharp picture, and the glow's colours |
 

@@ -10,7 +10,7 @@ const DATA = new URL("../real/line/", import.meta.url);
 const VERT = `attribute vec2 mr; varying vec3 at, nor; varying vec2 u, m; void main() { at = position; nor = normal; u = uv; m = mr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); at = (modelMatrix * vec4(position, 1.0)).xyz; }`;
 // a wire that is followed is drawn a little thicker, so that it is found among the others
 const WIDER = VERT.replaceAll("vec4(position, 1.0)", "vec4(position + normalize(normal) * 0.006, 1.0)");
-const FRAG = `uniform sampler2D light, room; uniform vec3 mid, from, bunch, tint; uniform float gain, glow, ghost, end; uniform vec3 hot; varying vec3 at, nor; varying vec2 u, m;
+const FRAG = `uniform sampler2D light, room; uniform vec3 mid, from, bunch, tint; uniform float gain, glow, ghost, end, lit, litR; uniform vec3 hot, litLo, litHi, litAt; varying vec3 at, nor; varying vec2 u, m;
 vec3 lin(vec3 c) { vec3 x = pow(c, vec3(2.2)); return x / max(1.0 - x, 0.004); }
 vec3 look(vec3 d, float rough) { vec3 a = (vec3(20.6, 1.38, 1.15) - at) / d, b = (vec3(-6.2, -1.2, -3.1) - at) / d, f = max(a, b); d = normalize(at + d * clamp(min(f.x, min(f.y, f.z)), 0.05, 9.0) - mid);
   return lin(textureLod(room, vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989), rough * 6.5).rgb); }
@@ -28,6 +28,8 @@ void main() {
     c = max(c * 0.55, c + (now - was) * tone * 0.55 * off * open); c *= 1.0 + close * metal * (turned * 0.20 + spots * 0.10); }
   if (glow > 0.0) { vec3 w = bunch - at; float d2 = dot(w, w), f = max(dot(n, w * inversesqrt(d2)), 0.0) * 0.85 + 0.15; c += glow * vec3(0.50, 1.0, 0.16) * c / max(max(c.r, max(c.g, c.b)), 0.02) * f * 0.03 / (d2 + 0.010); }
   c = c * gain * tint + hot * (0.45 + 0.55 * max(0.0, -dot(n, v1)));
+  // what the pointer is on (../real/names.js), lit softly
+  if (lit > 0.0) { vec3 q = step(litLo, at) * step(at, litHi); c += lit * q.x * q.y * q.z * (1.0 - smoothstep(0.55, 1.0, distance(at, litAt) / litR)) * (c * 0.75 + vec3(0.045, 0.085, 0.02)); }
   if (ghost > 0.0) { float e = 1.0 - abs(dot(n, v1)); c = (c * 0.05 + vec3(0.16, 0.22, 0.26) * e * e * e * 0.22) * ghost; }
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -55,7 +57,7 @@ function undo(b, at, n, k, half) {
 
 export async function baked(index, options = {}) {
   const info = await (await fetch(new URL("line.json", DATA))).json(), all = new T.Group(), parts = new Map(), light = Boolean(options.light);
-  const shared = { from: { value: new T.Vector3(...info.from) }, bunch: { value: new T.Vector3() }, glow: { value: 0 }, ghost: { value: 0 }, end: { value: 99 }, hot: { value: new T.Color(0, 0, 0) }, gain: { value: 1.7 }, tint: { value: new T.Color(1, 1, 1) } };
+  const shared = { from: { value: new T.Vector3(...info.from) }, bunch: { value: new T.Vector3() }, glow: { value: 0 }, ghost: { value: 0 }, end: { value: 99 }, hot: { value: new T.Color(0, 0, 0) }, gain: { value: 1.7 }, tint: { value: new T.Color(1, 1, 1) }, lit: { value: 0 }, litR: { value: 1 }, litLo: { value: new T.Vector3() }, litHi: { value: new T.Vector3() }, litAt: { value: new T.Vector3() } };
   const lids = [], cables = [], wires = new Map(), glassy = [], hot = { value: new T.Color(1.5, 0.62, 0.08) }, through = { value: new T.Color(0.42, 0.17, 0.02) };
   const start = options.first ?? 1.5;
   for (const e of index.elements) { const g = new T.Group(); g.name = e.name; g.userData = { element: e }; parts.set(e.name, g); all.add(g); }

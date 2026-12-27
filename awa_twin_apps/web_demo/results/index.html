@@ -12,6 +12,7 @@
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="results.css">
+<link rel="stylesheet" href="{{root}}smaller.css">
 </head>
 <body>
 {{header}}
@@ -26,6 +27,7 @@
   <ul class="answer-lines"><li>With 2,000 pC, a tube 30 cm long, at a place we assumed: 4.6 m behind YAG4.</li><li>Laser, gun, solenoids and four magnets are changed for it. The four magnets alone reach {{count-tube-four}} mm.</li></ul>
   <p class="answer-sure is-open"><b>Simulated, not measured.</b> RF-Track gives {{count-tube-best}} mm, our own program {{count-tube-ours}} mm.</p>
 </section>
+{{smaller}}
 <section id="cases-h">
   <h2>The narrowest beam we found at each charge</h2>
   <p id="gains-say"></p>
@@ -98,5 +100,6 @@
 {{footer}}
 <noscript><p>The chooser and the tables on this page need JavaScript. The same numbers are in <a href="cases.csv">cases.csv</a>.</p></noscript>
 <script src="results.js"></script>
+<script src="{{root}}smaller.js"></script>
 </body>
 </html>

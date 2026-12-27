@@ -34,7 +34,7 @@ Ours: steering magnets, SolM's housing, coils' windings, wall thicknesses, what 
 
 ## The names of all things (`names.js`, `names.json`, `names.css`)
 
-`make/names.py` holds every thing in the room with its place, its name and a card of at most 12 words, and writes `names.json`. `sure` says
+`make/names.py` holds every thing that does work for the machine (wall, floor, lamps and small things have no name: the owner, 27 Dec 2026) with its place, its name and a card of at most 12 words, and writes `names.json`. `sure` says
 where the name comes from: `photo`, `paper`, `probably` (inferred: the name or the card says "probably") or `ours` (we put it there). The
 expert's word behind a name is the one of `terms.json`. How to call it stands at the top of `names.js`. A thing hidden behind another gets no name:
 a small picture of the distances is drawn about four times a second while the view moves. No camera is drawn at the screens, only its window.
@@ -42,3 +42,10 @@ a small picture of the distances is drawn about four times a second while the vi
 `measures.js` lays the lengths over the same scene: the floor line of 17.79 m with a mark at each metre, the distances between cavities,
 screens and the first magnets of each group (all from `index.json`), the beam's height ("about 1.2 m": from the fit to the photograph of
 2012, the lattice does not say it) and a bar of one metre. While it is on, only the main parts keep their names.
+
+The switch "Names" has three positions: All, On hover (On tap where there is no pointer) and Off; the choice is remembered. `own` and `zone` in
+`names.json` say how far each thing reaches; the smallest one that holds the place under the pointer is what one points at. The place comes from
+the picture of the distances, so nothing is searched while the pointer moves. The thing is lit by `lit*` in `../beam3d/hall.js`, its box in the shader.
+
+`inventory.js` is the list of the same things in groups, with a search field, in /room/, Show and Watch. It takes its words from `names.js`. Pointing at a
+line lights the thing, pressing it flies there; "Before" and "Next" in the card lead to the others of its kind.

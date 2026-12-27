@@ -163,6 +163,7 @@
     "found-part": "The two programs agree within 8 percent on tube and spot.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
+    "smaller": "Same electrons, denser: they fit a narrow tube, up to a point.",
     "cases-h": "Ten settings from RF-Track, one from our own program.",
     "attack": "The spot stays small, unless the magnets drift by 1 percent.",
     "try": ["16", "settings; the simplest needs four magnets"],
