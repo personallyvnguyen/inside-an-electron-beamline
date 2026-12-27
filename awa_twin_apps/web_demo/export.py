@@ -423,7 +423,12 @@ def _pages(out, index):
             i = p.index(end, max(a, 0)) + len(end)
             p = p[:i] + _dates(STATIC / n) + p[i:]
         if k in READING:
-            p = _reading_aid(p, root, _filled(k, STATIC / n))
+            p = _reading_aid(p, root, _filled(k, STATIC / n), _summaries(k, counts), k)
+        if k == "words":
+            # its own list explains the words; only the headings have cards (reading-aid.js)
+            p = p.replace(
+                "</body>", f'<script src="{root}terms.js"></script>\n</body>', 1
+            )
         if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
@@ -829,7 +834,8 @@ def _terms(shared, page: bool) -> list:
 class _Reader(html.parser.HTMLParser):
     """Reads a page as a visitor does: `sections` are its beginning and every `h2` in the open text, each a dict of its
     `name`, its address `id`, the `seconds` it takes and those of its closed `details`; `answer` are the seconds of the
-    conclusion. `filled` are the words that a script puts in, {box's id: how many}. A section whose heading has no address gets one, and `named` has the place in the page where it goes.
+    conclusion. `filled` are the words that a script puts in, {box's id: how many}. A section whose heading has no address gets one, and `named` has for each `h2` the place in the page
+    for its attributes, its section's address, and whether that is a new one.
     """
 
     VOID = {"area", "br", "col", "hr", "img", "input", "link", "meta", "source", "wbr"}
@@ -926,6 +932,7 @@ class _Reader(html.parser.HTMLParser):
             ),
             None,
         )
+        new = False
         i = box if box and box not in self.taken else h["id"]
         if not i:
             i = base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
@@ -934,7 +941,8 @@ class _Reader(html.parser.HTMLParser):
                 n += 1
                 i = f"{base}-{n}"
             self.ids.add(i)
-            self.named.append((h["at"] + len("<h2"), i))
+            new = True
+        self.named.append((h["at"] + len("<h2"), i, new))
         self.taken.add(i)
         self.sections.append(
             {"name": name, "id": i, "seconds": self.coming, "details": 0}
@@ -950,6 +958,16 @@ class _Reader(html.parser.HTMLParser):
 
     def unread(self) -> bool:
         return self.among("unread")
+
+
+def _summaries(address: str, counts: dict) -> dict:
+    """The conclusions of the sections of a page, written by hand in summaries.json: {address on the page: one or two
+    sentences}, with the `counts` put in."""
+    d = json.loads((STATIC / "summaries.json").read_text()).get(address, {})
+    return {
+        k: re.sub(r"\{\{count-([\w-]+)\}\}", lambda m: str(counts[m[1]]), v)
+        for k, v in d.items()
+    }
 
 
 def _filled(address: str, page) -> dict:
@@ -969,20 +987,33 @@ def _filled(address: str, page) -> dict:
     return {k: words(d[v]) for k, v in _FILLED[address].items() if d.get(v)}
 
 
-def _reading_aid(page: str, root: str, filled: dict) -> str:
+def _reading_aid(
+    page: str, root: str, filled: dict, said: dict = {}, address: str = ""
+) -> str:
     """`page` with the time it takes to read beside its date and, from three sections on, what shared/reading-aid.js needs
-    to show how far one is and to lead to a section."""
+    to show how far one is and to lead to a section. `said` are the sections' conclusions (`_summaries()`): a heading
+    with one shows it in the card of the explained words (terms.js). A heading without one, and one whose heading is
+    gone, is named in the output."""
     start = page.index("</dialog>")
     end = page.find('<nav class="onward"', start)
     end = page.index("<footer", start) if end < 0 else end
     text = page[start:end]
     r = _Reader(text, filled)
-    for i, name in reversed(r.named):
-        text = f'{text[:i]} id="{name}"{text[i:]}'
+    for i, name, new in reversed(r.named):
+        a = f' id="{name}"' if new else ""
+        a += f' data-term="#{name}"' if name in said else ""
+        text = f"{text[:i]}{a}{text[i:]}"
     text = _beside_date(text, _reading_time(r))
     page = page[:start] + text + page[end:]
     if len(r.sections) < 3:
         return page
+    ids = [x["id"] for x in r.sections]
+    for i in ids:
+        if i not in said:
+            print(f"summaries.json: {address}/#{i} has no summary")
+    for i in said:
+        if i not in ids:
+            print(f"summaries.json: {address}/#{i} is no heading any more")
     # a page's own list of links (`.jump`) may have a shorter name for a section
     short = {
         m[1]: html.unescape(m[2])
@@ -990,7 +1021,12 @@ def _reading_aid(page: str, root: str, filled: dict) -> str:
         for m in re.finditer(r'<a href="#([^"]+)">([^<]+)</a>', x)
     }
     s = [
-        [x["id"], short.get(x["id"], x["name"]), round(x["seconds"])]
+        [
+            x["id"],
+            short.get(x["id"], x["name"]),
+            round(x["seconds"]),
+            said.get(x["id"], ""),
+        ]
         for x in r.sections
     ]
     page = page.replace(
