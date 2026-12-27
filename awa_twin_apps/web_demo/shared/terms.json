@@ -122,6 +122,13 @@
    "emittance"
   ]
  },
+ "twiss": {
+  "term": "Twiss parameters",
+  "plain": "the shape of the beam in phase space",
+  "text": "Beta, times the emittance, is the size squared. Alpha says whether the beam is getting narrower (plus) or wider (minus). Gamma, times the emittance, is the spread of directions squared.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--edge)\" d=\"M24 4v40M4 24h40\"/><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"17\" ry=\"5\" transform=\"rotate(-35 24 24)\"/></svg>",
+  "lesson": "numbers"
+ },
  "spread": {
   "term": "energy spread",
   "plain": "how equal the electrons are",

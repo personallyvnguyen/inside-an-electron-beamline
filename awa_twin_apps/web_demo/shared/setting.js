@@ -271,9 +271,25 @@ function stepper(k, s) {
 
 const live = {
   // `part`: how far the run is; `running`: a full one is under way
-  part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0,
+  part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0, side: null,
 
-  stop() { this.turn++; this.next = null; if (this.job) this.job.cancel(); this.job = null; this.running = false; },
+  stop() { this.turn++; this.next = null; for (const j of [this.job, this.side]) if (j) j.cancel(); this.job = this.side = null; this.running = false; },
+
+  // The live beam of the setting whose stored one is shown, for what the stored runs do not have (directions, times and
+  // energies of the macroparticles); null if another setting was wished for meanwhile
+  async beside() {
+    const turn = this.turn, s = state();
+    try {
+      this.mod ||= await import(new URL("live/live.js", HERE));
+      if (turn !== this.turn) return null;
+      this.side = this.mod.run(s, { particles: this.mod.PARTICLES });
+      const r = await this.side;
+      return turn === this.turn ? this.beam(r, s, false) : null;
+    } catch (e) {
+      if (turn !== this.turn || e.name === "AbortError") return null;
+      throw e;
+    }
+  },
 
   async ask(state, moving) {
     // while something is dragged, each rough run is let finish and the newest wish comes after it
@@ -285,7 +301,7 @@ const live = {
     try {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
-      this.job = this.mod.run(state, moving ? { particles: 500, rough: true } : { preview: true }, ({ progress, preview }) => {
+      this.job = this.mod.run(state, moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }, ({ progress, preview }) => {
         if (turn !== this.turn) return;
         this.part = progress; on.working();
         if (preview) on.beam(this.beam(preview, state, true), true);

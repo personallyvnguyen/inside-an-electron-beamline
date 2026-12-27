@@ -15,7 +15,24 @@ const MEASURED = [
 ];
 const GROUPS = { charge_pC: "Laser and cathode", SolBF_current: "Gun and its solenoids", L1_P_actual: "Cavities, their solenoids and steering", DT8_strength_x: "After YAG4: quadrupoles and steering", EEX_D1_P_MeV: "Not used here" };
 
-const page = { beam: null, start: null, screen: "YAG7" };
+// Phase space at a screen: [the list across, the list up, their axes, what it shows]
+const SPACES = [["x", "xp_mrad", ["x, mm", "x', mrad"], "Horizontal phase space"], ["y", "yp_mrad", ["y, mm", "y', mrad"], "Vertical phase space"], ["t_ps", "k_kev", ["time, ps", "energy \u2212 mean, keV"], "Longitudinal phase space"]];
+
+// How far the live tracker was from RF-Track at each screen [%]: 95 of 100 comparisons stayed within the first, the second is
+// the worst. Sizes, emittance, length and spread: 24 settings with up to 46 knobs changed at once; Twiss parameters (alpha as
+// a part of sqrt(1 + alpha^2)): 125 settings with one knob changed. Both with 2,000 macroparticles
+const ERROR = {
+  YAG1: { size: [4.8, 9.8], emit: [5.7, 7.3], length: [6.5, 7.4], spread: [7.8, 11.4], beta: [8.7, 12.2], alpha: [9.9, 12.8], gamma: [10.9, 15.3] },
+  YAG2: { size: [3.4, 3.8], emit: [6, 9.8], length: [6.4, 7.3], spread: [8, 9.7], beta: [7.6, 10.4], alpha: [8.8, 13.5], gamma: [8.3, 20.2] },
+  YAG3: { size: [4.9, 5.5], emit: [6.4, 9.8], length: [6.3, 7.3], spread: [7.8, 8.7], beta: [7.1, 9.9], alpha: [6.3, 23.1], gamma: [7.3, 9.1] },
+  YAG4: { size: [4.4, 5.7], emit: [6.6, 9.5], length: [6.3, 7.3], spread: [7.8, 8.3], beta: [6.9, 9.7], alpha: [6.7, 25.1], gamma: [7.1, 9.6] },
+  YAG5: { size: [5, 6.7], emit: [6.3, 9.7], length: [6.3, 7.2], spread: [7.7, 8.3], beta: [6.9, 10.8], alpha: [6.7, 25.2], gamma: [7.1, 9.6] },
+  YAG7: { size: [5.8, 6.9], emit: [6.3, 9.7], length: [6.3, 7.2], spread: [7.7, 8.3], beta: [6.9, 11.3], alpha: [6.6, 25.2], gamma: [7.1, 9.6] },
+};
+
+// `beam` is what the pictures show; `full` the live beam of the same setting, which has directions and energies too: the
+// same one, or computed beside a stored one, or null while it is on its way
+const page = { beam: null, full: null, start: null, screen: "YAG7", how: "dots", whole: false };
 let d;
 
 const screens = () => [...d.screens.z1, ...d.screens.z2];
@@ -48,8 +65,12 @@ function build() {
   $("seek").addEventListener("input", filter); $("changed").addEventListener("change", filter);
   $("reset").addEventListener("click", () => { Setting.reset(); numbers(); Setting.go(); });
   $("views").replaceChildren(...screens().map((s) => { const b = el("button", { type: "button", id: `view-${s}`, onclick: () => { page.screen = s; draw(); carry(); } }, el("canvas", { width: 160, height: 160 }), s); return b; }));
-  new ResizeObserver(() => page.beam && graph()).observe($("graph"));
-  document.addEventListener("mode", () => page.beam && graph());
+  $("spots").replaceChildren(el("figure", {}, el("figcaption", { textContent: "Picture at the screen" }), el("canvas", { id: "picture" })), ...SPACES.map(([a, , , name]) => el("figure", {}, el("figcaption", { textContent: name }), el("canvas", { id: `space-${a}` }))));
+  for (const b of $("how").querySelectorAll("[data-how]")) b.addEventListener("click", () => { page.how = b.dataset.how; near(); carry(); });
+  $("whole").addEventListener("click", () => { page.whole = !page.whole; near(); });
+  const again = () => { if (page.beam) { graph(); near(); } };
+  new ResizeObserver(again).observe($("beam"));
+  document.addEventListener("mode", again);
 }
 
 function filter() {
@@ -93,12 +114,61 @@ function draw() {
   // one scale for all pictures, in which the widest beam has room
   let mm = 9.5; for (const s of screens()) for (const v of [b.screens[s].x, b.screens[s].y]) for (const x of v) mm = Math.max(mm, 1.04 * Math.abs(x));
   for (const [s, v] of all) { const e = $(`view-${s}`); drawGlow(e.firstChild, b.screens[s], mm, [v[4] || 1, v[5] || 1]); e.setAttribute("aria-pressed", String(s === page.screen)); }
-  $("wide").textContent = `Each picture is ${digits(2 * mm, 0)} mm wide.`;
+  $("wide").textContent = `Each of these small pictures is ${digits(2 * mm, 0)} mm wide. Press one to see the beam there.`;
   const zone = (s) => (d.screens.z1.includes(s) ? b.z1 : b.z2), energy = (s) => { const e = zone(s), z = d.positions[s], n = e.z.length, i = Math.max(0, Math.min(n - 1, Math.round((z - e.z[0]) / (e.z[n - 1] - e.z[0]) * (n - 1)))); return e.energy_mev[i]; };
-  const rows = [["rms", "rms x", "mm", (v) => v[4], 3], ["rms", "rms y", "mm", (v) => v[5], 3], ["centroid", "centroid x", "mm", (v) => v[2], 3], ["centroid", "centroid y", "mm", (v) => v[3], 3], ["energy", "mean energy", "MeV", null, 3], ["charge", "charge", "pC", (v) => v[1], 1], ["macroparticle", "macroparticles", "", (v) => v[0], 0]];
-  $("stats").replaceChildren(el("thead", {}, el("tr", {}, el("th", { textContent: "At screen" }), ...all.map(([s]) => el("th", { scope: "col", className: s === page.screen ? "on" : "", textContent: s })))),
-    el("tbody", {}, ...rows.map(([t, name, u, f, n]) => el("tr", {}, el("th", { scope: "row" }, Terms.mark(t, name), u && ` ${u}`), ...all.map(([s, v]) => el("td", { className: s === page.screen ? "on" : "", textContent: v[0] ? digits(f ? f(v) : energy(s), n) : "none" }))))));
-  where(); graph();
+  const on = (s) => (s === page.screen ? "on" : ""), full = page.full, m = Object.fromEntries(screens().map((s) => [s, moments(s)]));
+  const line = (t, name, u, value, error = "") => el("tr", {}, el("th", { scope: "row" }, Terms.mark(t, name), u && ` ${u}`), ...all.map(([s, v]) => el("td", { className: on(s), textContent: value(s, v) })), el("td", { className: "error", textContent: error }));
+  const seen = (f, n) => (s, v) => (v[0] ? digits(f(v, s), n) : "none"), told = (f, n) => (s, v) => (!v[0] ? "none" : !full ? "\u2026" : m[s] ? digits(f(m[s]), n) : "none");
+  const within = (k) => (full && !full.at.rough ? `\u00b1${ERROR[page.screen][k][0]} %` : "");
+  const head = (text) => { const r = el("tr", { className: "from" }, el("th", { colSpan: all.length + 2, scope: "rowgroup" })); r.firstChild.append(...text); return r; };
+  const [id, a] = Setting.live.where(b), count = full && Runs.stats(full.at, page.screen)[0];
+  $("stats").replaceChildren(el("thead", {}, el("tr", {}, el("th", { textContent: "At screen" }), ...all.map(([s]) => el("th", { scope: "col", className: on(s), textContent: s })), el("th", { className: "error", scope: "col", textContent: `Error at ${page.screen}` }))),
+    el("tbody", {}, head([Terms.mark(id, a), `, ${b.screens.YAG1.x.length.toLocaleString("en-US")} macroparticles`]),
+      line("rms", "rms x", "mm", seen((v) => v[4], 3), b.at.stats ? within("size") : ""), line("rms", "rms y", "mm", seen((v) => v[5], 3), b.at.stats ? within("size") : ""),
+      line("centroid", "centroid x", "mm", seen((v) => v[2], 3)), line("centroid", "centroid y", "mm", seen((v) => v[3], 3)),
+      line("energy", "mean energy", "MeV", seen((v, s) => energy(s), 3)), line("charge", "charge", "pC", seen((v) => v[1], 1)), line("macroparticle", "macroparticles", "", seen((v) => v[0], 0))),
+    el("tbody", {}, head(full ? [Terms.mark("live", full.at.rough ? "Live, rough" : "Live"), `, ${count.toLocaleString("en-US")} macroparticles at ${page.screen}. The emittance is still being verified.`] : ["Computing emittance and Twiss parameters in your browser"]),
+      ...["x", "y"].map((x) => line("emittance", `normalized emittance ${x}`, "mm\u00b7mrad", told((k) => k[x].emit, 2), within("emit"))),
+      ...["x", "y"].map((x) => line("twiss", `\u03b2 ${x}`, "m", told((k) => k[x].beta, 1), within("beta"))),
+      ...["x", "y"].map((x) => line("twiss", `\u03b1 ${x}`, "", told((k) => k[x].alpha, 2), within("alpha"))),
+      ...["x", "y"].map((x) => line("twiss", `\u03b3 ${x}`, "1/m", told((k) => k[x].gamma, 4), within("gamma"))),
+      line("length", "bunch length", "ps", told((k) => k.length, 3), within("length")), line("spread", "energy spread", "keV", told((k) => k.spread, 1), within("spread"))));
+  where(); graph(); near(); define();
+}
+
+const moments = (s) => page.full && page.full.screens[s].x.length > 2 && Moments.of(page.full.screens[s], page.full.at.stats[s][9]);
+
+// The beam at the chosen screen: its picture, drawn as `page.how` says, and phase space
+function near() {
+  const s = page.screen, b = page.beam.screens[s], p = page.full && page.full.screens[s], m = moments(s), n = b.x.length, count = (v) => v.toLocaleString("en-US");
+  $("near-title").textContent = `The beam at ${s}`;
+  $("why").textContent = Spot.why([page.beam.z1, page.beam.z2], d.positions[s], d.elements, (name) => Setting.get(`${name}_K1`) ?? Setting.get(`${name}_current`), s);
+  for (const e of $("how").querySelectorAll("[data-how]")) e.setAttribute("aria-pressed", String(e.dataset.how === page.how));
+  $("whole").textContent = page.whole ? "Fit to the beam" : "Show the whole screen";
+  let reach = 9.5; if (page.whole) for (const v of [b.x, b.y]) for (const a of v) reach = Math.max(reach, 1.04 * Math.abs(a));
+  const seen = Spot.draw($("picture"), { x: b.x, y: b.y, how: page.how, same: true, labels: ["x, mm", "y, mm"], ...(page.whole ? { mid: [0, 0], half: [reach, reach] } : {}) });
+  for (const [a, c, labels] of SPACES) { const cv = $(`space-${a}`); cv.classList.toggle("late", !p); if (p) Spot.draw(cv, { x: p[a], y: p[c], how: page.how === "density" ? "density" : "dots", labels, ellipse: a !== "t_ps" }); }
+  if (!seen || !n) { $("spots-say").textContent = n ? "" : `No macroparticle arrives at ${s}.`; return; }
+  const each = Runs.stats(page.beam.at, s)[1] / n * 6.2415, smooth = seen.smooth && `${digits(Math.max(...seen.smooth), 2)} mm`;
+  $("spots-say").textContent = [
+    { dots: `Each dot is one of ${count(n)} macroparticles and stands for ${digits(each, 1)} million electrons.`, camera: `A camera sees every electron. Here ${count(n)} macroparticles stand for them, so the drawing is smoothed over ${smooth}: the soft edge and the mottles come from that, not from the beam.`, density: `The lines hold 25, 50 (thick), 75 and 95 % (faint) of the electrons. The density of ${count(n)} macroparticles is smoothed over ${smooth}.` }[seen.smooth ? page.how : "dots"],
+    `The picture is ${digits(2 * seen.half[0], 1)} mm wide${seen.outside ? `, and ${count(seen.outside)} macroparticle${seen.outside > 1 ? "s lie" : " lies"} outside it` : ""}.`,
+    !p ? "Phase space is being computed in your browser." : m ? "In phase space the orange ellipse has the rms size, and its area is \u03c0 times the emittance that is not normalized." : "",
+  ].join(" ");
+}
+
+// What each number is, and how near it was to RF-Track at the chosen screen
+function define() {
+  if (define.at === page.screen) return;
+  define.at = page.screen;
+  const says = (k) => { const [a, b] = ERROR[page.screen][k]; return `within ${a} % in 95 of 100 comparisons, ${b} % at worst`; };
+  const by = (a, b = a) => `\u27e8${a}${b === a ? "\u00b2" : ` ${b}`}\u27e9`, px = "p<sub>x</sub>", root = (a, b) => `\u221a(${by(a)}${by(b)} \u2212 ${by(a, b)}\u00b2)`;
+  $("defined").innerHTML = [
+    ["Normalized emittance", `\u03b5<sub>n</sub> = ${root("x", px)} / mc`, `The averages \u27e8 \u27e9 run over every macroparticle that arrives, about their mean: the whole bunch, not a slice or a core of it. This is the definition of openPMD-beamphysics. Compared with RF-Track at ${page.screen}: ${says("emit")}. Where the beam is focused to a small spot, 2,000 macroparticles give 30 to 40 % too much.`],
+    ["Twiss parameters", `\u03b2 = ${by("x")} / \u03b5, \u03b1 = \u2212${by("x", "x'")} / \u03b5, \u03b3 = ${by("x'")} / \u03b5`, `Here x' is p<sub>x</sub> / p<sub>z</sub>, and \u03b5 = ${root("x", "x'")} is the emittance that is not normalized. \u03b2 was ${says("beta")}; \u03b1, as a part of \u221a(1 + \u03b1\u00b2), ${says("alpha")}; \u03b3 ${says("gamma")}.`],
+    ["Bunch length and energy spread", `\u221a${by("t")}, \u221a${by("E")}`, `Rms values about the mean, over the whole bunch. The length was ${says("length")}, the energy spread ${says("spread")}.`],
+    ["Error", "\u00b1", `The column has the distance from RF-Track that 95 of 100 comparisons at ${page.screen} stayed within, both with 2,000 macroparticles. Sizes, emittance, length and energy spread were compared at 24 settings with up to 46 knobs changed at once, the Twiss parameters at 125 settings with one knob changed. RF-Track with so few macroparticles is not exact itself.`],
+  ].map(([n, f, t]) => `<dt>${n} <span class="formula">${f}</span></dt><dd>${t}</dd>`).join("");
 }
 
 // Width, height and energy along the line, with the start's width dashed
@@ -120,19 +190,28 @@ const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)), q = v / p; retu
 function carry() {
   const q = Setting.write(new URLSearchParams()), was = new URLSearchParams(location.search);
   if (page.screen !== "YAG7") q.set("screen", page.screen);
+  if (page.how !== "dots") q.set("picture", page.how);
   if (was.has("mode")) q.set("mode", was.get("mode"));
   const t = String(q) ? `?${q}` : "";
   history.replaceState(null, "", t || location.pathname); $("fly").href = `../simulator/${t}`;
+}
+
+// `b` is shown; a stored one has no directions and energies, so the same setting is computed live beside it
+async function show(b) {
+  page.beam = b; page.full = b.at.stats ? b : null; draw();
+  if (page.full) return;
+  try { const f = await Setting.live.beside(); if (f && page.beam === b) { page.full = f; draw(); } } catch (e) { if (page.beam === b) $("spots-say").textContent = `Emittance and phase space could not be computed in this browser. ${e.message}`; }
 }
 
 async function init() {
   try {
     Runs.root = "../"; d = await Runs.open();
     await Terms.open("../", () => $("hint"));
-    Setting.open({ changed: numbers, about: tell, working: () => page.beam && where(), beam(b, quick) { page.beam = b; draw(); if (!quick) carry(); }, say: (a, b) => $("hint").replaceChildren(el("b", { textContent: `${a} ` }), b) });
+    Setting.open({ changed: numbers, about: tell, working: () => page.beam && where(), beam(b, quick) { show(b); if (!quick) carry(); }, say: (a, b) => $("hint").replaceChildren(el("b", { textContent: `${a} ` }), b) });
     page.start = Runs.find({});
     Setting.read(new URLSearchParams(location.search));
     if (screens().includes(new URLSearchParams(location.search).get("screen"))) page.screen = new URLSearchParams(location.search).get("screen");
+    const how = new URLSearchParams(location.search).get("picture"); if (["camera", "density"].includes(how)) page.how = how;
     build(); numbers(); Setting.share($("share")); filter(); await Setting.go();
     if (Setting.read.older) $("hint").replaceChildren(el("b", { textContent: "This link was made with an older live tracker. " }), "Its numbers may have been a little different.");
   } catch (e) { $("where").textContent = `The page could not load its stored results. ${e.message}`; }
