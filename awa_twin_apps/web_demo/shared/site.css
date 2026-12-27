@@ -40,6 +40,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 #mode .moon, [data-mode="light"] #mode .sun { display: none; } [data-mode="light"] #mode .moon { display: inline; }
 .foot { padding: 9px var(--side) 10px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 2px 22px; }
 .foot a { color: inherit; }
+/* a term or unit that explains itself (terms.js) */
+[data-term] { text-decoration: underline dotted 1.5px var(--edge); text-underline-offset: 4px; cursor: help; }
+[data-term]:hover, [data-term]:focus-visible { text-decoration-color: currentColor; }
+.drawing { float: left; width: 38px; margin: 1px 9px 0 0; } .drawing svg { display: block; width: 100%; height: auto; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 860px) {

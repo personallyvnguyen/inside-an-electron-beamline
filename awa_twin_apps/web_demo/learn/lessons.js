@@ -60,5 +60,4 @@ const LESSONS = {
     });
   },
 };
-function tube(c, x0, x1, y, r) { c.fillStyle = shade(c, y - r, y + r, "#4b4f51", "#15181a", "#050706", "#050706", "#121415", "#33373a"); c.fillRect(x0, y - r, x1 - x0, 2 * r); for (const q of [y - r - 6, y + r]) { c.fillStyle = shade(c, q, q + 6, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(x0, q, x1 - x0, 6); } }
 function lessons() { for (const [n, f] of Object.entries(LESSONS)) if ($(`toy-${n}`)) f(); }

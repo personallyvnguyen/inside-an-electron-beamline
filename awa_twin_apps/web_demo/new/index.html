@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
-<title>Electron beamline at Argonne: turn a magnet, see the beam</title>
+<title>Inside an Electron Beamline: turn a magnet, see the beam</title>
 <meta name="description" content="Fly a bunch of electrons down the Argonne Wakefield Accelerator, turn its magnets and see the beam change. Simulated by RadiaSoft's digital twin.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
@@ -18,7 +18,6 @@
 <h1 class="unseen">Simulator: turn a magnet, see the beam</h1>
 <main id="rig">
   <div id="tools">
-    <button type="button" class="why">What is it for?</button>
     <button type="button" id="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
     <p id="bunch" aria-hidden="true"><b id="bunch-e"></b><span id="bunch-z"></span></p>
     <div role="group" aria-label="Direction you look from">
@@ -26,11 +25,15 @@
       <button type="button" data-plane="y"><span class="long">From the side, y</span><span class="short">Side, y</span></button>
     </div>
   </div>
-  <div id="screens" role="group" aria-label="Screens on the line: choose one to see it large"></div>
+  <div id="screens">
+    <canvas id="strip" role="img" aria-label="The beam's cross-section at even steps along the line"></canvas>
+    <span id="strip-mark"></span>
+    <div id="windows" role="group" aria-label="Screens on the line: choose one to see it large"></div>
+  </div>
   <div id="line" tabindex="0" role="slider" aria-label="Place of the bunch on the beamline" aria-valuemin="0">
     <canvas id="graph"></canvas>
     <div id="machine"><canvas id="tunnel"></canvas><canvas id="threads"></canvas><canvas id="over"></canvas></div>
-    <p id="readout"><b id="at-z"></b><b id="at-part"></b><span class="rx"><i></i>rms x<em>, width</em> <b id="at-x"></b><small class="unit"> mm</small></span><span class="ry"><i></i>rms y<em>, height</em> <b id="at-y"></b><small class="unit"> mm</small></span><span class="en"><i></i><em>mean </em><span class="word">energy </span><b id="at-e"></b> MeV</span><span id="scale"></span></p>
+    <p id="readout"><b id="at-z"></b><b id="at-part"></b><span class="rx"><i></i><span data-term="rms">rms x</span><em>, width</em> <b id="at-x"></b><small class="unit"> <span data-term="mm">mm</span></small></span><span class="ry"><i></i><span data-term="rms">rms y</span><em>, height</em> <b id="at-y"></b><small class="unit"> <span data-term="mm">mm</span></small></span><span class="en"><i></i><em>mean </em><span class="word" data-term="energy">energy</span> <b id="at-e"></b> <span data-term="MeV">MeV</span></span><span id="scale"></span></p>
   </div>
   <svg id="cables" aria-hidden="true"></svg>
 
@@ -42,6 +45,8 @@
         <canvas id="marks"></canvas>
         <h2 id="sees-title"></h2>
         <p id="spot"></p>
+        <div id="around" hidden><canvas id="in-picture" width="120" height="120"></canvas><canvas id="out-picture" width="120" height="120"></canvas><p id="in-text"></p><p id="out-text"></p></div>
+        <button type="button" id="follow"></button>
         <button type="button" id="zoom" aria-pressed="false">Zoom in</button>
       </div>
       <div id="numbers"></div>
@@ -49,7 +54,6 @@
     <section id="right" aria-label="Controls after the cavities"></section>
     <p id="hint" aria-live="polite"></p>
     <div id="acts">
-      <p id="verdict"></p>
       <button type="button" id="open">All the numbers</button>
       <button type="button" id="reset">Back to the start</button>
     </div>
@@ -67,7 +71,7 @@
       <button type="button" role="tab" id="tab-screens" aria-controls="sheet-body">Screens</button>
       <button type="button" role="tab" id="tab-settings" aria-controls="sheet-body">Settings</button>
       <button type="button" role="tab" id="tab-parts" aria-controls="sheet-body">Parts</button>
-      <button type="button" role="tab" id="tab-about" aria-controls="sheet-body">About and links</button>
+      <button type="button" role="tab" id="tab-about" aria-controls="sheet-body">About</button>
     </div>
     <div id="filter">
       <label>Find <input type="search" id="find" autocomplete="off" spellcheck="false"></label>
@@ -75,11 +79,14 @@
       <span id="count" role="status"></span>
     </div>
   </div>
+  <p id="sheet-hint" aria-live="polite"></p>
   <div id="sheet-body" role="tabpanel" tabindex="0"></div>
 </dialog>
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
 <script src="{{root}}runs.js"></script>
 <script src="light.js"></script>
+<script src="{{root}}terms.js"></script>
+<script src="words.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

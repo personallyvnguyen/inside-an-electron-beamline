@@ -22,24 +22,31 @@ const DEMO = "https://github.com/personallyvnguyen/awa-twin-apps/blob/web-demo/a
 const LINES = { Gun: [1, 17], SolBF: [1, 37], SolM: [1, 55], DT1: [1, 73], L1: [1, 90], DT2: [1, 110], SolL1: [1, 127], YAG1: [1, 145], L2: [1, 161], DT3: [1, 181], SolL2: [1, 198], L3: [1, 216], YAG2: [1, 236], SolL4: [1, 252], DT4: [1, 270], DT5: [1, 287], L4: [1, 304], L5: [1, 324], YAG3: [1, 344], DT6: [1, 360], L6: [1, 377], DT7: [1, 397], YAG4: [1, 414], D_YAG4_DT8: [2, 18], DT8: [2, 39], D_DT8_DQ1: [2, 62], DQ1: [2, 83], D_DQ1_DQ2: [2, 105], DQ2: [2, 126], D_DQ2_DQ3: [2, 148], DQ3: [2, 169], D_DQ3_DT9: [2, 191], DT9: [2, 212], D_DT9_DT10: [2, 235], DT10: [2, 256], D_DT10_DQ4: [2, 279], DQ4: [2, 300], D_DQ4_DQ5: [2, 322], DQ5: [2, 343], D_DQ5_DQ6: [2, 365], DQ6: [2, 386], D_DQ6_DQ7: [2, 408], DQ7: [2, 429], D_DQ7_DT12: [2, 451], DT12: [2, 472], D_DT12_YAG5: [2, 495], YAG5: [2, 516], D_YAG5_DQ8: [2, 538], DQ8: [2, 559], D_DQ8_DQ9: [2, 581], DQ9: [2, 602], D_DQ9_ET2: [2, 624], ET2: [2, 645], D_ET2_DQ10: [2, 668], DQ10: [2, 689], D_DQ10_YAG7: [2, 711], YAG7: [2, 732] };
 const source = (n) => `${REPOSITORY}/blob/${COMMIT}/lattices/rftrack/twin/sources/zone${LINES[n][0]}_source.py#L${LINES[n][1]}`;
 
-// A knob of the grid: its term, its meaning, its colour, where its cable leaves the line [m], and what is told when it
-// is touched. A knob without one has the twin's own name and its element's colour and place.
+// A knob of the grid: its term, its meaning, its colour and where its cable leaves the line [m]; more is in
+// `WORDS`. A knob without one has the twin's own name and its element's colour and place.
 const PLAIN = {
-  charge_pC: ["Bunch charge", "electrons per bunch", "--glow", -0.14, "Electrons repel one another, so a fuller bunch swells. Each charge has its own best SolM current."],
-  SolM_current: ["SolM solenoid", "focusing coil", "--solenoid", 0.36, "It draws the electrons together, as a lens does with light. Too much, and they cross and spread again."],
-  DT8_strength_x: ["DT8 corrector", "steering magnet", "--corrector", undefined, "A weak kick in x. It moves the whole beam and keeps its shape. A positive kick lands at negative x."],
-  DQ4_K1: ["DQ4 quadrupole", "four-pole magnet", "--quadrupole", undefined, "It squeezes the beam in one direction and stretches it in the other. Positive K1 narrows x."],
+  charge_pC: ["Bunch charge", "electrons per bunch", "--glow", -0.14],
+  SolM_current: ["SolM solenoid", "focusing coil", "--solenoid", 0.36],
+  DT8_strength_x: ["DT8 corrector", "steering magnet", "--corrector"],
+  DQ4_K1: ["DQ4 quadrupole", "four-pole magnet", "--quadrupole"],
 };
 // The kind of an element: [its term, its meaning, what is told when it is touched]
 const KINDS = {
-  cavity: ["RF cavity", "accelerator", "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer on a wave."],
-  solenoid: ["solenoid", "focusing coil", "A coil around the pipe that draws the beam together, as a lens does with light."],
-  quadrupole: ["quadrupole", "four-pole magnet", "It squeezes the beam in one direction and stretches it in the other."],
-  corrector: ["corrector", "steering magnet", "A weak magnet that nudges the beam sideways or up and down."],
-  screen: ["YAG screen", "glowing crystal", "A plate moved into the beam. It glows where electrons hit it, and a camera takes the picture."],
+  cavity: ["RF cavity", "Accelerating cavity", "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer does on a wave."],
+  solenoid: ["solenoid", "Lens for electrons", "A ring-shaped coil that squeezes the beam together from all sides."],
+  quadrupole: ["quadrupole", "Four-pole magnet", "It presses the beam narrower one way and lets it grow the other way."],
+  corrector: ["corrector", "Steering magnet", "A pair of small coils beside the pipe that nudges the beam sideways, or up and down."],
+  screen: ["YAG screen", "Glowing screen", "A plate of crystal (yttrium aluminium garnet) that glows where electrons hit. This model has no YAG6: it numbers its screens 1 to 5 and 7."],
 };
-const GUN = ["RF gun", "electron source", "A laser flash knocks electrons out of the cathode, a metal plate, and a radio field pulls them away."];
-const FIRST = "Electrons fly from the gun to the screens. A good beam makes a small, round spot in the middle. Press any part, number or control to read about it. ";
+const GUN = ["RF gun", "Electron gun", "A laser flash knocks electrons out of a metal plate, and a radio field pulls them away before they can spread."];
+const FIRST = ["You are at the controls.", " Goal: a small, round green spot in the middle."];
+// What the front page sends people here to do, `?task=`: [its title, what to do, whether the beam `s` (`Runs.stats()`)
+// does it, what then]
+const TASKS = {
+  smallest: ["Make the spot as small as you can.", " Turn SolM and watch rms x.", (s) => Math.hypot(s[4], s[5]) < 1.4, " Under 1 mm. Smaller still? Take electrons out."],
+  steer: ["Hit the edge, then come back.", " Turn DT8 to the right, then bring it back to 0.", (s) => Math.abs(s[2]) > 5, " You are at the edge. Now bring it back to 0."],
+  line: ["Draw a line.", " Turn DQ4 all the way up, then all the way down.", (s) => Math.max(s[4] / s[5], s[5] / s[4]) > 5, " That is a line. The other end of DQ4 turns it round."],
+};
 const ELECTRONS_PER_PC = 1e-12 / 1.602176634e-19;
 // The flight as drawn: its length [s], the rest after it, the drawn length of the bunch [m]
 const FLIGHT = { s: 6.5, rest_s: 0.9, sigma_m: 0.085 };
@@ -50,7 +57,7 @@ const THREADS = 420, EACH = 130;
 const PIPE_MM = 15, DISC_MM = 14, BIG_MM = 9.5;
 const START_SCREEN = "YAG7";
 
-const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, request: 0, zoom: false, tab: "screens", told: null, hit: 9, preview: null };
+const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, request: 0, zoom: false, z: null, peek: null, follow: false, tab: "screens", task: null, hit: 9, preview: null };
 let d, threads, big;
 
 const knobElement = (k) => k.split("_")[0];
@@ -60,11 +67,19 @@ const unit = (u) => u.replace("^2", "\u00b2").replace("*", "\u00b7").replace("de
 const changed = () => page.at.some((v, i) => v !== page.startAt[i]);
 const names = () => [...d.screens.z1, ...d.screens.z2];
 const element = (n) => d.elements.find((e) => e.name === n);
+// What a part's own name says: SolM is the matching solenoid (its field map is sol_matching), and the numbers count along
+// the line
+const own = (e) => { const n = e.name.match(/^(?:DT|DQ|L)(\d+)$/); return e.name === "SolM" ? "The matching solenoid. " : n ? `${KINDS[e.kind][1]} number ${n[1]} on this line. ` : ""; };
+const called = (e) => (e.kind === "screen" ? `${KINDS.screen[1]}, ${e.name}` : `${kind(e)[1]}, ${e.name === "Gun" ? "" : `${e.name} `}${kind(e)[0]}`);
 const kind = (e) => (e.name === "Gun" ? GUN : KINDS[e.kind]);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const link = (href, text) => el("a", { href, textContent: text });
-const knob = (k) => { const p = PLAIN[k] || [d.knobs[k][0], d.knobs[k][2], undefined, undefined, ""], e = element(knobElement(k)); return { term: p[0], meaning: p[1], color: p[2] || (e ? `--${e.kind}` : "--steel"), z: p[3] ?? (e ? e.z_m : 0), told: p[4] }; };
+const knob = (k) => { const p = PLAIN[k] || [d.knobs[k][0], d.knobs[k][2], undefined, undefined], e = element(knobElement(k)); return { term: p[0], meaning: p[1], color: p[2] || (e ? `--${e.kind}` : "--steel"), z: p[3] ?? (e ? e.z_m : 0), told: (WORDS[k] || [])[2] || "" }; };
 const axisKnobs = () => Object.keys(Runs.axes()).sort((a, b) => knob(a).z - knob(b).z);
+
+// The term each knob's part and unit is in terms.json, and a value with its unit marked as one
+const TERM = { charge_pC: ["charge", "pC"], SolM_current: ["solenoid", "A"], DT8_strength_x: ["corrector", "Tmm"], DQ4_K1: ["quadrupole", "K1"], Gun_phid: ["gun", "deg"] };
+const KIND_TERM = { cavity: "cavity", solenoid: "solenoid", quadrupole: "quadrupole", corrector: "corrector", screen: "YAG" };
 
 // A knob's value with its unit, and in other words
 function shown(k, v) {
@@ -223,7 +238,7 @@ function weave() {
     const z = flight.z[j];
     let i = 0;
     while (i < at.length - 1 && z > at[i + 1]) i++;
-    mid.push(drawn(`${page.plane}_mm`, z)); rms.push(drawn(`rms_${page.plane}_mm`, z)); seg.push(i); mix.push(z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)));
+    mid.push(drawn(`${page.plane}_mm`, z)); seg.push(i); mix.push(z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1))); rms.push(drawn(`rms_${page.plane}_mm`, z) / mixed(page.now, page.plane, i, mix[j]));
   }
   const m = Math.min(THREADS, ...u.map((x) => x.length)), o = flight.lines && flight.lines.length === m * n * 4 ? flight.lines : new Float32Array(m * n * 4), last = at.length - 1;
   const place = (k, i) => (was && k < was[i].length ? was[i][k] * (1 - page.glide) + u[i][k] * page.glide : u[i][k]);
@@ -249,7 +264,7 @@ function bunch(z0) {
     let i = 0;
     while (i < at.length - 1 && z > at[i + 1]) i++;
     const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1));
-    const y = (drawn(`${page.plane}_mm`, z) + drawn(`rms_${page.plane}_mm`, z) * (u[i][k] * (1 - g) + u[Math.min(i + 1, s.length - 1)][k] * g)) * p.mm;
+    const y = (drawn(`${page.plane}_mm`, z) + drawn(`rms_${page.plane}_mm`, z) / mixed(page.now, page.plane, i, g) * (u[i][k] * (1 - g) + u[Math.min(i + 1, s.length - 1)][k] * g)) * p.mm;
     if (Math.abs(y) > p.h / 2) continue;
     o[q++] = px(z); o[q++] = p.y - y; o[q++] = small ? 2.2 : 3; o[q++] = small ? 0.2 : 0.3;
     if (k < n / 6) { o[q++] = px(z); o[q++] = p.y - y; o[q++] = small ? 14 : 30; o[q++] = small ? 0.012 : 0.022; }
@@ -266,8 +281,8 @@ function drawFlight() {
   $("bunch-e").textContent = `${along(page.now, "energy_mev", z0 ?? end()).toFixed(1)} MeV`; $("bunch-z").textContent = `bunch at ${(z0 ?? end()).toFixed(1)} m`;
   // a screen lights up as the bunch goes through it, and fades
   for (const n of names()) {
-    const late = z0 === null ? 9 : z0 - d.positions[n], v = late < 0 || late > 2 ? 0 : 1 - late / 2, c = $(`disc-${n}`);
-    if (c.lit !== v) { c.lit = v; c.style.filter = v ? `brightness(${(1 + 0.4 * v).toFixed(2)})` : ""; c.style.boxShadow = v ? `0 0 ${Math.round(26 * v)}px rgba(150,240,100,${(0.65 * v).toFixed(2)})` : ""; }
+    const late = z0 === null ? 9 : z0 - d.positions[n], v = late < 0 || late > 2 ? 0 : 1 - late / 2, c = $(`window-${n}`).lastChild;
+    if (c.lit !== v) { c.lit = v; c.style.boxShadow = v ? `0 0 ${Math.round(26 * v)}px rgba(150,240,100,${(0.65 * v).toFixed(2)})` : ""; }
     if (n === page.screen && page.hit !== v) { page.hit = v; if (page.playing) big.shine(lit()); }
   }
   $("line").setAttribute("aria-valuenow", (z0 ?? end()).toFixed(1));
@@ -310,7 +325,7 @@ function drawGraph() {
   $("scale").textContent = `graph to ${mm} mm`;
   c.clearRect(0, 0, w, h);
   // the stands of the screens' windows go through it
-  for (const s of names()) { const on = s === page.screen; c.strokeStyle = css(on ? "--ink" : "--edge"); c.lineWidth = on ? 2.5 : 1.25; c.beginPath(); c.moveTo(windowAt(s), 0); c.lineTo(px(d.positions[s]), small ? 14 : Math.abs(windowAt(s) - px(d.positions[s])) > 1 ? 12 : 0); c.lineTo(px(d.positions[s]), h); c.stroke(); }
+  for (const s of names()) { const on = s === page.screen; c.strokeStyle = css(on ? "--ink" : "--edge"); c.lineWidth = on ? 2.5 : 1.25; c.beginPath(); c.moveTo(px(d.positions[s]), 0); c.lineTo(px(d.positions[s]), h); c.stroke(); }
   c.strokeStyle = css("--edge"); c.lineWidth = 1; c.beginPath(); c.moveTo(px(0), foot + 0.5); c.lineTo(px(end()), foot + 0.5); c.stroke();
   const line = (b, k, f, color, wide, dash = []) => { c.strokeStyle = color; c.lineWidth = wide; c.setLineDash(dash); c.lineJoin = "round"; c.beginPath(); for (const z of zs) c.lineTo(px(z), f(along(b, k, z))); c.stroke(); c.setLineDash([]); };
   line(page.now, "energy_mev", E, css("--copper-lit"), 2);
@@ -326,19 +341,11 @@ function drawGraph() {
   }
 }
 
-// Where a screen's window stands: over its place, or beside it where two would touch
-function windowAt(n) {
-  const all = names(), r = $(`disc-${all[0]}`).offsetWidth, i = all.indexOf(n);
-  if (narrow()) return 16 + r / 2 + i * (view.w - 32 - r) / (all.length - 1);
-  const last = view.w - r / 2 - 10, xs = all.map((s) => px(d.positions[s]));
-  for (let j = xs.length - 1, most = last; j >= 0; j--) { xs[j] = Math.min(xs[j], most); most = xs[j] - r - 8; }
-  return xs[i];
-}
-
-// The windows at their places, and a cable from each magnet one can turn to its control
+// The screens' marks at their places, and a cable from each magnet one can turn to its control
 function lay() {
   view.w = $("line").clientWidth; view.h = $("machine").clientHeight;
-  for (const n of names()) $(`disc-${n}`).parentElement.style.left = `${windowAt(n)}px`;
+  for (const n of names()) $(`window-${n}`).style.left = `${px(d.positions[n])}px`;
+  layStrip();
   const o = $("rig").getBoundingClientRect(), y0 = $("line").getBoundingClientRect().bottom - o.top - 3;
   $("cables").innerHTML = narrow() ? "" : axisKnobs().map((k) => {
     const a = knob(k), side = $(`dial-${k}`).closest("#left") ? 0 : 1, i = [...$(side ? "right" : "left").children].indexOf($(`dial-${k}`).closest(".dial")), b = $(`dial-${k}`).closest(".dial").getBoundingClientRect(), x = Math.max(6, px(a.z)), y = b.top - o.top, r = 9;
@@ -394,23 +401,97 @@ function blur(h, w, n, sigma, rows) {
   return o;
 }
 
-// A screen's macroparticles while a change glides: the same ones, on their way from one run to the next
-function onScreen(name) {
-  const b = page.now.screens[name], a = page.from && page.glide < 1 ? page.from.screens[name] : null;
+// The macroparticles of `beam` at `z` [m]: a screen's own, or between two moved from the one's places to the other's, in
+// the size and at the place the run has there
+function dotsAt(beam, z) {
+  const s = names(), at = s.map((n) => d.positions[n]), near = at.findIndex((x) => Math.abs(x - z) < 0.004);
+  if (near >= 0) return beam.screens[s[near]];
+  let i = 0;
+  while (i < at.length - 1 && z > at[i + 1]) i++;
+  const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)), j = Math.min(i + 1, at.length - 1);
+  return Object.fromEntries(["x", "y"].map((a) => {
+    const u = beam.places[a][i], v = beam.places[a][j], m = along(beam, `${a}_mm`, z), q = along(beam, `rms_${a}_mm`, z) / mixed(beam, a, i, g);
+    return [a, Float32Array.from({ length: Math.min(u.length, v.length) }, (_, k) => m + q * (u[k] * (1 - g) + v[k] * g))];
+  }));
+}
+
+// The rms of the places at screen `i` and the next one mixed by `g`: less than 1 where electrons cross over
+function mixed(beam, a, i, g) {
+  const p = beam.places[a], j = Math.min(i + 1, p.length - 1), k = `${a}${i}`, t = beam.alike ||= {};
+  if (t[k] === undefined) { let c = 0; const n = Math.min(p[i].length, p[j].length); for (let q = 0; q < n; q++) c += p[i][q] * p[j][q]; t[k] = c / (n || 1); }
+  return Math.sqrt(Math.max(0.04, (1 - g) ** 2 + g * g + 2 * g * (1 - g) * t[k]));
+}
+
+// The numbers there, as `Runs.stats()` has them at a screen
+function statsAt(beam, z) {
+  const near = names().find((n) => Math.abs(d.positions[n] - z) < 0.004);
+  if (near) return Runs.stats(beam.at, near);
+  const last = names().filter((n) => d.positions[n] < z).pop() || names()[0], s = Runs.stats(beam.at, last);
+  return [s[0], s[1], ...["x_mm", "y_mm", "rms_x_mm", "rms_y_mm"].map((k) => along(beam, k, z))];
+}
+
+// Where the large picture looks: the chosen screen, or any place
+const looks = () => page.peek ?? page.z ?? d.positions[page.screen];
+
+// The macroparticles at `z` while a change glides: the same ones, on their way from one run to the next
+function dotsNow(z) {
+  const b = dotsAt(page.now, z), a = page.from && page.glide < 1 ? dotsAt(page.from, z) : null;
   if (!a) return b;
   const n = Math.min(a.x.length, b.x.length), g = page.glide, mix = (u, v) => Float32Array.from({ length: n }, (_, i) => u[i] * (1 - g) + v[i] * g);
   return { x: mix(a.x, b.x), y: mix(a.y, b.y) };
 }
+const onScreen = (n) => dotsNow(d.positions[n]);
 
+const size2 = (s) => [s[4] || 1, s[5] || 1];
 const spot = (at, n) => { const s = Runs.stats(at, n); return [s[4] || 1, s[5] || 1]; };
 
-function drawDiscs() { for (const n of names()) drawGlow($(`disc-${n}`), onScreen(n), DISC_MM, spot(page.at, n)); }
+// The film strip: the beam's cross-section at even steps along the line, and at each screen its picture
+const strip = { cells: [], size: 0, glow: null };
+
+function layStrip() {
+  const span = px(end()) - px(0), n = Math.max(10, Math.min(44, Math.round(span / (narrow() ? 27 : 43)))), step = end() / (n - 1), at = names().map((s) => d.positions[s]);
+  // every screen has its picture, and between two of them as many as fit, evenly
+  strip.cells = at.flatMap((b, i) => { const a = i ? at[i - 1] : 0, m = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: m }, (_, k) => (k === m - 1 ? b : a + (b - a) * (k + 1) / m)); });
+  strip.cells.unshift(0.02);
+  strip.size = Math.min($("strip").clientHeight, ...strip.cells.slice(1).map((z, i) => px(z) - px(strip.cells[i]) - 1));
+}
+
+function drawStrip() {
+  const { c, w, h } = size($("strip")), q = strip.size, g = strip.glow ||= el("canvas", { width: 56, height: 56 }), z0 = looks();
+  c.clearRect(0, 0, w, h);
+  let near = null;
+  for (const z of strip.cells) {
+    const b = dotsNow(z), s = statsAt(page.now, z), few = { x: b.x.subarray(0, 700), y: b.y.subarray(0, 700) }, x = px(z) - q / 2;
+    drawGlow(g, few, DISC_MM, size2(s));
+    c.drawImage(g, x, (h - q) / 2, q, q);
+    if (near === null || Math.abs(z - z0) < Math.abs(near - z0)) near = z;
+  }
+  strip.near = near;
+  markStrip();
+}
+
+// The mark at the place the large picture shows
+function markStrip() { const m = $("strip-mark"), q = strip.size; m.style.left = `${px(looks()) - q / 2 - 2}px`; m.style.width = `${q + 4}px`; m.style.height = `${q + 4}px`; m.style.marginTop = `${($("strip").clientHeight - q) / 2 - 2}px`; }
+
+// Before and after a part, beside the large picture: where the beam enters it, and one metre after it or at the next
+// screen, because a magnet's push shows only on the way
+function drawAround() {
+  const z = looks(), e = page.z === null && page.peek === null ? null : partAt(z), box = $("around");
+  box.hidden = !e || e.kind === "screen";
+  if (box.hidden) return;
+  const a = Math.max(0.02, e.z_m - e.width_m / 2), out = e.z_m + e.width_m / 2, next = names().map((n) => d.positions[n]).find((x) => x > out) ?? end(), b = Math.min(next, out + 1);
+  for (const [k, at, name] of [["in", a, `before ${e.name}`], ["out", b, `${(b - out).toFixed(1)} m after`]]) {
+    const s = statsAt(page.now, at);
+    drawGlow($(`${k}-picture`), dotsNow(at), BIG_MM, size2(s));
+    $(`${k}-text`).replaceChildren(name, el("br"), e.kind === "cavity" ? `${digits(along(page.now, "energy_mev", at), 1)} MeV` : `${digits(s[4], 1)} \u00d7 ${digits(s[5], 1)} mm`);
+  }
+}
 
 // The large picture's scale: {w, h [CSS px], half [mm], k [px/mm]}. It stays the same, so that a change of the beam is
-// seen as one; zoomed in, it is the beam's.
+// seen as one, until a beam would not fit: then it steps back (the ruler in the corner says so); zoomed in, it is the beam's.
 function scale() {
-  const w = $("picture").clientWidth, h = $("picture").clientHeight, s = Runs.stats(page.at, page.screen);
-  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : BIG_MM;
+  const w = $("picture").clientWidth, h = $("picture").clientHeight, s = statsAt(page.now, looks());
+  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : [BIG_MM, 15, 20, 28, 40].find((v) => v >= BIG_MM && v > 2.4 * s[5] + Math.abs(s[3]) && v * w / h > 2.4 * s[4] + Math.abs(s[2])) || 60;
   return { w, h, half, k: h / 2 / half };
 }
 
@@ -419,8 +500,8 @@ const lit = () => 1 + 0.55 * (page.hit > 1 ? 0 : page.hit);
 
 // The chosen screen: every macroparticle a grain of light, and around it the faint light of its neighbours
 function drawBig() {
-  const n = page.screen, { w, h, k } = scale(), b = onScreen(n), m = b.x.length, o = big.cloud ||= new Float32Array(d.particles * 2 * 4), s = spot(page.at, n);
-  const f = page.from && page.glide < 1 ? spot(page.from.at, n) : s, sx = (f[0] * (1 - page.glide) + s[0] * page.glide) * k, sy = (f[1] * (1 - page.glide) + s[1] * page.glide) * k;
+  const z = looks(), { w, h, k } = scale(), b = dotsNow(z), m = b.x.length, o = big.cloud ||= new Float32Array(d.particles * 2 * 4), s = size2(statsAt(page.now, z));
+  const f = page.from && page.glide < 1 ? size2(statsAt(page.from, z)) : s, sx = (f[0] * (1 - page.glide) + s[0] * page.glide) * k, sy = (f[1] * (1 - page.glide) + s[1] * page.glide) * k;
   // the soft light covers the gaps between the grains; both together keep the core just short of white
   const soft = Math.max(5, Math.min(130, 3.4 * Math.sqrt(Math.max(1, sx) * Math.max(1, sy)) ** 0.62)), grain = 3.2, area = (r) => Math.PI * (r / 2) ** 2 * 0.22;
   const crowd = (r) => m * area(r) / (2 * Math.PI * Math.hypot(Math.max(sx, 0.8), r / 5) * Math.hypot(Math.max(sy, 0.8), r / 5));
@@ -434,7 +515,7 @@ function drawBig() {
 
 // What is written over the picture: the grid, the pipe's middle, the rms ellipse, and the light summed along both edges
 function drawMarks(mouse) {
-  const { c, w, h } = size($("marks")), { half, k } = scale(), n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), b = page.now.screens[n], X = (v) => w / 2 + v * k, Y = (v) => h / 2 - v * k;
+  const { c, w, h } = size($("marks")), { half, k } = scale(), z = looks(), s = statsAt(page.now, z), o = statsAt(page.start, z), b = dotsAt(page.now, z), X = (v) => w / 2 + v * k, Y = (v) => h / 2 - v * k;
   c.clearRect(0, 0, w, h);
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find((v) => v * k > 42) || 20;
   c.strokeStyle = "rgba(255,255,255,.075)"; c.lineWidth = 1; c.beginPath();
@@ -456,10 +537,10 @@ function drawMarks(mouse) {
   const bar = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].reduce((a, v) => (v * k < Math.min(170, w * 0.28) ? v : a), 0.1);
   c.fillStyle = "#fff"; c.fillRect(16, h - 18, bar * k, 2.5); c.fillRect(16, h - 23, 2, 12); c.fillRect(14 + bar * k, h - 23, 2, 12);
   c.font = "16px Barlow, sans-serif"; c.shadowColor = "#000"; c.shadowBlur = 5; c.fillText(`${bar} mm`, 16, h - 30); c.shadowBlur = 0;
-  $("big").setAttribute("aria-label", `The beam on ${n}: rms x ${digits(s[4])} mm, rms y ${digits(s[5])} mm`);
+  $("big").setAttribute("aria-label", `The beam at ${z.toFixed(1)} m: rms x ${digits(s[4])} mm, rms y ${digits(s[5])} mm`);
   const t = $("spot");
   // where a control would bring the beam, before it is moved
-  if (page.preview) { const q = Runs.stats(page.preview.at, n); if (q[0]) { c.strokeStyle = "#fff"; c.lineWidth = 4.5; ring(q, []); c.strokeStyle = css(page.preview.color); c.lineWidth = 2.5; ring(q, []); } }
+  if (page.preview && page.z === null && page.peek === null) { const q = Runs.stats(page.preview.at, page.screen); if (q[0]) { c.strokeStyle = "#fff"; c.lineWidth = 4.5; ring(q, []); c.strokeStyle = css(page.preview.color); c.lineWidth = 2.5; ring(q, []); } }
   t.textContent = "";
   if (!mouse) return;
   const x = (mouse[0] - w / 2) / k, y = (h / 2 - mouse[1]) / k, on = Math.abs(Math.hypot((x - s[2]) / s[4], (y - s[3]) / s[5]) - 1) < Math.max(0.12, 5 / Math.min(s[4] * k, s[5] * k));
@@ -503,28 +584,22 @@ function change(a, b, more, less) {
   return c === 0 ? "" : c >= 200 ? `${digits(a / b, 1)} times ${more}` : `${Math.abs(c)}% ${c > 0 ? more : less}`;
 }
 
-const NUMBERS = {
-  "rms x": "About two in three electrons land within this distance left or right of the beam's middle. Smaller is better.",
-  "rms y": "About two in three electrons land within this distance above or below the beam's middle. Good is nearly the same as rms x.",
-  "centroid x": "Where the beam's middle lands, from the middle of the pipe. Negative x is left in the picture. Good is zero.",
-  "mean energy": "The electrons' mean kinetic energy. 1 MeV is what one gains across a million volts. The cavities add it.",
-  "charge": "How much of the bunch arrives. What is missing was lost on the way. 1 pC is 6.2 million electrons.",
-};
+const NUMBER_TERM = { "rms x": "rms", "rms y": "rms", "centroid x": "centroid", "mean energy": "energy", charge: "charge" };
 
 function writeNumbers() {
-  const n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), z = d.positions[n], e = along(page.now, "energy_mev", z), e0 = along(page.start, "energy_mev", z);
+  const n = page.screen, z = looks(), s = statsAt(page.now, z), o = statsAt(page.start, z), e = along(page.now, "energy_mev", z), e0 = along(page.start, "energy_mev", z);
   const rows = [["rms x", "width", digits(s[4]), "mm", change(s[4], o[4], "wider", "narrower")],
     ["rms y", "height", digits(s[5]), "mm", change(s[5], o[5], "taller", "flatter")],
     ["centroid x", "position", digits(s[2]), "mm", Math.abs(s[2]) < 0.05 ? "" : s[2] < 0 ? "to the left" : "to the right"],
     ["mean energy", "", digits(e), "MeV", change(e, e0, "more", "less")],
     ["charge", "arriving", value(s[1]), "pC", change(s[1], o[1], "more", "less")]];
-  $("numbers").replaceChildren(...rows.map(([k, x, v, u, w]) => el("button", { type: "button", onclick: () => tell(el("b", { textContent: `${k}${x ? `, ${x}` : ""}. ` }), NUMBERS[k]) }, el("span", {}, x ? `${k}, ` : k, el("i", { textContent: x })), el("b", {}, `${v} `, el("small", { textContent: u })), el("em", { textContent: w }))));
-  $("sees-title").replaceChildren(`Screen ${n}`, el("span", { textContent: `, ${z.toFixed(1)} m from the gun` }));
-  $("verdict").textContent = verdict(s);
+  $("numbers").replaceChildren(...rows.map(([k, x, v, u, w]) => el("div", { className: "num" }, drawing(k), Terms.mark(NUMBER_TERM[k], x ? `${k}, ${x}` : k), el("b", {}, `${v} `, el("small", {}, Terms.mark(u, u))), el("em", { textContent: w }), el("q", { textContent: WORDS[k][0] }))));
+  const free = !names().some((m) => Math.abs(d.positions[m] - z) < 0.004), before = names().filter((m) => d.positions[m] < z).pop(), after = names().find((m) => d.positions[m] > z);
+  $("sees-title").replaceChildren(...(free ? [`Beam at ${z.toFixed(1)} m`, el("span", { textContent: `, ${before ? `between ${before} and ${after}` : `before ${after}`}` })] : [`Screen ${n}`, el("span", { textContent: `, ${z.toFixed(1)} m from the gun` })]));
   $("reset").style.visibility = changed() ? "visible" : "hidden";
-  for (const m of names()) $(`disc-${m}`).parentElement.setAttribute("aria-pressed", String(m === n));
+  for (const m of names()) $(`window-${m}`).setAttribute("aria-pressed", String(m === n && !free));
   $("result").className = "";
-  $("result").textContent = `Screen ${n}: ${rows.map((r) => `${r[0]} ${r[2]} ${r[3]}${r[4] ? `, ${r[4]}` : ""}`).join("; ")}.`;
+  $("result").textContent = `${free ? `At ${z.toFixed(1)} m` : `Screen ${n}`}: ${rows.map((r) => `${r[0]} ${r[2]} ${r[3]}${r[4] ? `, ${r[4]}` : ""}`).join("; ")}.`;
 }
 
 // The spot in words, and its place among all the computed ones on this screen
@@ -534,29 +609,41 @@ function verdict(s) {
   const q = s[4] / s[5], shape = q > 1.25 ? "flat" : q < 0.8 ? "tall" : "round", size_ = (x) => Math.hypot(x[4], x[5]);
   const all = d.screens.z1.includes(page.screen) ? d.stats1.map((x) => x[d.screens.z1.indexOf(page.screen)]) : d.stats2.flat().map((x) => x[d.screens.z2.indexOf(page.screen)]);
   const better = all.filter((x) => x[0] && size_(x) < size_(s) - 1e-9).length;
-  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} computed settings make a smaller one.` : `The smallest of all ${all.length} computed settings.`}`;
+  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} settings do better.` : `The best of all ${all.length} settings.`}`;
 }
 
-const why = () => el("button", { type: "button", className: "why", textContent: "What is it for?", onclick: () => open("about") });
+const drawing = (k) => { const e = el("span", { className: "draw" }); e.innerHTML = WORDS[k] ? WORDS[k][3] : ""; return e; };
 
 function open(tab) { page.tab = tab; sheet(); $("sheet").showModal(); $("sheet-body").scrollTo(0, 0); }
 
 // The one place where things are explained
-function tell(...what) { $("hint").replaceChildren(...what); page.told = true; }
+function tell(...what) { $("hint").replaceChildren(...what); }
+
+// The first words, or the task and how it goes
+function begin() {
+  const t = TASKS[page.task], s = t && Runs.stats(page.at, page.screen);
+  Terms.before = null;
+  if (t) tell(el("b", { textContent: t[0] }), s[0] && t[2](s) ? t[3] : t[1]);
+  else if (page.z !== null) tell(el("b", { textContent: "Between two screens. " }), "Size and position are computed here; the dots are moved to fit them.");
+  else if (changed()) tell(verdict(Runs.stats(page.at, page.screen)));
+  else tell(el("b", { textContent: FIRST[0] }), FIRST[1]);
+}
 
 function tellPart(e) {
-  const [term, meaning, text] = kind(e), off = d.base[`${e.name}_P_actual`] === 0;
-  tell(el("b", { textContent: `${e.name}, ${term}, ${meaning}. ` }), off ? "Switched off in this state. " : "", `${text} `, link(source(e.name), `${e.name} in the lattice`));
+  const off = d.base[`${e.name}_P_actual`] === 0;
+  tell(el("b", { textContent: `${called(e)}. ` }), own(e), off ? "Switched off in this state. " : "", `${kind(e)[2]} `, link(source(e.name), `${e.name} in the lattice`));
 }
 
 function tellKnob(k) {
-  const a = knob(k), e = element(knobElement(k));
-  tell(el("b", { textContent: `${a.term}, ${a.meaning}. ` }), `${a.told} `, ...(e ? [link(source(e.name), `${e.name} in the lattice`)] : []));
+  if (page.task) return;
+  const e = element(knobElement(k)), t = knob(k).told;
+  tell(t ? el("b", { textContent: "Try this. " }) : "", t ? `${t} ` : "", ...(e ? [link(source(e.name), `${e.name} in the lattice`)] : []));
 }
 
 // --- the sheet with everything
 
-const head = (...cols) => el("thead", {}, el("tr", {}, ...cols.map(([k, x, c]) => el("th", { scope: "col", className: c || "" }, k, el("span", { textContent: x || "\u00a0" })))));
+const HEAD_TERM = { "rms x, width": "rms", "rms y, height": "rms", "centroid x": "centroid", "centroid y": "centroid", Charge: "charge", Energy: "energy", Particles: "macroparticle" };
+const head = (...cols) => el("thead", {}, el("tr", {}, ...cols.map(([k, x, c]) => el("th", { scope: "col", className: c || "" }, HEAD_TERM[k] ? Terms.mark(HEAD_TERM[k], k) : k, el("span", { textContent: x || "\u00a0" })))));
 const cell = (t, c = "") => el("td", { className: c }, t);
 const swatch = (k) => { const s = el("span", { className: "sw" }); s.style.background = `var(--${k === "screen" ? "glow" : k})`; return s; };
 
@@ -584,14 +671,13 @@ const SHEET = {
     const word = $("find").value.trim().toLowerCase(), rows = d.elements.filter((e) => `${e.name} ${kind(e).slice(0, 2).join(" ")}`.toLowerCase().includes(word));
     $("count").textContent = `${rows.length} of ${d.elements.length}`;
     return [el("table", {}, head(["Part", ""], ["Kind", ""], ["What it is", ""], ["Place of its middle", "m", "n"], ["Length drawn", "m", "n"], ["Definition", "on GitHub"]),
-      el("tbody", {}, ...rows.map((e) => el("tr", {}, el("th", { scope: "row" }, swatch(e.kind), e.name), cell(kind(e)[0]), cell(kind(e)[1]), cell(e.z_m.toFixed(3), "n"), cell(e.width_m.toFixed(3), "n"), cell(link(source(e.name), `${e.name} in the lattice`))))))];
+      el("tbody", {}, ...rows.map((e) => el("tr", {}, el("th", { scope: "row" }, swatch(e.kind), e.name), cell(Terms.mark(e.name === "Gun" ? "gun" : KIND_TERM[e.kind], kind(e)[0])), cell(kind(e)[1]), cell(e.z_m.toFixed(3), "n"), cell(e.width_m.toFixed(3), "n"), cell(link(source(e.name), `${e.name} in the lattice`))))))];
   },
   about() {
     const runs = Object.values(Runs.axes()).reduce((n, x) => n * x.length, 1), ns = end() / 0.299792458, p = (...t) => el("p", {}, ...t), h = (t) => el("h3", { textContent: t }), li = (href, a, b) => el("li", {}, link(href, a), b);
-    return [h("What it is for"), p("The laboratory tests how to give particles the same energy over a much shorter distance. Accelerators, which treat cancer, make the X-rays that show proteins and batteries, and serve chip making and physics, could then become smaller and cheaper. This is research, not a finished product. It only works with a tight, centred bunch, and the digital twin lets the scientists try settings on a computer first. ", link("https://www.anl.gov/awa", "Source: Argonne's page of the accelerator")),
-      h("What you see"), p(`This is the Argonne Wakefield Accelerator near Chicago, ${end().toFixed(1)} metres of it. RadiaSoft built a digital twin of it: a simulation that takes the machine's settings and gives the beam. This page shows stored results of that twin.`),
+    return [h("What you see"), p(`This is the Argonne Wakefield Accelerator near Chicago, ${end().toFixed(1)} metres of it. RadiaSoft built a digital twin of it: a simulation that takes the machine's settings and gives the beam. This page shows stored results of that twin.`),
       h("What was run"), p(`RF-Track ${d.rf_track}, ${d.particles} macroparticles, seed ${d.seed}, space charge by particle in cell on a grid of ${d.space_charge.grid.join(" by ")}, at all ${runs} combinations of the four controls. The start is the machine's magnet settings of 19 November 2026. A control stops only at settings that were run, and no number is estimated between two of them.`),
-      h("How it is drawn"), p(`The real flight takes ${Math.round(ns)} billionths of a second; the film is ${Math.round(FLIGHT.s / (ns * 1e-9) / 1e6)} million times slower. The pipe is drawn ${2 * PIPE_MM} mm high, far larger than the length beside it, and the bunch is drawn longer than it is. A wide beam leaves the drawing, not the real pipe. Each thread of light is one macroparticle; between two screens it follows the computed size of the beam. When a setting changes, the picture moves from one computed beam to the next. A dashed line is always the start. Dark cavities, L4 and L6, are switched off. Each screen is as bright as its own brightest spot.`),
+      h("How it is drawn"), p(`The real flight takes ${Math.round(ns)} billionths of a second; the film is ${Math.round(FLIGHT.s / (ns * 1e-9) / 1e6)} million times slower. The pipe is drawn ${2 * PIPE_MM} mm high, far larger than the length beside it, and the bunch is drawn longer than it is. A wide beam leaves the drawing, not the real pipe. Each thread of light is one macroparticle; between two screens it follows the computed size of the beam, and so do the dots of the picture: they are moved from one screen's picture to the next. When a setting changes, the picture moves from one computed beam to the next. A dashed line is always the start. Dark cavities, L4 and L6, are switched off. Each screen is as bright as its own brightest spot.`),
       h("Links"), el("ul", {}, li("https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo", "Code of this page on GitHub", ""), li(`${DEMO}/runs.py`, "The script that ran the simulations", ""), li(`${DEMO}/README.md`, "How to run it yourself", ""),
         li(REPOSITORY, "Original project by RadiaSoft", ", awa-twin-apps"), li("https://awa-twin-old.funplannrweb.workers.dev", "The original viewer", " with the same stored results"), li("https://www.radiasoft.net", "RadiaSoft", ", who made the twin"),
         li("https://pypi.org/project/RF-Track/", "RF-Track", ", the simulation program, from CERN"), li("https://www.anl.gov/awa", "Argonne Wakefield Accelerator", " at Argonne National Laboratory"), li("../LICENSE.txt", "Apache License 2.0", " of the code"), li("../barlow-OFL.txt", "Open Font License", " of the typeface, Barlow")),
@@ -605,6 +691,7 @@ function sheet() {
   $("used-label").hidden = page.tab !== "settings";
   $("sheet-body").className = page.tab === "about" ? "" : "wide";
   $("sheet-body").setAttribute("aria-labelledby", `tab-${page.tab}`);
+  $("sheet-hint").textContent = "";
   $("sheet-body").replaceChildren(...SHEET[page.tab]());
 }
 
@@ -619,9 +706,9 @@ function cursor(z) {
 
 // The place, the part there and the beam's numbers, always in the same strip: at the cursor, or at the chosen screen
 function writeReadout() {
-  const e = page.cursor === null ? element(page.screen) : page.element, q = point(page.cursor ?? e.z_m), [term, meaning] = e ? kind(e) : ["", ""];
-  $("at-z").textContent = `${(page.cursor === null ? e.z_m : q.z).toFixed(2)} m`;
-  $("at-part").textContent = !e ? "in the pipe" : e.kind === "screen" ? `Screen ${e.name}, ${meaning}` : e.name === "Gun" ? `${term}, ${meaning}` : `${e.name} ${term}, ${meaning}`;
+  const free = page.cursor === null && page.z !== null, e = free ? partAt(page.z) : page.cursor === null ? element(page.screen) : page.element, q = point(page.cursor ?? page.z ?? e.z_m);
+  $("at-z").textContent = `${(page.cursor === null && !free ? e.z_m : q.z).toFixed(2)} m`;
+  $("at-part").textContent = e ? called(e) : "Empty pipe";
   $("at-x").textContent = digits(q.rms_x_mm); $("at-y").textContent = digits(q.rms_y_mm); $("at-e").textContent = digits(q.energy_mev, 1);
 }
 
@@ -637,7 +724,9 @@ function writeUrl() {
   const q = new URLSearchParams(), s = Runs.start();
   for (const [k, v] of Object.entries(page.values)) if (v !== s[k]) q.set(k, v);
   if (page.screen !== START_SCREEN) q.set("screen", page.screen);
+  if (page.z !== null && !page.follow) q.set("z", page.z.toFixed(2));
   if (page.plane !== "x") q.set("plane", page.plane);
+  if (page.task) q.set("task", page.task);
   if (Theme.asked) q.set("mode", Theme.asked);
   history.replaceState(null, "", String(q) ? `?${q}` : location.pathname);
 }
@@ -648,6 +737,8 @@ function readUrl() {
   for (const [k, xs] of Object.entries(Runs.axes())) if (xs.includes(Number(q.get(k))) && q.has(k)) page.values[k] = Number(q.get(k));
   if (names().includes(q.get("screen"))) page.screen = q.get("screen");
   if (q.get("plane") === "y") page.plane = "y";
+  if (Number(q.get("z")) > 0 && Number(q.get("z")) < end()) page.z = Number(q.get("z"));
+  if (q.get("task") in TASKS) page.task = q.get("task");
 }
 
 function sync() {
@@ -656,7 +747,8 @@ function sync() {
     i.value = xs.indexOf(page.values[k]);
     i.setAttribute("aria-valuetext", shown(k, page.values[k]).join(", "));
     o.className = p ? "aim" : "";
-    o.replaceChildren(el("b", { textContent: a }), el("span", { textContent: !p ? b : k.endsWith("strength_x") ? `lands at ${digits(s[2], 1)} mm` : `${digits(s[4])} \u00d7 ${digits(s[5])} mm` }));
+    const [number, ...u] = a.split(" ");
+    o.replaceChildren(el("b", {}, `${number} `, ...(u.length && TERM[k] ? [Terms.mark(TERM[k][1], u.join(" "))] : u)), el("span", { textContent: !p ? b : k.endsWith("strength_x") ? `lands at ${digits(s[2], 1)} mm` : `${digits(s[4])} \u00d7 ${digits(s[5])} mm` }));
   }
 }
 
@@ -674,12 +766,22 @@ async function go() {
 
 function fail(text) { $("result").className = "bad"; $("result").textContent = text; }
 
-function writeAll() { writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
+function writeAll() { drawAround(); if (page.task || changed()) begin(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); redraw(); }
 
 // Everything that follows the beam's shape
-function redraw() { weave(); drawGraph(); drawDiscs(); drawBig(); if (!page.playing) drawFlight(); }
+function redraw() { weave(); drawGraph(); drawStrip(); drawBig(); if (!page.playing) drawFlight(); }
 
-function choose(screen) { page.screen = screen; writeUrl(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); drawGraph(); drawBig(); if (!page.playing) drawFlight(); }
+// The picture and the numbers at the place `z` [m]; near a screen, at it. The curves show the nearest screen's
+function look(z, light) {
+  const near = names().find((n) => Math.abs(d.positions[n] - z) < 0.06), n = near || names().reduce((a, x) => (Math.abs(d.positions[x] - z) < Math.abs(d.positions[a] - z) ? x : a));
+  page.z = near ? null : Math.max(0.02, z);
+  if (n !== page.screen) { page.screen = n; drawCurves(); drawGraph(); }
+  drawBig(); drawMarks(); drawAround(); markStrip();
+  // the numbers are read, not watched: ten times a second while the bunch flies
+  if (!light || performance.now() - (look.last || 0) > 100) { look.last = performance.now(); writeNumbers(); writeReadout(); }
+}
+
+function choose(screen) { page.z = page.peek = null; page.screen = screen; drawAround(); markStrip(); writeUrl(); writeNumbers(); writeReadout(); drawCurves(); drawMarks(); drawGraph(); drawBig(); if (!page.playing) drawFlight(); }
 
 let last = null;
 function frame(now) {
@@ -691,6 +793,7 @@ function frame(now) {
   if (page.playing) {
     page.t = (page.t + Math.min(0.05, (now - (last ?? now)) / 1000)) % (FLIGHT.s + FLIGHT.rest_s);
     drawFlight();
+    if (page.follow && place() !== null) look(place(), true);
   }
   last = now;
   requestAnimationFrame(frame);
@@ -708,17 +811,21 @@ function build() {
     for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
     input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" || ev.buttons) aim(k, ev); });
     for (const t of ["pointerleave", "pointerup", "pointercancel"]) input.addEventListener(t, (ev) => { if (t !== "pointerup" || ev.pointerType !== "mouse") aim(k, null); });
-    const box = el("div", { className: "dial" }, el("label", { htmlFor: input.id }, a.term, el("span", { textContent: a.meaning })), el("output", { id: `out-${k}`, htmlFor: input.id }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input));
+    const box = el("div", { className: "dial" }, drawing(k), el("label", { htmlFor: input.id }, (WORDS[k] || [a.meaning])[0], TERM[k] ? Terms.mark(TERM[k][0], a.term) : el("span", { textContent: a.term })), el("output", { id: `out-${k}`, htmlFor: input.id }), el("p", { textContent: (WORDS[k] || ["", d.knobs[k][2]])[1] }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input));
     box.style.setProperty("--c", `var(${a.color})`);
     $(i < 2 ? "left" : "right").append(box);
   }
-  $("screens").replaceChildren(...names().map((n) => el("button", { type: "button", title: `${n}, ${d.positions[n].toFixed(1)} m from the gun`, onclick: () => { choose(n); tellPart(element(n)); } }, el("b", { textContent: n }), el("canvas", { id: `disc-${n}`, width: 150, height: 150 }))));
+  $("windows").replaceChildren(...names().map((n) => { const b = el("button", { type: "button", id: `window-${n}`, title: `${n}, ${d.positions[n].toFixed(1)} m from the gun`, onclick: () => { page.follow = false; choose(n); views(); tellPart(element(n)); } }, el("span", {}, el("span", { className: "long", textContent: "YAG" }), n.slice(3)), el("i")); return b; }));
+  const film = (ev) => { const x = zAt(ev.clientX - $("strip").getBoundingClientRect().left); return strip.cells.reduce((a, z) => (Math.abs(z - x) < Math.abs(a - x) ? z : a)); };
+  $("screens").addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse") { cursor(film(ev)); peek(film(ev)); } });
+  $("screens").addEventListener("pointerleave", () => { cursor(null); peek(null); });
+  $("strip").addEventListener("click", (ev) => { const z = film(ev), e = partAt(z); page.follow = false; page.peek = null; look(z); views(); writeUrl(); if (e) tellPart(e); else begin(); });
   for (const b of document.querySelectorAll("[data-plane]")) b.addEventListener("click", () => { page.plane = b.dataset.plane; views(); writeUrl(); weave(); if (!page.playing) drawFlight(); });
   $("play").addEventListener("click", () => play(!page.playing));
-  $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); $("open").focus({ preventScroll: true }); });
+  $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); begin(); $("open").focus({ preventScroll: true }); });
+  $("follow").addEventListener("click", () => { page.follow = !page.follow; if (page.follow) play(true); else choose(page.screen); views(); });
   $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
   $("open").addEventListener("click", () => open("screens"));
-  for (const b of document.querySelectorAll(".why")) b.addEventListener("click", () => open("about"));
   document.addEventListener("mode", resize);
   $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); $("open").focus({ preventScroll: true }); });
   $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
@@ -745,39 +852,53 @@ function build() {
 function resize() { lay(); drawMachine(); drawCurves(); drawMarks(); redraw(); }
 
 // Point at the line to read it; press and drag to carry the bunch along it
+// Pointing shows the beam there in the large picture; when the pointer leaves, it is again where it was
+function peek(z) {
+  if (page.follow && page.playing) return;
+  const near = z === null ? null : names().map((n) => d.positions[n]).find((x) => Math.abs(x - z) < 0.06);
+  page.peek = z === null ? null : near ?? Math.max(0.02, Math.min(end(), z));
+  if (peek.asked) return;
+  peek.asked = requestAnimationFrame(() => { peek.asked = 0; drawBig(); drawMarks(); drawAround(); markStrip(); writeNumbers(); });
+}
+
 function handleLine() {
   const c = $("line"), z = (ev) => zAt(ev.clientX - c.getBoundingClientRect().left);
   let held = null;
-  const carry = (at) => { page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); };
+  const carry = (at) => { page.peek = null; page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); look(Math.max(0, Math.min(end(), at))); };
   c.addEventListener("pointerdown", (ev) => { if (ev.button) return; held = ev.clientX; c.setPointerCapture(ev.pointerId); cursor(z(ev)); });
-  c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse") cursor(z(ev)); });
+  c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse") { cursor(z(ev)); peek(z(ev)); } });
   c.addEventListener("pointerup", (ev) => {
-    const e = held !== true && held !== null ? page.element : null;
+    if (held === true) { writeUrl(); begin(); }
+    const still = held !== true && held !== null, e = still ? page.element : null;
     held = null;
     if (ev.pointerType !== "mouse") setTimeout(() => cursor(null), 1800);
+    if (!e && still) { page.peek = null; look(page.cursor); writeUrl(); begin(); }
     if (!e) return;
     const k = Object.keys(Runs.axes()).find((x) => knobElement(x) === e.name);
-    if (e.kind === "screen") choose(e.name);
+    if (e.kind === "screen") choose(e.name); else { page.peek = null; look(e.z_m); writeUrl(); }
     if (k) { tellKnob(k); $(`dial-${k}`).focus({ preventScroll: true }); } else tellPart(e);
   });
   c.addEventListener("pointercancel", () => { held = null; cursor(null); });
-  c.addEventListener("pointerleave", () => { if (held === null) cursor(null); });
+  c.addEventListener("pointerleave", () => { if (held === null) { cursor(null); peek(null); } });
   c.addEventListener("blur", () => { if (held === null) cursor(null); });
-  // by keyboard: the arrows go from part to part
+  // by keyboard
   c.addEventListener("keydown", (ev) => {
     const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], all = [...d.elements].sort((a, b) => a.z_m - b.z_m);
     if (ev.key === " ") { ev.preventDefault(); play(!page.playing); }
     if (ev.key === "Enter" && page.element && page.element.kind === "screen") choose(page.element.name);
     if (!s) return;
     ev.preventDefault();
-    const at = page.cursor ?? (s > 0 ? -1 : 99), e = s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02);
-    if (e) { cursor(e.z_m); page.element = e; writeReadout(); carry(e.z_m); tellPart(e); }
+    // the arrows go along the line, with Shift from part to part
+    const at = page.cursor ?? looks(), e = ev.shiftKey && (s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02)), z = Math.max(0, Math.min(end(), ev.shiftKey ? (e ? e.z_m : at) : at + 0.1 * s));
+    cursor(z); carry(z);
+    if (e) { page.element = e; writeReadout(); tellPart(e); }
   });
   c.setAttribute("aria-valuemax", end().toFixed(1));
 }
 
 function views() {
   for (const b of document.querySelectorAll("[data-plane]")) b.setAttribute("aria-pressed", String(b.dataset.plane === page.plane));
+  $("follow").setAttribute("aria-pressed", String(page.follow)); $("follow").textContent = page.follow ? "Stay at a screen" : "Follow the bunch";
   $("play").setAttribute("aria-label", page.playing ? "Pause the bunch" : "Let the bunch fly");
   $("play").className = page.playing ? "on" : "";
 }
@@ -789,12 +910,13 @@ async function init() {
     // the bunch's length as drawn: a fixed spread, one number a macroparticle
     page.spread = Array.from({ length: d.particles }, (_, i) => Math.sqrt(-2 * Math.log((i + 0.5) / d.particles)) * Math.cos(i * 2.399963));
     threads = new Light($("threads"), false); big = new Light($("big"), true);
+    await Terms.open("../", (e) => $(e.closest("dialog") ? "sheet-hint" : "hint"));
     readUrl();
     page.startAt = Runs.find({});
     page.start = page.now = prepare(await Runs.beam(page.startAt));
     page.at = page.now.at = page.startAt;
     if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
-    build(); sync(); views(); $("hint").append(FIRST, why());
+    build(); sync(); views(); begin();
     if (calm) page.t = FLIGHT.s;
     resize(); writeNumbers();
     await go();
