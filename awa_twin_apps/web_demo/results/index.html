@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
-<title>The best settings we found for the simulated beamline</title>
+<title>Everything we found, in one look</title>
 <meta name="description" content="What one wants from an electron beamline, the best settings found in simulation for each charge and goal, today's settings beside them, and how far to trust the numbers.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
@@ -16,9 +16,23 @@
 <body>
 {{header}}
 <main>
-<section id="answer">
-  <h1>What we found, and whether you can trust it</h1>
-  <p id="intro">We looked for better settings of a simulated electron beamline, the Argonne Wakefield Accelerator's. This is every result so far, in one table.</p>
+<section id="look">
+  <h1>Everything in one look</h1>
+  <p>In the simulation, this machine can do much better with the parts it has. Nobody has tried that on the real one.</p>
+  {{answers}}
+</section>
+<section class="answer" id="answer" data-number="{{count-tube-times}} times narrower">
+  <h2>How narrow can the beam get?</h2>
+  <p class="answer-say">Four magnets that are off today make it far narrower.</p>
+  <figure class="answer-picture">
+    <figcaption>The narrowest tube that lets 95 of 100 electrons through: its radius, with 2,000 pC</figcaption>
+    <svg id="tubes" viewBox="0 0 36 19.6" role="img" aria-label="Two circles to the same scale: a radius of {{count-tube-now}} mm today, {{count-tube-best}} mm with the four magnets"><circle cx="9" cy="8.4" r="{{count-tube-now}}"/><circle cx="27" cy="8.4" r="{{count-tube-best}}"/><text x="9" y="19">Today: {{count-tube-now}} mm</text><text x="27" y="19">Magnets on: {{count-tube-best}} mm</text></svg>
+  </figure>
+  <ul class="answer-lines"><li>More electrons would reach a narrow accelerating tube without touching its wall.</li><li>Laser, gun and solenoids stay as they are.</li></ul>
+  <p class="answer-sure {{count-tube-state}}"><b>{{count-tube-sure}}.</b> Simulated, not measured.</p>
+</section>
+<section>
+  <h2>What we found, and whether you can trust it</h2>
   <div id="results-table"></div>
   <p id="honest"></p>
 </section>

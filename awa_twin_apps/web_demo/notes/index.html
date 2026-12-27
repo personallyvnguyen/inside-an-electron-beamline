@@ -16,13 +16,21 @@
 <body>
 {{header}}
 <div class="page">
-<div class="intro"><h1>Notes for the team</h1>
+<div class="intro"><section class="answer" id="answer" data-number="10 questions">
+<h1>What do we ask the team?</h1>
+<p class="answer-say">Does the beam really carry 1.8 times the charge it shows?</p>
+<figure class="answer-picture"><figcaption>Charge of one bunch on one day</figcaption><ul class="answer-bars"><li><span>What the meter showed</span><b>1 times</b><i style="--long: 55.6%"></i></li><li><span>What the team's simulation needs to fit</span><b>1.8 times</b><i style="--long: 100.0%"></i></li></ul></figure>
+<ul class="answer-lines"><li>Nine more questions, and seven ideas for the code.</li><li>Five times as many particles change the size by only 0.1 percent.</li></ul>
+<p class="answer-sure is-open"><b>Only the team knows.</b> We have no measurements.</p>
+</section>
+<details class="answer-more"><summary>More questions, answered in a line each</summary>
 <div class="short"><p>We built this website on RadiaSoft's simulation of a real beamline, and wrote down what its makers should know.</p>
 <ul><li><b>What do we ask them?</b><span>Ten questions. One of them: does the beam really carry 1.8 times the charge its meter shows?</span><span>Only they can answer</span></li>
 <li><b>Are enough particles computed?</b><span>For the size, yes: five times as many change it by 0.1 percent. The emittance moves by 5.</span><span>One comparison</span></li>
 <li><b>Does it match the real machine?</b><span>Positions to about 0.74 mm. Sizes are less certain.</span><span>Their numbers</span></li>
 <li><b>What could be better?</b><span>Seven ideas. The first: after one crash no later run succeeds.</span><span>Tried with a stand-in</span></li></ul>
 <p>Still open: whether the same run gives the same result twice.</p></div>
+</details>
 <p>For the people who made <a href="https://github.com/radiasoft/awa-twin-apps">awa-twin-apps</a>, from someone outside who built a website on it. This is unofficial and may be wrong in places; you know the machine and the code, we have only read and run them.</p><p>Everything here was read or tried at your commit <a href="https://github.com/radiasoft/awa-twin-apps/tree/093de36eb3c9bacb2ad2639d16c392b6b25a55be">093de36</a>. None of it uses AWA's measurements, which we do not have. Simulated is not measured.</p>
 </div>
 <nav class="parts" aria-label="Parts of this page"><ol><li><a href="#questions">Questions for you</a> <span>10</span></li><li><a href="#built">What was built, and why</a> <span>5</span></li><li><a href="#numbers">How far to trust the numbers</a> <span>6</span></li><li><a href="#ideas">Ideas for your code</a> <span>7</span></li><li><a href="#take-over">How to take it over</a> <span>5</span></li></ol><button type="button" id="all" hidden>Open all details</button></nav>

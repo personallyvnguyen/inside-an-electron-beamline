@@ -151,12 +151,20 @@ CHECK = f"""<section id="checks"><h2>How far to trust this</h2>
 src = '<section id="sources"><h2>Sources</h2><ol class="sources">' + "".join(f'<li id="s-{k}"><a href="{u}">{a}</a>. {w}. <span>{x}</span></li>' for k, a, w, u, x in SRC) + "</ol></section>"
 desc = "Eight changes to an electron beamline, from new settings to other materials, compared by what they would bring."
 import os
-NOTE = "" if (D / "FINAL").exists() else '<p class="again"><b>Being repeated.</b> The numbers for new settings, laser flash, gun and cathode are being computed again with finer steps at the cathode. Please do not quote them yet.</p>'
-short = f"""<div class="short">{NOTE}<p>We tried eight changes in the computer. The cheapest one helps most.</p>
-<ul><li><b>What helps most?</b><span>Other settings: a beam {rng('new','today')} percent tidier, with no new part.</span><span>Quite sure</span></li>
-<li><b>And with new parts?</b><span>A narrow tube: the wave behind the bunch gets roughly {round(w275/.36/5)*5:.0f} times stronger.</span><span>Quite sure of the field, not of the beam in it</span></li>
-<li><b>Would a better material help?</b><span>Only a little: about {cathtxt.split(' percent')[0]} percent for the cathode, a quarter between good tube materials.</span><span>Fairly sure</span></li>
-<li><b>Is there a catch?</b><span>Yes. A tidier beam comes out longer, and long bunches make weaker waves.</span><span>Quite sure</span></li></ul></div>"""
+FINAL = (D / "FINAL").exists()
+SURE = '<p class="answer-sure is-sure"><b>Simulated twice.</b> Nothing is measured.</p>' if FINAL else '<p class="answer-sure is-again"><b>Being checked again.</b> Please do not quote these numbers yet.</p>'
+E2 = E["2000"]
+BARS = [("Today", E2["today"], ""), ("New settings, no new part", E2["new"], "ours"), ("New settings and a stronger gun", E2["gun"], "ours"), ("New settings and another cathode", E2["cath"], "ours")]
+bar = "".join(f'<li{f" class={k}" if k else ""}><span>{n}</span><b>{f1(v)}</b><i style="--long: {100 * v / E2["today"]:.0f}%"></i></li>' for n, v, k in BARS if v)
+# the conclusion on the first screen; the website's table of all answers is made from it (export.py)
+short = f"""<section class="answer" id="answer" data-number="{rng('new','today')} % tidier">
+<h1>What would make this machine better?</h1>
+<p class="answer-say">Other settings help most, without a single new part.</p>
+<figure class="answer-picture"><figcaption>How untidy the beam is (emittance, mm mrad) with 2,000 pC: shorter is better</figcaption><ul class="answer-bars">{bar}</ul></figure>
+<ul class="answer-lines"><li>The price: the bunch gets {LONG} percent longer.</li>
+<li>A narrower tube would make the bunch's wave about {round(w275/.36/5)*5:.0f} times stronger.</li></ul>
+{SURE}
+</section>"""
 page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -175,7 +183,6 @@ page = f"""<!doctype html>
 <body>
 {{{{header}}}}
 <main>
-<h1>What would make this machine better?</h1>
 {short}
 <section id="ranked"><h2>Eight changes, the most gain for the least effort first</h2>
 <p>Emittance says how well a beam can be focused; lower is better. The wake is the wave a bunch leaves behind it, which a second bunch can ride.</p>

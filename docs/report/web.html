@@ -17,13 +17,13 @@
 {{header}}
 <p class="draft"><b>DRAFT, not verified</b> <span>Version [[version]], [[date]]</span> <a href="#sec-check">What must be checked</a> <a href="[[pdf]]" download>Download the PDF</a></p>
 <main>
-<div class="intro"><h1>An electron beamline in the browser: simulation, checks and limits</h1>
-<p>At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.</p>
-<div class="short">
-<ul><li><b>Do the two programs agree on the beam's size?</b><span>Yes, to about [[n:CmpSizeMed]] percent in the usual case, and on its energy to [[n:CmpEnergyWorst]] percent.</span><span>[[settings]] settings compared</span></li>
-<li><b>Do they agree on how finely the beam can be focused?</b><span>Less well: [[n:CmpEmitMed]] percent apart in the usual case, up to [[n:CmpOffEmitWorst]] when many settings change at once.</span><span>Part of that is the reference itself</span></li>
-<li><b>Can the spot on the last screen be made smaller?</b><span>In the simulation, four magnets that are off at the start shrink it from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</span><span>Nobody has tried it on the machine</span></li>
-<li><b>Was any of this measured?</b><span>No. Every number here is computed.</span><span>See what must be checked</span></li></ul></div>
+<div class="intro"><section class="answer" id="answer" data-number="[[n:CmpSizeMed]] % apart in size">
+<h1>How far can the two programs be trusted?</h1>
+<p class="answer-say">They agree on the beam's size, less on its focus.</p>
+<figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / [[n:CmpOffEmitWorst]])"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:CmpOffEmitWorst]]</b><i style="--long: calc(100% * [[n:CmpOffEmitWorst]] / [[n:CmpOffEmitWorst]])"></i></li></ul></figure>
+<ul class="answer-lines"><li>Four magnets that are off shrink the last spot from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</li><li>Nobody has tried that on the machine.</li></ul>
+<p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
+</section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
 <p class="who">Research and text by Claude, an AI (Anthropic), for somebody who is learning about accelerators. Not peer reviewed. Simulation only, no measurement. Contact: on <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline">GitHub</a>.</p>
 </div>

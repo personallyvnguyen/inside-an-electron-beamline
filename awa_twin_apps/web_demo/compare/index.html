@@ -19,7 +19,11 @@
 <main id="compare">
   <section id="bring" aria-labelledby="title">
     <div class="ask">
-      <h1 id="title">Your measurement beside the simulation</h1>
+        <section class="answer" id="answer" data-number="6 screens">
+        <h1 id="title">Does the simulation match your measurement?</h1>
+        <p class="answer-say">Bring your numbers, and this page shows where they agree.</p>
+        <p class="answer-sure is-open"><b>We have no measurements.</b> Tried with made-up ones only.</p>
+        </section>
       <p>Bring what you measured on the beamline's screens: a table of sizes, or the pictures themselves. This page computes the same setting with Pocketbeam, our own small simulation, and shows where the two agree and where they do not.</p>
       <p class="stays"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="11"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span><b>Nothing you load leaves this computer.</b> There is no upload, and the page forbids the browser to connect to any other computer. <span id="ready" role="status">Loading the simulation</span></span></p>
       <div class="try"><p>No data at hand? Look at a made-up measurement:</p><button type="button" id="try-one">One setting, with two pictures</button><button type="button" id="try-scan">Five settings of a magnet</button></div>

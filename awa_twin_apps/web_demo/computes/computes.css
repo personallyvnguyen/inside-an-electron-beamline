@@ -39,3 +39,7 @@ main ul { padding-left: 20px; } main ul li + li { margin-top: 5px; }
   .pair { gap: 12px; } .math { font-size: 17px; }
   .ways thead { display: none; } .ways tr { display: block; padding: 10px 0; } .ways th, .ways td { display: block; padding: 0; } .ways th { font-weight: 600; } .ways td::before { content: attr(data-of) ": "; color: var(--ink-2); }
 }
+/* the four phases of a step, in the conclusion at the top */
+.four-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .four-steps svg { display: block; width: 100%; background: var(--vacuum); } .four-steps b { display: block; font-size: 16px; }
+.four-steps .e { fill: #a2ec68; } .four-steps .g { stroke: #6d665b; fill: none; } .four-steps .a { stroke: #f6f2ea; stroke-width: 2.5; fill: none; } .four-steps .m { stroke: #4a86ec; stroke-width: 6; }
+@media (max-width: 860px) { .four-steps { grid-template-columns: repeat(4, 1fr); gap: 6px; } .four-steps b { font-size: 13px; } }

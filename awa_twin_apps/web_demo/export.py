@@ -116,6 +116,22 @@ READING = (
     "how-it-was-made",
     "photographs",
 )
+# The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
+ANSWERS = (
+    "results",
+    "better-machine",
+    "report",
+    "research",
+    "next",
+    "tried",
+    "argonne",
+    "wakefield",
+    "compare",
+    "how-it-computes",
+    "notes",
+    "changes",
+    "how-it-was-made",
+)
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
 DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine", "report")
@@ -294,6 +310,8 @@ def _pages(out, index):
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
     found, counts = [], _counts(here, index)
+    counts.update(_best(STATIC / "results" / "data.json"))
+    answers = _answers(here, counts)
     for k, (n, name, _) in here.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
@@ -310,6 +328,12 @@ def _pages(out, index):
             *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
+        # {{answers}} is the table of all, {{answers:PAGE,PAGE}} of some
+        p = re.sub(
+            r"\{\{answers:?([\w,-]*)\}\}",
+            lambda m: _table(answers, m[1].split(",") if m[1] else ANSWERS, k, root),
+            p,
+        )
         p = _photographs(p, s, root)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
@@ -319,7 +343,11 @@ def _pages(out, index):
             flags=re.DOTALL,
         )
         if k in DATED:
-            p = p.replace("</h1>", "</h1>" + _dates(STATIC / n), 1)
+            # under the conclusion, or under the title of a page without one
+            a = p.find('<section class="answer"')
+            end = "</section>" if a >= 0 else "</h1>"
+            i = p.index(end, max(a, 0)) + len(end)
+            p = p[:i] + _dates(STATIC / n) + p[i:]
         if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
@@ -332,6 +360,72 @@ def _pages(out, index):
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _best(data) -> dict:
+    """The numbers of the best setting for a narrow tube at 2,000 pC, out of the results page's own data."""
+    if not data.is_file():
+        return {}
+    c = next(
+        x
+        for x in json.loads(data.read_text())["cases"]
+        if x["goal"] == "structure" and x["q"] == 2000
+    )
+    now, best = c["now"]["r95"], c["best"]["r95"]
+    return {
+        "tube-now": f"{now:.1f}",
+        "tube-best": f"{best:.1f}",
+        "tube-times": f"{now / best:.0f}",
+        "tube-state": "is-sure" if c["fine"] else "is-again",
+        "tube-sure": "Confirmed" if c["fine"] else "Being checked again",
+    }
+
+
+def _answer(page: str) -> dict:
+    """The conclusion that a page begins with, `<section class="answer" data-number="...">`: what is asked, the answer
+    in short, its number, and how sure it is: a class (is-sure, is-again or is-open) and its words. Nothing without one."""
+    m = re.search(
+        r'<section class="answer"[^>]*data-number="([^"]*)"[^>]*>(.*?)</section>',
+        page,
+        re.DOTALL,
+    )
+    if not m:
+        return {}
+    ask = re.search(r"<h[12][^>]*>(.*?)</h", m[2], re.DOTALL)[1]
+    say = re.search(r'<p class="answer-say">(.*?)</p>', m[2], re.DOTALL)[1]
+    state, words = re.search(
+        r'<p class="answer-sure is-(\w+)"><b>(.*?)\.?</b>', m[2], re.DOTALL
+    ).groups()
+    return {"ask": ask, "say": say, "number": m[1], "state": state, "words": words}
+
+
+def _answers(here: dict, counts: dict) -> dict:
+    """{address: its page's `_answer()`} for all of `ANSWERS` that have one."""
+    res = {}
+    for k in ANSWERS:
+        if k in here:
+            p = (STATIC / here[k][0] / "index.html").read_text()
+            for a, b in counts.items():
+                p = p.replace("{{count-" + a + "}}", b)
+            if a := _answer(p):
+                res[k] = a
+    return res
+
+
+def _table(answers: dict, pages, at: str, root: str) -> str:
+    """The table of the `answers` of `pages`, for the page `at`: each question leads to its page."""
+    rows = "".join(
+        f'<tr><td class="asked"><a href="{"#answer" if k == at else root + k + "/"}">{a["ask"]}</a></td>'
+        f'<td class="in-short">{a["say"]}</td><td class="number">{a["number"]}</td>'
+        f'<td class="state"><span class="sure-dot is-{a["state"]}">{a["words"]}</span></td></tr>\n'
+        for k in pages
+        if (a := answers.get(k))
+    )
+    head = "".join(
+        f"<th scope=col>{x}</th>"
+        for x in ("Question", "Answer", "Number", "How sure")
+    )
+    return f'<table class="all-answers"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>'
 
 
 def _photographs(page: str, shared, root: str) -> str:
