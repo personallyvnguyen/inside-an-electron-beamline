@@ -1,32 +1,32 @@
 /* What others use: one column of text, and three things to try */
 html { scroll-padding-top: 60px; }
-main { flex: 1; width: 100%; max-width: calc(860px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: 18px; line-height: 1.5; }
-h1 { font-size: 40px; line-height: 1.1; margin-bottom: 14px; }
-.first { font-size: 21px; line-height: 1.42; max-width: 36em; }
+main { flex: 1; width: 100%; max-width: calc(860px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: var(--t3); line-height: 1.5; }
+h1 { font-size: var(--t6); line-height: 1.1; margin-bottom: 14px; }
+.first { font-size: var(--t4); line-height: 1.42; max-width: 36em; }
 section { margin-top: 54px; }
-h2 { font-size: 28px; line-height: 1.2; margin-bottom: 8px; }
-h3 { font-size: 18px; font-weight: 600; margin: 24px 0 4px; }
+h2 { font-size: var(--t5); line-height: 1.2; margin-bottom: 8px; }
+h3 { font-size: var(--t3); font-weight: 600; margin: 24px 0 4px; }
 p { max-width: 68ch; } p + p { margin-top: 10px; }
 canvas { display: block; width: 100%; background: #060807; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 18px 0 10px; }
 #gun, #yag { aspect-ratio: 1; } #gun { cursor: grab; touch-action: none; } #gun:active { cursor: grabbing; } #gun:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .c0 { color: var(--solenoid); } .c1 { color: var(--glow); } .c2 { color: var(--quadrupole); }
-.number { font-size: 21px; font-weight: 600; min-height: 1.5em; }
+.number { font-size: var(--t4); font-weight: 600; min-height: 1.5em; }
 .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-.keys button, .file { min-height: 44px; padding: 8px 16px; background: var(--raised); font-size: 17px; } .keys button:hover, .file:hover { background: var(--hover); } .keys button:disabled { opacity: .45; }
+.keys button, .file { min-height: 44px; padding: 8px 16px; background: var(--raised); font-size: var(--t3); } .keys button:hover, .file:hover { background: var(--hover); } .keys button:disabled { opacity: .45; }
 .keys .main { background: var(--ink); color: var(--room); font-weight: 600; } .keys .main:hover { background: var(--ink); }
 .file { cursor: pointer; display: flex; align-items: center; } .file input { position: absolute; width: 1px; height: 1px; opacity: 0; } .file:focus-within { outline: 3px solid var(--ink); }
 .keys label:not(.file) { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; } .keys [type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink); }
-.small, figcaption { font-size: 16px; color: var(--ink-2); } figcaption { margin-top: 6px; }
+.small, figcaption { font-size: var(--t2); color: var(--ink-2); } figcaption { margin-top: 6px; }
 #shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 10px 0; } #shots canvas { aspect-ratio: 1; }
-#planes { margin: 18px 0; } #planes .row { display: grid; grid-template-columns: 130px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: center; } #planes .row + .row { margin-top: 10px; } #planes canvas { aspect-ratio: 1; } #planes .top { font-weight: 600; } #planes .row > span { line-height: 1.3; font-size: 17px; }
+#planes { margin: 18px 0; } #planes .row { display: grid; grid-template-columns: 130px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: center; } #planes .row + .row { margin-top: 10px; } #planes canvas { aspect-ratio: 1; } #planes .top { font-weight: 600; } #planes .row > span { line-height: 1.3; font-size: var(--t3); }
 #opened { margin: 12px 0; max-width: 420px; } #opened canvas { aspect-ratio: 1; }
-table { border-collapse: collapse; width: 100%; margin: 14px 0; line-height: 1.35; font-size: 17px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; line-height: 1.35; font-size: var(--t3); }
 th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; font-weight: 400; } thead th { font-weight: 600; } tbody tr { border-top: 1px solid var(--edge); }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: max-content; } details { margin-top: 12px; } details[open] { padding-left: 16px; border-left: 4px solid var(--raised); }
 .found td + td, .found th + th { text-align: right; } .found td:last-child, .found th:last-child { padding-right: 0; }
 @media (max-width: 700px) {
-  main { font-size: 17px; padding-top: 18px; } h1 { font-size: 32px; } h2 { font-size: 25px; } .first { font-size: 19px; }
+  main { font-size: var(--t3); padding-top: 18px; } h1 { font-size: var(--t5); } h2 { font-size: var(--t4); } .first { font-size: var(--t3); }
   .two { gap: 10px; } #shots { grid-template-columns: repeat(6, 1fr); } #planes .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #planes .row > span:first-child { grid-column: 1 / -1; } #planes .top > span:first-child { display: none; }
   .ways thead { display: none; } .ways tr { display: block; padding: 10px 0; } .ways th, .ways td { display: block; padding: 0; } .ways th { font-weight: 600; } .ways td::before { content: attr(data-of) ": "; color: var(--ink-2); }
 }

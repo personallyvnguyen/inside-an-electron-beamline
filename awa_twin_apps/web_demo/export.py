@@ -97,6 +97,10 @@ PAGES = {
     "how-it-was-made": ("made", "How it was made", "Resources"),
     "photographs": ("photographs", "Photographs", "Resources"),
 }
+# Pages with an address and no place in the menu, the search, or next and back
+HIDDEN = {
+    "system": ("system", "How this website looks", "Resources"),
+}
 # The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
@@ -115,6 +119,9 @@ READING = (
     "continue",
     "how-it-was-made",
     "photographs",
+    "tried",
+    "report",
+    "system",
 )
 # The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
 ANSWERS = (
@@ -312,11 +319,12 @@ def _pages(out, index):
     found, counts = [], _counts(here, index)
     counts.update(_best(STATIC / "results" / "data.json"))
     answers = _answers(here, counts)
-    for k, (n, name, _) in here.items():
+    for k, (n, name, _) in {**here, **HIDDEN}.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
         p = (out / k / "index.html").read_text()
-        found += _headings(k, name, p)
+        if k in here:
+            found += _headings(k, name, p)
         for x, t in (
             ("header", (s / "header.html").read_text()),
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
@@ -341,6 +349,12 @@ def _pages(out, index):
             lambda m: f"<a{m[2]}" if m[1] in here else "",
             p,
             flags=re.DOTALL,
+        )
+        p = p.replace(
+            '<html lang="en">', f'<html lang="en" data-kind="{_kind(k)}">', 1
+        )
+        p = p.replace(
+            "</head>", f'<link rel="stylesheet" href="{root}system.css">\n</head>', 1
         )
         if k in DATED:
             # under the conclusion, or under the title of a page without one
@@ -426,6 +440,13 @@ def _table(answers: dict, pages, at: str, root: str) -> str:
         for x in ("Question", "Answer", "Number", "How sure")
     )
     return f'<table class="all-answers"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>'
+
+
+def _kind(address: str) -> str:
+    """How a page stands on the window (shared/system.css): one that is read, a table, or a stage."""
+    if address in READING:
+        return "read"
+    return "table" if address == "data" else "stage"
 
 
 def _photographs(page: str, shared, root: str) -> str:
@@ -682,7 +703,7 @@ def _groups(page: str, here: dict) -> str:
     for k, (_, _, g) in here.items():
         first.setdefault(g, k)
     return "\n".join(
-        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == here[page][2] else ""}>{g}</a>'
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if page in here and g == here[page][2] else ""}>{g}</a>'
         for g, k in first.items()
         if g != "Start"
     )
@@ -713,7 +734,7 @@ def _headings(address: str, name: str, page: str) -> list:
 
 def _next(page: str, here: dict) -> str:
     """The way back and on at the end of `page`, in the order of `PAGES`."""
-    if page in WHOLE:
+    if page in WHOLE or page not in here:
         return ""
     o = list(here)
     i = o.index(page)

@@ -106,7 +106,7 @@ const Terms = {
     }).observe(box, { childList: true, subtree: true });
   },
 
-  // Marks in `box` the first of each word in every section, article, closed part and under every heading
+  // Marks in `box` the first of each word in every section and under every heading, so that a screenful has few marks
   find(box) {
     const by = new Map(), some = [];
     for (const [id, t] of Object.entries(this.list)) for (const w of t.words || []) {
@@ -120,7 +120,7 @@ const Terms = {
     const walk = document.createTreeWalker(box, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 ? (n.matches(this.NOT) ? NodeFilter.FILTER_REJECT : n.matches("h2") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT));
     const seen = new Map(), jobs = [];
     while (walk.nextNode()) {
-      const n = walk.currentNode, part = (n.parentElement || box).closest("[data-words], details, article, section, main") || box;
+      const n = walk.currentNode, part = (n.parentElement || box).closest("[data-words], section, main") || box;
       if (n.nodeType === 1) { seen.delete(part); continue; }
       if (!seen.has(part)) seen.set(part, new Set());
       const had = seen.get(part), hits = [];
