@@ -1,4 +1,4 @@
-# What would make this machine better: the calculations
+# What could be changed on this machine: the calculations
 
 Behind the page `better-machine/` and `docs/better-machine.md`. `python gen.py` writes both from `data/`.
 

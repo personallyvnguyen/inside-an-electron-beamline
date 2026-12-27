@@ -83,7 +83,7 @@ PAGES = {
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "better-machine": ("better", "A better machine", "Results"),
+    "better-machine": ("better", "Possible changes", "Results"),
     "real-beam": ("measured", "The real beam beside ours", "Analysis"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),

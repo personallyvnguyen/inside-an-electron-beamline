@@ -13,7 +13,7 @@ const FIGURES = {
 };
 // What stands below a figure whose printed form shows the same numbers in another way
 const CAPTIONS = {
-  spot: "Turn DQ4 to DQ7 and see the simulated spot at YAG7 shrink and grow. Left, the start settings, right, yours; both computed here with 2,000 macroparticles (800 on a phone). The printed figure shows 2,000 of the 10,000 macroparticles of the strict RF-Track runs, and so does the CSV file.",
+  spot: "Turn DQ4 to DQ7 and see the simulated spot at YAG7 shrink and grow, computed here with 2,000 macroparticles (800 on a phone). The printed figure shows 2,000 of the 10,000 macroparticles of the strict RF-Track runs, and so does the CSV file.",
   settling: "How RF-Track's result moves when only the way of computing changes. Blue dots are the emittance at YAG1, copper squares at YAG4. The printed figure shows the same runs as lines.",
   comparison: "Each dot is one setting, computed by both programs: right of the middle, Pocketbeam's beam is wider; below it, its emittance is lower. The printed figure shows how many settings stay below a difference.",
   phase: "A fixed kick shows the gun's phase; the beam's size does not. RF-Track, 0.1 nC, L1 and L2 off, 2,000 macroparticles; every dot is a computed run. The dashed upright lines are the two candidate phases.",

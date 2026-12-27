@@ -21,7 +21,7 @@
 <h1>How far can the two programs be trusted?</h1>
 <p class="answer-say">They agree within a few percent, usually.</p>
 <figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent, with 2,000 macroparticles in both</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / 9)"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / 9)"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / 9)"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:CmpOffEmitWorst]]</b><i style="--long: calc(100% * [[n:CmpOffEmitWorst]] / 9)"></i></li></ul></figure>
-<ul class="answer-lines"><li>Four magnets that are off shrink the last spot from [[n:TodaySeven]] to about [[n:SpotSeven]] mm.</li><li>Nobody has tried that on the machine, and its runs are being repeated.</li></ul>
+<ul class="answer-lines"><li>With four magnets set, the simulated spot on the last screen is about 0.08 mm.</li><li>Nobody has tried that on the machine.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
@@ -72,16 +72,16 @@
 <p>Changing one setting at a time (130 runs), our quick calculation with 2,000 macroparticles, as the pages compute, gives beam sizes at the last screen about 4 percent smaller than RF-Track's (within 4.3 percent in 95 of 100 runs, 4.9 at worst) and emittances up to 8 percent apart. RF-Track used 2,000 as well, which is too few. In the 62 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3 percent smaller (3.9 at worst) and emittances are within 2.7 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is.</p>
 <details open><summary>What the largest difference is made of</summary>[[table:tab:parts]]</details></section>
 
-<section id="sec-magnets"><h2>Four magnets shrink the simulated spot about [[n:SpotFactor]]-fold</h2>
-<div class="beside"><div><p>With DQ4 to DQ7 set, the spot at YAG7 falls from [[n:TodaySeven]] to [[n:SpotSeven]] mm, and [[n:SpotKept]] percent of the electrons arrive, as many as before. The emittance does not improve; it rises. The magnets focus the beam, they do not make it better.</p>
-<p class="again"><b>Being repeated.</b> RF-Track's losses at the cathode depend on how many steps the emission is computed in. These runs used its default of ten; they are being computed again with 300. Until then the electrons kept, and the settings themselves, are provisional.</p></div>
+<section id="sec-magnets"><h2>With four magnets set, the simulated spot is about 0.08 mm</h2>
+<div class="beside"><div><p>With DQ4 to DQ7 set, RF-Track gives a spot of [[n:SpotSeven]] mm at YAG7, and [[n:SpotKept]] percent of the electrons arrive. The emittance rises. The magnets focus the beam, they do not make it better.</p>
+<p>RF-Track's losses at the cathode depend on how many steps the emission is computed in. These runs used its default of ten. With 300 the same magnets give [[n:SpotThree]] mm, and [[n:KeptThree]] percent arrive.</p></div>
 <div class="there" data-view="magnets">[[there:magnets]]</div></div>
 [[figure:spot]]
-<p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings were not chosen for a small spot: this is no comparison with a tuned machine.</p>
+<p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings in the table were not chosen for a small spot.</p>
 [[table:tab:magnets]]</section>
 
 <section id="errors"><h2>The magnets must hold their strength to a few tenths of a percent</h2>
-<p>We gave each of the four magnets a random error, 16 times at each level. At 0.1 percent the spot does not notice. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
+<p>We gave each of the four magnets a random error, 16 times at each level. At 0.1 percent the spot hardly changes. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
 [[figure:errors]]</section>
 
 <section id="phase"><h2>A small sideways kick shows the gun's phase; the beam's size does not</h2>
@@ -96,7 +96,7 @@
 [[figure:knobs]]</section>
 
 <section id="sure"><h2>How sure is each result?</h2>
-<p>Nothing was compared with a measurement. Both programs use the same maps, positions and start settings, so an error in those shows in neither. No statement about emittance holds to better than a few percent. Settings with small laser spots are left out until the behaviour at the cathode is understood.</p>
+<p>No setting of this report has been measured. Beside <a href="../real-beam/">measurements of 2021</a> with the older gun, our beam heights are [[n:RealLo]] to [[n:RealHi]] percent off, even after fitting two numbers. Both programs use the same maps, positions and start settings, so an error in those shows in neither. No statement about emittance holds to better than a few percent. Settings with small laser spots are left out until the behaviour at the cathode is understood.</p>
 [[table:tab:sure]]
 <details><summary>Mistakes we found in our own program</summary>[[table:tab:faults]]</details>
 <details><summary>Beside published measurements</summary><p>They are not a test of each other: spots, charges and tuning differ.</p>[[table:tab:lit]]</details></section>

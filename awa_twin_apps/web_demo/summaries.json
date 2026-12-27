@@ -20,10 +20,10 @@
     "twin": ["1.04 mm", "typical miss of the computed beam"]
   },
   "better-machine": {
-    "top": ["5.9 to 2.1", "mm mrad emittance, by settings alone"],
-    "ranked": "New settings gain the most and need no new part.",
-    "settings": ["5.9 to 2.1", "mm mrad emittance, but longer bunches"],
-    "tube": ["12 MV/m", "wake in quartz, 0.4 today"],
+    "top": ["2.1", "mm mrad at 2 nC, by settings alone, simulated"],
+    "ranked": "New settings come first, because they need no new part.",
+    "settings": ["2.1", "mm mrad at 2 nC, with a long bunch"],
+    "tube": ["12 MV/m", "wake in a narrow quartz tube, by formula"],
     "bunch": ["12 to 38", "MV/m wake, bunch four times shorter"],
     "focus": ["21 to 23 %", "narrower beam, with both changes together"],
     "cathode": ["10 to 11 %", "lower emittance, cathode like copper"],
@@ -142,11 +142,11 @@
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
     "comparison": ["4.3 %", "or less apart in size, usually"],
-    "sec-magnets": ["3.71 to 0.079", "mm spot, with four magnets"],
+    "sec-magnets": ["0.08 mm", "spot with four magnets, simulated"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",
     "knobs": "Few knobs matter much, says our fast program alone.",
-    "sure": "The formulas and the small spot stand; the knobs' ranking is unsure.",
+    "sure": "Formulas and small spot hold in simulation; the knobs' ranking is unsure.",
     "sec-repeat": "A few commands draw one figure again from stored data.",
     "more": "Ten words explained, and eight sources."
   },
