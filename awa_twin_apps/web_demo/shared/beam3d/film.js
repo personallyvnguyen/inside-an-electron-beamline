@@ -49,7 +49,7 @@ export function pose(s, t) {
   s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k, az, el, d, fov });
   const dusk = during(84.2, 91.8, t, 1.6), dawn = step(0.2, 4.5, t);
   s.power = (0.10 + 0.90 * dawn) * (1 - (s.mode === "dark" ? 0.84 : 0.55) * dusk); s.black = 1 - step(0, 1.2, t);
-  s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 15 * during(0.1, 6.6, t, 1.2);
+  s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 8 * during(0.1, 6.6, t, 1.2);
   s.flash.intensity = 1.6 * Math.exp(-Math.abs(t - 13.05) * 2.6) * step(12.5, 13.0, t);
   s.flow = t * 0.09; s.field(null);
   s.field("laser", 2.6 * step(12.35, 12.8, t) * Math.exp(-Math.max(0, t - 12.95) * 1.9));
@@ -58,7 +58,6 @@ export function pose(s, t) {
   s.wave = z < 0.4 ? Math.cos(Math.PI * Math.max(0, z) / 0.121) : 0;
   if (t < 83.6) for (const e of s.index.elements) if (e.kind === "cavity" && e.name !== "Gun" && e.name !== "L4" && e.name !== "L6") { const a = Math.abs(z - e.z_m); if (a < 1.3) { s.field(e.name, 0.95 * (1 - step(0.42, 1.0, a))); if (a < 0.7) s.wave = Math.cos(Math.PI * (z - e.z_m) / 0.1153); } }
   const u = s.tube.material.uniforms; u.k.value = 0.5 * step(30, 36, t) * (1 - step(73.5, 76, t)) + 1.5 * during(80, 93.5, t, 3); u.all.value = during(80, 93.5, t, 3);
-  const g = s.spots.material.uniforms; g.k.value = 1;
 }
 
 const ICON = (go, stop) => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${go}</g>${stop || ""}</svg>`;
@@ -109,8 +108,8 @@ export async function mount(box, options = {}) {
   function leave() { pause(); scene?.stop(); try { localStorage.setItem("film-seen", "1"); } catch { /* shown again then */ } }
   function turned() { if (!film.free) { film.free = true; film.back = false; pause(); show(); } }
   const next = (d) => { const i = clamp(chapter() + d, 0, CHAPTERS.length - 1); seek(calm ? CHAPTERS[i][6] : CHAPTERS[i][0] + 0.02); };
-  box.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, on = e.target === canvas, a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[k];
+  (options.embed ? box : document).addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key, on = e.target === canvas, a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[k];
     if (on && a && scene) { turned(); scene.turn(...a); scene.start(); } else if (on && scene && "+=-".includes(k)) { turned(); scene.nearer(k === "-" ? 1.1 : 0.9); scene.start(); }
     else if ((k === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") || k === "k") film.on ? pause() : run();
     else if (!on && k === "ArrowLeft") next(-1); else if (!on && k === "ArrowRight") next(1); else if (k === "f" && box.requestFullscreen) full.click(); else return;
@@ -133,7 +132,7 @@ export async function mount(box, options = {}) {
     });
     document.addEventListener("mode", () => { s.theme(document.documentElement.dataset.mode); draw(); });
     new IntersectionObserver(([e]) => { if (!e.isIntersecting) { film.held = film.on; pause(); s.stop(); } else { s.start(); if (film.held) run(); film.held = false; } }).observe(box);
-    draw(); s.start(); if (!calm && options.play !== false) run(); box.classList.add("ready");
+    draw(); s.render(); s.start(); if (!calm && options.play !== false) run(); box.classList.add("ready");
   } catch (e) { console.error(e); instead("it did not load"); }
   return film;
 }

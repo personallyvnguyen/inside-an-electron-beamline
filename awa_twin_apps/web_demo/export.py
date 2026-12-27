@@ -33,6 +33,7 @@ PAGES = {
     "": ("home", None),
     "story": ("story", "Watch the story"),
     "simulator": ("new", "Simulator"),
+    "explore": ("explore", "In 3D"),
     "how-it-works": ("how", "How it works"),
     "notes": ("notes", "Notes for the team"),
 }

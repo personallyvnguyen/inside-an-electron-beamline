@@ -48,3 +48,5 @@ if (possible()) {
 
 Say once on your page: "Positions and lengths are the machine's, the shapes are drawn. The beam is drawn 8 times wider and the
 bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
+
+For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
