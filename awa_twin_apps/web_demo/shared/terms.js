@@ -144,13 +144,15 @@ const Terms = {
     const c = document.createElement("div"), b = document.createElement("b"), p = document.createElement("p");
     c.className = "term-card"; c.id = "term-card"; c.setAttribute("role", "tooltip");
     if (t.drawing) { const d = document.createElement("span"); d.className = "drawing"; d.innerHTML = t.drawing; c.append(d); }
-    // the card of a heading has no name, which stands there already, and a last line `after`
-    b.textContent = `${t.term}: ${t.plain}`; p.textContent = t.text; c.append(...(t.term ? [b, p] : [p]));
+    // the card of a heading has no name, which stands there already, but maybe a number set `large`, and a last line `after`
+    b.textContent = t.large ?? `${t.term}: ${t.plain}`; p.textContent = t.text; c.append(...(b.textContent ? [b, p] : [p]));
     if (t.after) { const a = document.createElement("p"); a.className = "after"; a.textContent = t.after; c.append(a); }
     if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#deeper-${t.lesson}`; a.textContent = "Open the lesson about it"; c.append(a); }
     document.body.append(c);
     e.setAttribute("aria-describedby", c.id);
     this.card = c; this.of = e; this.held = false;
+    // the page may have a place of its own for the card
+    if (this.page.place?.(c, e)) return;
     if (this.page.never) { this._beside(c, e); return; }
     // above or below the whole word, which may run over two lines, and never over the edge of the window
     const r = [...e.getClientRects()], up = r[0], low = r[r.length - 1], W = document.documentElement.clientWidth, gap = 8, w = c.offsetWidth, h = c.offsetHeight;
