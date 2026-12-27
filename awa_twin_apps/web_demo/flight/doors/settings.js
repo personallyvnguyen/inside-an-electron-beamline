@@ -11,6 +11,7 @@ const GROUPS = [
   ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
   ["Steering magnets", ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"].flatMap(steer)],
   ["Four-pole magnets", ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9", "DQ10"].map((n) => `${n}_K1`)],
+  ["Pipe, radius assumed", ["pipe_front_mm", "pipe_back_mm"]],
 ];
 const PRESETS = [
   ["As it ran on 19 November", {}],
@@ -53,7 +54,7 @@ export class SettingsDoor {
   _row(k) {
     const s = Settings.list[k], [lo, hi] = Setting.range(k), m = this.machine;
     const name = make("button", { type: "button", className: "row-name", title: `Look at ${partOf(k)}` }, make("b", { textContent: s.label }), make("span", { textContent: s.called }));
-    name.addEventListener("click", () => this.on.look(partOf(k), k));
+    name.addEventListener("click", () => { if (!k.startsWith("pipe_")) this.on.look(partOf(k), k); });
     const value = make("input", { type: "text", inputMode: "decimal", className: "row-value" }), slide = make("input", { type: "range", className: "slider", step: "any", min: lo, max: hi });
     value.setAttribute("aria-label", `${s.label}, value`);
     slide.setAttribute("aria-label", s.label);
