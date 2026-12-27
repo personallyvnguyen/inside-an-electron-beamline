@@ -32,3 +32,6 @@ async function live(figure) {
 
 const near = new IntersectionObserver((seen) => { for (const s of seen) if (s.isIntersecting) { near.unobserve(s.target); live(s.target); } }, { rootMargin: "900px" });
 for (const f of document.querySelectorAll("[data-figure]")) if (FIGURES[f.dataset.figure]) near.observe(f);
+// the machine in 3D when the page is quiet: its first place is in view at once, but the words come first
+const later = globalThis.requestIdleCallback || ((f) => setTimeout(f, 400));
+if (!navigator.connection?.saveData) later(() => import("./scene.js").catch((e) => console.warn(e.message)));

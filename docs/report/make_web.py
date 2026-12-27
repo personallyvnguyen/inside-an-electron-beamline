@@ -183,6 +183,13 @@ def figure(name: str) -> str:
     )
 
 
+def there(view: str) -> str:
+    """The still of a view of the 3D scene, taken once by a browser (there-VIEW-light.webp and -dark.webp)."""
+    if not (OUT / f"there-{view}-dark.webp").exists():
+        return ""
+    return "".join(f'<img class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="">' for m in ("light", "dark"))
+
+
 def _still(name: str) -> tuple:
     """`name`-light.svg and -dark.svg from the PDF's figure; their size."""
     subprocess.run(["pdftocairo", "-svg", HERE / f"figures/{name}.pdf", OUT / f"{name}-light.svg"], check=True)
@@ -252,7 +259,7 @@ def main():
         "settings": str(len(N.co)), **{a: str(sum(r["kind"] == b for r in N.co)) for a, b in (("one-knob", "knob"), ("many-knobs", "off"))},
         "pdf-size": f"{(HERE / 'report.pdf').stat().st_size / 1e6:.1f} MB",
     }
-    does = {"n": lambda k: words(N.M[k]), "table": table, "figure": figure, "cite": cite, "page": lambda k: LABELS[k][1]}
+    does = {"n": lambda k: words(N.M[k]), "table": table, "figure": figure, "cite": cite, "there": there, "page": lambda k: LABELS[k][1]}
     page = re.sub(r"\[\[(\w+):([\w:]+)\]\]", lambda m: does[m[1]](m[2]), page)
     page = re.sub(r"\[\[([\w-]+)\]\]", lambda m: lists[m[1]], page)
     (OUT / "index.html").write_text(page)

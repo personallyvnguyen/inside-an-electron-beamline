@@ -78,3 +78,11 @@ blockquote { padding: 14px 18px; background: var(--raised); max-width: 78ch; } b
 .magnets { margin: 14px 0 4px; max-width: 760px; } .magnet { display: grid; grid-template-columns: 3em minmax(0, 1fr) 6em; gap: 0 16px; align-items: center; } .magnet input[type="range"] { max-width: none; }
 .magnet input[type="number"] { height: 38px; width: 100%; padding: 0 9px; border: 1px solid var(--edge); background: none; } .unit { font-size: 16px; color: var(--ink-2); }
 progress { display: block; width: 100%; max-width: 760px; height: 6px; margin: 12px 0; accent-color: var(--ink); } .cloud { display: block; } .pair h3 { margin: 6px 0 8px; } .way { margin-top: 26px; }
+/* the machine in 3D beside the words (scene.js) */
+.beside { display: grid; grid-template-columns: minmax(0, 68ch) minmax(300px, 1fr); gap: 20px 44px; align-items: start; }
+.there { position: relative; height: 260px; background: var(--raised); overflow: hidden; } .intro .there { height: 300px; } .wide-view { height: min(56vh, 520px); margin: 22px 0 12px; }
+.there img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .there .on-light, [data-mode="light"] .there .on-dark { display: none; } [data-mode="light"] .there .on-light { display: block; }
+.scene { position: absolute; inset: 0; background: var(--room); } .scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; } .parts button { min-height: 38px; padding: 6px 13px; background: var(--raised); font-size: 16px; } .parts button:hover { background: var(--hover); } .parts button[aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 600; } #part-says { min-height: 1.5em; margin-top: 10px; }
+.live .pair { flex-wrap: nowrap; gap: 12px; min-height: 200px; } [data-figure="phase"] .pair { flex-wrap: wrap; gap: 26px 36px; }
+@media (max-width: 1000px) { .beside { grid-template-columns: minmax(0, 1fr); } .there, .intro .there { height: 230px; } .wide-view { height: 300px; } }

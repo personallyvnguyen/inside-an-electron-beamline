@@ -20,7 +20,7 @@ export function spot(box, { magnets: SETS, strict }) {
     number.addEventListener("input", turn); slide.addEventListener("input", turn); return { k, number, slide, row: el("div", { className: "magnet" }, el("b", { textContent: name }), slide, number) };
   });
   const look = choices("Picture", PICTURES, picture, (p) => { picture = p; look.set(p); draw(); }), scale = choices("Scale of your picture", [[false, "The same as beside it"], [true, "20 times larger"]], large, (l) => { large = l; scale.set(l); draw(); });
-  box.append(start, el("div", { className: "magnets" }, ...rows.map((r) => r.row)), el("p", { className: "unit", textContent: "Strength K1 in 1/m\u00b2, from \u221210 to 10. We do not know what the magnets' supplies allow." }), bar, note, out, look, scale, pictures, way);
+  box.append(start, pictures, look, scale, el("div", { className: "magnets" }, ...rows.map((r) => r.row)), el("p", { className: "unit", textContent: "Strength K1 in 1/m\u00b2, from \u221210 to 10. We do not know what the magnets' supplies allow." }), bar, note, out, way);
   const sliders = () => { rows.forEach(({ k, number, slide }) => { number.value = +set[k].toFixed(3); slide.value = set[k]; }); mark(); };
   const mark = () => start.set(Object.keys(NAMES).find((n) => MAGNETS.every((k) => (SETS[n][k] || 0) === set[k])));
 
@@ -39,23 +39,25 @@ export function spot(box, { magnets: SETS, strict }) {
   }
   const both = (r) => { const s = r.stats.YAG7; return s.rms_x_mm === null ? null : Math.sqrt(s.rms_x_mm * s.rms_y_mm); };
 
-  function cloud(w, r, ink, title, zoom) {
-    const c = el("canvas", { className: "cloud" }), k = Math.min(devicePixelRatio || 1, 2), g = c.getContext("2d"), s = r.screens.YAG7, L = 46, h = w; c.width = w * k; c.height = h * k; c.style.width = `${w}px`; g.scale(k, k);
+  function cloud(w, small, r, ink, title, zoom) {
+    const c = el("canvas", { className: "cloud" }), k = Math.min(devicePixelRatio || 1, 2), g = c.getContext("2d"), s = r.screens.YAG7, L = small ? 34 : 46, h = w; c.width = w * k; c.height = h * k; c.style.width = `${w}px`; g.scale(k, k);
     const x = Array.from(s.x), y = Array.from(picture === "place" ? s.y : s.xp_mrad), a = x.length ? mean(x) : 0, b = x.length ? mean(y) : 0, X = zoom ? 0.45 : 9, Y = picture === "place" ? X : PHASE, px = (v) => L + (w - L) * (v / X + 1) / 2, py = (v) => (h - 40) * (1 - v / Y) / 2;
-    g.font = "15px Barlow, sans-serif"; g.strokeStyle = css("--edge"); g.fillStyle = css("--ink-2"); g.globalAlpha = 0.5; g.beginPath();
+    g.font = small ? "13px Barlow, sans-serif" : "15px Barlow, sans-serif"; g.strokeStyle = css("--edge"); g.fillStyle = css("--ink-2"); g.globalAlpha = 0.5; g.beginPath();
     for (const t of [-0.5, 0, 0.5]) { g.moveTo(px(t * X), 0); g.lineTo(px(t * X), h - 40); g.moveTo(L, py(t * Y)); g.lineTo(w, py(t * Y)); } g.stroke(); g.globalAlpha = 1;
     for (const t of [-0.5, 0, 0.5]) { g.textAlign = "center"; g.fillText(show(t * X, 2), px(t * X), h - 22); g.textAlign = "right"; g.fillText(show(t * Y, 2), L - 6, py(t * Y) + 5); }
-    g.textAlign = "center"; g.fillText(picture === "place" ? "Sideways and up, mm" : "Sideways, mm; upright: direction, mrad", (L + w) / 2, h - 3);
+    g.textAlign = "center"; g.fillText(small ? "mm" : picture === "place" ? "Sideways and up, mm" : "Sideways, mm; upright: direction, mrad", (L + w) / 2, h - 3);
     g.save(); g.beginPath(); g.rect(L, 0, w - L, h - 40); g.clip(); g.fillStyle = css(ink); g.globalAlpha = 0.6; for (let i = 0; i < x.length; i++) g.fillRect(px(x[i] - a) - 1, py(y[i] - b) - 1, 2, 2); g.restore();
     const n = both(r); c.setAttribute("role", "img"); c.setAttribute("aria-label", `${title}: ${n === null ? "no beam" : `spot of ${show(n)} millimetres`}`);
     return el("div", {}, el("h3", { textContent: title }), c);
   }
   let PHASE = 2;
   function draw(full = pictures.clientWidth) {
-    if (!full || !first || !mine) return; const w = Math.min(520, full < 700 ? full : (full - 36) / 2);
+    if (!full) return; const w = Math.min(430, (full - 12) / 2), small = w < 250;
+    // the pictures' place is kept while the first beam is computed
+    pictures.style.minHeight = `${w + 36}px`; if (!first || !mine) { pictures.textContent = "Your browser is computing the two beams."; return; }
     // one scale for the directions in both pictures
     PHASE = Math.max(0.5, ...[first, mine].map((r) => { const v = Array.from(r.screens.YAG7.xp_mrad), m = v.length ? mean(v) : 0; return v.map((x) => Math.abs(x - m)).sort((a, b) => a - b)[Math.floor(v.length * 0.98)] || 0; })) * 1.15;
-    pictures.replaceChildren(cloud(w, first, "--solenoid", NAMES.today, false), cloud(w, mine, "--copper-lit", "Your magnets", large));
+    pictures.replaceChildren(cloud(w, small, first, "--solenoid", NAMES.today, false), cloud(w, small, mine, "--copper-lit", "Your magnets", large));
     const s = mine.stats.YAG7, name = Object.keys(NAMES).find((n) => MAGNETS.every((k) => (SETS[n][k] || 0) === set[k])), cell = (n, v, m) => el("div", {}, el("span", { textContent: n }), el("b", { textContent: v }), el("small", { textContent: m }));
     const spot = both(mine), of = both(first);
     out.replaceChildren(cell("Spot at YAG7", spot === null ? "no beam" : `${show(spot)} mm`, spot === null ? "" : `${show(s.rms_x_mm)} wide, ${show(s.rms_y_mm)} high; start: ${show(of)}`), cell("Emittance at YAG7", spot === null ? "none" : `${show(Math.sqrt(s.emit_x_um * s.emit_y_um))} mm mrad`, `start: ${show(Math.sqrt(first.stats.YAG7.emit_x_um * first.stats.YAG7.emit_y_um))}`), ...(name ? [cell("Spot in the paper, strict RF-Track", `${show(strict[name])} mm`, "being repeated with more emission steps")] : []));
