@@ -257,7 +257,7 @@ export function mount(box, shared) {
   }
   menu($(".begin"), begins({ many: (set, what, push) => many(set, what, push, false, "today") }));
   menu($(".gun"), guns({ guns: () => machine.guns, gun, query: () => Setting.write(new URLSearchParams()), choose: (id) => { if (id === gun()) return; page.wished = performance.now(); machine.setGun(id); settle(); } }));
-  machine.on("gun", () => { const n = $(".hand").dataset.of; delete $(".hand").dataset.of; if (n) tell(n); });
+  machine.on("gun", () => { find.show(); const n = $(".hand").dataset.of; delete $(".hand").dataset.of; if (n) tell(n); });
   menu($(".save"), saves({
     load, link, says: () => (gun() === "today" ? "" : `# gun: ${gun()}\n# ${machine.gun.name}: ${machine.gun.short}\n`), screen: () => page.picked, csv: () => list.csv(),
     json: () => Files.json({ at: { stats: 1, many: true, state: Setting.state() } }, { gun: machine.gun.id, particles: page.beam.count, numbers: Object.fromEntries(SCREENS.map((s) => [s, Object.fromEntries(NUMBERS.map(([k]) => [k, page.beam.stats[s][k]]))])) }),

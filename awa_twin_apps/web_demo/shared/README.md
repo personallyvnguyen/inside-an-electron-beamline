@@ -16,6 +16,7 @@
 | `control.js`, `control.json` | a setting as a table for the control room: names, amperes, order; it only shows, no page writes to a machine. Made by `../control.py` |
 | `moments.js` | the numbers of a beam from its macroparticles: emittance, Twiss parameters |
 | `twiss.js` | Twiss parameters at a screen and along the line, the electrons lost up to a place, and where |
+| `screen.js` | the edge of a screen, and whether a beam fits on it |
 | `clock.js` | the bunch's time at a place, and its place at a time |
 | `happens.js` | what is happening to the beam at a place, in words |
 | `sheets.js`, `sheets.css` | a page of several views, one at a time: the frozen row, Back and Next, arrow keys, a swipe (/learn/, /parts/) |
