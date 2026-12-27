@@ -19,7 +19,7 @@
 <h1 class="unseen">Simulator: turn a magnet, see the beam</h1>
 <main id="rig">
   <div id="tools">
-    <button type="button" id="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button type="button" id="play" aria-label="Play or pause the beam"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
     <p id="bunch" aria-hidden="true"><b id="bunch-e"></b><span id="bunch-z"></span></p>
     <div role="group" aria-label="Direction you look from">
       <button type="button" data-plane="x"><span class="long">From above, x</span><span class="short">Above, x</span></button>
@@ -32,8 +32,8 @@
     <div id="windows" role="group" aria-label="Screens on the line: choose one to see it large"></div>
   </div>
   <div id="line" tabindex="0" role="slider" aria-label="Place of the bunch on the beamline" aria-valuemin="0">
-    <canvas id="graph"></canvas>
-    <div id="machine"><canvas id="tunnel"></canvas><canvas id="threads"></canvas><canvas id="over"></canvas></div>
+    <canvas id="graph" role="img" aria-label="Beam width, height and mean energy along the beamline"></canvas>
+    <div id="machine"><canvas id="tunnel" role="img" aria-label="Cutaway drawing of the beamline from the gun to the last screen"></canvas><canvas id="threads" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
     <span id="handle"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M11 9l-5 5 5 5M17 9l5 5-5 5"/></svg></span>
     <p id="readout"><b id="at-z"></b><b id="at-part"></b><span class="rx"><i></i><span data-term="rms">rms x</span><em>, width</em> <b id="at-x"></b><small class="unit"> <span data-term="mm">mm</span></small></span><span class="ry"><i></i><span data-term="rms">rms y</span><em>, height</em> <b id="at-y"></b><small class="unit"> <span data-term="mm">mm</span></small></span><span class="en"><i></i><em>mean </em><span class="word" data-term="energy">energy</span> <b id="at-e"></b> <span data-term="MeV">MeV</span></span><span id="scale"></span></p>
   </div>
@@ -43,11 +43,11 @@
     <section id="left" aria-label="Controls at the gun"></section>
     <section id="sees" aria-label="What the chosen screen sees">
       <div id="picture">
-        <canvas id="big" role="img"></canvas>
-        <canvas id="marks"></canvas>
+        <canvas id="big" role="img" aria-label="The beam spot on the chosen screen"></canvas>
+        <canvas id="marks" aria-hidden="true"></canvas>
         <h2 id="sees-title"></h2>
         <p id="spot"></p>
-        <div id="around" hidden><canvas id="in-picture" width="120" height="120"></canvas><canvas id="out-picture" width="120" height="120"></canvas><p id="in-text"></p><p id="out-text"></p></div>
+        <div id="around" hidden><canvas id="in-picture" width="120" height="120" role="img" aria-label="The beam entering the chosen part"></canvas><canvas id="out-picture" width="120" height="120" role="img" aria-label="The beam leaving the chosen part"></canvas><p id="in-text"></p><p id="out-text"></p></div>
         <button type="button" id="follow"><i></i><span>Follow<span class="long"> the bunch</span></span></button>
         <button type="button" id="zoom" aria-pressed="false">Zoom in</button>
       </div>
