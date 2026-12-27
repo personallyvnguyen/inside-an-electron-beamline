@@ -11,7 +11,8 @@
 //   r.is       // what was recognised, for tests and marks: {lean: "in" | "out" | "none", waist, spoiled: ["ends", "s", "halo"], turning, ...}
 //   r.wait     // true: between two screens the macroparticles are still being computed; r.short says so, there is nothing else
 //
-// Call it while flying at most ten times a second (it sorts all macroparticles, about 1 ms), and write only what has changed.
+// Call it while flying at most ten times a second (it sorts all macroparticles, about 1 ms), write only what has changed,
+// and leave a sentence for a second or more, because a fast flight passes a part in less.
 // A word that has a card (terms.json) is marked by terms.js as in any other text.
 //
 // Every sentence follows from the shown macroparticles by the rules in LIMITS. Where they do not decide, it says "hard to say".
@@ -131,7 +132,7 @@ export class Reading {
       // where the shown run is narrowest before the next part, if it is not still narrowing there
       let at = z, v = size(z); for (let q = z; q <= stop + 1e-9; q += 0.02) if (size(q) < v) { v = size(q); at = q; }
       if (stop - at > 0.05) text = `This beam focuses without another magnet: its ${w.size} is smallest at ${few(at)} m, ${few(at - z)} m from here, with ${few(v)} mm rms, and then grows again.`;
-      else { text = `This beam is focusing, and it still is ${next ? `when it reaches ${name}, ${few(stop - z)} m from here` : "at the last screen"}.`; more.push(m.waist > stop - z ? `Flown on straight it would have its waist ${few(m.waist)} m from here, with ${few(m.least)} mm rms, ${next ? `but ${name} changes the directions before` : "so behind the last screen, where nothing sees it"}.` : `By its directions alone it would have its waist already ${few(m.waist)} m from here; the electrons' push on each other delays it.`); }
+      else { text = `This beam is focusing, and it still is ${next ? `when it reaches ${name}, ${few(stop - z)} m from here` : "at the last screen"}: its ${w.size} there is ${few(size(stop))} mm rms, against ${few(m.sa)} here.`; more.push(m.waist > stop - z ? `Flown on straight it would have its waist ${few(m.waist)} m from here, with ${few(m.least)} mm rms, ${next ? `but ${name} changes the directions before` : "so behind the last screen, where nothing sees it"}.` : `By its directions alone it would have its waist already ${few(m.waist)} m from here; the electrons' push on each other delays it.`); }
     } else if (is.lean === "out") { const far = stop - z; text = `This beam will not focus unless a magnet acts.${far > 0.1 ? ` ${next ? `When it reaches ${name}, in ${few(far)} m` : `At the last screen, in ${few(far)} m`}, its ${w.size} is ${few(size(stop))} mm rms, against ${few(m.sa)} here.` : ""}`; more.push(`A lens with a focal length of ${few(m.sa / m.slope)} m here would make its electrons fly side by side, a stronger one would focus it.`); }
     else text = is.waist ? `From here on the beam gets ${w.grow} again unless a magnet acts.` : "Such a beam travels well: it needs no magnet for metres. To make it small a lens must first make the cloud lean to the left.";
     if (is.waist) more.push("The smaller a waist, the larger the directions in it must be: the area sets that limit.");
