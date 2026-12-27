@@ -200,8 +200,8 @@ async function init() {
   light = new Light($("light"), false);
   const byHash = () => { const id = location.hash.slice(1), l = id.startsWith("deeper-") && MISSIONS.find((x) => `deeper-${x.lesson}` === id); return l ? l.id : id; };
   begin(byHash()); band(); view(); lessons();
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "deeper") return; if (h === "meaning" || h === "learn-more") { document.getElementById(h).scrollIntoView(); return; } if (byHash() !== m.id || !h.startsWith("deeper-")) begin(byHash()); if (MISSIONS.some((x) => x.id === h)) scrollTo({ top: 0 }); else document.getElementById(h)?.scrollIntoView(); });
-  if (location.hash.startsWith("#deeper-")) document.querySelector(location.hash)?.scrollIntoView();
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "deeper") return; if (h === "meaning" || h === "learn-more" || h.startsWith("read-a-beam")) { document.getElementById(h).scrollIntoView(); return; } if (byHash() !== m.id || !h.startsWith("deeper-")) begin(byHash()); if (MISSIONS.some((x) => x.id === h)) scrollTo({ top: 0 }); else document.getElementById(h)?.scrollIntoView(); });
+  if (/^#(deeper-|read-a-beam)/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
   document.addEventListener("mode", () => { again(); measures(); });
   addEventListener("resize", () => measures());
   requestAnimationFrame(tick);

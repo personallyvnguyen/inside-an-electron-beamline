@@ -1,7 +1,7 @@
 "use strict";
 
 // The setting of the machine, for every page: the value of each knob, typed or moved in fine steps, and its beam, stored
-// (`runs.js`) or computed live in this browser (`live/live.js`). Any knob at any value; a steering magnet's kick has two
+// (runs.js) or computed live in this browser (`live/live.js`). Any knob at any value; a steering magnet's kick has two
 // parts as in the twin viewer, the setpoint's (`DT1_strength_x`) and the steering's (`DT1_strength_x.steering`), and the
 // twin runs with their sum. Load after runs.js:
 //
@@ -12,6 +12,8 @@
 //                            // quick: a rough one while something is dragged, the next comes at once
 //     working() {},          // how far a live run has got: Setting.live.part, 0 to 1, or a run has ended
 //     about(k) {},          // a knob is taken in hand: tell what it is, with Setting.about(k)
+//     many: 10000,            // after the live beam a fuller one with so many macroparticles, computed beside it in a
+//                            // second worker: beam() comes once more, and working() tells its progress, live.more
 //     say(title, text) {},   // something to tell: a value that cannot be, a run that failed
 //   });
 //   Setting.read(new URLSearchParams(location.search)); Setting.go();
@@ -100,7 +102,7 @@ const PLAINLY = {
   Gun_P_actual: "Radio power in the gun", Gun_phid: "Moment of the flash on the radio wave", gun_pitch_mrad: "Gun tilted up or down", gun_yaw_mrad: "Gun turned sideways", charge_pC: "Electrons in the bunch",
 };
 
-let on = { changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
+let on = { many: 0, changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
 const values = {}, d = () => Runs.index;
 
 // Knobs the tracker does not have right, a pattern of their names: shown, but not to be changed. None now
@@ -197,7 +199,10 @@ function share(button) {
       await navigator.clipboard.writeText(u.href);
     } catch (e) {
       if (e.name === "AbortError") return;
-      told = "Copy it from the address bar";
+      // the older way, where a browser refuses the new one
+      const t = make("textarea", { value: u.href, readOnly: true }); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select();
+      let done = false; try { done = document.execCommand("copy"); } catch { /* neither way */ }
+      t.remove(); button.focus(); if (!done) told = "Copy it from the address bar";
     }
     button.textContent = told; clearTimeout(share.late); share.late = setTimeout(() => { button.textContent = name; }, 2200);
   });
@@ -271,24 +276,44 @@ function stepper(k, s) {
 
 const live = {
   // `part`: how far the run is; `running`: a full one is under way
-  part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0, side: null,
+  part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0, side: null, full: null, more: null,
 
-  stop() { this.turn++; this.next = null; for (const j of [this.job, this.side]) if (j) j.cancel(); this.job = this.side = null; this.running = false; },
+  stop() { this.turn++; this.next = null; for (const j of [this.job, this.side, this.full]) if (j) j.cancel(); this.job = this.side = this.full = this.more = null; this.running = false; },
 
   // The live beam of the setting whose stored one is shown, for what the stored runs do not have (directions, times and
-  // energies of the macroparticles); null if another setting was wished for meanwhile
-  async beside() {
+  // energies of the macroparticles), to `got`; and once more with `many` macroparticles. Not if another setting was
+  // wished for meanwhile
+  async beside(got) {
     const turn = this.turn, s = state();
     try {
       this.mod ||= await import(new URL("live/live.js", HERE));
-      if (turn !== this.turn) return null;
+      if (turn !== this.turn) return;
+      const fuller = this.fuller(s, turn);
       this.side = this.mod.run(s, { particles: this.mod.PARTICLES });
       const r = await this.side;
-      return turn === this.turn ? this.beam(r, s, false) : null;
+      if (turn !== this.turn) return;
+      this.side = null; got(this.beam(r, s, false)); fuller(got);
     } catch (e) {
-      if (turn !== this.turn || e.name === "AbortError") return null;
+      if (turn !== this.turn || e.name === "AbortError") return;
       throw e;
     }
+  },
+
+  // Starts the run of `state` with `many` macroparticles in a second worker, on a grid twice as fine, for which they are
+  // enough; returns what gives its beam to a function when it is there. Not on a machine of few cores
+  fuller(state, turn) {
+    if (!on.many || (navigator.hardwareConcurrency || 4) < 4) return () => {};
+    this.more = 0;
+    const p = this.full = this.mod.run(state, { particles: on.many, grid: 2, worker: 1 }, ({ progress }) => { if (turn === this.turn) { this.more = progress; on.working(); } });
+    p.catch(() => {});
+    return async (got) => {
+      let r = null;
+      try { r = await p; } catch { /* stopped, or too much for this machine: the first answer stays */ }
+      if (turn !== this.turn) return;
+      this.full = this.more = null;
+      if (r) got(this.beam(r, state, false));
+      on.working();
+    };
   },
 
   async ask(state, moving) {
@@ -297,10 +322,11 @@ const live = {
     this.stop();
     const turn = this.turn;
     Object.assign(this, { moving, part: 0, running: !moving }); on.working();
-    let r;
+    let r, fuller = null;
     try {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
+      if (!moving) fuller = this.fuller(state, turn);
       this.job = this.mod.run(state, moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }, ({ progress, preview }) => {
         if (turn !== this.turn) return;
         this.part = progress; on.working();
@@ -314,14 +340,14 @@ const live = {
     }
     if (turn !== this.turn) return;
     this.job = null; this.running = false;
-    on.beam(this.beam(r, state, moving), moving); on.working();
+    on.beam(this.beam(r, state, moving), moving); on.working(); if (fuller) fuller((b) => on.beam(b, false));
     if (this.next) { const n = this.next; this.next = null; this.ask(n, true); }
   },
 
   // The tracker's result as a stored run is; where no electron arrives, zeros. `at.stats` {screen: the columns of
   // live.js's STATS}, the first six as Runs.stats()
   beam(r, state, rough) {
-    const b = { z1: r.z1, z2: r.z2, screens: r.screens, at: { rough, seconds: r.seconds, state, stats: Object.fromEntries(Object.entries(r.stats).map(([s, v]) => [s, Object.values(v).map((x) => x ?? 0)])) } };
+    const b = { z1: r.z1, z2: r.z2, screens: r.screens, at: { rough, seconds: r.seconds, state, many: Boolean(on.many) && Object.values(r.stats).some((s) => s.macroparticles > 0.4 * on.many), stats: Object.fromEntries(Object.entries(r.stats).map(([s, v]) => [s, Object.values(v).map((x) => x ?? 0)])) } };
     for (const z of [b.z1, b.z2]) for (const k of Object.keys(z)) if (k !== "z") z[k] = z[k].map((v) => (Number.isFinite(v) ? v : 0));
     return b;
   },
@@ -332,7 +358,7 @@ const live = {
   // [the term of terms.json, where the beam `b` comes from in two words, and more of it]
   where(b) {
     if (!b.at.stats) return ["stored", "RF-Track, stored", ""];
-    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
+    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : b.at.many ? "10,000 macroparticles, not yet compared with an RF-Track run as fine" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
   },
 };
 const HERE = document.currentScript.src;

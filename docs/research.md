@@ -34,7 +34,7 @@ Normalized, rms, whole bunch; two planes as their geometric mean. Ours: the smal
 | This website, best of 13 focusing currents | simulated on this website, best focusing | 2 | 3.34 | Focusing coil SolM at 475 A. | ours |
 | This website, best of 13 focusing currents | simulated on this website, best focusing | 3 | 4.09 | Focusing coil SolM at 490 A. | ours |
 
-Not reproduced: sources 1 and 2 find 1.08 to 1.16 mm mrad for the gun at 1 nC, our tracker 2.2 to 2.5 with their settings. The cause is unknown; RF-Track has not been run on it.
+Not reproduced: sources 1 and 2 find 1.08 to 1.16 mm mrad for the gun at 1 nC, our tracker 1.37 and 1.48 with their inputs and 50,000 macroparticles, about 30 percent more. The cause is unknown; RF-Track has not been run on it. Emittances of small laser spots are therefore not absolute numbers.
 
 ## Difference in emittance between programs, percent
 

@@ -16,6 +16,8 @@ Usage: awa-web-demo-export RUNS OUT
 
 from __future__ import annotations
 
+import subprocess
+import datetime
 import argparse
 import gzip
 import hashlib
@@ -67,24 +69,32 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("new", "Simulator", "Play"),
-    "data": ("table", "Every setting, and the data", "Play"),
-    "explore": ("explore", "In 3D", "Play"),
-    "lab": ("lab", "The laboratory", "Play"),
-    "learn": ("learn", "Learn by playing", "Play"),
-    "original": ("original", "Original viewer", "Play"),
-    "accelerators": ("world", "What an accelerator is", "Understand"),
-    "parts": ("parts", "Piece by piece", "Understand"),
-    "how-it-computes": ("computes", "How it computes", "Understand"),
-    "argonne": ("argonne", "Argonne", "Understand"),
-    "words": ("words", "Words", "Understand"),
-    "results": ("results", "What is it for, and the best beam", "Results"),
+    "simulator": ("simulator", "Simulator", "Simulate"),
+    "data": ("table", "Every setting, and the data", "Simulate"),
+    "lab": ("lab", "The laboratory in 3D", "Simulate"),
+    "explore": ("explore", "Ride along with the beam", "Simulate"),
+    "compare": ("compare", "Compare with your measurement", "Simulate"),
+    "wakefield": ("wakefield", "The beam that chases", "Simulate"),
+    "original": ("original", "Original viewer", "Simulate"),
+    "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "research": ("research", "Other research", "Results"),
-    "notes": ("notes", "Notes", "For the team"),
-    "changes": ("changes", "What changed", "For the team"),
-    "how-it-was-made": ("made", "How it was made", "For the team"),
+    "better-machine": ("better", "A better machine", "Results"),
+    "research": ("research", "Compared with other research", "Analysis"),
+    "model": ("model", "The trained model", "Analysis"),
+    "next": ("next", "What to investigate next", "Analysis"),
+    "report": ("report", "The report", "Report"),
+    "learn": ("learn", "Lessons and riddles", "Learn"),
+    "accelerators": ("world", "What an accelerator is", "Learn"),
+    "parts": ("parts", "Piece by piece", "Learn"),
+    "how-it-computes": ("computes", "How it computes", "Learn"),
+    "argonne": ("argonne", "Argonne", "Learn"),
+    "words": ("words", "Words", "Learn"),
+    "notes": ("notes", "Notes for the team", "Resources"),
+    "continue": ("continue", "Continue this work", "Resources"),
+    "changes": ("changes", "What changed", "Resources"),
+    "how-it-was-made": ("made", "How it was made", "Resources"),
+    "photographs": ("photographs", "Photographs", "Resources"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
@@ -93,18 +103,31 @@ READING = (
     "how-it-computes",
     "argonne",
     "words",
+    "next",
     "results",
     "best-settings",
     "findings",
     "research",
     "notes",
     "changes",
+    "continue",
     "how-it-was-made",
+    "photographs",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
-# The pages where terms.js finds the words itself and explains them in a card; the others have a place of their own for it
-CARDS = READING
+# The reports, which say when they were written
+DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine")
+WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
+# The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
+OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+# The page of words: terms.json's groups, in this order
+WORDS = {
+    "units": "Units",
+    "beam": "The beam",
+    "machine": "The machine",
+    "computing": "Computing and code",
+    "names": "Laboratories and programs",
+}
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -279,10 +302,12 @@ def _pages(out, index):
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
             ("beside", " data-beside open" if k in READING else ""),
+            ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
+        p = _photographs(p, s, root)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
@@ -290,7 +315,9 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
-        if k in CARDS:
+        if k in DATED:
+            p = p.replace("</h1>", "</h1>" + _dates(STATIC / n), 1)
+        if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
                 f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
@@ -302,6 +329,60 @@ def _pages(out, index):
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _photographs(page: str, shared, root: str) -> str:
+    """`page` with its photographs: `{{photo:NAME}}` is the picture in three sizes, `{{by:NAME}}` the line that says who
+    took it, and `{{credits}}` the list of all, out of `shared/photos/credits.json`.
+    """
+    c = json.loads((shared / "photos" / "credits.json").read_text())
+    e = html.escape
+
+    def picture(m):
+        p, f = c[m[1]], f"{root}photos/{m[1]}"
+        return (
+            f'<picture><source media="(max-width: 860px)" srcset="{f}-small.webp">'
+            f'<source media="(min-width: 1800px), (min-resolution: 1.5dppx)" srcset="{f}-large.webp">'
+            f'<img src="{f}.webp" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy" decoding="async" '
+            f'alt="{e(p["alt"])}"></picture>'
+        )
+
+    def by(p):
+        n = e(p["licence"])
+        n = f'<a href="{e(p["licence_url"])}">{n}</a>' if p["licence_url"] else n
+        return f'Photo: <a href="{e(p["page"])}">{e(p["author"])}</a>, {n}, {e(p["changes"])}'
+
+    def row(k, p):
+        return (
+            f'<li id="{k}"><img src="{root}photos/{k}-small.webp" width="{p["size"][0]}" height="{p["size"][1]}" '
+            f'loading="lazy" alt=""><div><h2>{e(p["what"])}</h2><p>&ldquo;{e(p["title"])}&rdquo;</p><p>{by(p)}</p></div></li>'
+        )
+
+    page = re.sub(r"\{\{photo:([\w-]+)\}\}", picture, page)
+    page = re.sub(
+        r"\{\{by:([\w-]+)\}\}",
+        lambda m: f'<small class="by">{by(c[m[1]])}</small>',
+        page,
+    )
+    return page.replace("{{credits}}", "\n".join(row(k, p) for k, p in c.items()))
+
+
+def _dates(page) -> str:
+    """When the page in the directory `page` first came and last changed, from git; nothing without git's history."""
+    t = subprocess.run(
+        ["git", "log", "--format=%cI", "--", "."],
+        cwd=page,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    if not t:
+        return ""
+    d = [datetime.datetime.fromisoformat(x) for x in (t[-1], t[0])]
+    a, b = (
+        f'<time datetime="{x.isoformat()}">{x.day} {x:%B %Y}, {x:%H:%M}</time>'
+        for x in d
+    )
+    return f'<p class="dated">First written {a}. Last changed {b} (Pacific time). Research by Claude, an AI, not peer reviewed.</p>'
 
 
 def _fixed(out):
@@ -560,6 +641,28 @@ def _terms(shared, page: bool) -> list:
         ]
         for k, v in json.loads(f.read_text()).items()
     ]
+
+
+def _words(shared, here: dict) -> str:
+    """The lists of the page of words: terms.json by `WORDS`, each word at an address of its own."""
+    t = json.loads((shared / "terms.json").read_text())
+    res = ""
+    for g, name in WORDS.items():
+        res += f'<section id="{g}"><h2>{name}</h2>\n<dl>\n'
+        for k, v in sorted(
+            (x for x in t.items() if x[1].get("group") == g),
+            key=lambda x: x[1]["term"].lower(),
+        ):
+            d = f'<span class="drawing">{v["drawing"]}</span>' if v["drawing"] else ""
+            a = (
+                f' <a href="{{{{root}}}}learn/#deeper-{v["lesson"]}">Open the lesson about it</a>'
+                if v["lesson"] and "learn" in here
+                else ""
+            )
+            e = [html.escape(v[x]) for x in ("term", "plain", "text")]
+            res += f'<div id="{k}">{d}<dt>{e[0]}<span>{e[1]}</span></dt><dd>{e[2]}{a}</dd></div>\n'
+        res += "</dl></section>\n"
+    return res
 
 
 def _way(page: str, here: dict) -> str:

@@ -21,7 +21,7 @@
     <div id="rows" role="table" aria-label="Every setting, along the beam"></div>
   </section>
   <section id="beam" aria-label="The beam at this setting">
-    <div class="bar"><p id="where" role="status">Loading</p><button type="button" id="reset" disabled>Nothing changed</button><button type="button" id="share">Share</button><a id="fly" href="../simulator/">See it in the simulator</a></div>
+    <div class="bar"><p id="where" role="status">Loading</p><button type="button" id="reset" disabled>Nothing changed</button><button type="button" id="share">Share</button><a href="#files">Save or load</a><a id="fly" href="../simulator/">See it in the simulator</a></div>
     <div id="views"></div>
     <p id="wide"></p>
     <section id="near" aria-labelledby="near-title">
@@ -34,6 +34,13 @@
     <h2>The numbers at every screen</h2>
     <table id="stats"></table>
     <dl id="defined"></dl>
+    <section id="files" aria-labelledby="files-title">
+      <h2 id="files-title">Save and load</h2>
+      <div class="files"><p>Save this setting, to open it here again or to use it elsewhere.</p><button type="button" data-save="json">Setting and numbers, JSON</button><button type="button" data-save="csv">Setting, CSV table</button><button type="button" data-save="yaml">Machine state, YAML</button></div>
+      <div class="files"><p>Save the beam.</p><button type="button" data-save="numbers">Numbers at every screen, CSV</button><button type="button" data-save="particles"></button><button type="button" data-save="card">Picture of this result, PNG</button></div>
+      <div class="files"><p><label for="paste">Load a setting: choose a file, or paste JSON, a CSV table, a YAML state or a link from this page.</label></p><textarea id="paste" rows="3" spellcheck="false" autocomplete="off"></textarea><button type="button" id="load">Load what is pasted</button><button type="button" id="choose">Choose a file</button><input type="file" id="file" accept=".json,.csv,.tsv,.txt,.yaml,.yml" hidden></div>
+      <p id="files-say" role="status"></p>
+    </section>
     <h2>Along the line</h2>
     <p class="legend"><span class="rx">rms x, mm</span><span class="ry">rms y, mm</span><span class="en">mean energy, MeV, right scale</span></p>
     <canvas id="graph" role="img" aria-label="Width, height and energy of the beam along the line"></canvas>
@@ -44,6 +51,7 @@
 <script src="{{root}}runs.js"></script>
 <script src="{{root}}setting.js"></script>
 <script src="{{root}}glow.js"></script>
+<script src="{{root}}files.js"></script>
 <script src="{{root}}spot.js"></script>
 <script src="{{root}}moments.js"></script>
 <script src="{{root}}terms.js"></script>

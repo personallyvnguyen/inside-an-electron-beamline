@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>Continue this work: a guide for researchers</title>
+<meta name="description" content="What is known about this simulated electron beamline, what is open, how to set the programs up and how to extend them.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="continue.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>Continue this work: a guide for researchers</h1>
+<div class="short"><p>Do you want to go on with this work? This page says what is there, what is missing and how to start.</p>
+<ul><li><b>What is it about?</b><span>A computed copy of an electron beamline, and which of its 63 settings matter.</span><span>Simulated, not measured</span></li>
+<li><b>Can I run it at home?</b><span>Yes. The fast program needs no special computer, only the free languages Rust and Python.</span><span>Tried in an empty folder on Linux</span></li>
+<li><b>What would help most?</b><span>Somebody who can compare it with the real beam.</span><span>We have no measurements</span></li></ul></div>
+<p>As of 27 December 2026. For a physicist who has never seen this repository. Everything is <b>simulated, not measured</b>. <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/docs/README.md">README.md</a> is the index of all documents, data and programs.</p>
+<p class="jump"><a href="#the-question">The question</a> <a href="#what-is-there-in-one-picture">What is there, in one picture</a> <a href="#what-is-known-and-how-sure">What is known, and how sure</a> <a href="#what-was-tried-and-did-not-work">What was tried and did not work</a> <a href="#open-questions-the-most-useful-first">Open questions, the most useful first</a> <a href="#set-it-up">Set it up</a> <a href="#how-to-add-something">How to add something</a> <a href="#where-the-tracker-ends">Where the tracker ends</a> <a href="#whom-to-credit">Whom to credit</a> <a href="#report-a-mistake">Report a mistake</a></p>
+<section id="the-question"><h2>The question</h2>
+<p>The Argonne Wakefield Accelerator's drive beamline sends bunches of up to several nanocoulomb from a photocathode gun through up to six cavities to a row of screens. RadiaSoft's digital twin computes that beam with RF-Track. We ask:</p>
+<ol><li>Which of the twin's 63 settings really move the beam, and which act together?</li><li>Can a much faster program answer for all of them at once, and how wrong is it?</li><li>Which settings are best for a purpose, and would they survive on the real machine?</li></ol>
+</section><section id="what-is-there-in-one-picture"><h2>What is there, in one picture</h2>
+<ol class="flow" aria-label="How the programs work together"><li><b>63 settings</b> go into both programs</li><li><b>RF-Track, the reference</b> RadiaSoft's twin of the beamline, 1 to 4 minutes a setting</li><li><b>Pocketbeam, our fast tracker</b> about 1 second a setting, checked against RF-Track</li><li><b>The quick copy</b> a small trained model that learns from thousands of fast runs; planned</li><li><b>The answer</b> at once from the copy, then replaced by the computed one</li></ol>
+</section><section id="what-is-known-and-how-sure"><h2>What is known, and how sure</h2>
+<div class="wide"><table><thead><tr><th scope="col">Statement</th><th scope="col">Evidence</th><th scope="col">How sure</th></tr></thead><tbody><tr><td data-head="Statement">The small tracker follows RF-Track's beam size to about 2 percent in the middle, 10 percent at worst</td><td data-head="Evidence">24 settings with up to 46 knobs changed, 2,000 macroparticles in both</td><td data-head="How sure">good for size; the reference itself is not converged</td></tr><tr><td data-head="Statement">Its beam position is within 0.32 mm and its energy within about 0.02 percent</td><td data-head="Evidence">the same 24 settings</td><td data-head="How sure">good</td></tr><tr><td data-head="Statement">Its emittance differs by 2 percent in the middle, 10 percent at worst</td><td data-head="Evidence">the same 24 settings</td><td data-head="How sure">open: both programs change with the number of macroparticles</td></tr><tr><td data-head="Statement">2,000 macroparticles are a quick look only</td><td data-head="Evidence">at small spots they overstate emittance by 30 to 40 percent in our tracker</td><td data-head="How sure">good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance</td></tr><tr><td data-head="Statement">Our tracker does not reach the published emittance of the gun at 1 nC</td><td data-head="Evidence">2.2 to 2.5 mm mrad against 1.08 to 1.16 (<a href="{{root}}research/">research.md</a>)</td><td data-head="How sure">newer runs with the papers' own inputs and more macroparticles come nearer, not published yet; the rest is <b>not explained</b></td></tr><tr><td data-head="Statement">The twin leaves out space charge after YAG4</td><td data-head="Evidence">read in the code; a switch in our tracker puts it in</td><td data-head="How sure">at 2 nC and strong focusing it changes sizes at the last screens noticeably</td></tr><tr><td data-head="Statement">Which knobs matter most</td><td data-head="Evidence">being computed</td><td data-head="How sure">not published yet</td></tr><tr><td data-head="Statement">Best settings</td><td data-head="Evidence">being confirmed</td><td data-head="How sure">not published yet</td></tr></tbody></table></div>
+</section><section id="what-was-tried-and-did-not-work"><h2>What was tried and did not work</h2>
+<ul><li><b>Building RF-Track for the browser.</b> Only compiled packages are public and its licence does not allow it. Hence Pocketbeam, our own tracker.</li><li><b>Few RF-Track runs as training data.</b> About 200 runs over six settings gave typical errors of 10 to 20 percent on runs the model had not seen. Many cheap runs with a correction from few expensive ones is the next try.</li><li><b>A step of 2 mm through the gun's field map.</b> The map has a sharp feature near 99 mm from the cathode, and emittance jumped by several percent with the number of macroparticles until the kick was taken from the field's difference over the step.</li><li><b>Trusting signs.</b> Vertical steering had the wrong sign until every knob was compared with RF-Track one at a time. Do that after every change.</li></ul>
+</section><section id="open-questions-the-most-useful-first"><h2>Open questions, the most useful first</h2>
+<ol><li><b>Does the real beam agree?</b> The project's notes say that measured spots are larger than the twin's. We have no measurements.</li><li>Why is our emittance higher than the published one at 1 nC? The same case in RF-Track with 50,000 or more macroparticles would tell whose fault it is.</li><li>Is RF-Track's own emittance converged at its usual steps? Its answer sets how good any copy of it can be.</li><li>The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8 (<a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/hints.yaml">hints.yaml</a>, and <a href="{{root}}notes/">our notes</a>).</li><li>What does space charge after YAG4 change once a second code has checked it?</li><li>The tracker's open findings in <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/REVIEWS.md">REVIEWS.md</a>.</li></ol>
+</section><section id="set-it-up"><h2>Set it up</h2>
+<p>The commands for the small tracker were run once in an empty folder on Linux (27 December 2026, Python 3.12, Rust 1.99): the tests passed, and the last command gave an rms size of 2.494 mm at YAG1. The commands for RF-Track and the website were not repeated in that test.</p>
+<p><b>The small tracker, about 2 minutes</b> (Linux or macOS, <a href="https://rustup.rs">Rust</a>, Python 3.10 or newer):</p>
+<pre><code>git clone -b website https://github.com/personallyvnguyen/inside-an-electron-beamline.git
+cd inside-an-electron-beamline
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install numpy
+(cd awa_twin_apps/web_demo/shared/live/rust &amp;&amp; cargo test --release &amp;&amp; cargo build --release)
+PYTHONPATH=awa_twin_apps/web_demo/shared/live/python .venv/bin/python -c "
+import fast_twin
+b = fast_twin.run({'SolM_current': 412.5, 'charge_pC': 1000}, particles=10000)
+print(b['stats']['YAG1'])"</code></pre>
+<p><b>The reference, RF-Track:</b> <code>.venv/bin/pip install -e '.[twin]'</code>, then <code>awa_twin_apps.twin.Twin</code>. It needs RF-Track 2.7.3; the project found that newer versions fail. <b>The website:</b> see <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/.github/README.md#run-the-website-yourself">the overview</a>.</p>
+</section><section id="how-to-add-something"><h2>How to add something</h2>
+<p><b>A knob of the tracker.</b> Add a line to <code>knobs!</code> in <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/knobs.rs"><code>knobs.rs</code></a>, in the twin's order and with its name and start value. Use it in <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/line.rs"><code>line.rs</code></a> (fields and magnets) or <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/web_demo/shared/live/rust/src/bunch.rs"><code>bunch.rs</code></a> (the start). Add it to <code>KNOBS</code> in <code>live.js</code> and to <code>python/knobs.json</code>, run <code>build.sh</code>, then compare it with RF-Track at two values, all screens, sign included.</p>
+<p><b>A screen.</b> <code>SCREENS</code> in <code>line.rs</code> holds name and distance from the cathode. The number of screens is also written in <code>fast_twin.py</code> and <code>live.js</code>.</p>
+<p><b>Another accelerator.</b> General: particles, space charge, solenoids, standing-wave cavities, quadrupoles, steering magnets. Special to this line: positions, field maps (<code>make_maps.py</code> packs them from <code>lattices/</code>), start values and the start bunch. Today they are constants in the source; a text format for a beamline does not exist yet. Not covered: rings, protons, bending magnets, wakefields, synchrotron radiation.</p>
+<p><b>Measured data.</b> Turn logged readings into twin knobs with <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/awa_twin_apps/pv_map.py"><code>pv_map.settings()</code></a>; it applies the project's factors and signs. Then compare the same quantity: the project's <code>image_stats()</code> takes a window of 4 rms sizes, our numbers take all particles. Start with position and charge, then size, and emittance last. Say which steps were left out and why.</p>
+</section><section id="where-the-tracker-ends"><h2>Where the tracker ends</h2>
+<ul><li>It has no branch to EYG1 and no 3D field map of the gun. A particle counts as lost 60 mm from the axis, as in the twin. The real pipe is narrower, so the tracker loses too few.</li><li>Its cavity fields are fitted to 20 mm from the axis and used beyond that. Do not trust beams that far out.</li><li>Space charge after YAG4 is off unless switched on, as in the twin.</li><li>The same setting always gives the same bunch (a quasi-random sequence), so noise does not show by repeating a run. Change the number of macroparticles instead.</li><li>Do not publish a number from it alone. Run the twin at that setting.</li></ul>
+</section><section id="whom-to-credit"><h2>Whom to credit</h2>
+<p>The twin, its lattice, its fits and its viewer are <b>RadiaSoft's</b> work (Apache 2.0), on data and lattices of the <b>Argonne Wakefield Accelerator</b> group. RF-Track is by A. Latina, CERN. The tracker, the website and the studies were added from outside, with the help of Claude, by somebody who is learning. Papers used are listed in <a href="{{root}}research/#sources">research.md</a>.</p>
+</section><section id="report-a-mistake"><h2>Report a mistake</h2>
+<p><a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/issues">Open an issue</a> with the page or file, the setting, what you expected and why. A correction from someone who knows the machine goes before anything else.</p>
+</section>
+</main>
+{{footer}}
+</body>
+</html>

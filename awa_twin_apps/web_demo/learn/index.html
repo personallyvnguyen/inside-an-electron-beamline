@@ -30,6 +30,7 @@
   <li><a href="#flatten"><span>5</span> Flatten</a></li>
   <li><a href="#trade"><span>6</span> The trade</a></li>
   <li><a href="#shift"><span>7</span> Your shift</a></li>
+  <li class="more"><a href="#read-a-beam">Read a beam like an expert</a></li>
   <li class="more"><a href="#meaning">What it all means</a></li>
 </ol></nav></div>
 <div id="play">
@@ -174,6 +175,52 @@
   </div>
 </section>
 </div>
+<section class="all" id="read-a-beam" aria-labelledby="title-read">
+  <h2 id="title-read">Read a beam like an expert</h2>
+  <div class="how">
+    <p>A spot on a screen shows where the electrons are. The graph called <b>phase space</b> also shows where they are heading: across is an electron’s place <b>x</b>, up is its direction <b>x′</b>. Three things are enough to read it.</p>
+    <ul>
+      <li><b>Which way does the cloud lean?</b> To the right: the outer electrons fly further out, and the beam gets wider. To the left: they come back, and it gets narrower.</li>
+      <li><b>How large is its area?</b> That is the emittance, the beam’s disorder. A lens tilts the cloud, but it cannot make the area smaller.</li>
+      <li><b>Is it straight?</b> A bend like an S means that electrons far out were pushed by another amount than those near the middle.</li>
+    </ul>
+  </div>
+  <article class="riddle" id="riddle-1" aria-labelledby="riddle-1-name">
+    <h3 id="riddle-1-name">Which of these two beams will focus?</h3>
+    <p>Both are 1.3 mm wide (rms) on the screen YAG5, so there you could not tell them apart by their width.</p>
+    <div class="clouds"><div><canvas id="riddle-wide" role="img" aria-label="Phase space x of the first beam: the cloud leans to the right"></canvas><p>Beam A</p></div><div><canvas id="riddle-narrow" role="img" aria-label="Phase space x of the second beam: the cloud leans to the left"></canvas><p>Beam B</p></div></div>
+    <div class="choose" role="group" aria-labelledby="riddle-1-name"><button type="button" aria-pressed="false">Beam A</button><button type="button" aria-pressed="false" data-right>Beam B</button></div>
+    <div class="verdict" role="status"></div>
+    <div class="answer"><p>Beam B leans to the left: its electrons at the right are heading back to the middle. On the last screen, 1.3 m further on, B is 0.28 mm wide and A is 1.56 mm.</p><p>A is a bunch of 100 pC with all quadrupoles off. B is one of 2,000 pC behind the quadrupole DQ4 at +1.</p></div>
+  </article>
+  <article class="riddle" id="riddle-2" aria-labelledby="riddle-2-name">
+    <h3 id="riddle-2-name">Which magnet was turned?</h3>
+    <p>This is one beam on YAG5, in both directions. Exactly one magnet was changed from its start.</p>
+    <div class="clouds"><div><canvas id="riddle-minus_x" role="img" aria-label="Phase space x: the cloud leans to the right"></canvas><p>Left and right, x</p></div><div><canvas id="riddle-minus_y" role="img" aria-label="Phase space y: the cloud leans to the left"></canvas><p>Up and down, y</p></div></div>
+    <div class="choose" role="group" aria-labelledby="riddle-2-name"><button type="button" aria-pressed="false">The coil SolM, stronger</button><button type="button" aria-pressed="false">The quadrupole DQ4, to +1</button><button type="button" aria-pressed="false" data-right>The quadrupole DQ4, to −1</button></div>
+    <div class="verdict" role="status"></div>
+    <div class="answer"><p>The two clouds lean opposite ways, and only a quadrupole does that; a coil squeezes from all sides alike. Here y narrows and x widens, so DQ4 stands at −1. At +1 it would be the other way round.</p><p><b>For experts.</b> The graphs even say where the magnet stands. Size divided by lean is 7.3 m in x and −1.7 m in y, and for a parallel beam behind one thin lens their mean is the distance: 2.8 m. DQ4 is 3.0 m before this screen.</p></div>
+  </article>
+  <article class="riddle" id="riddle-3" aria-labelledby="riddle-3-name">
+    <h3 id="riddle-3-name">What spoiled this beam?</h3>
+    <p>This cloud is bent like an S. Behind the gun, the coil SolM is set too strong, to 490 A.</p>
+    <div class="clouds"><div><canvas id="riddle-s" role="img" aria-label="Phase space x: a cloud bent like an S"></canvas><p>The beam on YAG4</p></div></div>
+    <div class="choose" role="group" aria-labelledby="riddle-3-name"><button type="button" aria-pressed="false">The coil alone</button><button type="button" aria-pressed="false" data-right>The electrons’ push on each other</button><button type="button" aria-pressed="false">A quadrupole</button></div>
+    <div class="verdict" role="status"></div>
+    <div class="answer"><p>The coil squeezed the bunch so narrow that its electrons pushed each other hard, and not all in proportion to their distance from the middle. That bent the cloud. Without the S the emittance would be 3.6 mm mrad instead of 4.4.</p><p>One sees it with the same coil at 490 A with 100 pC, which is 20 times fewer electrons: the cloud stays a straight line.</p><div class="clouds"><div><canvas id="riddle-line" role="img" aria-label="Phase space x with 100 pC: a straight line"></canvas><p>The same coil, with 100 pC</p></div></div></div>
+  </article>
+  <div id="graphs-know">
+    <h3>What the graphs of our own runs show and the spot does not</h3>
+    <ul>
+      <li><b>The larger spot can be the better beam.</b> With SolM at 490 A, 100 pC make a spot 5.3 mm wide on YAG4 and 2,000 pC one of only 1.4 mm. But the wide beam has the smaller emittance, 2.5 against 4.4 mm mrad: a lens can still make it small.</li>
+      <li><b>The wide beam of 19 November 2026 is a calm one.</b> It is 3.5 mm wide on YAG3 and still 3.5 mm on YAG7, 8 m further on, because its cloud hardly leans. The quadrupole DQ4 alone narrows it to 0.28 mm there, while its height grows.</li>
+      <li><b>Nearly half of its disorder is a disagreement.</b> The whole bunch has 5.9 mm mrad on YAG4. Cut into eight slices, one after another, each has only 3.2 on average: the slices lean differently. Such a disagreement can in principle be mended with the coils near the gun.</li>
+      <li><b>The electrons sort themselves by energy.</b> The front of the bunch is pushed forwards and the back is held up. With 2,000 pC an electron that comes 1 ps earlier has 86 keV more energy; with 100 pC and the same cavities it is 12 keV. The spot shows nothing of it.</li>
+    </ul>
+    <div class="clouds"><div><canvas id="riddle-chirp" role="img" aria-label="Energy against time with 2,000 pC: a steep slope with bent ends"></canvas><p>Energy against time on YAG4, 2,000 pC</p></div><div><canvas id="riddle-little" role="img" aria-label="Energy against time with 100 pC: almost flat"></canvas><p>The same with 100 pC, on the same scale</p></div></div>
+    <p class="letters">All of this is simulated, with RF-Track and 2,000 simulated electrons for each run; nothing was measured. The graphs show 500 of them. Widths are rms, emittances are normalized rms values of all electrons.</p>
+  </div>
+</section>
 <section class="lesson all wide" id="meaning" aria-labelledby="title-meaning">
   <h2 id="title-meaning">What it all means</h2>
   <figure><canvas id="toy-meaning" role="img" aria-label="The computed spot of the chosen lens setting beside a narrow tube: only the electrons inside a hole 6 millimetres wide get into the tube, and the more get in, the stronger the push behind them"></canvas><div class="turn" style="--c: var(--solenoid)"><label for="good">How good is the beam?</label><output id="good-now" for="good"></output><input type="range" id="good" min="0" max="6" value="3"></div></figure>
@@ -195,10 +242,12 @@
 {{footer}}
 <noscript><style>canvas, .turn, .goals, .hints, #seen { display: none !important; }</style></noscript>
 <script src="{{root}}runs.js"></script>
-<script src="../simulator/light.js"></script>
+<script src="light.js"></script>
 <script src="{{root}}stage.js"></script>
 <script src="missions.js"></script>
 <script src="lessons.js"></script>
 <script src="learn.js"></script>
+<script src="{{root}}spot.js"></script>
+<script type="module" src="riddles.js"></script>
 </body>
 </html>

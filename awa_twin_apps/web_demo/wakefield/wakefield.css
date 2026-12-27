@@ -1,0 +1,37 @@
+/* The beam that chases: the tube is the page, everything else says what it shows */
+:root { --gap: clamp(16px, 2.6vw, 60px); --side: var(--gap); --push: #b48cff; --brake: #7e6f96; }
+:root[data-mode="light"] { --push: #6d35c9; --brake: #7a6e8e; }
+body { max-width: none; overflow-x: clip; }
+main { font-size: clamp(18px, .55vw + 11px, 24px); line-height: 1.4; } p { text-wrap: pretty; }
+#top, section { width: 100%; padding: 0 var(--gap); } section { padding-top: 56px; scroll-margin-top: 14px; } section:last-child { padding-bottom: 50px; }
+h1 { font-size: clamp(34px, 3.2vw, 66px); line-height: 1; letter-spacing: -.015em; } h2 { font-size: clamp(25px, 2vw, 42px); line-height: 1.1; text-wrap: balance; } h3 { font-size: 1.15em; font-weight: 600; margin-top: 34px; }
+#top { padding-top: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 4vw; align-items: end; } #top p { max-width: 62em; }
+.lead { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 4vw; align-items: end; margin-bottom: 20px; } #ratio > p { max-width: 50em; }
+
+#ride { padding-top: 14px; }
+#cases, #walls, #views, #shapes, #repeat { display: flex; flex-wrap: wrap; gap: 6px 24px; } #cases button, #walls button, #views button, #shapes button, #repeat button { min-height: 44px; text-align: left; border-bottom: 3px solid transparent; } #cases button:hover, #walls button:hover, #views button:hover, #shapes button:hover, #repeat button:hover { border-color: var(--edge); } [aria-pressed="true"]:is(#cases button, #walls button, #views button, #shapes button, #repeat button) { font-weight: 600; border-color: var(--ink); }
+#case { color: var(--ink-2); min-height: 1.4em; margin: 2px 0 8px; }
+#tube { display: block; width: calc(100% + 2 * var(--gap)); margin: 0 calc(-1 * var(--gap)); height: clamp(430px, 52vh, 900px); touch-action: pan-y; cursor: ew-resize; }
+.move { display: grid; grid-template-columns: auto 1fr; gap: 0 24px; align-items: center; } .move > label, .move output { font-weight: 600; } .move > input { grid-column: 1 / -1; }
+.fly { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; } .fly button { min-width: 76px; min-height: 44px; font-weight: 600; text-align: left; } .fly input[type="range"] { width: 220px; } .fly span { color: var(--ink-2); }
+.act, .fly button { text-decoration: underline; text-underline-offset: 4px; } .act { min-height: 44px; font-weight: 600; text-align: left; margin-top: 8px; }
+input[type="range"] { --c: var(--glow); width: 100%; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: grab; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: var(--slot); border-bottom: 1px solid var(--edge); } input[type="range"]::-moz-range-track { height: 8px; background: var(--slot); border-bottom: 1px solid var(--edge); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 32px; margin-top: -12px; border-radius: 4px; background: var(--c); } input[type="range"]::-moz-range-thumb { width: 22px; height: 32px; border: 0; border-radius: 4px; background: var(--c); }
+.move output { white-space: nowrap; } #hole input, #speed { --c: var(--steel) !important; }
+
+#numbers, #plant-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 3vw; margin-top: 14px; } #numbers dt, #plant-numbers dt { color: var(--ink-2); line-height: 1.25; } #numbers dd, #plant-numbers dd { margin: 0; font-size: 1.7em; font-weight: 600; line-height: 1.15; white-space: nowrap; } #numbers small, #plant-numbers small { font-size: .6em; font-weight: 400; } #numbers div, #plant-numbers div { display: flex; flex-direction: column; justify-content: space-between; }
+#now { margin-top: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 4vw; align-items: baseline; } #says { min-height: 4.2em; max-width: 60em; }
+
+#settings { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 5vw; } #settings > div { min-width: 0; } #wall-says, #shape-says, #from { color: var(--ink-2); min-height: 1.4em; }
+.knob { display: grid; grid-template-columns: 1fr auto; padding-top: 14px; } .knob label, .knob output { font-weight: 600; } .knob input, .knob p { grid-column: 1 / -1; } .knob p { color: var(--ink-2); }
+
+#checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 30px 5vw; } #checks h3 { margin: 0; line-height: 1.25; } #checks table { width: 100%; border-collapse: collapse; margin-top: 6px; } #checks th, #checks td { text-align: right; padding: 5px 0 5px 12px; font-weight: 400; vertical-align: top; } #checks th:first-child { text-align: left; padding-left: 0; } #checks thead th { color: var(--ink-2); } #checks tbody tr { border-top: 1px solid var(--edge); } #checks td:nth-child(3) { font-weight: 600; } #checks p { color: var(--ink-2); font-size: .9em; }
+#plant-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); } #plant-says { margin-top: 18px; max-width: 60em; min-height: 2.8em; } #plant { display: block; width: 100%; height: clamp(300px, 24vw, 560px); margin: 10px 0; }
+#deep { height: clamp(430px, 52vh, 900px); margin: 0 calc(-1 * var(--gap)); } #deep canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px 5vw; padding-left: 1.1em; margin-top: 12px; }
+
+@media (max-width: 860px) {
+  section { padding-top: 44px; } #top, .lead, #settings, #now { grid-template-columns: minmax(0, 1fr); } #numbers, #plant-numbers { grid-template-columns: 1fr 1fr !important; } #cases { gap: 0 20px; }
+  .move { gap: 0 12px; } .move output { text-align: right; } .fly input[type="range"] { flex: 1; min-width: 110px; width: auto; } #says { min-height: 7em; } #numbers dd, #plant-numbers dd { font-size: 1.45em; }
+}
