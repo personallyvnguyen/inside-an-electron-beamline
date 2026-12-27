@@ -211,7 +211,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 @media (min-width: 861px) and (max-width: 1899px) { .open { --eye: 280px !important; } .open #end { display: none; } .open #console { grid-template-columns: minmax(180px, 260px) minmax(220px, 1fr); gap: 0 24px; padding-right: calc(var(--eye) + 44px); } }
 @media (min-width: 861px) and (max-width: 1300px) { .open #console { grid-template-columns: 1fr; } .open #does, .open #now { display: none; } .open #sign { width: 34px; height: 34px; } .open #what { grid-template-columns: 34px 1fr; } }
 @media (min-width: 861px) and (max-width: 1180px) { .open, .open #console { --eye: 180px !important; } .open #console { padding-top: 12px; padding-right: calc(var(--eye) + 40px); } .open #title { font-size: var(--t4); } .open #here { bottom: calc(var(--bar) + 30px); } .open #here figcaption { top: 100%; left: auto; white-space: nowrap; color: var(--ink-2); } .open #here b { color: var(--ink); font-size: var(--t3); } }
-@media (min-width: 861px) and (max-width: 1100px) { .head .code { font-size: 0; } #ways { right: 112px; } }
+@media (min-width: 861px) and (max-width: 1100px) { .head .code { font-size: 0; } }
 
 /* --- a low, wide window: the console stands beside the stage, so that the picture keeps the height */
 @media (min-width: 861px) and (max-height: 560px), (min-width: 861px) and (min-aspect-ratio: 9/4) {

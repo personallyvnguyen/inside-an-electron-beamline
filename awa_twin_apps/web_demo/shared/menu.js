@@ -32,9 +32,14 @@
   function close() { clearTimeout(wait); now?.setAttribute("aria-expanded", "false"); now = null; kept = false; box.hidden = true; }
   const later = () => { clearTimeout(wait); if (!kept) wait = setTimeout(close, 260); };
 
+  // after a press on a name the pointer still rests there on the new page: the list waits until it has left the name
+  let rests = false;
+  try { rests = sessionStorage.getItem("menu-pressed") === "1"; sessionStorage.removeItem("menu-pressed"); } catch { /* a browser that keeps nothing */ }
+  for (const a of nav.querySelectorAll("a:not(.code)")) a.addEventListener("click", () => { try { sessionStorage.setItem("menu-pressed", "1"); } catch { /* the same */ } close(); });
+  document.addEventListener("pointermove", (e) => { if (!e.target.closest?.(".head nav a")) rests = false; }, { passive: true });
   for (const a of links) {
     a.setAttribute("aria-haspopup", "true"); a.setAttribute("aria-expanded", "false");
-    a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clearTimeout(wait); wait = setTimeout(() => open(a), now ? 40 : 110); } });
+    a.addEventListener("pointerenter", (e) => { if (rests && a.hasAttribute("aria-current")) return; rests = false; if (e.pointerType === "mouse") { clearTimeout(wait); wait = setTimeout(() => open(a), now ? 40 : 110); } });
     a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
     a.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); open(a); kept = true; box.querySelector("a")?.focus(); } });
   }

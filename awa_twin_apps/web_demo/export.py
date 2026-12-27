@@ -78,7 +78,7 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("flight", "Simulator", "Simulate"),
-    "room": ("real", "The room in 3D", "Simulate"),
+    "room": ("real", "3D room", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
@@ -110,8 +110,15 @@ PAGES = {
 # A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
 PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
 # The pages' names in the row under the head, where they stand beside each other; the others keep their own
+# The simulator's own views stand in that row in its place, in the order of shared/views.js: [id, name, address]
+VIEWS = (
+    ("show", "Show", "simulator/?way=show"),
+    ("watch", "Watch", "simulator/?way=watch"),
+    ("analyse", "Analyse", "simulator/?way=analyse"),
+    ("bench", "Workbench", "simulator/?way=bench"),
+    ("side", "Side by side", "side-by-side/?compare=solenoid"),
+)
 SHORT = {
-    "room": "Room in 3D",
     "data": "Settings and data",
     "compare": "Compare yours",
     "wakefield": "Beam that chases",
@@ -967,7 +974,7 @@ def _groups(page: str, here: dict) -> str:
     for k, (_, _, g) in here.items():
         first.setdefault(g, k)
     return "\n".join(
-        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if page in here and g == here[page][2] else ""}>{g}</a>'
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == {**here, **HIDDEN}.get(page, ("", "", ""))[2] else ""}>{g}</a>'
         for g, k in first.items()
         if g != "Start"
     )
@@ -975,12 +982,16 @@ def _groups(page: str, here: dict) -> str:
 
 def _siblings(page: str, here: dict) -> str:
     """The row under the head: the other pages of this page's group, one press away. None for Start and a group of one."""
-    g = here[page][2] if page in here else "Start"
+    g = here[page][2] if page in here else "Simulate" if page in ("side-by-side", "ride") else "Start"
     own = [k for k, v in here.items() if v[2] == g]
     if g == "Start" or len(own) < 2:
         return ""
     a = "".join(
-        f'<a href="{{{{root}}}}{k}/"{" aria-current=page" if k == page else ""}>{SHORT.get(k, here[k][1])}</a>'
+        "".join(
+            f'<a href="{{{{root}}}}{u}" data-view="{i}">{n}</a>' for i, n, u in VIEWS
+        )
+        if k == "simulator"
+        else f'<a href="{{{{root}}}}{k}/"{" data-view=room" if k == "room" else ""}{" aria-current=page" if k == page else ""}>{SHORT.get(k, here[k][1])}</a>'
         for k in own
     )
     return f'<nav class="siblings" aria-label="{g}">{a}</nav>'

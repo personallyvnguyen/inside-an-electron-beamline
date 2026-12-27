@@ -5,7 +5,7 @@
 html { background: var(--room); font-size: clamp(16px, 9.2px + .45vw, 23px); }
 body { max-width: none; }
 
-:root { --head: 45px; --bar: 100px; } .focused { --head: 0px; } .focused .head, .focused .foot, .focused #way, .focused #why, .focused #to-why { display: none !important; } body { padding-bottom: var(--bar); }
+:root { --head: 45px; --bar: 100px; } @media (min-width: 861px) { :root:not(.focused) { --head: 79px; } body > .siblings { position: sticky; top: 45px; z-index: 20; } } .focused { --head: 0px; } .focused .head, .focused .foot, .focused .siblings, .focused #way, .focused #why, .focused #to-why { display: none !important; } body { padding-bottom: var(--bar); }
 /* the player */
 #bar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; background: var(--room); border-top: 2px solid var(--ink); padding: .3rem var(--side) .35rem; } #bar button { white-space: nowrap; min-height: 2rem; }
 /* now and next: two pictures, between them the way and the whole line */

@@ -103,7 +103,7 @@ export class Stage {
       this.held = this.free = true; this.moved(true); scene.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; scene.camera(to, 1.4);
     };
     if ((mode !== "off" || listing) && !this.names) {
-      const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, cut: (k) => { scene.cut(k); this.view.opened(k); }, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, #say, body > .head")] });
+      const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, cut: (k) => { scene.cut(k); this.view.opened(k); }, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, #say, body > .head, body > .siblings")] });
       if (scene !== this.scene || this.names) return n.end();
       this.names = n;
     }
