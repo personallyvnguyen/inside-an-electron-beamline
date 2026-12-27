@@ -37,6 +37,13 @@
       for (let i = 0; i < n; i++) { const x = 130 + i * 27.5, y = 122 + 8 * Math.sin(i * 2.4); if (now) s += `<path class="ray" d="M${x} ${y}V86"/>`; else for (let k = 0; k < 5; k++) s += `<path class="ray" d="M${x} ${y}L${60 + k * 90} 36"/>`; s += `<circle class="ball" cx="${x}" cy="${y}" r="5"/>`; }
       return [150, s];
     },
+    grid(now) {
+      const n = now ? 32 : 16, m = now ? 1000 : 200, k = 220 / n; let s = "", p = "";
+      for (let i = 0; i <= n; i++) s += `<path class="ray" d="M130 ${10 + i * k}H350M${130 + i * k} 10V230"/>`;
+      const h = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
+      for (let i = 1; i <= m; i++) { const r = 100 * Math.sqrt(h(i, 2)), a = 2 * Math.PI * h(i, 3); p += `<circle class="ball" cx="${(240 + r * Math.cos(a)).toFixed(1)}" cy="${(120 + r * Math.sin(a)).toFixed(1)}" r="1.5"/>`; }
+      return [240, s + p];
+    },
     four(now) {
       let s = ""; const k = now ? 4 : 1;
       s += `<rect class="map" x="210" y="${now ? 12 : 45}" width="60" height="${now ? 96 : 30}"/><text x="240" y="${now ? 65 : 65}" text-anchor="middle">step</text>`;

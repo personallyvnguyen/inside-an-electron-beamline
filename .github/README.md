@@ -1,12 +1,17 @@
-# Inside an Electron Beamline
+# Inside an Electron Beamline at Argonne
 
 A website, a fast simulation and some exploratory research about the electron beamline of the Argonne Wakefield
 Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
 
+**The goal:** send as many electrons as possible through a very narrow tube. There one bunch can push the next one, which
+may make accelerators much shorter; that is what Argonne tests with this machine. We search for the settings in a simulation.
+
 **[Open the website](https://pocketbeam.pages.dev)** · [Turn the magnets](https://pocketbeam.pages.dev/simulator/) · [Watch the film](https://pocketbeam.pages.dev/story/) ·
 [Original viewer](https://pocketbeam.pages.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
-[![The front page: an open electron beamline with a bunch flying through it](../docs/pictures/front.jpg)](https://pocketbeam.pages.dev/)
+[![A bunch of electrons flies through the machine, cut open, in the 3D model of the Argonne beamline](../docs/pictures/front.jpg)](https://pocketbeam.pages.dev/simulator/?way=show)
+
+*Our 3D model of the beamline, rebuilt from published photographs. It is not a photograph.*
 
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
@@ -20,18 +25,41 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 <table>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/"><img src="../docs/pictures/simulator.jpg" alt="Turn the magnets"></a><br><b>Turn the magnets.</b> See the beam at every place of the line, sharp, in phase space and in 3D.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?compare=solenoid"><img src="../docs/pictures/compare3d.jpg" alt="Compare settings"></a><br><b>Compare settings.</b> Up to seven beams fly side by side.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=bench"><img src="../docs/pictures/workbench.jpg" alt="Change settings, see everything at once"></a><br><b>Change settings, see everything at once.</b> 62 settings in a table, a run in about 0.14 seconds, scans, and a search for the best setting.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=analyse"><img src="../docs/pictures/analyse.jpg" alt="Analyse a beam"></a><br><b>Analyse a beam.</b> Size, emittance, energy and phase space along the whole line, several runs over each other.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/explore/"><img src="../docs/pictures/explore.jpg" alt="Ride along with the beam"></a><br><b>Ride along with the beam.</b> Through the open machine, at any speed, with the forces on it.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/wakefield/"><img src="../docs/pictures/wakefield.jpg" alt="Let a second bunch chase the first"></a><br><b>Let a second bunch chase the first.</b> What such a beam is made for.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/room/"><img src="../docs/pictures/room.jpg" alt="Walk through the machine"></a><br><b>Walk through the machine.</b> Every part has its name and one line about what it does; an inventory leads to each one.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/side-by-side/?compare=solenoid"><img src="../docs/pictures/side-by-side.jpg" alt="Fly settings side by side"></a><br><b>Fly settings side by side.</b> Up to seven beams in 3D, with their graphs.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/compare/"><img src="../docs/pictures/measurement.jpg" alt="Bring your own measurement"></a><br><b>Bring your own measurement.</b> It is compared in your browser and never uploaded.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/parts/"><img src="../docs/pictures/parts.jpg" alt="Take the machine apart"></a><br><b>Take the machine apart.</b> Each magnet and chamber, how it is built and what its field does.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/how-it-computes/"><img src="../docs/pictures/simulators.jpg" alt="Look inside the simulators"></a><br><b>Look inside the simulators.</b> The same beam in five simulators, how they work, and how ours became 16 times faster.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/results/"><img src="../docs/pictures/results.jpg" alt="Read the results"></a><br><b>Read the results.</b> How narrow the beam can get in the simulation, how we tried to break that, and how sure it is.</td>
 </tr>
 </table>
+
+Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://pocketbeam.pages.dev/learn/), [every part taken apart](https://pocketbeam.pages.dev/parts/), [a second bunch that rides the wave of the first](https://pocketbeam.pages.dev/wakefield/), [your own measurement beside the simulation](https://pocketbeam.pages.dev/compare/), [seven rules from 55,000 runs](https://pocketbeam.pages.dev/what-we-learned/).
+
+## Where this stands (27 December 2026)
+
+| Done | Being worked on | To do |
+|---|---|---|
+| Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case |
+| 875 stored runs of RF-Track, about 55,000 runs of our own, all [public](../research/data/README.md) | How the results are spread over all settings: one in how many is good? | A check by the people who run the machine |
+| Best settings for five charges, computed with two programs | A search that needs few runs, and works for other machines too | Try the best settings on the real machine |
+| The machine in 3D, [as files](../research/3d/README.md) | A fit to the measurements of 2021, with RF-Track and with our program | Run the tracker's own tests again after the changes of today |
+| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 17 to 34 percent off | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft](https://pocketbeam.pages.dev/report/) is not verified |
+
+### The simulators, from quick to slow
+
+| | What it follows | One run | Beam size off by |
+|---|---|---|---|
+| Pocketbeam, quick | 12 slices of the bunch | 0.4 ms | 1.9 % usually, 7.1 % or less in 90 of 100 settings |
+| Pocketbeam, coarse | 2,000 particles | about 0.1 s | 2.7 % usually, 8.4 % at worst |
+| Pocketbeam, fine | 10,000 particles | about 0.6 s | 0.5 % usually, 1.2 % at worst |
+| RF-Track (CERN) | 10,000 particles | about 3 minutes | not known; about 3 % from Pocketbeam, fine |
+
+Ours ran in a browser on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ultra 9. The quick one was compared with the fine one at 415 new settings, the other two with 50,000 particles at nine settings. All this says how far they are from a slower calculation, not from the real beam.
 
 ## All our work and data
 
@@ -74,7 +102,7 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 |---|---|---|
 | [pocketbeam.pages.dev](https://pocketbeam.pages.dev/) | Front page: what the machine is for, step by step | [`home/`](../awa_twin_apps/web_demo/home) |
 | [/story/](https://pocketbeam.pages.dev/story/) | The film: one bunch of electrons from the laser to the last screen | [`story/`](../awa_twin_apps/web_demo/story) |
-| [/explore/](https://pocketbeam.pages.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
+| [/explore/](https://pocketbeam.pages.dev/ride/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
 | [/simulator/](https://pocketbeam.pages.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
 | [/original/](https://pocketbeam.pages.dev/original/) | RadiaSoft's own viewer inside this website, on the stored runs, with the setting carried over from the simulator and back | [`original/`](../awa_twin_apps/web_demo/original) and [`old/`](../awa_twin_apps/web_demo/old) |
 | [/learn/](https://pocketbeam.pages.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
@@ -110,10 +138,8 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 ## Known limits
 
-- The simulator page varies four knobs, at settings that were run ahead of time. More are being added.
-- Pocketbeam, our tracker, is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
-  at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
-  more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
+- Everything is simulated. Two programs that agree can still be wrong together, because both use the same description of the machine.
+- Pocketbeam is an approximation, not a replacement for RF-Track. Quick runs give the emittance up to 24 percent off.
 - We do not have today's measurements of AWA. [One page](https://pocketbeam.pages.dev/real-beam/) compares with two published older sets.
 
 ## Run the website yourself
