@@ -1,0 +1,97 @@
+# Simulated, not measured. Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml
+structure_1000pC:
+  status: fast program only
+  knobs:
+    DQ1_K1: -0.9274
+    DQ2_K1: -2.414
+    DQ3_K1: 2.0822
+    DQ4_K1: 3.0
+    DQ5_K1: 0.8924
+    DQ6_K1: -1.374
+    DQ7_K1: -2.739
+    DQ8_K1: 0.0
+    DQ9_K1: 0.0
+    DQ10_K1: 0.0
+    charge_pC: 1000.0
+    laser_sigma_mm: 1.1255
+    laser_length_ps: 8.9759
+    SolBF_current: 590.4775
+    Gun_phid: -16.6861
+    SolM_current: 392.529
+    L1_phid: -26.3255
+    SolL1_current: 54.8724
+    L2_phid: -18.4683
+    SolL2_current: 53.0197
+    SolL4_current: 174.7626
+spot7_1000pC:
+  status: fast program only
+  knobs:
+    DQ1_K1: 1.7985
+    DQ2_K1: -2.4496
+    DQ3_K1: 1.5098
+    DQ4_K1: -2.6333
+    DQ5_K1: -0.4502
+    DQ6_K1: 2.0728
+    DQ7_K1: 1.1394
+    DQ8_K1: -2.472
+    DQ9_K1: -0.9579
+    DQ10_K1: -1.1299
+    charge_pC: 1000.0
+    laser_sigma_mm: 1.1255
+    laser_length_ps: 8.9759
+    SolBF_current: 590.4775
+    Gun_phid: -16.6861
+    SolM_current: 392.529
+    L1_phid: -26.3255
+    SolL1_current: 54.8724
+    L2_phid: -18.4683
+    SolL2_current: 53.0197
+    SolL4_current: 174.7626
+structure_2000pC:
+  status: fast program only
+  knobs:
+    DQ1_K1: 2.5655
+    DQ2_K1: -2.3887
+    DQ3_K1: -2.9592
+    DQ4_K1: 2.7829
+    DQ5_K1: 1.6524
+    DQ6_K1: -2.5055
+    DQ7_K1: -0.6486
+    DQ8_K1: 0.0
+    DQ9_K1: 0.0
+    DQ10_K1: 0.0
+    charge_pC: 2000.0
+    laser_sigma_mm: 1.0161
+    laser_length_ps: 6.8728
+    SolBF_current: 616.1511
+    Gun_phid: -12.5389
+    SolM_current: 401.0451
+    L1_phid: -18.7087
+    SolL1_current: 94.6892
+    L2_phid: -12.3894
+    SolL2_current: 89.7663
+    SolL4_current: 178.4835
+spot7_2000pC:
+  status: fast program only
+  knobs:
+    DQ1_K1: -0.0259
+    DQ2_K1: -0.1716
+    DQ3_K1: 0.1184
+    DQ4_K1: 0.7866
+    DQ5_K1: -1.1815
+    DQ6_K1: -2.044
+    DQ7_K1: 2.7225
+    DQ8_K1: 1.7243
+    DQ9_K1: 1.7708
+    DQ10_K1: 2.262
+    charge_pC: 2000.0
+    laser_sigma_mm: 1.0161
+    laser_length_ps: 6.8728
+    SolBF_current: 616.1511
+    Gun_phid: -12.5389
+    SolM_current: 401.0451
+    L1_phid: -18.7087
+    SolL1_current: 94.6892
+    L2_phid: -12.3894
+    SolL2_current: 89.7663
+    SolL4_current: 178.4835

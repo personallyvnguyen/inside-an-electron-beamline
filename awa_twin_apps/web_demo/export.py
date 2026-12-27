@@ -38,6 +38,7 @@ PAGES = {
     "explore": ("explore", "In 3D"),
     "learn": ("learn", "Learn"),
     "how-it-works": ("how", "How it works"),
+    "results": ("results", "Best settings"),
     "notes": ("notes", "Notes for the team"),
     # linked from the foot only
     "changes": ("changes", None),
