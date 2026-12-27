@@ -62,7 +62,7 @@ const N1 = 40;
 export class Rebuild {
   // shots: pictures with their `m`; `n` macroparticles
   constructor(shots, { n = 2000, seed = 1, rate = 0.01 } = {}) {
-    Object.assign(this, { shots, n, rate, step: 0, rnd: random(seed) }); this.first = fromSizes(shots); this.L = root(this.first.S);
+    Object.assign(this, { shots, n, rate, step: 0, rnd: random(seed) }); this.first = fromSizes(shots); { const S = this.first.S; if (!(S[0][0] * S[1][1] > S[0][1] ** 2 && S[2][2] * S[3][3] > S[2][3] ** 2)) throw new Error("No beam fits all these pictures. The magnets may not be as strong as given, or the pictures are too much alike."); } this.L = root(this.first.S);
     const sizes = [4 * N1, N1, N1 * N1, N1, N1 * 4, 4], at = [0]; for (const s of sizes) at.push(at.at(-1) + s); this.at = at; const w = this.w = new Float64Array(at.at(-1));
     const fill = (i, f) => { for (let k = at[i]; k < at[i + 1]; k++) w[k] = f * this.rnd.n(); }; fill(0, 0.6); fill(1, 0.5); fill(2, 1 / Math.sqrt(N1)); fill(3, 0.1); fill(4, 0.01);
     this.g = new Float64Array(w.length); this.a = new Float64Array(w.length); this.b = new Float64Array(w.length); this.z = new Float64Array(4 * n); this.again();

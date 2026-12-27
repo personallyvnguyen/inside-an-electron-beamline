@@ -49,10 +49,9 @@
 <h3>What we found</h3>
 <p>The shape comes back well, even its bend. <b>The emittance does not:</b> a rebuilt beam can look right and still have the wrong emittance. For that number the plain first guess was better.</p>
 <table class="found"><thead><tr><th>Test beam, 1,000 pC, uneven laser</th><th>First guess, from sizes</th><th>Rebuilt</th></tr></thead><tbody>
-<tr><td>Light shared with pictures never shown to it (two halves of the true beam share 96 percent)</td><td>81 percent</td><td>94 percent</td></tr>
-<tr><td>Mean error of the emittance</td><td>2 percent</td><td>7 percent</td></tr>
-<tr><td>The same, if the magnets are 2 percent off</td><td>@SO@ percent</td><td>@NO@ percent</td></tr></tbody></table>
-<details><summary>For experts</summary><p>Truth: 10,000 macroparticles of our own tracker at YAG4. Pictures: YAG5, 48 x 48 pixels, 1 percent noise, 12 of 36 pairs of DQ1 and DQ7 between -5 and 5 per square metre. First guess: the ten second moments by linear least squares. Rebuilding: a network of two layers of 40, trained 400 steps through the line&rsquo;s matrices, after <a href="https://arxiv.org/abs/2404.10853">Roussel and others</a>, written new. A round beam, narrow in phase space, is harder: emittance wrong by 20 to 25 percent both ways. @PUSH@ Only the plane across the flight is rebuilt, not energy and time.</p></details>
+<tr><td>Light shared with pictures never shown to it (two halves of the true beam share 96 percent)</td><td>81&nbsp;percent</td><td>94&nbsp;percent</td></tr>
+<tr><td>Mean error of the emittance</td><td>2 percent</td><td>7 percent</td></tr></tbody></table>
+<details><summary>For experts</summary><p>Truth: 10,000 macroparticles of our own tracker at YAG4. Pictures: YAG5, 48 x 48 pixels, 1 percent noise, 12 of 36 pairs of DQ1 and DQ7 between -5 and 5 per square metre. First guess: the ten second moments by linear least squares. Rebuilding: a network of two layers of 40, trained 400 steps through the line&rsquo;s matrices, after <a href="https://arxiv.org/abs/2404.10853">Roussel and others</a>, written new. A round beam, narrow in phase space, is harder: emittance wrong by 20 to 25 percent both ways. With the magnets 2 percent off, one of two tries failed and the other gave emittances 26 and 39 percent wrong. The method leaves out the electrons&rsquo; own push behind YAG4. When the test pictures contained it, the errors at 1,000 pC grew from 7 to 10 percent rebuilt and from 2 to 6 percent for the first guess; 2,000 pC is not tested yet. Only the plane across the flight is rebuilt, not energy and time.</p></details>
 </section>
 
 <section id="files">
@@ -62,7 +61,7 @@
 <p id="files-say" class="small" aria-live="polite">A file you open stays in this browser; nothing is sent anywhere.</p>
 <div id="opened" hidden></div>
 <h3>What we found</h3>
-<p>It works. The openPMD project&rsquo;s own Python tools read our bunch with the same sizes and emittance, and this page reads theirs. The program Cheetah then flew that bunch through our magnet file: beam sizes at YAG5 and YAG7 agree with ours to 0.02 percent.</p>
+<p>It works. The openPMD project&rsquo;s own Python tools read our bunch with the same sizes, and an emittance within 0.1 percent, and this page reads theirs. The program Cheetah then flew that bunch through our magnet file: beam sizes at YAG5 and YAG7 agree with ours to 0.02 percent.</p>
 <details><summary>For experts</summary><p>openPMD 2.0.0 with BeamPhysics, HDF5 with arrays in one piece; read by openpmd-beamphysics 0.18.0. PALS is still changing: checked with pals-schema 0.3.0, quadrupoles as Kn1 for the mean momentum at YAG4. Our translator to Cheetah 0.8.5 is a few lines and not part of the page. Steering, the gun and the cavities are not written yet. Compressed HDF5 files are refused with a reason.</p></details>
 </section>
 
