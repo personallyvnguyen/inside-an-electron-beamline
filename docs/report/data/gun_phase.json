@@ -1,0 +1,2105 @@
+{
+ "about": "RF-Track 2.7.3, 2,000 macroparticles, 16x16x32, usual tolerance, L1 and L2 off. kick: DT1 0.1 T mm. disturbed: kicks of both signs, 0.25 T mm. error: phase found by the fit from made-up noise",
+ "kick": [
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "0",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.81642",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.181266",
+   "rms_x_mm": "0.815361"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.756053",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.245195",
+   "rms_x_mm": "0.789801"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.691174",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.305551",
+   "rms_x_mm": "1.546383"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.669562",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.334963",
+   "rms_x_mm": "1.847036"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.549949",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.453049",
+   "rms_x_mm": "1.444951"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.554725",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.455843",
+   "rms_x_mm": "2.942246"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.353248",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.666146",
+   "rms_x_mm": "0.909821"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.421516",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.601969",
+   "rms_x_mm": "3.965472"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.099411",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.958438",
+   "rms_x_mm": "0.387817"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.282539",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.758537",
+   "rms_x_mm": "4.851665"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.788855",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.34649",
+   "rms_x_mm": "2.297265"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-35",
+   "n_of_2000": "1997.0",
+   "kinetic_energy_MeV": "7.153809",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.902749",
+   "rms_x_mm": "5.529386"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.419018",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.85567",
+   "rms_x_mm": "5.382914"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-40",
+   "n_of_2000": "1999.0",
+   "kinetic_energy_MeV": "7.055789",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.020283",
+   "rms_x_mm": "5.855484"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "40",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "5.989225",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-10.511728",
+   "rms_x_mm": "9.777431"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-45",
+   "n_of_2000": "1976.0",
+   "kinetic_energy_MeV": "7.010594",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.089621",
+   "rms_x_mm": "4.683669"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "45",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "5.498042",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-11.395197",
+   "rms_x_mm": "15.84215"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-50",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "50",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "4.942586",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-12.578898",
+   "rms_x_mm": "23.843332"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-55",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "55",
+   "n_of_2000": "1857.0",
+   "kinetic_energy_MeV": "4.322801",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-10.336652",
+   "rms_x_mm": "31.020596"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "-5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.80669",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.192115",
+   "rms_x_mm": "0.277185"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.779077",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.2191",
+   "rms_x_mm": "1.302913"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "60",
+   "n_of_2000": "1527.0",
+   "kinetic_energy_MeV": "3.614038",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-3.833773",
+   "rms_x_mm": "33.910314"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "65",
+   "n_of_2000": "1965.0",
+   "kinetic_energy_MeV": "2.774416",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-20.205728",
+   "rms_x_mm": "21.105263"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "70",
+   "n_of_2000": "164.0",
+   "kinetic_energy_MeV": "1.945849",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-3.827116",
+   "rms_x_mm": "34.780612"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "75",
+   "n_of_2000": "68.0",
+   "kinetic_energy_MeV": "1.229889",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-21.884603",
+   "rms_x_mm": "37.234752"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "0.9",
+   "gun_phase_deg": "80",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "0",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.693442",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.394967",
+   "rms_x_mm": "3.262533"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.599152",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.476026",
+   "rms_x_mm": "1.173723"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.579558",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.48563",
+   "rms_x_mm": "4.688357"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.487646",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.569626",
+   "rms_x_mm": "0.319583"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.435216",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.607654",
+   "rms_x_mm": "4.962984"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.345992",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.695098",
+   "rms_x_mm": "1.297936"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.229459",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.787589",
+   "rms_x_mm": "4.823672"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.183539",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.842404",
+   "rms_x_mm": "2.592772"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.960778",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.036789",
+   "rms_x_mm": "4.151736"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.014799",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.001239",
+   "rms_x_mm": "3.720096"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.62814",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.370213",
+   "rms_x_mm": "2.793461"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.858631",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.156262",
+   "rms_x_mm": "4.593167"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.230515",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.804894",
+   "rms_x_mm": "0.719312"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-40",
+   "n_of_2000": "1999.0",
+   "kinetic_energy_MeV": "7.739483",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.270563",
+   "rms_x_mm": "5.082222"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "40",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.768809",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.377213",
+   "rms_x_mm": "3.170297"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-45",
+   "n_of_2000": "1970.0",
+   "kinetic_energy_MeV": "7.684776",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.326804",
+   "rms_x_mm": "4.066247"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "45",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.24082",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-10.120922",
+   "rms_x_mm": "8.46348"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-50",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "50",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "5.644486",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-11.120298",
+   "rms_x_mm": "15.874311"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-55",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "55",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "4.975232",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-12.508735",
+   "rms_x_mm": "25.674647"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.669908",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.415901",
+   "rms_x_mm": "2.259056"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.664642",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.417678",
+   "rms_x_mm": "4.096608"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "60",
+   "n_of_2000": "1725.0",
+   "kinetic_energy_MeV": "4.23248",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.915288",
+   "rms_x_mm": "32.424349"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "65",
+   "n_of_2000": "1627.0",
+   "kinetic_energy_MeV": "3.353246",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.661217",
+   "rms_x_mm": "31.847603"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "70",
+   "n_of_2000": "1138.0",
+   "kinetic_energy_MeV": "2.435593",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-16.146881",
+   "rms_x_mm": "25.470883"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "75",
+   "n_of_2000": "79.0",
+   "kinetic_energy_MeV": "0.860765",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-24.154376",
+   "rms_x_mm": "34.212114"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.0",
+   "gun_phase_deg": "80",
+   "n_of_2000": "81.0",
+   "kinetic_energy_MeV": "6.018924",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-1.907154",
+   "rms_x_mm": "31.78263"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "0",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "10.176944",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.361615",
+   "rms_x_mm": "6.30283"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "10.023969",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.458714",
+   "rms_x_mm": "3.427085"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "10.083733",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.414339",
+   "rms_x_mm": "8.569536"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.871178",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.556695",
+   "rms_x_mm": "1.913425"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.934316",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.504243",
+   "rms_x_mm": "9.330541"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.679894",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.683213",
+   "rms_x_mm": "0.548551"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.712999",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.645051",
+   "rms_x_mm": "9.744408"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.465126",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.830287",
+   "rms_x_mm": "1.1368"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.418328",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.844231",
+   "rms_x_mm": "9.712216"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.243529",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.988346",
+   "rms_x_mm": "2.585784"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.049503",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.110003",
+   "rms_x_mm": "9.095632"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "9.038071",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.141981",
+   "rms_x_mm": "3.739553"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.606192",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.460421",
+   "rms_x_mm": "7.701399"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-40",
+   "n_of_2000": "1999.0",
+   "kinetic_energy_MeV": "8.88054",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.261875",
+   "rms_x_mm": "4.464132"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "40",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.088278",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.91771",
+   "rms_x_mm": "5.259779"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-45",
+   "n_of_2000": "1954.0",
+   "kinetic_energy_MeV": "8.808702",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.320228",
+   "rms_x_mm": "3.750696"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "45",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.49528",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.512884",
+   "rms_x_mm": "1.563742"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-50",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "50",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.82739",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.310529",
+   "rms_x_mm": "4.850914"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-55",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "55",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.081",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-10.379561",
+   "rms_x_mm": "13.645489"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "-5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "10.128456",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.391899",
+   "rms_x_mm": "4.913884"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "10.163522",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-6.36707",
+   "rms_x_mm": "7.540775"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "60",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "5.248429",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-11.919339",
+   "rms_x_mm": "25.657714"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "65",
+   "n_of_2000": "1641.0",
+   "kinetic_energy_MeV": "4.325838",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-4.537832",
+   "rms_x_mm": "33.368174"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "70",
+   "n_of_2000": "1901.0",
+   "kinetic_energy_MeV": "3.197667",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-16.167505",
+   "rms_x_mm": "24.350938"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "75",
+   "n_of_2000": "82.0",
+   "kinetic_energy_MeV": "2.071398",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-5.39206",
+   "rms_x_mm": "34.362932"
+  },
+  {
+   "charge_pC": "100",
+   "gun_field": "1.17",
+   "gun_phase_deg": "80",
+   "n_of_2000": "62.0",
+   "kinetic_energy_MeV": "5.822034",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.1082",
+   "rms_x_mm": "25.014648"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "0",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.696972",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.39695",
+   "rms_x_mm": "7.675985"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-10",
+   "n_of_2000": "1995.0",
+   "kinetic_energy_MeV": "8.606113",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.474732",
+   "rms_x_mm": "6.157789"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "10",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.580314",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.490632",
+   "rms_x_mm": "8.648798"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-15",
+   "n_of_2000": "1995.0",
+   "kinetic_energy_MeV": "8.497356",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.568704",
+   "rms_x_mm": "5.372233"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "15",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.434493",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.611995",
+   "rms_x_mm": "8.752342"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-20",
+   "n_of_2000": "1994.0",
+   "kinetic_energy_MeV": "8.35761",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.690486",
+   "rms_x_mm": "4.663444"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "20",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.227029",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.794229",
+   "rms_x_mm": "8.461431"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-25",
+   "n_of_2000": "1994.0",
+   "kinetic_energy_MeV": "8.198625",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.832638",
+   "rms_x_mm": "4.090829"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "25",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.956272",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.04582",
+   "rms_x_mm": "7.667176"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-30",
+   "n_of_2000": "1994.0",
+   "kinetic_energy_MeV": "8.035715",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.985007",
+   "rms_x_mm": "3.69873"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "30",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.620944",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.382779",
+   "rms_x_mm": "6.231152"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-35",
+   "n_of_2000": "1993.0",
+   "kinetic_energy_MeV": "7.889047",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.125937",
+   "rms_x_mm": "3.467567"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "35",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "7.219587",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.823232",
+   "rms_x_mm": "4.05695"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-40",
+   "n_of_2000": "1987.0",
+   "kinetic_energy_MeV": "7.785149",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.230804",
+   "rms_x_mm": "3.330427"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "40",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.750175",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-9.400613",
+   "rms_x_mm": "1.822257"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-45",
+   "n_of_2000": "1399.0",
+   "kinetic_energy_MeV": "7.7339",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-8.274046",
+   "rms_x_mm": "3.151822"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "45",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "6.218921",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-10.268109",
+   "rms_x_mm": "5.629042"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-50",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "50",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "5.626479",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-11.16838",
+   "rms_x_mm": "15.511723"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-55",
+   "n_of_2000": "0",
+   "kinetic_energy_MeV": "",
+   "x_mm_at_YAG1_for_0.1_T_mm": "",
+   "rms_x_mm": ""
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "55",
+   "n_of_2000": "1983.0",
+   "kinetic_energy_MeV": "4.958194",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-12.154162",
+   "rms_x_mm": "27.246709"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "-5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.674974",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.415983",
+   "rms_x_mm": "6.94574"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "5",
+   "n_of_2000": "1996.0",
+   "kinetic_energy_MeV": "8.666779",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-7.420463",
+   "rms_x_mm": "8.26644"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "60",
+   "n_of_2000": "1494.0",
+   "kinetic_energy_MeV": "4.241091",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-3.361212",
+   "rms_x_mm": "34.555168"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "65",
+   "n_of_2000": "1250.0",
+   "kinetic_energy_MeV": "3.329205",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-2.099855",
+   "rms_x_mm": "35.096031"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "70",
+   "n_of_2000": "1099.0",
+   "kinetic_energy_MeV": "2.467049",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-17.997446",
+   "rms_x_mm": "22.376665"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "75",
+   "n_of_2000": "72.0",
+   "kinetic_energy_MeV": "1.170627",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-14.492416",
+   "rms_x_mm": "38.206712"
+  },
+  {
+   "charge_pC": "2000",
+   "gun_field": "1.0",
+   "gun_phase_deg": "80",
+   "n_of_2000": "43.0",
+   "kinetic_energy_MeV": "5.897864",
+   "x_mm_at_YAG1_for_0.1_T_mm": "-0.827059",
+   "rms_x_mm": "23.955341"
+  }
+ ],
+ "disturbed": [
+  {
+   "case": "lo",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.776147",
+   "y_mm": "0.274456",
+   "rms_x_mm": "1.253223"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.945381",
+   "y_mm": "-0.044931",
+   "rms_x_mm": "1.234611"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.077877",
+   "y_mm": "-0.910062",
+   "rms_x_mm": "4.11192"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-16.950401",
+   "y_mm": "-1.217832",
+   "rms_x_mm": "4.085778"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "21.401139",
+   "y_mm": "-1.461299",
+   "rms_x_mm": "5.436157"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-16.930743",
+   "y_mm": "-1.791098",
+   "rms_x_mm": "5.401663"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.372845",
+   "y_mm": "0.996177",
+   "rms_x_mm": "0.829445"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.259103",
+   "y_mm": "0.661082",
+   "rms_x_mm": "0.830532"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "-0.25",
+   "x_mm": "21.858574",
+   "y_mm": "-1.295172",
+   "rms_x_mm": "4.777605"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.101483",
+   "y_mm": "-1.6536",
+   "rms_x_mm": "4.742627"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.213164",
+   "y_mm": "1.729079",
+   "rms_x_mm": "2.340072"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-21.554416",
+   "y_mm": "1.374319",
+   "rms_x_mm": "2.359907"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.283201",
+   "y_mm": "2.356225",
+   "rms_x_mm": "3.577744"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-22.604547",
+   "y_mm": "1.9807",
+   "rms_x_mm": "3.60965"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.402654",
+   "y_mm": "2.704214",
+   "rms_x_mm": "3.40916"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-23.161203",
+   "y_mm": "2.315341",
+   "rms_x_mm": "3.523898"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.366334",
+   "y_mm": "-0.369331",
+   "rms_x_mm": "2.687144"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-17.795188",
+   "y_mm": "-0.679255",
+   "rms_x_mm": "2.665425"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.778494",
+   "y_mm": "-1.2898",
+   "rms_x_mm": "5.10429"
+  },
+  {
+   "case": "lo",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "0.25",
+   "x_mm": "-16.616451",
+   "y_mm": "-1.603606",
+   "rms_x_mm": "5.074681"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.856518",
+   "y_mm": "0.158442",
+   "rms_x_mm": "3.377894"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.856553",
+   "y_mm": "-0.160686",
+   "rms_x_mm": "3.378053"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.518541",
+   "y_mm": "0.155805",
+   "rms_x_mm": "5.843299"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.505407",
+   "y_mm": "-0.151682",
+   "rms_x_mm": "5.843783"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.173307",
+   "y_mm": "0.168274",
+   "rms_x_mm": "6.916511"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.156216",
+   "y_mm": "-0.161466",
+   "rms_x_mm": "6.916211"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.304593",
+   "y_mm": "0.164908",
+   "rms_x_mm": "2.451153"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.313537",
+   "y_mm": "-0.169924",
+   "rms_x_mm": "2.45076"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.987145",
+   "y_mm": "0.181982",
+   "rms_x_mm": "6.185405"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.973706",
+   "y_mm": "-0.176443",
+   "rms_x_mm": "6.185073"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.862524",
+   "y_mm": "0.174349",
+   "rms_x_mm": "2.225272"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.878529",
+   "y_mm": "-0.180142",
+   "rms_x_mm": "2.225587"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.413947",
+   "y_mm": "0.183137",
+   "rms_x_mm": "2.619742"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.418824",
+   "y_mm": "-0.191285",
+   "rms_x_mm": "2.619096"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.707904",
+   "y_mm": "0.18551",
+   "rms_x_mm": "3.067337"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.720631",
+   "y_mm": "-0.199766",
+   "rms_x_mm": "3.068597"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.581712",
+   "y_mm": "0.155511",
+   "rms_x_mm": "4.624084"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.574408",
+   "y_mm": "-0.154303",
+   "rms_x_mm": "4.622724"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.703753",
+   "y_mm": "0.159641",
+   "rms_x_mm": "6.692453"
+  },
+  {
+   "case": "q1",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.688261",
+   "y_mm": "-0.154154",
+   "rms_x_mm": "6.692186"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.860078",
+   "y_mm": "0.160459",
+   "rms_x_mm": "2.431705"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.85503",
+   "y_mm": "-0.159773",
+   "rms_x_mm": "2.431934"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.518891",
+   "y_mm": "0.158488",
+   "rms_x_mm": "5.853735"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.500972",
+   "y_mm": "-0.150038",
+   "rms_x_mm": "5.85309"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.172493",
+   "y_mm": "0.171286",
+   "rms_x_mm": "7.749603"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.146353",
+   "y_mm": "-0.159285",
+   "rms_x_mm": "7.749206"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.311691",
+   "y_mm": "0.166777",
+   "rms_x_mm": "1.070477"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.314368",
+   "y_mm": "-0.169204",
+   "rms_x_mm": "1.070112"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.984282",
+   "y_mm": "0.18461",
+   "rms_x_mm": "7.471027"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.960746",
+   "y_mm": "-0.174588",
+   "rms_x_mm": "7.47112"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.875753",
+   "y_mm": "0.175626",
+   "rms_x_mm": "1.402845"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.885972",
+   "y_mm": "-0.180459",
+   "rms_x_mm": "1.402088"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.434636",
+   "y_mm": "0.185202",
+   "rms_x_mm": "2.639528"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.445792",
+   "y_mm": "-0.190929",
+   "rms_x_mm": "2.640309"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.770221",
+   "y_mm": "0.190945",
+   "rms_x_mm": "2.935683"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.785063",
+   "y_mm": "-0.198309",
+   "rms_x_mm": "2.935081"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.582938",
+   "y_mm": "0.157678",
+   "rms_x_mm": "4.17699"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.570566",
+   "y_mm": "-0.153043",
+   "rms_x_mm": "4.176533"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.703511",
+   "y_mm": "0.162795",
+   "rms_x_mm": "7.107515"
+  },
+  {
+   "case": "s360",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.680844",
+   "y_mm": "-0.151805",
+   "rms_x_mm": "7.107723"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.85585",
+   "y_mm": "0.157546",
+   "rms_x_mm": "0.551139"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.861632",
+   "y_mm": "-0.160824",
+   "rms_x_mm": "0.550546"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.513008",
+   "y_mm": "0.154182",
+   "rms_x_mm": "2.175047"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.507927",
+   "y_mm": "-0.152521",
+   "rms_x_mm": "2.175164"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.164417",
+   "y_mm": "0.165787",
+   "rms_x_mm": "2.858287"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.155889",
+   "y_mm": "-0.162818",
+   "rms_x_mm": "2.85867"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.308545",
+   "y_mm": "0.164721",
+   "rms_x_mm": "2.053628"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.321099",
+   "y_mm": "-0.16919",
+   "rms_x_mm": "2.05239"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.97475",
+   "y_mm": "0.179389",
+   "rms_x_mm": "1.820741"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.971919",
+   "y_mm": "-0.177694",
+   "rms_x_mm": "1.820097"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.874335",
+   "y_mm": "0.174537",
+   "rms_x_mm": "3.715988"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.89312",
+   "y_mm": "-0.179129",
+   "rms_x_mm": "3.72018"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.439496",
+   "y_mm": "0.184217",
+   "rms_x_mm": "4.753444"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.453267",
+   "y_mm": "-0.189477",
+   "rms_x_mm": "4.758681"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.778919",
+   "y_mm": "0.190794",
+   "rms_x_mm": "4.249821"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.798378",
+   "y_mm": "-0.195811",
+   "rms_x_mm": "4.250401"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.578118",
+   "y_mm": "0.154028",
+   "rms_x_mm": "1.090756"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.577449",
+   "y_mm": "-0.154873",
+   "rms_x_mm": "1.091365"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "-0.25",
+   "x_mm": "18.696678",
+   "y_mm": "0.157765",
+   "rms_x_mm": "2.86397"
+  },
+  {
+   "case": "s440",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.689139",
+   "y_mm": "-0.154976",
+   "rms_x_mm": "2.864473"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.349787",
+   "y_mm": "-0.464674",
+   "rms_x_mm": "1.250691"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-13.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.365129",
+   "y_mm": "-0.783937",
+   "rms_x_mm": "1.25128"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.028174",
+   "y_mm": "-0.481839",
+   "rms_x_mm": "4.116277"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "1.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-17.992298",
+   "y_mm": "-0.789481",
+   "rms_x_mm": "4.116602"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.637944",
+   "y_mm": "-0.450947",
+   "rms_x_mm": "5.445137"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "16.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.683273",
+   "y_mm": "-0.780586",
+   "rms_x_mm": "5.446047"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.774674",
+   "y_mm": "-0.440284",
+   "rms_x_mm": "0.82477"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-21.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.851718",
+   "y_mm": "-0.775381",
+   "rms_x_mm": "0.82368"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.399071",
+   "y_mm": "-0.407624",
+   "rms_x_mm": "4.787802"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "24",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.549507",
+   "y_mm": "-0.765828",
+   "rms_x_mm": "4.789352"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.30646",
+   "y_mm": "-0.407951",
+   "rms_x_mm": "2.343377"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-28.7",
+   "kick_T_mm": "0.25",
+   "x_mm": "-19.456071",
+   "y_mm": "-0.762615",
+   "rms_x_mm": "2.344626"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "20.833303",
+   "y_mm": "-0.373612",
+   "rms_x_mm": "3.584056"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-36.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.051029",
+   "y_mm": "-0.749154",
+   "rms_x_mm": "3.592401"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "-0.25",
+   "x_mm": "21.152612",
+   "y_mm": "-0.351125",
+   "rms_x_mm": "3.432169"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-43.5",
+   "kick_T_mm": "0.25",
+   "x_mm": "-20.4131",
+   "y_mm": "-0.739614",
+   "rms_x_mm": "3.437387"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.089201",
+   "y_mm": "-0.478678",
+   "rms_x_mm": "2.690119"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "-6.2",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.064164",
+   "y_mm": "-0.78851",
+   "rms_x_mm": "2.69002"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "-0.25",
+   "x_mm": "19.199775",
+   "y_mm": "-0.473357",
+   "rms_x_mm": "5.110549"
+  },
+  {
+   "case": "tilt",
+   "gun_phase_deg": "9",
+   "kick_T_mm": "0.25",
+   "x_mm": "-18.186061",
+   "y_mm": "-0.787041",
+   "rms_x_mm": "5.111149"
+  }
+ ],
+ "error": [
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "2.81",
+   "found_sd_deg": "0.697"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-19.1",
+   "found_sd_deg": "2.834"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.553",
+   "found_sd_deg": "0.783"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.173",
+   "found_sd_deg": "2.028"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-0.335",
+   "found_sd_deg": "0.977"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.1",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-22.467",
+   "found_sd_deg": "1.306"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "2.741",
+   "found_sd_deg": "2.12"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-20.25",
+   "found_sd_deg": "7.115"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.382",
+   "found_sd_deg": "2.478"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.392",
+   "found_sd_deg": "5.636"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-0.615",
+   "found_sd_deg": "3.03"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "0.3",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-22.27",
+   "found_sd_deg": "4.326"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.553",
+   "found_sd_deg": "10.048"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-19.544",
+   "found_sd_deg": "12.882"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-1.471",
+   "found_sd_deg": "13.596"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-19.837",
+   "found_sd_deg": "12.347"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-3.266",
+   "found_sd_deg": "14.054"
+  },
+  {
+   "kick_T_mm": "0.15",
+   "noise_mm": "1.0",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.401",
+   "found_sd_deg": "11.61"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "2.75",
+   "found_sd_deg": "0.565"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-18.794",
+   "found_sd_deg": "2.207"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.492",
+   "found_sd_deg": "0.619"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.205",
+   "found_sd_deg": "1.569"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-0.372",
+   "found_sd_deg": "0.737"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.1",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-22.482",
+   "found_sd_deg": "0.973"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "2.749",
+   "found_sd_deg": "1.69"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-19.365",
+   "found_sd_deg": "5.289"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.352",
+   "found_sd_deg": "1.791"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.404",
+   "found_sd_deg": "4.451"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-0.598",
+   "found_sd_deg": "2.445"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "0.3",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-22.603",
+   "found_sd_deg": "2.983"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "0.9",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "1.811",
+   "found_sd_deg": "8.296"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "0.9",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-20.341",
+   "found_sd_deg": "11.16"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "1.0",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-0.002",
+   "found_sd_deg": "9.929"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "1.0",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-22.231",
+   "found_sd_deg": "10.361"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "1.17",
+   "true_phase_deg": "1.5",
+   "found_mean_deg": "-1.629",
+   "found_sd_deg": "10.792"
+  },
+  {
+   "kick_T_mm": "0.2",
+   "noise_mm": "1.0",
+   "gun_field": "1.17",
+   "true_phase_deg": "-21.2",
+   "found_mean_deg": "-21.904",
+   "found_sd_deg": "9.385"
+  }
+ ]
+}

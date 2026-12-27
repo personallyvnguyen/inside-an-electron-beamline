@@ -1,0 +1,15 @@
+400/530 um quartz, published wavelength 560 um: 561 um; decelerating 1.504 nC, 55 um: published 252 MV/m, here 232
+300/400: slowing (measured 1347) 1210 peak behind (published 2800) 2868
+metal 11.7 GHz 17.6 mm: 2k 0.1847 MV/m per nC; ceiling 1/(pi e0 a^2) 0.4642
+1 nC 2.43 ps bore radius 0.5 mm: ceiling 144 | quartz 12 (66 GHz, wall 0.75); cordierite 11 (67 GHz, wall 0.63); diamond 11 (60 GHz, wall 0.63); alumina 9 (61 GHz, wall 0.45); ceramic 7 (57 GHz, wall 0.32)
+1 nC 2.43 ps bore radius 1.0 mm: ceiling 36 | quartz 7 (57 GHz, wall 0.76); cordierite 6 (51 GHz, wall 0.76); diamond 6 (53 GHz, wall 0.64); alumina 5 (54 GHz, wall 0.46); ceramic 4 (52 GHz, wall 0.32)
+1 nC 2.43 ps bore radius 3.0 mm: ceiling 4 | quartz 2 (40 GHz, wall 0.82); cordierite 2 (41 GHz, wall 0.69); diamond 2 (44 GHz, wall 0.58); alumina 2 (36 GHz, wall 0.58); ceramic 1 (42 GHz, wall 0.35)
+2 nC 2.00 ps bore radius 0.5 mm: ceiling 288 | quartz 30 (76 GHz, wall 0.63); cordierite 29 (67 GHz, wall 0.63); diamond 28 (70 GHz, wall 0.53); alumina 24 (70 GHz, wall 0.38); ceramic 18 (66 GHz, wall 0.27)
+2 nC 2.00 ps bore radius 1.0 mm: ceiling 72 | quartz 17 (65 GHz, wall 0.64); cordierite 16 (66 GHz, wall 0.54); diamond 15 (69 GHz, wall 0.46); alumina 13 (62 GHz, wall 0.38); ceramic 9 (61 GHz, wall 0.27)
+2 nC 2.00 ps bore radius 3.0 mm: ceiling 8 | quartz 4 (50 GHz, wall 0.58); cordierite 4 (46 GHz, wall 0.58); diamond 4 (49 GHz, wall 0.49); alumina 4 (53 GHz, wall 0.35); ceramic 3 (42 GHz, wall 0.35)
+2 nC 1.00 ps bore radius 0.5 mm: ceiling 288 | quartz 67 (130 GHz, wall 0.32); cordierite 64 (133 GHz, wall 0.27); diamond 60 (139 GHz, wall 0.23); alumina 50 (125 GHz, wall 0.19); ceramic 38 (121 GHz, wall 0.14)
+2 nC 1.00 ps bore radius 1.0 mm: ceiling 72 | quartz 30 (95 GHz, wall 0.38); cordierite 29 (97 GHz, wall 0.32); diamond 28 (102 GHz, wall 0.27); alumina 24 (108 GHz, wall 0.19); ceramic 18 (109 GHz, wall 0.14)
+2 nC 1.00 ps bore radius 3.0 mm: ceiling 8 | quartz 6 (76 GHz, wall 0.30); cordierite 6 (79 GHz, wall 0.25); diamond 5 (84 GHz, wall 0.21); alumina 5 (83 GHz, wall 0.18); ceramic 4 (90 GHz, wall 0.13)
+2 nC 0.50 ps bore radius 0.5 mm: ceiling 288 | quartz 121 (190 GHz, wall 0.19); cordierite 115 (195 GHz, wall 0.16); diamond 110 (205 GHz, wall 0.14); alumina 94 (216 GHz, wall 0.10); ceramic 73 (217 GHz, wall 0.07)
+2 nC 0.50 ps bore radius 1.0 mm: ceiling 72 | quartz 44 (150 GHz, wall 0.19); cordierite 43 (174 GHz, wall 0.14); diamond 42 (165 GHz, wall 0.14); alumina 37 (178 GHz, wall 0.10); ceramic 31 (211 GHz, wall 0.06)
+2 nC 0.50 ps bore radius 3.0 mm: ceiling 8 | quartz 7 (102 GHz, wall 0.18); cordierite 7 (97 GHz, wall 0.18); diamond 7 (113 GHz, wall 0.13); alumina 6 (114 GHz, wall 0.11); ceramic 6 (112 GHz, wall 0.09)

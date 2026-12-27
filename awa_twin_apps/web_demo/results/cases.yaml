@@ -1,0 +1,79 @@
+# Simulated, not measured. Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml
+structure_500pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 500.0
+    DQ4_K1: -0.7584
+    DQ5_K1: -1.1375
+    DQ6_K1: 7.7498
+    DQ7_K1: -6.9738
+spot7_500pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 500.0
+    DQ4_K1: 0.1902
+    DQ5_K1: -0.1465
+    DQ6_K1: 3.6708
+    DQ7_K1: -4.2051
+structure_1000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 1000.0
+    DQ4_K1: -4.4806
+    DQ5_K1: 4.1297
+    DQ6_K1: 5.6009
+    DQ7_K1: -6.1162
+spot7_1000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 1000.0
+    DQ4_K1: -0.0799
+    DQ5_K1: -0.259
+    DQ6_K1: 5.204
+    DQ7_K1: -5.2859
+structure_2000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 2000.0
+    DQ4_K1: 5.7694
+    DQ5_K1: -9.3024
+    DQ6_K1: 1.4817
+    DQ7_K1: 2.9115
+spot7_2000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 2000.0
+    DQ4_K1: 0.2555
+    DQ5_K1: -2.2485
+    DQ6_K1: 7.0007
+    DQ7_K1: -5.4119
+structure_3000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 3000.0
+    DQ4_K1: -5.237
+    DQ5_K1: 5.5504
+    DQ6_K1: 4.4758
+    DQ7_K1: -5.6403
+spot7_3000pC:
+  status: RF-Track, being repeated with 300 emission steps
+  knobs:
+    charge_pC: 3000.0
+    DQ4_K1: 1.3262
+    DQ5_K1: 0.4248
+    DQ6_K1: -6.629
+    DQ7_K1: 5.2833
+emittance_3000pC:
+  status: fast program only
+  knobs:
+    charge_pC: 3000.0
+    laser_sigma_mm: 1.0957
+    laser_length_ps: 10.0
+    SolBF_current: 650.0
+    Gun_phid: -5.8755
+    SolM_current: 500.0
+    L1_phid: 30.0
+    SolL1_current: 0.0
+    L2_phid: 23.3635
+    SolL2_current: 2.572
+    SolL4_current: 135.0414

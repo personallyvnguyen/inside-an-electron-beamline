@@ -13,7 +13,7 @@ export class Why {
     const say = [
       q <= few_ * 1.01 ? `This bunch has only ${short(q)} pC, so the push is weak: ${few(a.rms_x_mm)} mm wide at YAG1.` : `All electrons are negative, so they push each other away, most of all while they are still slow, near the gun. With ${short(q)} pC the beam is ${few(a.rms_x_mm)} mm wide at YAG1; with ${short(few_)} pC it is ${few(b.rms_x_mm)} mm.`,
       `${s <= least * 1.001 ? `The solenoid SolM is at its weakest here, ${short(s)} A, and the beam is ${few(e.rms_x_mm)} mm wide at YAG7.` : `The solenoid SolM bends the electrons back towards the middle. At ${short(s)} A the beam is ${few(e.rms_x_mm)} mm wide at YAG7; at ${short(least)} A it is ${few(f.rms_x_mm)} mm.`} ${K.length ? `The quadrupole ${K.join(", ")} squeezes one direction and stretches the other: ${few(e.rms_x_mm)} mm wide, ${few(e.rms_y_mm)} mm high.` : "The quadrupoles are off."}`,
-      `Partly it only looks so strong: in the picture of the line above the beam is drawn ${Math.round(across)} times larger across than along. In true proportion it is ${few(Math.max(...beam.line().rms_x_mm) * 4)} mm wide and 17.8 m long, thinner than the line drawn here.`];
+      `We draw the beam ${Math.round(across)} times fatter than it is, so that you can see it change. The real one is a thin thread: at most ${few(Math.max(...beam.line().rms_x_mm) * 4)} mm wide in a machine 17.8 m long.`];
     say.forEach((t, i) => { if (this.text[i].textContent !== t) this.text[i].textContent = t; }); void about; this.draw();
   }
   draw() {

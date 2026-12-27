@@ -1,0 +1,8 @@
+{"about": "Values read from the work log, not recomputed by make_numbers.py; each with where it was measured.",
+ "BrowserLo": ["1.4", "s, 2,000 macroparticles, WebAssembly, headless browser on a recent desktop computer"],
+ "BrowserHi": ["1.9", "the same, slowest of Chromium, WebKit and Firefox"],
+ "SpikeLo": ["98.8", "mm from the cathode, start of the jump in the slope of the gun's on-axis map"],
+ "SpikeHi": ["99.0", "mm, its end"],
+ "JumpBefore": ["5.3 to 6.5", "mm mrad, emittance against the number of macroparticles at the start settings, before the repair"],
+ "JumpAfter": ["6.29 to 6.33", "the same after it"],
+ "SelfPush": ["2,600", "times the push of its neighbour, a charge at the edge of the grid on itself, before the repair"]}

@@ -110,3 +110,7 @@ html { scroll-padding-top: 58px; }
 .electron b { position: absolute; left: 12px; bottom: 6px; padding: 1px 7px; background: #f0f4f0; color: #0b100e; font-weight: 400; }
 .electron.before b { left: auto; right: 12px; }
 .electron::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; }
+/* the bar begins and ends at the same place on every page, whatever the margins of the page are */
+@media (min-width: 861px) {
+  body > .head { padding-left: 28px; padding-right: 28px; }
+}

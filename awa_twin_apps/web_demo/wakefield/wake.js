@@ -93,12 +93,12 @@ export function ridged(a, d, g, p, most = 1) {
 export const ceiling = (a) => 1 / (Math.PI * E0 * a * a);
 
 // The push [V/m] on an electron at the places `lo + i * h` [m] behind the first bunch's middle, from bunches {q [C],
-// at [m], s: rms length [m]}: > 0 pushes forwards. Each slice acts on what is behind it, and on itself by half
+// at [m], s: rms length [m], ramp: true if it grows evenly from its front to its tail}: > 0 pushes forwards. Each slice acts on what is behind it, and on itself by half
 export function push(waves, bunches, lo, h, n) {
   const res = new Float64Array(n), dens = new Float64Array(n);
   for (const b of bunches) {
     const i0 = Math.max(0, Math.floor((b.at - 5 * b.s - lo) / h)), i1 = Math.min(n - 1, Math.ceil((b.at + 5 * b.s - lo) / h)); let sum = 0;
-    const one = []; for (let i = i0; i <= i1; i++) { const x = (lo + i * h - b.at) / b.s; one.push(Math.exp(-x * x / 2)); sum += one.at(-1); }
+    const one = []; for (let i = i0; i <= i1; i++) { const x = (lo + i * h - b.at) / b.s; one.push(share(b, x)); sum += one.at(-1); }
     one.forEach((x, i) => { dens[i0 + i] += b.q * x / sum; });
   }
   for (const m of waves) {
@@ -108,11 +108,24 @@ export function push(waves, bunches, lo, h, n) {
   return res;
 }
 
-// The mean of `field` over a bunch, and its least and most within two rms lengths [V/m]
+// How dense a bunch is at `x` rms lengths behind its middle. A ramp is sqrt(18) rms lengths long, two thirds of it before the middle
+export const share = (b, x) => (b.ramp ? (x < -Math.sqrt(8) || x > Math.sqrt(2) ? 0 : x + Math.sqrt(8)) : Math.exp(-x * x / 2));
+
+// The mean of `field` over a bunch, and its least and most within two rms lengths (of a ramp: in all of it) [V/m]
 export function felt(field, lo, h, b) {
   let s = 0, t = 0, least = Infinity, most = -Infinity;
-  for (let i = 0; i < field.length; i++) { const x = (lo + i * h - b.at) / b.s; if (Math.abs(x) < 4) { const w = Math.exp(-x * x / 2); s += w * field[i]; t += w; if (Math.abs(x) <= 2) { least = Math.min(least, field[i]); most = Math.max(most, field[i]); } } }
+  for (let i = 0; i < field.length; i++) { const x = (lo + i * h - b.at) / b.s; if (Math.abs(x) < 4) { const w = share(b, x); s += w * field[i]; t += w; if (b.ramp ? w > 0 : Math.abs(x) <= 2) { least = Math.min(least, field[i]); most = Math.max(most, field[i]); } } }
   return { mean: s / t, least, most };
+}
+
+// Two tubes, as in Argonne's tests of 2016 and 2017 (IPAC2017, WEPVA022, table 1): a train of bunches of `q` [C] leaves a wave
+// in a wide metal tube, a pipe leads it to a narrow one. The power [W] when the wave has built up is computed. The push in the
+// narrow tube is NOT: how much is lost on the way and how far the short pulse fills it was not published. It is taken from the
+// 2016 test (70 MeV/m and 2.4 MeV won with 25 nC a bunch) and grows with the charge
+export const TWO = { f: 11.7e9, bunches: 8, apart: 0.769e-9, s: 1.5e-3, L: 0.3, v: 0.22, rq: 3900, was: { q: 25e-9, push: 70e6, won: 2.4e6 } };
+export function two(q) {
+  const { f, L, v, rq, s, apart, was } = TWO, om = 2 * Math.PI * f, w = om * rq / 2 / (1 - v), many = L * (1 - v) / v / C / apart;
+  return { power: (many * w * q * Math.exp(-((om / C * s) ** 2) / 2)) ** 2 * v * C / (om * rq), push: was.push * q / was.q, won: was.won * q / was.q };
 }
 
 // The part of a round bunch with rms radius `s` in each direction that fits through a hole of radius `a`
