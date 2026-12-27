@@ -69,6 +69,8 @@ All that the buttons do can be called: `play()`, `stop()`, `step(metres)`, `go(z
 elsewhere ends the following. If no screen is in the beam, `play()` puts the last one in, and the bunch ends there.
 
 `r.ns(z)`: the nanoseconds after the laser flash at `z` metres (../clock.js, from the run's own energy).
+`story(z)`, an option of `ride()`: what `teller()` says at each place, {title, text, rows}, the same object while it stays, or null.
+/explore/story.js gives ../happens.js's words from ../simulator/beam.js's beam, so that both pages say the same.
 
 ## Every electron at its own place, and the forces
 

@@ -18,7 +18,7 @@ const n2 = (v) => Math.abs(v).toFixed(2), n1 = (v) => v.toFixed(1);
 export function slower(speed) { const n = C / speed, [k, w] = n >= 1e9 ? [1e9, "billion"] : [1e6, "million"], v = n / k; return `${v < 10 ? Number(v.toPrecision(2)) : Number(v.toPrecision(2)).toFixed(0)} ${w} times slower than in reality`; }
 
 // `scene`: of beam3d.js. options: `strength(name)`: 0 where a part is off in this run; `before()`: called before it plays or
-// takes the camera; `calm`: no glides of the camera, it jumps
+// takes the camera; `story(z)`: what to say at each place, else the sentences below; `calm`: no glides of the camera, it jumps
 export function ride(scene, options = {}) {
   const s = scene, parts = s.index.elements.filter((e) => e.width_m).sort((a, b) => a.z_m - b.z_m), hear = [], strength = options.strength || (() => 1), last = s.index.elements.filter((e) => e.kind === "screen").sort((a, b) => a.z_m - b.z_m).pop();
   const r = { speed: 1.4, slow: true, view: "still", playing: false, ended: false, part: null, now: 1.4 };
@@ -71,6 +71,8 @@ export function ride(scene, options = {}) {
       const v = { x: x + base.x + off.x, y: h.y * mid + base.y + off.y, z: h.z * mid + base.z + off.z, az: base.az + off.az, el: base.el + off.el, d: d * off.d, fov: base.fov };
       if (!put || Object.keys(v).some((q) => Math.abs(v[q] - s.view[q]) > 1e-7)) s.look(v); put = s.view;
     }
+    // a page with ../happens.js gives its words for each place: `story(z)`: {title, text, rows}, the same object while they stay
+    if (options.story) { const t = options.story(s.z); if (t !== told) { told = t; r.part = r.at(); r.said = t; tell(); } return; }
     const e = r.ended ? s.index.elements.find((q) => q.z_m === end()) : r.at(), key = `${e?.name} ${s.stamp} ${s.inserted}`; if (key !== told) { told = key; r.part = e; said = e && s.way ? r.says(e) : null; r.said = said; tell(); }
   });
   pace(); return r;
@@ -90,7 +92,7 @@ export function controls(to, r, { play = true } = {}) {
 // What happens to the bunch now, into `to`
 export function teller(to, r) {
   const line = (name, n) => n ? [el("span", { textContent: name }), ...[n1(n.energy_mev) + " MeV", `${n2(n.rms_x_mm)} mm wide`, `${n2(n.rms_y_mm)} mm high`].map((t) => el("b", { textContent: t }))] : [];
-  to.classList.add("ride-now"); r.on(() => { const q = r.said; to.hidden = !q; if (!q) return; to.replaceChildren(el("p", { textContent: q.text }), ...(q.before ? [el("div", { className: "ride-numbers" }, ...line("Before", q.before), ...line("After", q.after))] : [])); });
+  to.classList.add("ride-now"); r.on(() => { const q = r.said; to.hidden = !q; if (!q) return; to.replaceChildren(...(q.title ? [el("h2", { textContent: q.title })] : []), el("p", { textContent: q.text }), ...(q.rows ? [el("div", { className: "ride-rows" }, ...q.rows.map(([n, a, b, u]) => el("span", {}, `${n} `, el("b", { textContent: a === b ? `${a} ${u}` : `${a} to ${b} ${u}` }))))] : []), ...(q.before ? [el("div", { className: "ride-numbers" }, ...line("Before", q.before), ...line("After", q.after))] : [])); });
 }
 // How wide and how high the bunch is along the line, with a mark that goes with it; `end` [m]: where the line ends
 export function graph(to, r, scene, end = 17.79) {
