@@ -73,6 +73,8 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
     if (a) e.shiftKey ? slide(-a[0] * 8, a[1] * 9) : turn(...a); else if ("+=".includes(e.key)) zoom(0.8); else if (e.key === "-") zoom(1.25); else return; e.preventDefault(); Hold.want?.();
   });
   for (const [id, f] of [["nearer", 0.72], ["farther", 1.39]]) $(id).addEventListener("click", () => { Hold.want?.(); zoom(f); });
+  // from closed to cut open; what is asked for before the scene is there is done when it comes
+  const cut = $("cut"); let open = 1; cut.addEventListener("input", () => { open = Number(cut.value); Hold.want?.(); if (Hold.it) Hold.it.cut(open); busy(); });
   const whole = $("whole"); whole.hidden = !document.fullscreenEnabled;
   whole.addEventListener("click", () => { document.fullscreenElement ? document.exitFullscreen() : F.requestFullscreen().catch(() => {}); });
   document.addEventListener("fullscreenchange", () => { const on = document.fullscreenElement === F; whole.textContent = on ? "Leave full screen" : "Full screen"; if (on) { Hold.want?.(); take(); } else release(); say(); });
@@ -104,7 +106,7 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
   // The scene is there: what was done before is done now, in half a second
   Hold.begin = async (it) => {
     Hold.it = it; const { recenter } = await import("./recenter.js"); if (!button) { button = recenter($("hands"), { moved: () => Hold.turned, back }); $("whole").before($("hands").querySelector(".recenter")); }
-    const s = it.scene, e = Hold.early, n = 30; Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; s.on("frame", place); say(); if (!Hold.turned) return;
+    const s = it.scene, e = Hold.early, n = 30; Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; s.on("frame", place); it.cut(open); say(); if (!Hold.turned) return;
     let i = 0; const step = () => { if (Hold.it !== it) return; const a = i / n, b = ++i / n, k = b * b * (3 - 2 * b) - a * a * (3 - 2 * a); s.turn(e.az * k, e.el * k); s.slide(e.x * k, e.y * k); s.nearer(e.f ** k); s.emit("turn"); if (i < n) requestAnimationFrame(step); }; step();
   };
   Hold.end = () => { Hold.it = null; close(); say(); };
