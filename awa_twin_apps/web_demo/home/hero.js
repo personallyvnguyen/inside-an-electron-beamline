@@ -3,7 +3,7 @@
 // camera travels along the open machine and back. hall-*.webp is its picture at 0 s, hall-*.webm and .mp4 are one round of
 // it as a film: the page shows these first, and the scene takes over at the film's own time.
 import * as T from "./beam3d/three.js";
-import { open, possible } from "./beam3d/beam3d.js";
+import { open } from "./beam3d/beam3d.js";
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k), near = (q, a, b) => 1 - soft(clamp((q - a) / (b - a), 0, 1));
 export const LOOP = 16;
@@ -12,8 +12,6 @@ export const LOOP = 16;
 const WIDE = { x: 5.1, way: 1.1, y: -0.4, az: 35, el: 14, d: 4.8, fov: 42, shift: 0.2 }, PHONE = { x: 4.9, way: 0.7, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18 };
 // A bunch each PASS seconds; it needs FLIGHT to the screen AIM. At 0 s one is under way
 const PASS = 4, FLIGHT = 2.7, FIRST = 1.75, AIM = "YAG2";
-
-export { possible };
 
 export async function hero(canvas, Runs) {
   const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true, quiet: true }), beam = await Runs.beam(Runs.find({})); await s.rest(true);

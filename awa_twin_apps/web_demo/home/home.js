@@ -5,7 +5,7 @@
 // sketch is drawn from the plain law it shows.
 
 // --- 1: the machine. First a still, at once the film of the scene (index.html), and the scene itself (hero.js) when
-// the film can play to its end. Where the scene cannot run, or the machine is weak, the film goes on; who wants less motion
+// somebody points at it. Where the scene cannot run, or the machine is weak, the film goes on; who wants less motion
 // or less data has the still until Play is pressed
 
 const Hero = { it: null, asked: false, film: $("reel") };
@@ -16,20 +16,19 @@ function hero() {
   if (/2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { Hero.asked = true; return; }
   if (moving) soon();
 }
-// The film is enough until somebody wants to turn the machine: the scene is made when the pointer comes over it, or when the
-// visitor has been still for a while; not before the film is wholly here, except when it is pressed
+// The film is enough, and costs a machine far less than the scene, until somebody wants to turn it: the scene is made when the
+// pointer comes over the picture, once the film is wholly here, or at once when the picture is pressed
 function soon() {
   if (Hero.waits) return; Hero.waits = true;
-  const v = Hero.film, F = $("film"), t0 = performance.now(), EV = ["scroll", "pointermove", "pointerdown", "keydown", "wheel"]; let last = t0, whole = false, over = false;
-  const here = () => { last = performance.now(); }, end = () => { clearInterval(watch); for (const n of EV) removeEventListener(n, here); F.removeEventListener("pointermove", come); $("hall").removeEventListener("pointerdown", go); };
-  const go = () => { if (Hero.asked || !moving) return; end(); enter(); }, come = (e) => { if (e.pointerType === "mouse") { over = true; if (whole) go(); } };
-  const watch = setInterval(() => { const now = performance.now(); whole ||= document.readyState === "complete" && (v.readyState > 3 || v.networkState === 3 || now - t0 > 15000); if (whole && (over || (now - t0 > 6000 && now - last > 3000 && scrollY < innerHeight / 3 && !document.hidden))) go(); }, 250);
-  for (const n of EV) addEventListener(n, here, { passive: true }); F.addEventListener("pointermove", come); $("hall").addEventListener("pointerdown", go);
+  const v = Hero.film, F = $("film"), whole = () => document.readyState === "complete" && (v.readyState > 3 || v.networkState === 3); let watch = 0;
+  const go = () => { if (Hero.asked || !moving) return; clearInterval(watch); F.removeEventListener("pointermove", come); $("hall").removeEventListener("pointerdown", go); enter(); };
+  const come = (e) => { if (e.pointerType !== "touch" && !watch) { watch = setInterval(() => { if (whole()) go(); }, 200); setTimeout(go, 15000); } };
+  F.addEventListener("pointermove", come); $("hall").addEventListener("pointerdown", go);
 }
 async function enter() {
   if (Hero.asked) return; Hero.asked = true;
   try {
-    const { hero, possible } = await import("./hero.js"); await new Promise((ok) => setTimeout(ok, 20)); if (!possible()) throw new Error("this browser cannot draw it");
+    const { hero } = await import("./hero.js"); await new Promise((ok) => setTimeout(ok, 20));
     const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
     it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live");
     // while one fades into the other both show the same moment

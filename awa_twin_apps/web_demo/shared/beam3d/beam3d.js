@@ -45,16 +45,19 @@ function pace(quiet, ms = quiet ? 6 : 12) {
 
 // The runs' index and the shapes' field lines are loaded once for a page
 export async function open(canvas, options = {}) {
-  if (!possible()) throw new Error("this browser has no WebGL 2");
+  const draws = () => new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+  // a drawing context takes the page some 20 ms: the scene nobody waits for asks its own whether it can draw, not one more
+  let r = null; if (options.quiet && can === undefined) { r = draws(); can = r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float"); }
+  if (!possible()) { r?.dispose(); throw new Error("this browser has no WebGL 2"); }
   // the shapes are asked for beside the field lines, not after them
   const rest = pace(options.quiet); await rest(true); const index = middles(options.index), M = materials(), [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), machine(index, M, rest)]);
-  await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest); await s._make(rest); return s;
+  await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
 
 class Beam3D {
-  constructor(canvas, index, fields, options, M, m, rest) {
+  constructor(canvas, index, fields, options, M, m, rest, r) {
     Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }, opened: 1, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
-    const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+    this.renderer = r;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
     this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
