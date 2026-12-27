@@ -68,6 +68,7 @@ function curve(rows, i, t) {
 const small = (v, hi) => Math.abs(v) < 0.04 * hi;
 // In a word: {word, more: the sentence, good}
 export function verdict(p, knob, machine) {
+  if (!knob) return { word: "", more: "", band: null };
   const v = machine.get(knob), [lo, hi] = Setting.range(knob), most = Math.max(Math.abs(lo), Math.abs(hi));
   const band = p.kind === "solenoid" || p.kind === "quadrupole" ? best(machine.spots(knob)) : null;
   if (p.kind === "solenoid") {

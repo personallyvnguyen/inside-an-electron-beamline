@@ -67,7 +67,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #here b { color: #f2f5f1; font-size: var(--t4); }
 
 /* --- the transport bar */
-#bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 150px 8px var(--side); display: flex; align-items: center; gap: 20px; background: var(--panel); }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 200px 8px var(--side); display: flex; align-items: center; gap: 20px; background: var(--panel); }
 #play { flex: none; } #play .hold, #play.on .go { display: none; } #play.on .hold { display: inline; }
 #line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
 #line svg { display: block; width: 100%; height: 100%; }
@@ -81,11 +81,14 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #head { position: absolute; left: -2px; top: 3px; width: 4px; height: 38px; border-radius: 2px; background: var(--glow); box-shadow: 0 0 0 2px var(--panel); }
 #place { width: 66px; text-align: right; font-weight: 600; white-space: nowrap; }
 #speed { width: 68px; }
-#share { position: absolute; right: 20px; bottom: 14px; z-index: 2; width: 122px; }
+#simulated { position: absolute; right: 24px; bottom: 25px; font-size: var(--t1); line-height: 20px; color: var(--ink-2); }
 
 /* --- laid on the picture */
 #doors { position: absolute; z-index: 6; left: var(--side); top: 58px; gap: 0 24px; }
 #doors button { font-weight: 600; color: var(--ink); }
+#flight:not(.open) #doors { gap: 8px; }
+#flight:not(.open) #doors button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: var(--panel); }
+#flight:not(.open) #doors button:hover { background: var(--hover); }
 #panel {
   position: absolute; z-index: 5; left: 0; top: 0; bottom: calc(var(--bar) + var(--console)); width: 480px; padding: 116px var(--side) 28px; overflow-y: auto; overscroll-behavior: contain;
   background: var(--panel); border-bottom: 1px solid var(--slot); scrollbar-width: thin;
@@ -144,12 +147,13 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   #console { display: block; padding: 14px var(--side) 0; }
   #what { grid-template-columns: 40px 1fr; gap: 0 12px; width: calc(100% - var(--eye) + 6px); min-height: 150px; } #sign { width: 40px; height: 40px; }
   #title { font-size: 21px; } #expert { font-size: var(--t1); } #what p { font-size: var(--t2); line-height: 1.35; } #does { margin-top: 8px; }
-  #how { margin-top: 8px; } #value { min-height: 38px; } #knobs { position: absolute; right: var(--side); top: 170px; gap: 0 16px; } #knobs button { min-height: 32px; } #gauge { margin-top: 2px; }
+  #how { margin-top: 8px; } #value { min-height: 38px; } #knobs { position: absolute; right: var(--side); top: 176px; gap: 0 16px; } #knobs button { min-height: 32px; } #gauge { margin-top: 2px; }
   #seek { position: absolute; right: var(--side); top: 168px; margin: 0; } #invite { margin-top: 4px; font-size: var(--t2); }
   #back-to-start { font-size: var(--t2); }
   #end { position: absolute; right: 10px; top: -58px; display: flex; align-items: center; } #end { display: none; }
-  #here { right: 8px; bottom: calc(var(--bar) + var(--console) - 150px); box-shadow: 0 0 0 7px var(--panel); } #here figcaption { top: 7%; font-size: var(--t1); } #here b { font-size: var(--t2); }
-  #bar { padding: 0 var(--side) 8px; gap: 12px; } #place { width: 56px; } #speed { width: 56px; font-size: var(--t2); } #share { display: none; }
+  #here { right: 10px; bottom: calc(var(--bar) + var(--console) - 128px); box-shadow: 0 0 0 7px var(--panel); } #here figcaption { top: calc(100% + 6px); font-size: var(--t1); color: var(--ink-2); } #here b { font-size: var(--t2); color: var(--ink); }
+  #flight:not(.open) #doors { gap: 6px; } #flight:not(.open) #doors button { padding: 0 13px; }
+  #bar { padding: 0 var(--side) 8px; gap: 12px; } #place { width: 56px; } #speed { width: 56px; font-size: var(--t2); } #simulated { display: none; }
   #doors { top: 52px; gap: 0 20px; } #panel { width: 100%; bottom: calc(var(--bar)); z-index: 8; padding-top: 108px; } .open #doors { width: 100%; padding-top: 52px; z-index: 9; }
   #corner { right: 8px; top: 52px; } #task, #work, .open #task, .open #work { left: 50%; max-width: calc(100vw - 24px); width: max-content; font-size: var(--t2); } #task { top: 104px; } #work { top: 150px; }
   .row { grid-template-columns: minmax(0, 1fr) 84px 66px 34px; }

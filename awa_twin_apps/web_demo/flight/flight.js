@@ -133,7 +133,7 @@ function reach() {
 }
 function draw(now) {
   const beam = machine.beam, at = beam.at(page.z), p = page.phase, came = beam.numbers(Math.max(0.01, p.from - 0.02));
-  eye.draw(at, { half: scale.now, before: p.kind === "screen" || p.kind === "free" ? null : { x: came.x_mm, y: came.y_mm, a: came.rms_x_mm, b: came.rms_y_mm } });
+  eye.draw(at, { half: scale.now, marks: innerWidth > 860, before: p.kind === "screen" || p.kind === "free" ? null : { x: came.x_mm, y: came.y_mm, a: came.rms_x_mm, b: came.rms_y_mm } });
   const still = !page.playing && !page.gliding;
   if (still || now - (page.wrote || 0) > 100) {
     page.wrote = now;
@@ -184,6 +184,7 @@ function door(name) {
   }
   $("panel").scrollTop = 0;
   if (page.door) doors[page.door].show(page.z, true);
+  stage?.layout();
   remember();
 }
 
@@ -216,8 +217,6 @@ function hands() {
     story();
   });
   for (const b of $("doors").children) b.addEventListener("click", () => { touched(); door(b.textContent); });
-  $("share").addEventListener("click", touched);
-  Setting.share($("share"));
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, dialog, a, #line") || e.ctrlKey || e.metaKey || e.altKey) return;
     const act = { " ": () => fly(!page.playing), k: () => fly(!page.playing), ArrowLeft: () => next(-1), ArrowRight: () => next(1), j: () => next(-1), l: () => next(1) }[e.key];

@@ -31,7 +31,8 @@ export class Stage {
   layout() {
     const wide = innerWidth > 860, box = this.scene.canvas.parentElement, low = document.getElementById("console").offsetHeight;
     this.scene.shift = 0.5 * low / box.clientHeight * (wide ? 0.95 : 1);
-    this.scene.side = wide ? 0.07 : 0;
+    // with a door open the picture moves out from under it
+    this.scene.side = !wide ? 0 : document.getElementById("panel").hidden ? 0.07 : -0.09;
     this.scene.dirty = true;
   }
 

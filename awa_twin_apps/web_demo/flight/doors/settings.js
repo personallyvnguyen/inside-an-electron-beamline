@@ -38,7 +38,9 @@ export class SettingsDoor {
     this.presets = make("section", {}, make("h3", { textContent: "Begin with" }), presets);
     this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...knobs.map((k) => this._row(k))));
     this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
-    box.append(this.find, this.changed, this.presets, ...this.groups, this.empty);
+    const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
+    Setting.share(share);
+    box.append(this.find, this.changed, this.presets, ...this.groups, this.empty, make("nav", { className: "door-more" }, share));
     machine.on("setting", () => this.show()).on("beam", () => this.show());
   }
 
