@@ -94,7 +94,7 @@ export class Way {
 }
 
 // Between two kept places: a curve with the right place and angle at both ends
-function between({ z: Z, all, n }, z) {
+export function between({ z: Z, all, n }, z) {
   let i = 0; while (i < Z.length - 2 && Z[i + 1] <= z) i++; const a = i * 6 * n, b = a + 6 * n, d = Z[i + 1] - Z[i], t = clamp((z - Z[i]) / d, 0, 1), u = t * t, w = u * t, h = [2 * w - 3 * u + 1, (w - 2 * u + t) * d, 3 * u - 2 * w, (w - u) * d], out = Object.fromEntries(["x", "y", "xp", "yp", "dt", "dk"].map((k) => [k, new Float32Array(n)]));
   for (let j = 0; j < n; j++) { const p = a + 6 * j, q = b + 6 * j; for (const [k, c] of [["x", 0], ["y", 1]]) out[k][j] = h[0] * all[p + c] + h[1] * all[p + c + 2] + h[2] * all[q + c] + h[3] * all[q + c + 2]; out.xp[j] = mix(all[p + 2], all[q + 2], t); out.yp[j] = mix(all[p + 3], all[q + 3], t); out.dt[j] = mix(all[p + 4], all[q + 4], t); out.dk[j] = mix(all[p + 5], all[q + 5], t); }
   return out;

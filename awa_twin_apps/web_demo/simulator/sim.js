@@ -39,7 +39,7 @@ let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, half =
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
 const reach = (b, m = 2.1) => { const l = b.line(); let r = 0; for (let i = 0; i < l.z.length; i++) r = Math.max(r, Math.abs(l.x_mm[i]) + m * l.rms_x_mm[i], Math.abs(l.y_mm[i]) + m * l.rms_y_mm[i]); return r; };
-const FROM_LIVE = "Computed in your browser by our own small tracker, not RF-Track (sizes within 6 % in 95 of 100 checks).";
+const FROM_LIVE = "Computed in your browser by Pocketbeam, our own small tracker, not RF-Track (sizes within 6 % in 95 of 100 checks).";
 // Setting asks this for each change. A stored setting, or one between two stored ones while it is dragged, is there at once
 async function resolve(values, moving) {
   const turn = page.asked = (page.asked || 0) + 1, known = beams.known(values); if (!known && !moving) { const b = await beams.at(values, false); if (turn !== page.asked) return; if (b) put(b, values); return compute(values, turn); }
