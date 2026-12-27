@@ -83,33 +83,40 @@ PAGES = {
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
-    "argonne": ("argonne", "Argonne, and what it is for", "Machine"),
-    "parts": ("parts", "Every part, one by one", "Machine"),
-    "photographs": ("photographs", "Photographs of the real one", "Machine"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
-    "better-machine": ("better", "Possible changes", "Results"),
-    "what-we-learned": ("rules", "What we learned: seven rules", "Analysis"),
-    "real-beam": ("measured", "The real beam beside ours", "Analysis"),
-    "research": ("research", "Compared with other research", "Analysis"),
-    "finding-the-best": ("finding", "How rare is a good setting", "Analysis"),
-    "tried": ("tried", "Three methods we tried", "Analysis"),
-    "next": ("next", "What to investigate next", "Analysis"),
-    "report": ("report", "The report", "Report"),
+    "real-beam": ("measured", "Against real measurements", "Results"),
+    "report": ("report", "The report", "Results"),
+    "accelerators": ("world", "What an accelerator is", "Learn"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
     "play": ("play", "Try each part", "Learn"),
-    "accelerators": ("world", "What an accelerator is", "Learn"),
+    "parts": ("parts", "Every part, one by one", "Learn"),
+    "argonne": ("argonne", "Argonne, and what it is for", "Learn"),
     "words": ("words", "Words", "Learn"),
-    "how-it-computes": ("computes", "Inside the simulators", "Learn"),
-    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
-    "notes": ("notes", "Notes for the team", "Resources"),
-    "continue": ("continue", "Continue this work", "Resources"),
-    "changes": ("changes", "What changed", "Resources"),
-    "how-it-was-made": ("made", "How it was made", "Resources"),
+    # everything that is not needed first: one page that lists it, in the parts of `PARTS`
+    "wiki": ("wiki", "Wiki", "Wiki"),
+    "what-we-learned": ("rules", "What we learned: seven rules", "Wiki"),
+    "finding-the-best": ("finding", "How rare is a good setting", "Wiki"),
+    "better-machine": ("better", "Possible changes", "Wiki"),
+    "how-it-computes": ("computes", "Inside the simulators", "Wiki"),
+    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Wiki"),
+    "tried": ("tried", "Three methods we tried", "Wiki"),
+    "research": ("research", "Compared with other research", "Wiki"),
+    "next": ("next", "What to investigate next", "Wiki"),
+    "notes": ("notes", "Notes for the team", "Wiki"),
+    "continue": ("continue", "Continue this work", "Wiki"),
+    "photographs": ("photographs", "Photographs of the real one", "Wiki"),
+    "changes": ("changes", "What changed", "Wiki"),
+    "how-it-was-made": ("made", "How it was made", "Wiki"),
 }
 # A group in parts, each with a small heading: {the part's first page: its name}. The first page must be there
-PARTS = {"learn": "The beam", "how-it-computes": "The simulators"}
+PARTS = {
+    "what-we-learned": "New: from our own runs",
+    "how-it-computes": "The work: how it was done",
+    "next": "Still open: what comes next",
+    "photographs": "About the machine's pictures and this website",
+}
 # The pages' names in the row under the head, where they stand beside each other; the others keep their own
 # The simulator's own views stand in that row in its place, in the order of shared/views.js: [id, name, address]
 VIEWS = (
@@ -128,7 +135,7 @@ SHORT = {
     "parts": "Every part",
     "photographs": "Photographs",
     "what-we-learned": "Seven rules",
-    "real-beam": "Real beam beside ours",
+    "real-beam": "Against real measurements",
     "research": "Other research",
     "tried": "Methods we tried",
     "next": "What to do next",
@@ -138,6 +145,7 @@ SHORT = {
 }
 # One line for each page in the menu that opens under a group's name
 ABOUT = {
+    "wiki": "Everything else, in one list",
     "simulator": "Change settings, see the beam",
     "data": "All 63 settings, stored runs, download",
     "compare": "Load your pictures and compare",
@@ -515,6 +523,7 @@ def _pages(out, index):
             ("smaller", (s / "smaller.html").read_text()),
             ("groups", _groups(k, here)),
             ("siblings", _siblings(k, here)),
+            ("wiki", _wiki(here) if k == "wiki" else ""),
             ("way", _way(k, here)),
             ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
@@ -985,10 +994,39 @@ def _groups(page: str, here: dict) -> str:
     )
 
 
+def _part(page: str, own: list) -> list:
+    """The pages of `own` in the same part (`PARTS`) as `page`."""
+    parts = [[]]
+    for k in own:
+        if k in PARTS:
+            parts.append([])
+        parts[-1].append(k)
+    return next(p for p in parts if page in p)
+
+
+def _wiki(here: dict) -> str:
+    """The list of the page Wiki: its parts, then the pages that the head leads to as well."""
+    own = [k for k, v in here.items() if v[2] == "Wiki"]
+    parts = [(PARTS[k], _part(k, own)) for k in own if k in PARTS]
+    parts += [(g, [k for k, v in here.items() if v[2] == g]) for g in ("Results", "Learn", "Simulate")]
+    return "\n".join(
+        f'<section{" class=also" if t in ("Results", "Learn", "Simulate") else ""}><h2>{t}</h2><ul>'
+        + "".join(
+            f'<li><a href="{{{{root}}}}{k}/"><b>{here[k][1]}</b><span>{ABOUT.get(k, "")}</span></a></li>'
+            for k in ks
+        )
+        + "</ul></section>"
+        for t, ks in parts
+    )
+
+
 def _siblings(page: str, here: dict) -> str:
     """The row under the head: the other pages of this page's group, one press away. None for Start and a group of one."""
     g = here[page][2] if page in here else "Simulate" if page in ("side-by-side", "ride") else "Start"
     own = [k for k, v in here.items() if v[2] == g]
+    if g == "Wiki":
+        # of the wiki only its list and the pages of the same part
+        own = [] if page == "wiki" else ["wiki", *_part(page, own)]
     if g == "Start" or len(own) < 2:
         return ""
     a = "".join(

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>Wiki: everything about this beamline project</title>
+<meta name="description" content="Every page of this project in one list: what is new, how the work was done, what is still open, and where to learn.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>Everything else, in one list</h1>
+<p id="look"><button type="button">Search all pages and words</button></p>
+<div id="all">
+{{wiki}}
+</div>
+</main>
+{{footer}}
+<script>document.querySelector("#look button").addEventListener("click", () => { document.getElementById("way-open").click(); setTimeout(() => document.getElementById("find").focus(), 60); });</script>
+</body>
+</html>
