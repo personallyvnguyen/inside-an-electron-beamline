@@ -2,6 +2,7 @@
 const $ = (i) => document.getElementById(i);
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k in e && k !== "list" ? (e[k] = v) : e.setAttribute(k, v); e.append(...c.filter((x) => x != null)); return e; };
 const num = (v) => v == null || !isFinite(v) ? "not known" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+const shift = (v) => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
 const times = (a, b) => { const f = a / b; return f >= 1 ? `${f >= 10 ? f.toFixed(0) : f.toFixed(1)} times smaller` : `${(1 / f).toFixed(1)} times larger`; };
 const pc = (q) => `${q.toLocaleString("en-US")} pC`;
 let D, page = { goal: "structure", q: 2000 }, order = { by: "goal", up: true };
@@ -36,6 +37,7 @@ function draw() {
   $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
   const ch = Object.entries(c.k).filter(([k, v]) => k !== "charge_pC" && Math.abs(v - D.knobs[k].today) > 1e-3);
   $("knobs").replaceChildren(el("h2", { textContent: "What to change from today's setting" }), el("ul", {}, ...ch.map(([k, v]) => el("li", {}, el("span", {}, D.knobs[k].plain, el("small", { textContent: k })), el("span", { className: "was", textContent: num(D.knobs[k].today) }), el("span", { className: "was", textContent: "to" }), el("b", { textContent: num(v) }), el("span", { className: "u", textContent: D.knobs[k].unit })))));
+  if (c.sens) $("knobs").append(el("h2", { textContent: "How exact it must be", style: "margin-top:26px" }), el("p", { textContent: `Our fast program turned every knob by 1 percent, and every phase by 1 degree. It gives ${num(c.sens.base)} ${g.unit} without a change. ${c.sens.worst.map(([k, v]) => `With ${k === "charge_pC" ? "the charge" : D.knobs[k].plain} off, it gives ${num(v)} ${g.unit}.`).join(" ")} All other knobs matter less.` }));
   picture(); table();
 }
 function link(c) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(c.k)) p.set(k, +v.toFixed(3)); p.set("screen", D.goals[c.goal].screen); return `../simulator/?${p}`; }
@@ -75,7 +77,7 @@ function tries() {
     const ch = Object.entries(t.k).filter(([k, v]) => k !== "charge_pC" || v !== 2000);
     return el("details", {}, el("summary", {}, el("b", { textContent: t.name }), el("span", { textContent: `${t.goal} ${t.ease}.` })),
       el("p", {}, el("b", { textContent: "Change: " }), ch.length ? ch.map(([k, v]) => `${k} = ${+v.toFixed(3)} ${name(k)}`).join(", ") : "nothing"),
-      el("table", {}, el("thead", {}, el("tr", {}, ...["Screen", "Width σx, mm", "Height σy, mm", "Shift x, mm", "Shift y, mm", "Emittance x, mm mrad", "Energy, MeV"].map((h, i) => el("th", { textContent: h, className: i ? "n" : "" })))), el("tbody", {}, ...S.filter((s) => t.at[s]).map((s) => { const a = t.at[s]; return el("tr", {}, ...[s, num(a.sx), num(a.sy), a.x.toFixed(2), a.y.toFixed(2), num(a.ex), num(a.K)].map((v, i) => el("td", { textContent: v, className: i ? "n" : "" }))); }))),
+      el("table", {}, el("thead", {}, el("tr", {}, ...["Screen", "Width σx, mm", "Height σy, mm", "Shift x, mm", "Shift y, mm", "Emittance x, mm mrad", "Energy, MeV"].map((h, i) => el("th", { textContent: h, className: i ? "n" : "" })))), el("tbody", {}, ...S.filter((s) => t.at[s]).map((s) => { const a = t.at[s]; return el("tr", {}, ...[s, num(a.sx), num(a.sy), shift(a.x), shift(a.y), num(a.ex), num(a.K)].map((v, i) => el("td", { textContent: v, className: i ? "n" : "" }))); }))),
       el("p", {}, el("b", { textContent: "The simulation is wrong if: " }), t.wrong), el("p", { className: "quiet", textContent: t.status === "RF-Track" ? "Computed with RF-Track, 10,000 particles." : "Computed with our fast program, 10,000 particles; RF-Track has not checked it yet." }),
       el("p", { className: "files" }, el("a", { href: `../simulator/?${p}`, textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(`# ${t.name}. Simulated, not measured\n${y}\n`).then(() => { e.target.textContent = "The setting is copied"; }) }))); }));
 }
