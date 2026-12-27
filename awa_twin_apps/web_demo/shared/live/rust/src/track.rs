@@ -10,6 +10,9 @@ use crate::space::{Cells, Size, Solver};
 use crate::{C_MM_PS, MASS_MEV};
 use std::sync::OnceLock;
 
+#[path = "fast.rs"]
+mod fast;
+
 /// What a charge of 1 pC does to an electron 1 mm away, over m c^2 [1/mm]
 const COULOMB: f64 = 8.9875517923e-6 / MASS_MEV;
 /// A macroparticle this far from the axis is lost [mm] (the twin's `APERTURE_MM`)
@@ -27,6 +30,10 @@ pub struct Steps {
     pub largest: f64,
     /// its growth per mm/c after that
     pub growth: f64,
+    /// the largest once all are fast, by `fast`'s averages of the fields over each step; 0 for never
+    pub long: f64,
+    /// a long step is at most this part of the way on which a solenoid turns an electron by 1 rad
+    pub turn: f64,
     /// the time between two solutions of the bunch's own field: this part of its distance from the cathode, at most
     /// `solve_most` [mm/c]
     pub solve: f64,
@@ -59,8 +66,10 @@ impl Steps {
         first: 0.05,
         largest: 2.0,
         growth: 0.02,
+        long: 16.0,
+        turn: 0.005,
         solve: 0.03,
-        solve_most: 10.0,
+        solve_most: 100.0,
         solve_fixed: 0.0,
         space_charge: true,
         image: true,
@@ -73,7 +82,7 @@ impl Steps {
         after_yag4: false,
     };
     pub const ROUGH: Steps =
-        Steps { first: 0.15, largest: 4.0, growth: 0.04, solve: 0.08, solve_most: 25.0, ..Steps::FINE };
+        Steps { first: 0.15, largest: 4.0, growth: 0.04, long: 32.0, turn: 0.02, solve: 0.08, solve_most: 200.0, ..Steps::FINE };
 }
 
 /// The places in zone 1 at which every macroparticle is kept (`Run::planes`), closer together near the cathode
@@ -103,6 +112,13 @@ pub struct Run {
     is: Vec<u8>,
     time: f64,
     emitted: f64,
+    /// all are fast: the long steps are taken
+    long: bool,
+    /// how strongly the solenoids turn and whether there is a linac, `fast::STIFF` mm apart; the bunch's ends and its mean
+    /// energy after the last long step, and that step
+    stiff: Vec<[f64; 2]>,
+    last: f64,
+    place: [f64; 3],
     solved: f64,
     e: [Vec<f64>; 3],
     b: [Vec<f64>; 3],
@@ -232,6 +248,10 @@ impl Run {
             is: vec![0; n],
             time: first - 1e-9,
             emitted: last,
+            long: false,
+            stiff: vec![],
+            last: 0.0,
+            place: [0.0; 3],
             solved: f64::MIN,
             e: [z(), z(), z()],
             b: [z(), z(), z()],
@@ -323,19 +343,24 @@ impl Run {
         }
         self.count += 1;
         let s = self.steps;
+        self.long |= s.long > 0.0 && self.count % 8 == 0 && self.all_fast();
+        let largest = if self.long { self.limit() } else { s.largest };
         let dt = if self.time < self.emitted {
             s.first
         } else {
-            (s.first + s.growth * (self.time - self.emitted)).min(s.largest)
+            (s.first + s.growth * (self.time - self.emitted)).min(largest)
         };
         if s.space_charge {
-            let every = if s.solve_fixed > 0.0 { s.solve_fixed } else { (s.solve * self.time).clamp(dt, s.solve_most) };
+            let every = if s.solve_fixed > 0.0 { s.solve_fixed } else { (s.solve * self.time).min(s.solve_most).max(dt) };
             if self.time >= self.solved + every - 1e-6 {
                 std::mem::swap(&mut self.own, &mut self.before);
                 self.solved_before = self.solved;
                 self.own_field();
                 self.solved = self.time;
             }
+        }
+        if self.long {
+            return self.long_step(dt);
         }
         let n = self.p.len();
         // each one's own time step: from its emission

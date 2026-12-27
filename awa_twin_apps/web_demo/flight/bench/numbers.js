@@ -7,6 +7,7 @@ export class Numbers {
     this.today = make("th", { scope: "col", textContent: "Against today" });
     this.before = make("th", { scope: "col", textContent: "Run before" });
     this.rows = NUMBERS.map((n) => { const cells = [make("td", { className: "is" }), make("td", { className: "unit", textContent: n[2] }), make("td"), make("td")]; return { n, cells, tr: make("tr", {}, make("th", { scope: "row", textContent: n[1] }), ...cells) }; });
+    for (const r of this.rows) r.tr.dataset.card = r.n[0];
     box.append(make("table", {}, this.head, make("thead", {}, make("tr", {}, this.at = make("th", { scope: "col" }), make("th", { colSpan: 2, scope: "col", textContent: "Now" }), this.today, this.before)), make("tbody", {}, ...this.rows.map((r) => r.tr))));
   }
   // `today`, `before`: the numbers of those runs at every screen, or null

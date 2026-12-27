@@ -14,17 +14,23 @@ export function menu(button, fill) {
 }
 const entry = (title, text, act) => { const b = make("button", { type: "button", className: "entry" }, make("b", { textContent: title }), ...(text ? [make("span", { textContent: text })] : [])); b.addEventListener("click", act); return b; };
 
-// Settings that were searched for or tried on /results/, with what RF-Track gave there
+// The settings that were searched for or tried on /results/ (its data.json), each in a few words
+const TRIES = {
+  spot: ["Smallest spot at the end", "Only the magnets DQ4 to DQ7 are on."], quads: ["Narrow tube, magnets only", "Only the magnets DQ4 to DQ7 are on."], tube: ["Narrow tube, everything set", "Laser, gun, coils and magnets together."],
+  solm430: ["Focusing coil SolM at 430 A", "The narrow place moves forward."], solm460: ["Focusing coil SolM at 460 A", "The beam is narrowest before YAG5."], charge100: ["Only 100 pC", "Few electrons hardly push each other."],
+  gun_m20: ["Gun phase 20\u00b0 earlier", "The electrons start in a weaker field."], laser12: ["Laser spot of 1.2 mm", "More order at the start, more push."], pulse10: ["Laser pulse of 10 ps", "More room along the beam, less push."],
+  soll1: ["Coil SolL1 at 100 A", "Catches the beam while it grows."], dq4: ["One four-pole magnet alone", "Thinner one way, wider the other."], l1phase: ["First cavity 20\u00b0 early", "Front and end get different energies."],
+};
 export function begins(on) {
   let tries = null;
   fetch("../results/data.json").then((r) => r.json()).then((d) => { tries = d.tries; }).catch(() => { tries = []; });
   return (close) => [
-    entry("As it ran on 19 November 2026", "Every setting back to today's value", () => { on.many({}, "Today's setting", false); close(); }),
-    ...(tries || []).filter((t) => t.id !== "today").map((t) => {
-      const end = t.status === "RF-Track" && t.at?.YAG7;
-      return entry(t.name, end ? `RF-Track: ${end.sx.toFixed(2)} \u00d7 ${end.sy.toFixed(2)} mm at the last screen, with the electrons' push after YAG4` : t.goal, () => { const k = { ...t.k }; if (k.charge_pC === Setting.start("charge_pC")) delete k.charge_pC; on.many(k, t.name, true); close(); });
+    entry("As it ran on 19 November 2026", "Every setting back to today", () => { on.many({}, "Today's setting", false); close(); }),
+    ...(tries || []).filter((t) => TRIES[t.id]).map((t) => {
+      const [name, line] = TRIES[t.id];
+      return entry(name, line, () => { const k = { ...t.k }; if (k.charge_pC === Setting.start("charge_pC")) delete k.charge_pC; on.many(k, name, true); close(); });
     }),
-    make("p", { textContent: "From the page Results, where each is explained." }),
+    make("a", { href: "../results/", textContent: "Where these come from: Results" }),
   ];
 }
 

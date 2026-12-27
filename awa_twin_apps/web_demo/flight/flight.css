@@ -21,7 +21,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 /* two ways of working with one state: the workbench lies over the stage below the head */
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }
 [data-way="bench"] :is(#stage, #doors, #panel, #corner, #console, #here, #bar, #simulated, #task) { visibility: hidden; }
-@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; padding: 0 14px; border-radius: 20px; background: var(--panel); } #ways button { min-height: 38px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
+@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; margin: 0; } #ways button { min-height: 38px; padding: 0 12px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
 .expanded #ways { display: none; }
 
 /* --- the console */
@@ -157,7 +157,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 
 /* --- a phone: the part and the beam side by side, the gauge below them */
 @media (max-width: 860px) {
-  #flight { --bar: 60px; --console: 312px; --eye: 158px; }
+  #flight { --bar: 60px; --console: 336px; --eye: 158px; }
   #console { display: block; padding: 14px var(--side) 0; }
   #what { grid-template-columns: 40px 1fr; gap: 0 12px; width: calc(100% - var(--eye) + 6px); min-height: 150px; } #sign { width: 40px; height: 40px; }
   #title { font-size: 21px; } #expert { font-size: var(--t1); } #what p { font-size: var(--t2); line-height: 1.35; } #does { margin-top: 8px; }
@@ -174,3 +174,11 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   .row { grid-template-columns: minmax(0, 1fr) 84px 66px 34px; }
 }
 @media (max-height: 760px) and (min-width: 861px) { #flight { --console: 214px; --eye: 320px; } #console { padding-top: 16px; } }
+
+/* --- which gun computes */
+#which-gun { display: block; font-size: var(--t1); line-height: 1.5; color: var(--ink-2); text-align: left; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } #which-gun:hover { color: var(--ink); }
+.gun-notes { font-size: var(--t2); line-height: 1.45; } .gun-notes > p, .gun-notes > details { margin-top: 10px; } .gun-notes dl { margin: 10px 0 0; } .gun-notes dt { font-weight: 600; margin-top: 8px; } .gun-notes dd { margin: 0; color: var(--ink-2); }
+.gun-notes summary { cursor: pointer; font-weight: 600; min-height: 32px; } .gun-notes details p, .gun-notes ul { margin: 8px 0 0; color: var(--ink-2); } .gun-notes ul { padding-left: 20px; } .gun-notes li { margin-top: 5px; }
+.gun-notes table { width: 100%; border-collapse: collapse; margin-top: 6px; } .gun-notes :is(td, th) { padding: 5px 0; border-top: 1px solid var(--slot); text-align: right; font-weight: 400; } .gun-notes td:first-child { text-align: left; } .gun-notes :is(td, th) + * { padding-left: 14px; }
+.door-presets .btn { white-space: normal; } .tiles.pair { grid-template-columns: repeat(2, 1fr); }
+#gun-choice { scroll-margin-top: 150px; }

@@ -17,6 +17,7 @@
 </head>
 <body>
 {{header}}
+<nav id="ways"></nav>
 <main>
   <h1 class="unseen">The beamline in 3D</h1>
   <div id="stage">
@@ -37,6 +38,7 @@
     <button type="button" id="wiring" aria-pressed="false">Only the wiring</button>
   </div>
   <p id="when"></p>
+  <p id="whose" hidden>The bunch here is a stored run. Your setting has not been computed for this page, and it goes with you when you leave.</p>
   <div id="ride"></div>
     <fieldset id="bunch"><legend>The bunch</legend>
       <button type="button" id="see">Look at it</button>
@@ -70,6 +72,7 @@
 {{footer}}
 <noscript><p>The 3D scene needs JavaScript.</p></noscript>
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
 <script type="module" src="explore.js"></script>
 </body>
 </html>
