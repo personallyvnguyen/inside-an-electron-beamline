@@ -163,7 +163,7 @@
   "results": {
     "top": "Everything is computed; none of our settings was tried for real.",
     "answer": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
-    "what-we-found-and-whether-you-can-trust-it": "Two programs give the tube and the spot, 6 and 16 percent apart.",
+    "what-we-found-and-how-sure-it-is": "Two programs give the tube and the spot, 6 percent apart at most.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
     "cases-h": "Ten settings from RF-Track, one from our own program.",

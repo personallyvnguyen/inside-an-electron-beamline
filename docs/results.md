@@ -14,31 +14,30 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 
 | Goal | Charge, pC | Unit | Start setting, 19 Nov 2026 | Found, RF-Track | Same setting, our fast program | Only the quadrupoles changed |
 |---|---|---|---|---|---|---|
-| Many electrons through a narrow tube | 100 | mm | 2.58 | 0.237 | not run | the same |
-| A small spot on the last screen | 100 | mm | 1.56 | 0.101 | not run | the same |
-| Many electrons through a narrow tube | 500 | mm | 1.01 | 0.31 | not run | the same |
-| A small spot on the last screen | 500 | mm | 0.365 | 0.205 | not run | the same |
-| Many electrons through a narrow tube | 1000 | mm | 3.63 | 0.329 | not run | the same |
-| A small spot on the last screen | 1000 | mm | 1.59 | 0.0844 | not run | the same |
+| Many electrons through a narrow tube | 100 | mm | 2.58 | 0.237 | 0.235 | the same |
+| A small spot on the last screen | 100 | mm | 1.56 | 0.101 | 0.101 | the same |
+| Many electrons through a narrow tube | 500 | mm | 1.01 | 0.31 | 0.313 | the same |
+| A small spot on the last screen | 500 | mm | 0.365 | 0.205 | 0.221 | the same |
+| Many electrons through a narrow tube | 1000 | mm | 3.63 | 0.329 | 0.315 | the same |
+| A small spot on the last screen | 1000 | mm | 1.59 | 0.0844 | 0.0846 | the same |
 | Many electrons through a narrow tube | 2000 | mm | 7.87 | 0.244 | 0.258 | 0.593 |
-| A small spot on the last screen | 2000 | mm | 3.7 | 0.0737 | 0.0857 | the same |
-| Many electrons through a narrow tube | 3000 | mm | 11.2 | 0.292 | not run | 0.869 |
-| A small spot on the last screen | 3000 | mm | 5.35 | 0.0865 | not run | the same |
-| A low emittance (an orderly beam) | 3000 | mm mrad | 7.67 | not run | 1.89 | not run |
+| A small spot on the last screen | 2000 | mm | 3.7 | 0.0737 | 0.0726 | the same |
+| Many electrons through a narrow tube | 3000 | mm | 11.2 | 0.292 | 0.292 | 0.869 |
+| A small spot on the last screen | 3000 | mm | 5.35 | 0.0865 | 0.0856 | the same |
+| A low emittance (an orderly beam) | 3000 | mm mrad | 7.67 | not run | 2.01 | not run |
 
 10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
 after YAG4 (an assumed place). "The same" means that the setting found changes only the quadrupoles DQ4 to DQ7: at 100, 500 and
 1,000 pC no other setting was run in RF-Track at this accuracy. "Not run" in the RF-Track column means that only our own program found the setting.
-"Not run" in our program's column means that it did not run exactly this setting.
 Space charge is on over the whole line, also after YAG4, where the twin leaves it out.
 
 ## How far to trust it
 
 - **Simulated, not measured.** The project itself writes that the real spots on some screens are two to three times larger than the twin's. When we computed [measurements of 2021](https://pocketbeam.pages.dev/real-beam/), made with the older gun, our beam heights were 17 to 34 percent off even after fitting two numbers. So expect the real machine to reach less than this page says.
-- **Two programs.** Our own fast program tried about 37,000 settings in all. The lowest ones were run again in RF-Track, the simulation the project uses. Where our program ran exactly the same setting, the table shows both numbers.
+- **Two programs.** Our own fast program tried about 37,000 settings in all. The lowest ones were run again in RF-Track, the simulation the project uses. The table shows what both give for the same setting: they are at most 8 percent apart.
 - **How exact RF-Track itself is.** At the project's usual accuracy RF-Track's own result has not settled: without the electrons' push its emittance on YAG1 is 2.70 mm mrad, and 2.42 with a 1,000 times smaller error allowed in each step. With the push, a finer grid adds about 6 percent. And it releases the electrons from the cathode in 10 steps; for a small laser spot at 1,000 pC that lost 18 percent of them, where 300 steps lost 0.15 percent. So every setting here is run again with all three improved, and each case says whether that has been done. An exact sum over pairs of electrons gave 2 to 3 percent there, so the share of electrons kept is uncertain by about that much for small laser spots. How the electrons' push right in front of the cathode is computed is still being checked.
 - **Which magnets really stand there.** The project's twin has ten upright four-pole magnets in the straight line. The laboratory's papers call the first three, DQ1 to DQ3, [rotated ones](https://proceedings.jacow.org/ipac2019/papers/wepts094.pdf), and the project's own device list puts DQ8 to DQ10 on the side branch. So a setting that needs them may not work on the machine. The settings with only DQ4 to DQ7 do not have this problem.
-- **The push after YAG4.** The project's twin leaves out the electrons' push on each other after YAG4. We switched it on, because it matters at these charges. The CSV has the numbers without it too.
+- **The push after YAG4.** The project's twin leaves out the electrons' push on each other after YAG4. We switched it on, because it matters at these charges.
 - **The settings are precise on paper only.** The simulated beam is centred and every magnet stands exactly in place. A real beam has to be centred first.
 - **Units.** The currents are the twin's. The project fits that the real reading of the solenoids between the cavities is the twin's value divided by 2.7, and of the gun's two solenoids divided by 1.018.
 - **The laboratory has optimized before.** Neveu and others searched gun and linac settings for [1 nC and 40 nC in 2017](https://proceedings.jacow.org/IPAC2017/papers/thpab155.pdf). The 17.6 mm wide, 30 cm long tube comes from [a structure described in 2013](https://proceedings.jacow.org/ipac2013/papers/wepfi031.pdf). Flat beams: [Xu and others, 2019](https://www.osti.gov/biblio/1568873).

@@ -43,8 +43,8 @@ HEADERS = {
     ),
 }
 # How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
-# Measured on an Apple M5 Pro (0.48 s, 27 Dec 2026, commit bea2455); to be measured again when shared/live gets faster
-SECONDS = "0.5"
+# Measured on an Apple M5 Pro on the live page, 27 Dec 2026; to be measured again when shared/live gets faster
+SECONDS = "0.2"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
