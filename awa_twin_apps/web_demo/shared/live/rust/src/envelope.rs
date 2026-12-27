@@ -59,8 +59,8 @@ pub struct Answer<T> {
     pub at: [Beam<T>; 6],
     /// the largest rms size on the way before the fourth screen, and behind it [mm]
     pub widest: [T; 2],
-    /// z [mm], rms size x, y [mm] on the way, if wanted
-    pub way: Vec<[f64; 3]>,
+    /// z [mm], rms size x, y [mm], normalized rms emittance x, y [mm mrad], mean kinetic energy [MeV] on the way, if wanted
+    pub way: Vec<[f64; 6]>,
 }
 
 /// How a run is made
@@ -621,8 +621,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
         time = end;
         count += 1;
         if o.way {
-            let s = (b.radius2(S / 2) * 0.25).sqrt().v();
-            way.push([mean, s, s]);
+            way.push(b.on_the_way(mean, &stretch, |j| b.z[j].v() > 0.0));
         }
     }
     // each on its own to the same place, `t` from here on the time at which it is there
@@ -657,7 +656,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
     let mut moments = [[[zero; 3]; 2]; S];
     let mut mids = [[[zero; 2]; 2]; S];
     for s in &plan.steps {
-        let (l, half) = (s.z1 - s.z0, 0.5 * (s.z1 - s.z0));
+        let half = 0.5 * (s.z1 - s.z0);
         if let Some(i) = s.trim {
             let (_, l, i) = m.trims[i];
             if k[i].v() != 0.0 || k[i + 1].v() != 0.0 {
@@ -691,9 +690,6 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
                 if r2.v() > APERTURE * APERTURE {
                     lost[j] = lost[j].max(-(r2.inv() * (APERTURE * APERTURE)) + 1.0);
                 }
-            }
-            if o.way {
-                way.push([s.z0 + half, w.v(), w.v()]);
             }
         }
         if o.push && s.push > 0.0 {
@@ -770,7 +766,9 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             }
             b.t[j] += h * g[j];
         }
-        let _ = l;
+        if o.way {
+            way.push(b.on_the_way(s.z1, &stretch, |_| true));
+        }
         if let Some(i) = s.screen {
             for j in 0..S {
                 let (r, p) = (&b.r[j], &b.p[j]);
@@ -874,7 +872,11 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
         let (wx, wy) = ((wx / k[CHARGE]).max(zero).sqrt(), (wy / k[CHARGE]).max(zero).sqrt());
         widest[1] = widest[1].max(wx.max(wy));
         if o.way {
-            way.push([m.zone2() + z, wx.v(), wy.v()]);
+            way.push(row(m.zone2() + z, (0..S).map(|j| {
+                let u = b.u[j].v();
+                let f = |a: usize| ([moments[j][a][0].v(), moments[j][a][1].v() * u, moments[j][a][2].v() * u * u], [mids[j][a][0].v(), mids[j][a][1].v() * u]);
+                (b.q[j].v(), u, f(0), f(1))
+            })));
         }
         if pushed {
             let ends = b.ends();
@@ -923,6 +925,27 @@ impl<T: Num, const S: usize> Slices<T, S> {
         })
     }
 
+    /// A row of `Answer::way` at `z`, of the slices that are `there`
+    fn on_the_way(&self, z: f64, stretch: &[T; 2], there: impl Fn(usize) -> bool) -> [f64; 6] {
+        row(z, (0..S).filter(|j| there(*j)).map(|j| {
+            let (r, p) = (&self.r[j], &self.p[j]);
+            let (sin, cos) = self.turned[j].v().sin_cos();
+            let turn = |c: &[T; 2]| [c[0].v() * cos - c[1].v() * sin, c[0].v() * sin + c[1].v() * cos];
+            let (c, d) = (turn(&self.c[j]), turn(&self.d[j]));
+            let f = |a: usize| {
+                let mut v = [r[RAYS] * r[RAYS], r[RAYS] * p[RAYS], p[RAYS] * p[RAYS]].map(|v| v.v());
+                for i in 0..RAYS {
+                    let w = 0.5 * WEIGHT[i] * stretch[a].v().powi(2);
+                    v[0] += w * r[i].v() * r[i].v();
+                    v[1] += w * r[i].v() * p[i].v();
+                    v[2] += w * p[i].v() * p[i].v();
+                }
+                (v, [c[a], d[a]])
+            };
+            (self.q[j].v(), self.u[j].v(), f(0), f(1))
+        }))
+    }
+
     fn left(&self, lost: &[T; S]) -> T {
         let (mut a, mut n) = (T::of(0.0), T::of(0.0));
         for j in 0..S {
@@ -931,6 +954,26 @@ impl<T: Num, const S: usize> Slices<T, S> {
         }
         a / n
     }
+}
+
+/// Second moments {x x, x p, p p} and middles {x, p} of a slice in one direction
+type Part = ([f64; 3], [f64; 2]);
+
+/// A row of `Answer::way` at `z` from {charge, momentum, x, y} of each slice
+fn row(z: f64, v: impl Iterator<Item = (f64, f64, Part, Part)>) -> [f64; 6] {
+    let v: Vec<_> = v.collect();
+    let n = v.iter().map(|v| v.0).sum::<f64>().max(1e-30);
+    let side = |f: &dyn Fn(&(f64, f64, Part, Part)) -> Part| {
+        let mean = |g: &dyn Fn(&Part) -> f64| v.iter().map(|v| v.0 * g(&f(v))).sum::<f64>() / n;
+        let (x, p) = (mean(&|a| a.1[0]), mean(&|a| a.1[1]));
+        let xx = mean(&|a| a.0[0] + (a.1[0] - x).powi(2));
+        let xp = mean(&|a| a.0[1] + (a.1[0] - x) * (a.1[1] - p));
+        let pp = mean(&|a| a.0[2] + (a.1[1] - p).powi(2));
+        [xx.max(0.0).sqrt(), (xx * pp - xp * xp).max(0.0).sqrt() * 1e3]
+    };
+    let (x, y) = (side(&|v| v.2), side(&|v| v.3));
+    let e = v.iter().map(|v| v.0 * ((v.1 * v.1 + 1.0).sqrt() - 1.0)).sum::<f64>() / n * MASS_MEV;
+    [z, x[0], y[0], x[1], y[1], e]
 }
 
 /// `line::kick` for `Num`
