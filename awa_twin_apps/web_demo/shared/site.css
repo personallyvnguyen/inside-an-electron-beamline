@@ -43,6 +43,16 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 /* a term or unit that explains itself (terms.js) */
 [data-term] { text-decoration: underline dotted 1.5px var(--edge); text-underline-offset: 4px; cursor: help; }
 [data-term]:hover, [data-term]:focus-visible { text-decoration-color: currentColor; }
+/* its card on a reading page */
+.card { position: absolute; z-index: 30; width: min(340px, calc(100vw - 16px)); padding: 13px 16px 14px; overflow-y: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 16px; line-height: 1.4; }
+.card p { margin: 4px 0 0; } .card a { display: inline-block; margin-top: 6px; padding: 3px 0; } .card .drawing + b { display: block; }
+.card .drawing ~ p { overflow: hidden; }
+svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline: none; } svg [data-term]:focus-visible { text-decoration-style: solid; }
+/* a report's summary for somebody who knows nothing of it: question, answer, how sure */
+.short { margin: 18px 0 20px; max-width: 900px; } .short ul { list-style: none; padding: 0; margin: 14px 0; }
+.short li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 4fr); gap: 2px 26px; padding: 11px 0; border-top: 1px solid var(--edge); } .short li:last-child { border-bottom: 1px solid var(--edge); }
+.short li span:last-child { color: var(--ink-2); }
+@media (max-width: 860px) { .short li { grid-template-columns: minmax(0, 1fr); } }
 .drawing { float: left; width: 38px; margin: 1px 9px 0 0; } .drawing svg { display: block; width: 100%; height: auto; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
