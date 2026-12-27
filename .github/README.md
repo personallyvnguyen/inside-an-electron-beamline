@@ -9,7 +9,7 @@ may make accelerators much shorter; that is what Argonne tests with this machine
 **[Open the website](https://pocketbeam.pages.dev)** · [Turn the magnets](https://pocketbeam.pages.dev/simulator/) · [Watch the film](https://pocketbeam.pages.dev/story/) ·
 [Original viewer](https://pocketbeam.pages.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
-[![A bunch of electrons flies through the machine, cut open, in the 3D model of the Argonne beamline](../docs/pictures/front.jpg)](https://pocketbeam.pages.dev/simulator/?way=show)
+[![A bunch of electrons flies through the machine, cut open, in the 3D model of the Argonne beamline](https://pocketbeam.pages.dev/github/front.jpg)](https://pocketbeam.pages.dev/simulator/?way=show)
 
 *Our 3D model of the beamline, rebuilt from published photographs. It is not a photograph.*
 
@@ -25,16 +25,16 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 <table>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=bench"><img src="../docs/pictures/workbench.jpg" alt="Change settings, see everything at once"></a><br><b>Change settings, see everything at once.</b> 62 settings in a table, a run in about 0.14 seconds, scans, and a search for the best setting.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=analyse"><img src="../docs/pictures/analyse.jpg" alt="Analyse a beam"></a><br><b>Analyse a beam.</b> Size, emittance, energy and phase space along the whole line, several runs over each other.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=bench"><img src="https://pocketbeam.pages.dev/github/workbench.jpg" alt="Change settings, see everything at once"></a><br><b>Change settings, see everything at once.</b> 62 settings in a table, a run in about 0.14 seconds, scans, and a search for the best setting.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?way=analyse"><img src="https://pocketbeam.pages.dev/github/analyse.jpg" alt="Analyse a beam"></a><br><b>Analyse a beam.</b> Size, emittance, energy and phase space along the whole line, several runs over each other.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/room/"><img src="../docs/pictures/room.jpg" alt="Walk through the machine"></a><br><b>Walk through the machine.</b> Every part has its name and one line about what it does; an inventory leads to each one.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/side-by-side/?compare=solenoid"><img src="../docs/pictures/side-by-side.jpg" alt="Fly settings side by side"></a><br><b>Fly settings side by side.</b> Up to seven beams in 3D, with their graphs.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/room/"><img src="https://pocketbeam.pages.dev/github/room.jpg" alt="Walk through the machine"></a><br><b>Walk through the machine.</b> Every part has its name and one line about what it does; an inventory leads to each one.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/side-by-side/?compare=solenoid"><img src="https://pocketbeam.pages.dev/github/side-by-side.jpg" alt="Fly settings side by side"></a><br><b>Fly settings side by side.</b> Up to seven beams in 3D, with their graphs.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://pocketbeam.pages.dev/how-it-computes/"><img src="../docs/pictures/simulators.jpg" alt="Look inside the simulators"></a><br><b>Look inside the simulators.</b> The same beam in five simulators, how they work, and how ours became 16 times faster.</td>
-<td width="50%"><a href="https://pocketbeam.pages.dev/results/"><img src="../docs/pictures/results.jpg" alt="Read the results"></a><br><b>Read the results.</b> How narrow the beam can get in the simulation, how we tried to break that, and how sure it is.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/how-it-computes/"><img src="https://pocketbeam.pages.dev/github/simulators.jpg" alt="Look inside the simulators"></a><br><b>Look inside the simulators.</b> The same beam in five simulators, how they work, and how ours became 16 times faster.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/results/"><img src="https://pocketbeam.pages.dev/github/results.jpg" alt="Read the results"></a><br><b>Read the results.</b> How narrow the beam can get in the simulation, how we tried to break that, and how sure it is.</td>
 </tr>
 </table>
 
@@ -67,8 +67,8 @@ Ours ran in a browser on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ul
 
 <table>
 <tr>
-<td width="50%"><a href="../research/3d/README.md"><img src="../research/3d/pictures/gun.jpg" alt="The gun and the first cavity in 3D, cut open"></a><br><b><a href="../research/3d/README.md">3D models.</a></b> The whole machine and its single pieces, and what is guessed.</td>
-<td width="50%"><a href="../research/notes/findings.md"><img src="../research/figures/source.png" alt="Emittance against size for many settings"></a><br><b><a href="../research/notes/findings.md">Findings.</a></b> What we found, how sure it is, one command for each figure.</td>
+<td width="50%"><a href="../research/3d/README.md"><img src="https://pocketbeam.pages.dev/github/gun.jpg" alt="The gun and the first cavity in 3D, cut open"></a><br><b><a href="../research/3d/README.md">3D models.</a></b> The whole machine and its single pieces, and what is guessed.</td>
+<td width="50%"><a href="../research/notes/findings.md"><img src="https://pocketbeam.pages.dev/github/source.png" alt="Emittance against size for many settings"></a><br><b><a href="../research/notes/findings.md">Findings.</a></b> What we found, how sure it is, one command for each figure.</td>
 </tr>
 </table>
 
