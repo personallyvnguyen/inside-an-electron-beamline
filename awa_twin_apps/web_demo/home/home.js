@@ -11,7 +11,7 @@ const Hero = { it: null, asked: false };
 
 function hero() {
   const c = navigator.connection, gl = document.createElement("canvas").getContext("webgl2"), phone = Math.min(screen.width, screen.height) < 600;
-  if (!gl) { Hero.gone = Hero.asked = true; label(); return; }
+  if (!gl) { Hero.asked = true; label(); return; }
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   if (calm || c?.saveData || /2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { label(); return; }
   const start = () => (window.requestIdleCallback ? requestIdleCallback(enter, { timeout: 1500 }) : setTimeout(enter, 200));
@@ -21,12 +21,12 @@ async function enter() {
   if (Hero.asked) return; Hero.asked = true; label();
   try {
     const { hero, possible } = await import("./hero.js"); if (!possible()) throw new Error("this browser cannot draw it");
-    const it = Hero.it = await hero($("hall"), Runs); it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned"));
+    const it = Hero.it = await hero($("hall"), Runs); it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
     $("film").classList.add("live"); label(); setTimeout(() => it.go(moving), calm ? 0 : 900);
   } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
-function leave() { Hero.it?.go(false); Hero.it?.scene.stop(); Hero.it = null; Hero.gone = true; $("film").classList.remove("live"); label(); }
-function label() { $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? (Hero.gone ? "Pause all motion" : "Pause") : "Start the motion"; }
+function leave() { Hero.it?.go(false); Hero.it?.scene.stop(); Hero.it = null; $("film").classList.remove("live"); label(); }
+function label() { $("still").textContent = !Hero.asked ? "Show it in 3D" : moving ? "Pause" : "Play"; }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
 // turns the swarm at sqrt(k), as a solenoid does
