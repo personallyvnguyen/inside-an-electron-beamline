@@ -21,10 +21,18 @@ const TRIES = {
   gun_m20: ["Gun phase 20\u00b0 earlier", "The electrons start in a weaker field."], laser12: ["Laser spot of 1.2 mm", "More order at the start, more push."], pulse10: ["Laser pulse of 10 ps", "More room along the beam, less push."],
   soll1: ["Coil SolL1 at 100 A", "Catches the beam while it grows."], dq4: ["One four-pole magnet alone", "Thinner one way, wider the other."], l1phase: ["First cavity 20\u00b0 early", "Front and end get different energies."],
 };
+// The best settings at the charges the machine mostly runs at (../results/best.json), before all others: in 25 and 15 mm of
+// pipe, and with the push behind YAG4, as they were computed
+const BEST = {
+  "1nC-6ps": ["1 nC, small emittance", "1.4 mm mrad and 62 MeV at YAG7. Two programs differ by 4 percent."],
+  "50nC-6ps": ["50 nC, small emittance", "Not settled: two programs differ, 19 and 22 mm mrad."],
+};
 export function begins(on) {
-  let tries = null;
+  let tries = null, best = null;
+  fetch("../results/best.json").then((r) => r.json()).then((d) => { best = d.settings; }).catch(() => { best = []; });
   fetch("../results/data.json").then((r) => r.json()).then((d) => { tries = d.tries; }).catch(() => { tries = []; });
   return (close) => [
+    ...(best || []).filter((b) => BEST[b.id]).map((b) => entry(...BEST[b.id], () => { on.many({ ...b.knobs }, BEST[b.id][0], true); close(); })),
     entry("As it ran on 19 November 2026", "Every setting back to today", () => { on.many({}, "Today's setting", false); close(); }),
     ...(tries || []).filter((t) => TRIES[t.id]).map((t) => {
       const [name, line] = TRIES[t.id];
