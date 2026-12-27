@@ -58,7 +58,8 @@ flowchart LR
 
 ## Set it up
 
-Not yet repeated on a clean machine; the result of that test will stand here.
+The commands for the small tracker were run once in an empty folder on Linux (27 December 2026, Python 3.12, Rust 1.99): the tests passed, and
+the last command gave an rms size of 2.494 mm at YAG1. The commands for RF-Track and the website were not repeated in that test.
 
 **The small tracker, about 2 minutes** (Linux or macOS, [Rust](https://rustup.rs), Python 3.10 or newer):
 
