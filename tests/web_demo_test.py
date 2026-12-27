@@ -82,12 +82,13 @@ def test_reading_aid():
         "<h2>C &amp; D</h2><table><tr><td>1.5</td></tr></table><h2></h2>"
         "</main><footer></footer></body>"
     )
-    r = export._reading_aid(p, "../", {})
+    r = export._reading_aid(p, "../", {}, {"a": "It is."})
     pkunit.pkre(
         "1 minute to read, 2 with all details; the short answer takes 20 seconds", r
     )
     pkunit.pkok('<h2 id="c-d">C &amp; D' in r, "no address: {}", r)
-    pkunit.pkre(r'\["a", "A", 6\d\], \["c-d", "C & D", 0\]\]', r)
+    pkunit.pkok('<h2 data-term="#a">A' in r, "no card: {}", r)
+    pkunit.pkre(r'\["a", "A", 6\d, "It is."\], \["c-d", "C & D", 0, ""\]\]', r)
     # two sections are not worth a list
     r = export._reading_aid(p.replace("<h2>C &amp; D</h2>", ""), "../", {})
     pkunit.pkok("reading-aid.js" not in r and "minute to read" in r, "{}", r)

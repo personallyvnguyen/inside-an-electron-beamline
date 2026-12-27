@@ -1,12 +1,12 @@
 "use strict";
 
 // How far one is on a page that is read, and its list of sections. export.py writes the sections with the time each
-// takes, [address, name, seconds], into #reading-sections, and loads this only on a page that has at least three.
+// takes, [address, name, seconds, summary], into #reading-sections, and loads this only on a page that has at least three.
 
 const Aid = {
   // where on the window one reads, as a share of its height
   LINE: 0.35,
-  sections: JSON.parse(document.getElementById("reading-sections").textContent).map(([id, name, seconds]) => ({ id, name, seconds, links: [] })),
+  sections: JSON.parse(document.getElementById("reading-sections").textContent).map(([id, name, seconds, summary]) => ({ id, name, seconds, summary, links: [] })),
   head: document.querySelector("body > .head"),
   text: document.querySelector("body > main, body > .page"),
   now: 0,
@@ -29,7 +29,7 @@ const Aid = {
   // The list of the sections; there are two, in the margin and behind the place in the bar
   list() {
     return this.make("ol", { class: "read-parts" }, ...this.sections.map((s) => {
-      const a = this.make("a", { href: `#${s.id}` }, s.name, this.make("span", {}, this.time(s.seconds)));
+      const a = this.make("a", { href: `#${s.id}` }, s.name, this.make("span", {}, this.time(s.seconds)), ...(s.summary ? [this.make("small", {}, s.summary)] : []));
       s.links.push(a);
       return this.make("li", {}, a);
     }));
@@ -160,8 +160,21 @@ const Aid = {
     });
   },
 
+  // A heading shows its section's conclusion in the card of the explained words (terms.js), which knows how a card
+  // opens and where it stands. export.py has marked the headings, `data-term="#address"`
+  cards() {
+    const of = new Map(this.sections.map((s) => [`#${s.id}`, s]));
+    Terms.page.entry = (id) => { const s = of.get(id); return s && { text: s.summary, after: `${this.time(s.seconds)} to read` }; };
+    document.querySelector("h2[data-term]")?.classList.add("is-first");
+    // the page of words explains them itself: there the cards are for the headings only
+    if (Terms.list || document.querySelector("script[data-cards]")) return;
+    for (const h of document.querySelectorAll("h2[data-term]")) h.tabIndex = 0;
+    Terms.cards(document.getElementById("way").dataset.root, { entry: Terms.page.entry, watch: document.createElement("i") });
+  },
+
   start() {
     this.build();
+    this.cards();
     this.watch();
     this.keys();
     this.update();
