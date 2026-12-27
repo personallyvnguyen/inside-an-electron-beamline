@@ -58,6 +58,10 @@ for kind, l in (("knob", "131, one knob"), ("off", "24, many knobs")):
 (H / "tables/comparison.tex").write_text("\n".join(t + [r"\bottomrule", r"\end{tabular}"]) + "\n")
 put("CmpEmitMed", q(("knob", "YAG4", "emit"), .5), "{:.1f}"); put("CmpSizeMed", q(("knob", "YAG1", "size"), .5), "{:.1f}"); put("CmpOffEmitWorst", max(q(("off", y, "emit"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpOffSizeWorst", max(q(("off", y, "size"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpEnergyWorst", max(q((k, y, "energy"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}"); put("CmpPosWorst", max(q((k, y, "pos"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}")
 put("CrowdMax", max(r["crowding"] for r in co), "{:.2f}")
+# where the largest difference in emittance comes from, step by step
+ac = D("accuracy")["steps"]; ch = lambda i, c: sg(100 * (ac[i][c] / ac[i - 1][c] - 1)) if i else ""
+(H / "tables/parts.tex").write_text("\\begin{tabular}{@{}p{4.1cm}rrrr@{}}\n\\toprule\n & $\\varepsilon_x$ & \\% & $\\sigma_x$ & \\%\\\\\n\\midrule\n" + "\n".join(f"{r[0]} & {r[1]:.2f} & {ch(i, 1)} & {r[2]:.2f} & {ch(i, 2)}\\\\" for i, r in enumerate(ac)) + "\n\\bottomrule\n\\end{tabular}\n")
+put("KnobSizeMost", q(("knob", "YAG7", "size"), .95), "{:.1f}"); put("KnobSizeWorst", q(("knob", "YAG7", "size"), 1), "{:.1f}"); put("KnobEmitWorst", q(("knob", "YAG7", "emit"), 1), "{:.0f}")
 # ---- 4 the four magnets
 fm4 = D("four_magnets"); S, U, V = fm4["strict"], fm4["usual"], fm4["random_draw"]; G = "/grid64x32"; sp = lambda o: gm(o, "YAG7", "s"); tu = lambda o: o["S0.3.r95"]
 for n, o in (("Today", S["today" + G]), ("Spot", S["spot4" + G]), ("Tube", S["tube4" + G])):
