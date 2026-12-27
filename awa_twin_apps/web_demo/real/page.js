@@ -11,6 +11,18 @@ async function start(n) {
 // If moving is not smooth here, first fewer points, then the light version
 let slow = 0, last = 0; function watch() { const f = (t) => { if (s?.goal && last && t - last < 400 && moving) { slow += t - last > 25 ? 1 : -0.5; if (slow > 25) { slow = 0; s.density(1); if (size === 4096 && devicePixelRatio <= 1) { location.search = "detail=2048"; return; } } slow = Math.max(0, slow); } last = moving ? t : 0; requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
+const ends = () => { $("fly").textContent = s.busy ? "Stop the bunch" : "Let the bunch fly to the screen"; };
+function where(z) { const q = s.numbers(Math.min(z, s.end)); $("z").value = Math.round(q.z * 1000); $("nums").textContent = `${q.z.toFixed(2)} m from the cathode, ${q.energy_mev.toFixed(1)} MeV, ${q.rms_x_mm.toFixed(1)} mm wide (rms)`; }
+async function inside(on) {
+  if (!s) { say("The look inside needs the 3D view."); return; }
+  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("data/bunch.json")).json()); s.ended = ends; }
+  if (on) { compare(null); if (s.z === null) s.at(1.9); where(s.z); } else s.pause();
+  s.inside(on ? 1 : 0); $("inside").setAttribute("aria-pressed", String(on)); for (const n of ["fly", "along", "nums"]) $(n).hidden = !on;
+}
+$("inside").addEventListener("click", () => inside($("inside").getAttribute("aria-pressed") !== "true"));
+$("fly").addEventListener("click", () => { if (s.busy) s.pause(); else { s.play(matchMedia("(prefers-reduced-motion: reduce)").matches ? 99 : 0.75, where); ends(); } });
+$("z").addEventListener("input", () => { s.pause(); s.at($("z").value / 1000); where(s.z); });
+
 let moving = false; const fingers = new Map(); let gap = 0;
 canvas.addEventListener("pointerdown", (e) => { if (!s) return; canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); moving = true; });
 canvas.addEventListener("pointermove", (e) => {
@@ -25,6 +37,7 @@ const place = (v) => { stage.style.setProperty("--at", `${v / 10}%`); split.valu
 function compare(k) {
   for (const b of document.querySelectorAll("[data-with]")) b.setAttribute("aria-pressed", String(b.dataset.with === k));
   const on = Boolean(k); for (const e of [$("other"), split, $("left"), $("right")]) e.hidden = !on; stage.classList.toggle("two", on); if (!on) return;
+  if ($("inside").getAttribute("aria-pressed") === "true") inside(false);
   const [src, name] = PICTURES[k]; $("other").firstElementChild.src = src; $("left").textContent = name; s?.home(); place(500); say("Move the line to the left or right. Press the same button again to look round freely.");
 }
 split.addEventListener("input", () => place(Number(split.value)));

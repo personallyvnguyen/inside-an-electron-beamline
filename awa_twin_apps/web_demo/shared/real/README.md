@@ -18,3 +18,8 @@ Ours, on no photograph: SolM's housing, DT1 and DT2, the pump stack's exact plac
 
 The light in the texture is right from the photographer's place. From elsewhere only the difference of the reflections is added: small mirrors
 far from that place are not exact.
+
+`show(await (await fetch("data/bunch.json")).json())` takes a stored bunch, `inside(1)` makes the machine see-through round the beam, `at(z)` puts the
+bunch there, `play(metres a second, each)` and `pause()` let it fly, `numbers(z)` gives its size and energy. It is drawn 2 times wider and 30 times
+longer than it is. Its light on the metal is worked out while drawing, not path-traced; the electrons' order along the bunch is drawn by chance.
+The insides (cells, coils) are not modelled yet: one looks through the outsides.

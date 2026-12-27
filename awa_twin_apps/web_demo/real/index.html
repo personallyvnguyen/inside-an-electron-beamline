@@ -21,6 +21,12 @@
     <input id="split" type="range" min="0" max="1000" value="0" aria-label="How much of the other picture is shown" hidden>
     <span id="left" class="tag" hidden></span><span id="right" class="tag" hidden>Rebuilt in 3D</span>
   </div>
+  <div id="beam">
+    <button type="button" id="inside" aria-pressed="false">Look inside at the beam</button>
+    <button type="button" id="fly" hidden>Let the bunch fly to the screen</button>
+    <label id="along" hidden>Place of the bunch <input id="z" type="range" min="0" max="2990" value="1900"></label>
+    <output id="nums" hidden></output>
+  </div>
   <div id="ways">
     <button type="button" data-with="photo" aria-pressed="false">Compare with the photograph of 2012</button>
     <button type="button" data-with="old" aria-pressed="false">Compare with the 3D view until now</button>
@@ -31,6 +37,7 @@
   <section>
     <h2>What is measured and what is ours</h2>
     <p>Where each part stands along the beam comes from the machine's own list of positions. Shapes, colours and the room follow the photographs. No photograph shows the housing of the magnet SolM, the two small steering magnets DT1 and DT2, or what lies under the table: those are ours.</p>
+    <p>The bunch is a stored simulation run at the start setting, 2,000 of its particles. It is drawn 2 times wider and 30 times longer than it is, and it lights the metal only in this drawing: a real bunch cannot be seen from outside.</p>
     <p>The photograph is Figure 1 of <a href="https://epaper.kek.jp/LINAC2012/papers/moplb11.pdf">M. E. Conde and others, LINAC 2012, MOPLB11</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cut to its edges. Surface scans: <a href="https://ambientcg.com/">ambientCG</a> and <a href="https://polyhaven.com/">Poly Haven</a>, CC0.</p>
   </section>
 </main>
