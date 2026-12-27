@@ -38,6 +38,8 @@ const Runs = {
 
   // [the macroparticles, the charge [pC], x, y, rms x, rms y [mm]] at `screen` of the run `at` ([i, j] or a state).
   stats(at, screen) {
+    // a beam computed on the page has its own
+    if (at.stats) return at.stats[screen];
     const s = this.index.screens, one = s.z1.indexOf(screen), two = s.z2.indexOf(screen);
     if (typeof at === "string") return one >= 0 ? this.index.states[at].stats1[one] : this.index.states[at].stats2[0][two];
     return one >= 0 ? this.index.stats1[at[0]][one] : this.index.stats2[at[0]][at[1]][two];

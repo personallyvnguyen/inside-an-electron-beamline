@@ -176,7 +176,15 @@ def _pages(out):
     s = STATIC / "shared"
     for f in s.iterdir():
         if f.is_dir():
-            shutil.copytree(f, out / f.name, dirs_exist_ok=True)
+            # of the tracker only what a browser runs
+            shutil.copytree(
+                f,
+                out / f.name,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns(
+                    "rust", "python", "beamline", "build.sh", "USE.md"
+                ),
+            )
         elif f.suffix != ".html":
             shutil.copyfile(f, out / f.name)
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
