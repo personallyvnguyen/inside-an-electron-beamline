@@ -69,6 +69,32 @@ The result has the stored runs' names and units (`runs.py`), so a page draws bot
 Serve this folder as it is (`live.js`, `worker.js`, the two `.wasm`), from the page's own site. The same setting gives the
 same numbers each time.
 
+## `follow(beams, answer, more)`: the beam moves with a slider
+
+```js
+import { follow } from "./live/live.js";
+const f = await follow(beams, (beam, { how, error, ms, values }) => draw(beam), { working: (part) => {}, failed: (e) => {} });
+slider.onpointerenter = () => f.take("SolM_current");             // fetches the setting's stored sweep, about 100 kB
+slider.oninput = () => f.move({ ...state, SolM_current: v });     // an answer in the same call
+slider.onchange = () => f.rest({ ...state, SolM_current: v });    // the same, and then the run
+```
+
+`beams`: the page's `Beams` (`../beams.js`); `f.on(beams.of("gun-2016"), "gun-2016")` for another gun. `beam.at(z)`: every
+electron there with `numbers`; `beam.line()`, `beam.numbers(z)`, `beam.stats`.
+
+`how` is `"estimate"` or `"computed"`; a page says "estimate" beside the first, with `error`: how far, in percent, the beam's
+width or height was at most from the run of this tracker, anywhere along the line, at the measured values beside this one.
+An estimate comes only while one setting before YAG4 is off the start and its `error` is under 5. With several settings changed,
+near the few values where the error is larger, or with another gun, the tracker runs one time after another while the slider
+moves, and the last picture stays until the next run is there. A slider that rests over 80 ms is computed. One answer goes over
+into the next within 150 ms (100 ms from run to run); for that `answer` is called in each frame, with `beam.over`.
+
+Behind YAG4 nothing is estimated: the magnets' formulas carry the electrons, as the tracker does. This holds while their own
+push is left out there (`spaceChargeAfterYAG4: false`, the default); with it, use `run()`.
+
+The sweeps (`sweeps/`, `sweeps.json` with the tracker's version they belong to) are for today's gun. After a change of the
+tracker their errors are to be measured again (`checked`), and if those grew, the sweeps are made anew: `sweeps/make/`.
+
 ## What it leaves out
 
 The branch to EYG1; the gun's 3D field map; everything the twin leaves out too. Do not use it for a result to publish: run

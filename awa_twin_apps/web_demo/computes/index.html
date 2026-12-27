@@ -123,7 +123,7 @@
 
 <section id="start">
 <h2>The start: a flash on metal</h2>
-<p>A laser pulse knocks electrons out of the cathode for about 6 picoseconds. The computer places them evenly, not by dice, so that 2,000 can stand for 12 billion.</p>
+<p>A laser pulse knocks electrons out of the cathode for about 6 picoseconds. The computer places them evenly. At 2,000 pC those 2,000 dots stand for about 12.5 billion electrons.</p>
 <div class="pair"><figure><canvas id="dice" role="img" aria-label="400 dots placed by dice: clumps and holes"></canvas><figcaption>By dice: clumps and holes</figcaption></figure><figure><canvas id="even" role="img" aria-label="400 dots placed in a quasi-random order: even"></canvas><figcaption>Quasi-random: even, without a pattern</figcaption></figure></div>
 <details><summary>For experts</summary>
 <p>A uniform disk of 1.875 mm rms, a plateau of 6 ps with edges of 0.3 ps, photons of 4.73 eV on a work function of 3.5 eV (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/lattices/rftrack/twin/sources/zone1_source.py#L430-L458">the settings</a>). Our tracker draws from Halton sequences, so the same settings always give the same bunch. Clumps would act as a real force between macroparticles; that is why the even start matters.</p>
@@ -176,7 +176,7 @@
 
 <section id="good">
 <h2>How good is it?</h2>
-<p>The stored beams come from RF-Track. Pocketbeam, our own tracker, computes the colours and the phase space in the 3D page, and says so there. These are its checks.</p>
+<p>The stored beams come from RF-Track. Pocketbeam, our own tracker, computes the beam for 62 knobs in the simulator and on the data page when there is no stored run. It also computes the colours and the phase space in the 3D page. These are its checks.</p>
 <h3>Against formulas from the textbook</h3>
 <table class="nums"><tbody>
 <tr><th scope="row">Flight without forces, thick quadrupole</th><td>0.00 %</td></tr>
@@ -187,7 +187,7 @@
 <tr><th scope="row">The field inside that ball, on the usual grid</th><td>&minus;3.0 %</td></tr>
 </tbody></table>
 <h3>Against RF-Track, 130 settings</h3>
-<p>Changing one setting at a time (130 runs), our quick calculation with 2,000 macroparticles, as the pages compute, gives beam sizes at the last screen about 4 percent smaller than RF-Track's (within 4.3 percent in 95 of 100 runs, 4.9 at worst) and emittances up to 8 percent apart. RF-Track used 2,000 as well, which is too few. In the 62 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3 percent smaller (3.9 at worst) and emittances are within 2.7 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is. The mean energy agrees within 0.03 percent.</p>
+<p>We changed one setting at a time in 130 runs with 2,000 macroparticles. At the last screen, YAG7, our beam sizes were about 4 percent smaller than RF-Track's. The difference was within 4.2 percent in 95 of 100 runs and 4.9 percent at worst. Emittances differed by up to 8 percent. RF-Track used 2,000 as well, which is too few. In the 62 of these settings computed so far with 10,000 in both and a finer grid, our sizes are about 3 percent smaller (3.9 at worst) and emittances are within 2.7 percent. Why the sizes differ is still being checked, so we do not yet know how exact either program is. The mean energy agrees within 0.03 percent.</p>
 <p>A quick run is also less exact than a slow one of the same program. The table compares it with 50,000 macroparticles on a grid of 64 x 64 x 128, worst case of nine settings:</p>
 <div class="wide"><table><thead><tr><th scope="col">Macroparticles and grid</th><th scope="col">Seconds, on a Mac mini (Apple M5 Pro)</th><th scope="col">Beam size, worst</th><th scope="col">Emittance, worst</th></tr></thead><tbody><tr><td data-head="Macroparticles and grid">2,000 on 16 x 16 x 32, as the pages answer first</td><td data-head="Seconds">0.09</td><td data-head="Beam size, worst">8.4 percent</td><td data-head="Emittance, worst">24 percent</td></tr><tr><td data-head="Macroparticles and grid">4,000 on 32 x 32 x 32</td><td data-head="Seconds">0.31</td><td data-head="Beam size, worst">5.6 percent</td><td data-head="Emittance, worst">16 percent</td></tr><tr><td data-head="Macroparticles and grid">20,000 on 32 x 32 x 32</td><td data-head="Seconds">0.90</td><td data-head="Beam size, worst">1.4 percent</td><td data-head="Emittance, worst">4.9 percent</td></tr></tbody></table></div>
 <p>The seconds are measured outside the browser, which is a little slower.</p>

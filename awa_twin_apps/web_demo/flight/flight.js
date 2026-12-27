@@ -215,9 +215,14 @@ function draw(now) {
 function last() {
   const at = machine.beam.at(machine.end), n = machine.beam.numbers(machine.end), size = Math.hypot(n.rms_x_mm, n.rms_y_mm) / Math.SQRT2;
   end.draw(at, { half: scale.now, marks: false });
+  // how sure it is: a quiet word, only while the run is not through
+  const { how, error } = machine.about || {};
+  put($("sure"), how === "estimate" ? `estimate, within ${within(error)} %` : "");
   put($("end-size"), `${size < 10 ? size.toFixed(1) : size.toFixed(0)} mm`);
   if (task) { const done = task[1](n); $("task").classList.toggle("done", done); put($("task-text"), done ? "Done. " + task[0] : task[0]); }
 }
+// The width of the beam, all along the line, was no further from the run than this at the measured settings beside this one
+const within = (v) => (v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0));
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - (page.last || now)) / 1000);
@@ -347,7 +352,7 @@ async function begin() {
     play: () => { touched(); fly(!page.playing); }, hold: () => { touched(); fly(false); }, go: (z) => go(z), pick: look, speed: (k) => { page.speed = k; },
   });
   showing = new Show($("say"), { drift, expert: (p) => [EXPERT[p.kind], p.kind === "Gun" || p.kind === "free" ? "" : p.name].filter(Boolean).join(" "), again: () => { if (!page.playing) fly(true); } });
-  gauge = new Gauge($("gauge"), { turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
+  gauge = new Gauge($("gauge"), { hold: (knob) => machine.hold(knob), turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
     Settings: new SettingsDoor($("settings"), machine, { look, bench: READY ? () => show("bench") : null }),
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),
@@ -361,7 +366,7 @@ async function begin() {
   machine.on("setting", () => { story(); remember(); });
   machine.on("beam", () => {
     row = phases(machine);
-    if (!page.picked && !page.playing) page.phase = phaseAt(row, page.z);
+    if (!page.picked && !page.playing && !page.gliding) { page.phase = phaseAt(row, page.z); if (!page.phase.knobs.includes(page.knob)) page.knob = page.phase.knobs[0] || ""; }
     scale.to = reach();
     stage?.beam();
     stage?.shine(page.phase);

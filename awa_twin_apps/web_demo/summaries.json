@@ -15,9 +15,9 @@
     "wake": "The distance decides whether the wave pushes or brakes.",
     "two-beams": ["4.9 MeV", "from two steps in a row"],
     "reached": ["320 MeV", "per metre at SLAC, in a short tube"],
-    "open": "Nobody has shown more than two steps in a row.",
+    "open": "Argonne has shown two steps in a row.",
     "day": "Most of the day goes into centring the beam.",
-    "twin": ["1.04 mm", "typical miss of the computed beam"]
+    "twin": ["1.04 mm", "rms position error in the earlier fit to 247 steps"]
   },
   "better-machine": {
     "top": ["2.1", "mm mrad at 2 nC, by settings alone, simulated"],
@@ -36,7 +36,7 @@
   "changes": {
     "top": ["0", "original files changed"],
     "tracker": ["{{count-seconds}} s", "for a run; RF-Track takes about 60"],
-    "data": ["875", "settings from 35 full runs"],
+    "data": ["875", "settings from 35 full runs of zone 1"],
     "simulator": "Machine, controls and beam now fit on one screen.",
     "front": "Small experiments show newcomers what a beamline is.",
     "viewer": "The original viewer runs here unchanged, without its server.",
@@ -46,7 +46,7 @@
   "continue": {
     "top": "What helps most is somebody who can compare with the real beam.",
     "the-question": ["63", "settings: which ones move the beam?"],
-    "what-is-there-in-one-picture": ["1 second", "a setting, where RF-Track takes minutes"],
+    "what-is-there-in-one-picture": ["0.14 s", "per setting with 2,000 macroparticles in Chrome on an M5 Pro"],
     "what-is-known-and-how-sure": "Two programs agree on size; emittance and the real beam stay open.",
     "what-was-tried-and-did-not-work": "RF-Track cannot run in the browser, so we wrote our own.",
     "open-questions-the-most-useful-first": "First of all: does the real beam agree?",
@@ -73,13 +73,13 @@
     "off": "How far each quick answer is from a slow one.",
     "fast": ["2.29 to 0.10 s", "a run of Pocketbeam, before and after"],
     "loop": "Every small step repeats the same four phases.",
-    "start": ["2,000", "dots stand for 12 billion electrons"],
+    "start": ["2,000", "dots stand for about 12.5 billion electrons"],
     "machine": "A table for each part says how strong its field is.",
     "push": ["8,192", "boxes replace 2 million pairs"],
     "after": "From here each magnet is one formula, so it is fast.",
     "screen": "The spot is all dots together, where they hit the screen.",
     "good": ["3 to 4 %", "typical size difference, 6.3 at worst"],
-    "out": "A simulated beam is not a measurement; sizes were 17 to 34 percent off.",
+    "out": "Simulated beam heights differed from measurements by 17 to 34 percent.",
     "files": "These links lead to the code of every step."
   },
   "how-it-was-made": {
@@ -106,7 +106,7 @@
     "top": ["1.8 times", "the charge shown: is it real?"],
     "questions": "Ten questions, and only the team can answer them.",
     "built": "The new simulator needs no server and opens on a phone.",
-    "numbers": ["0.1 %", "size change with more particles"],
+    "numbers": ["0.1 %", "maximum size change with more particles at the start setting"],
     "ideas": "After one crash of the twin's worker, no later run succeeds.",
     "take-over": "Everything is on one branch, free to take."
   },
@@ -129,7 +129,7 @@
     "lhc": "The blue tubes are bending magnets; taken by Maximilien Brice."
   },
   "real-beam": {
-    "top": "The size comes near; the spread of directions may be half.",
+    "top": "Size is close. Our simulated spread may be half the paper's.",
     "scan": ["51", "settings: only the size fits"],
     "pictures": ["9 %", "largest miss, 16 without the deflector"],
     "unknown": "The laser's spot and flash length are not published.",
@@ -143,7 +143,7 @@
     "loop": "Fields, magnets and the electrons' own push act on every electron.",
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
-    "comparison": ["4.3 %", "or less apart in size, usually"],
+    "comparison": ["4.2 %", "or less apart at YAG7 in 95 of 100 runs"],
     "sec-magnets": ["0.08 mm", "spot with four magnets, simulated"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",
@@ -165,7 +165,7 @@
   "results": {
     "top": ["{{count-tube-best}} mm", "radius of the tube, simulated, 2,000 pC"],
     "look": "Every page's question, its answer and how sure it is.",
-    "found-part": "Two programs give the tube and the spot, 6 percent apart at most.",
+    "found-part": "The two programs agree within 8 percent on tube and spot.",
     "steps-part": ["37,000", "settings searched, none tried for real"],
     "choose": ["0.24 mm", "narrowest tube found, everything changed, 2,000 pC"],
     "cases-h": "Ten settings from RF-Track, one from our own program.",
