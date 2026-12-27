@@ -70,6 +70,9 @@ pub struct Options {
     /// the push behind the fourth screen as well
     pub after_yag4: bool,
     pub way: bool,
+    /// the pipe's radius [mm], beyond which electrons are lost, their middle's place counted; 0: only the tracker's 60 mm and
+    /// only by the size. A slice counts as a round Gaussian; what is lost is not cut out of its size
+    pub pipe: f64,
     /// the first time step [mm/c] and its growth a mm/c in the gun
     pub first: f64,
     pub growth: f64,
@@ -77,7 +80,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { push: true, after_yag4: false, way: false, first: 0.12, growth: 0.05 }
+        Options { push: true, after_yag4: false, way: false, pipe: 0.0, first: 0.12, growth: 0.05 }
     }
 }
 
@@ -325,6 +328,32 @@ fn face<T: Num>(h: T, s: T) -> (T, T) {
     (h.known(s, across, across_h, across_s), h.known(s, along, along_h, along_s))
 }
 
+/// How near each slice has come to the pipe: the least of its way to it over its rms size, and how far out its middle was
+/// then, over that and the size
+struct Near<T, const S: usize>([[T; 2]; S]);
+
+impl<T: Num, const S: usize> Near<T, S> {
+    /// Slice `j` with its middle `x`, `y` and its rms size squared, the mean of both directions, in a pipe of radius `pipe`
+    #[inline(always)]
+    fn pass(&mut self, j: usize, x: T, y: T, size2: T, pipe: f64) {
+        let c = (x * x + y * y + 1e-12).sqrt();
+        let i = (size2 + 1e-12).sqrt().inv();
+        let d = (-c + pipe) * i;
+        if d.v() < self.0[j][0].v() {
+            self.0[j] = [d, c / (c + i.inv())];
+        }
+    }
+
+    /// The part of each slice that is lost: exact for a Gaussian on the axis, a half-plane's for one far out, mixed between
+    fn lost(&self) -> [T; S] {
+        self.0.map(|[d, w]| {
+            let axis = if d.v() > 0.0 { (-(d * d) * 0.5).exp() } else { T::of(1.0) };
+            let edge = if d.v() < -20.0 { T::of(1.0) } else { ((d * 1.702).exp() + 1.0).inv() };
+            axis + w * (edge - axis)
+        })
+    }
+}
+
 impl<T: Num, const S: usize> Slices<T, S> {
     /// Twice the mean square across of a slice, the radius squared of the disk like it
     #[inline(always)]
@@ -490,6 +519,7 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
     let lean = [k[GUN_YAW] * 1e-3, -(k[GUN_PITCH] * 1e-3)];
     let mut widest = [zero; 2];
     let mut lost = [zero; S];
+    let mut near = Near([[T::of(40.0), zero]; S]);
     // 1. through the gun, step by step in time
     let start = faces[0].v();
     let mut time = start;
@@ -687,7 +717,9 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
             widest[0] = widest[0].max(w);
             for j in 0..S {
                 let r2 = b.radius2(j);
-                if r2.v() > APERTURE * APERTURE {
+                if o.pipe > 0.0 {
+                    near.pass(j, b.c[j][0], b.c[j][1], r2 * 0.25, o.pipe);
+                } else if r2.v() > APERTURE * APERTURE {
                     lost[j] = lost[j].max(-(r2.inv() * (APERTURE * APERTURE)) + 1.0);
                 }
             }
@@ -786,6 +818,10 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
                     moments[j][a] = std::array::from_fn(|n| v[n] * f + w[n]);
                 }
             }
+            if o.pipe > 0.0 {
+                let l = near.lost();
+                lost = std::array::from_fn(|j| lost[j].max(l[j]));
+            }
             at[i] = b.beam(&moments, &mids, b.left(&lost));
         }
     }
@@ -865,6 +901,11 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
         }
         z = to;
         let (mut wx, mut wy) = (zero, zero);
+        if o.pipe > 0.0 {
+            for j in 0..S {
+                near.pass(j, mids[j][0][0], mids[j][1][0], (moments[j][0][0] + moments[j][1][0]) * 0.5, o.pipe);
+            }
+        }
         for j in 0..S {
             wx += moments[j][0][0] * b.q[j];
             wy += moments[j][1][0] * b.q[j];
@@ -905,6 +946,10 @@ pub fn run<T: Num, const S: usize>(k: &[T], o: Options) -> Answer<T> {
                         v[j][a][2] = v[j][a][2] * b.u[j] * b.u[j];
                         c[j][a][1] = c[j][a][1] * b.u[j];
                     }
+                }
+                if o.pipe > 0.0 {
+                    let l = near.lost();
+                    lost = std::array::from_fn(|j| lost[j].max(l[j]));
                 }
                 at[i] = b.beam(&v, &c, b.left(&lost));
             }
