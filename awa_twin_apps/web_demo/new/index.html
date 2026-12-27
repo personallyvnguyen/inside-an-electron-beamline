@@ -4,76 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#e9edeb">
-<title>Steer an electron beam: a working model of a real beamline</title>
-<meta name="description" content="Turn a magnet and see what it does to the electron beam of a real accelerator, from stored results of its simulation.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230d1512'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23c9ef55'/></svg>">
+<meta name="theme-color" content="#141210">
+<title>Electron beamline at Argonne: turn a magnet, see the beam</title>
+<meta name="description" content="Fly a bunch of electrons down the Argonne Wakefield Accelerator, turn its magnets and see the beam change. Simulated by RadiaSoft's digital twin.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<link rel="preload" href="barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Turn a magnet, watch the electron beam change</h1>
-  <p id="lede">Electrons leave the gun on the left and fly right at almost the speed of light. Magnets squeeze them, and glowing screens show the shape they arrive in.</p>
+  <h1>Electron beamline at Argonne</h1>
+  <button type="button" id="why" class="why">What is it for?</button>
+  <nav aria-label="Links">
+    <a href="https://awa-twin-old.funplannrweb.workers.dev" class="quiet">The original viewer</a>
+    <a href="https://github.com/radiasoft/awa-twin-apps" class="origin">Original project by RadiaSoft</a>
+    <a href="https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo" class="code"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Code on GitHub</a>
+  </nav>
 </header>
 
-<main>
-  <div id="rig">
-  <section id="line" aria-label="The beamline">
-    <div class="line-bar">
-      <div class="views" role="group" aria-label="Direction you look from">
-        <button type="button" data-plane="x" aria-pressed="true">From above</button>
-        <button type="button" data-plane="y" aria-pressed="false">From the side</button>
-      </div>
-      <button type="button" id="play" aria-pressed="true">Pause the flight</button>
+<main id="rig">
+  <div id="tools">
+    <button type="button" id="play">Pause</button>
+    <div role="group" aria-label="Direction you look from">
+      <button type="button" data-plane="x">From above, x</button>
+      <button type="button" data-plane="y">From the side, y</button>
     </div>
-    <canvas id="tunnel" role="img" aria-label="The beam in the pipe, from the gun to the last screen"></canvas>
-    <p id="element" aria-live="polite"></p>
-  </section>
-
-  <section id="controls" aria-label="Settings you can turn"></section>
   </div>
+  <div id="screens" role="group" aria-label="Screens on the line: choose one to see it large"></div>
+  <div id="line" tabindex="0" role="slider" aria-label="Place of the bunch on the beamline" aria-valuemin="0">
+    <canvas id="graph"></canvas>
+    <div id="machine"><canvas id="tunnel"></canvas><canvas id="threads"></canvas><canvas id="over"></canvas></div>
+    <p id="tag" hidden></p>
+  </div>
+  <svg id="cables" aria-hidden="true"></svg>
 
-  <p id="result" role="status"></p>
-
-  <section id="screens" aria-label="The beam on each screen">
-    <h2>What the six screens see</h2>
-    <div id="discs"></div>
-    <p class="aside" id="discs-note"></p>
-  </section>
-
-  <section id="closer" aria-label="One screen in detail">
-    <h2 id="closer-title"></h2>
-    <div class="closer">
-      <canvas id="big" role="img"></canvas>
-      <div>
-        <table id="numbers"><thead><tr><th scope="col">At this screen</th><th scope="col">Now</th><th scope="col">At the start</th></tr></thead><tbody></tbody></table>
-        <svg id="profiles" role="img" aria-label="Horizontal and vertical profile of the beam at this screen"></svg>
+  <div id="desk">
+    <section id="left" aria-label="Controls at the gun"></section>
+    <section id="sees" aria-label="What the chosen screen sees">
+      <div id="picture">
+        <canvas id="big" role="img"></canvas>
+        <canvas id="marks"></canvas>
+        <h2 id="sees-title"></h2>
+        <p id="spot" hidden></p>
+        <button type="button" id="zoom" aria-pressed="false">Zoom in</button>
       </div>
+      <div id="numbers"></div>
+    </section>
+    <section id="right" aria-label="Controls after the cavities"></section>
+    <p id="hint" aria-live="polite"></p>
+    <div id="acts">
+      <p id="verdict"></p>
+      <button type="button" id="open">All the numbers</button>
+      <button type="button" id="reset">Back to the start</button>
     </div>
-  </section>
-
-  <section aria-label="The beam along the line">
-    <h2>Beam size and energy along the line</h2>
-    <svg id="along" role="img" aria-label="rms beam size and mean energy against the distance from the cathode"></svg>
-    <p class="aside" id="along-read"></p>
-  </section>
-
-  <details id="all-screens"><summary>Every screen in numbers</summary><div class="wide"><table><thead></thead><tbody></tbody></table></div></details>
-  <details id="all-settings"><summary>Every setting the simulation ran with</summary>
-    <p class="aside">Only the settings you can turn above were varied. The rest stayed at these values in every run.</p>
-    <div class="wide"><table><thead><tr><th scope="col">Setting</th><th scope="col">Name in the twin</th><th scope="col">Value</th><th scope="col">Note</th></tr></thead><tbody></tbody></table></div></details>
-  <details id="all-elements"><summary>Every element of the beamline</summary>
-    <div class="wide"><table><thead><tr><th scope="col">Element</th><th scope="col">Kind</th><th scope="col">From the cathode</th><th scope="col">Length drawn</th></tr></thead><tbody></tbody></table></div></details>
+    <p id="tip" hidden></p>
+  </div>
+  <p id="result" role="status"></p>
 </main>
 
 <footer>
-  <h2>What you are looking at</h2>
-  <p id="about"></p>
-  <p>These are simulated beams. The laboratory's own measurements are not public, so none are shown here.</p>
-  <p>Made from <a href="https://github.com/radiasoft/awa-twin-apps">awa-twin-apps by RadiaSoft</a>, used under the <a href="LICENSE.txt">Apache License 2.0</a>. This page is a new viewer for its results. It is an unofficial demo, not run by RadiaSoft or Argonne.</p>
+  <p>Simulated: the laboratory's measurements are not public. An unofficial demo, not run by RadiaSoft or Argonne. <a href="LICENSE.txt">Apache License 2.0</a></p>
 </footer>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="top">
+    <h2 id="sheet-title">All the numbers</h2>
+    <button type="button" id="close">Close</button>
+    <div id="tabs" role="tablist" aria-label="What to show">
+      <button type="button" role="tab" id="tab-screens" aria-controls="sheet-body">Screens</button>
+      <button type="button" role="tab" id="tab-settings" aria-controls="sheet-body">Settings</button>
+      <button type="button" role="tab" id="tab-parts" aria-controls="sheet-body">Parts</button>
+      <button type="button" role="tab" id="tab-about" aria-controls="sheet-body">About and links</button>
+    </div>
+    <div id="filter">
+      <label>Find <input type="search" id="find" autocomplete="off" spellcheck="false"></label>
+      <label id="used-label"><input type="checkbox" id="used"> Hide the ones at zero</label>
+      <span id="count" role="status"></span>
+    </div>
+  </div>
+  <div id="sheet-body" role="tabpanel" tabindex="0"></div>
+</dialog>
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
 <script src="runs.js"></script>
+<script src="light.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

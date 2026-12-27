@@ -1,105 +1,195 @@
-/* The colors are the things': a camera's dark frame and the yellow-green a YAG screen glows, copper for the cavities,
-   painted steel for the magnets, on the light grey-green of the page. */
+/* A dark accelerator hall. Green is the beam and nothing else; the other colours are the magnets' own, and a control
+   has the colour of the magnet its cable goes to. */
+@font-face { font-family: Barlow; font-weight: 400; src: url(barlow-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600 700; src: url(barlow-600.woff2) format("woff2"); font-display: swap; }
 :root {
-  color-scheme: light;
-  --page: #e9edeb;
-  --ink: #14201c;
-  --ink-2: #44534d;
-  --rule: #b9c4bf;
-  --dark: #0d1512;
-  --glow: #c9ef55;
-  --beam: #4c6a00;
-  --copper: #b5622f;
-  --solenoid: #28559a;
-  --quadrupole: #7a3f9a;
-  --corrector: #66736e;
-  --edge: 28px;
+  --room: #141210; --raised: #25221e; --vacuum: #040605; --slot: #000;
+  --ink: #f6f2ea; --ink-2: #c3bcb0; --edge: #6d665b;
+  --glow: #a2ec68; --pale: #e9e4d8; --copper: #cf7b43; --copper-lit: #f0ab77; --solenoid: #4a86ec; --quadrupole: #e0503f; --corrector: #ecba2a; --steel: #8b9196;
+  --disc: 76px; --graph: 92px; --machine: 184px; --side: 28px; --cable: 30px; --curve: 62px;
+  color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-header, main, footer { max-width: 1520px; margin: 0 auto; padding: 0 var(--edge); }
-h1 { font-size: clamp(28px, 3.1vw, 44px); line-height: 1.08; letter-spacing: -0.022em; font-weight: 700; margin: 26px 0 8px; text-wrap: balance; }
-h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
-p { margin: 0; max-width: 72ch; }
-#lede { color: var(--ink-2); max-width: none; }
-a { color: var(--solenoid); text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--solenoid); outline-offset: 3px; }
-.aside { color: var(--ink-2); font-size: 15px; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--room); color: var(--ink); font: 16px/1.3 Barlow, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; max-width: 1920px; margin: 0 auto; display: flex; flex-direction: column; }
+b, h1, h2 { font-weight: 600; }
+a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--edge); }
+a:hover { text-decoration-color: currentColor; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[hidden] { display: none !important; }
 
-/* the line: the pipe runs the width of the window */
-#line { margin: 14px calc(-1 * var(--edge)) 0; position: relative; }
-.line-bar { position: relative; z-index: 1; margin-bottom: -20px; display: flex; justify-content: space-between; gap: 12px; padding: 0 var(--edge) 6px; }
-button { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 5px; text-decoration-thickness: 2px; }
-button:hover { text-decoration-color: var(--ink); }
-.views { display: flex; gap: 20px; }
-.views [aria-pressed="true"] { font-weight: 700; text-decoration-color: var(--ink); }
-#tunnel { display: block; width: 100%; height: 298px; touch-action: pan-y; }
-#element { padding: 4px var(--edge) 0; min-height: 30px; max-width: none; font-size: 15px; color: var(--ink-2); }
-#element b { color: var(--ink); }
+header { display: flex; align-items: center; gap: 4px 20px; padding: 10px var(--side) 4px; }
+h1 { font-size: 23px; white-space: nowrap; }
+.why { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; white-space: nowrap; }
+.why:hover { text-decoration-color: currentColor; }
+nav { margin-left: auto; display: flex; align-items: center; gap: 24px; white-space: nowrap; }
+nav .code { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 
-/* the settings: no boxes, a rule above each */
-#controls { display: grid; grid-template-rows: auto auto auto; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 36px; margin-top: 10px; }
-.dial { border-top: 2px solid var(--ink); padding: 10px 0 14px; display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; }
-.dial label { font-weight: 700; }
-.dial output { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
-.dial .does { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
-.dial code { font: inherit; color: var(--ink); }
-input[type="range"] { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; }
-input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track, var(--rule)); }
-input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track, var(--rule)); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--ink); border: 0; }
-input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); border: 0; }
-#result { font-size: 20px; line-height: 1.4; margin: 4px 0 0; min-height: 1.6em; max-width: none; }
-#result button { font-size: 17px; padding: 0 4px; min-height: 32px; }
+main { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
-/* the screens */
-#screens { margin-top: 22px; }
-#discs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
-.disc { display: block; padding: 0; text-align: left; text-decoration: none; min-height: 0; line-height: 1.35; font-size: 15px; font-variant-numeric: tabular-nums; }
-.disc canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--dark); margin-bottom: 8px; }
-.disc b { display: block; font-size: 17px; }
-.disc span { display: block; color: var(--ink-2); }
-.disc[aria-pressed="true"] canvas { box-shadow: 0 0 0 4px var(--page), 0 0 0 7px var(--ink); }
-#discs-note { margin-top: 12px; }
+/* the line: the screens' windows, the graph and the machine, all on one axis */
+#tools { position: absolute; left: var(--side); top: 6px; z-index: 2; display: grid; justify-items: start; }
+#tools div { display: grid; justify-items: start; }
+#tools button { color: var(--ink-2); padding: 3px 0; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+#tools button:hover { color: var(--ink); }
+#tools [aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: none; }
+#tools #play { color: var(--ink); font-weight: 600; }
+#screens { position: relative; height: calc(var(--disc) + 24px); }
+#screens button { position: absolute; top: 0; width: var(--disc); margin-left: calc(var(--disc) / -2); color: var(--ink-2); text-align: center; }
+#screens b { display: block; height: 22px; line-height: 21px; }
+#screens canvas { display: block; width: var(--disc); height: var(--disc); border-radius: 50%; border: 2px solid var(--edge); background: var(--vacuum); }
+#screens button:hover { color: var(--ink); }
+#screens button:hover canvas { border-color: var(--ink-2); }
+#screens [aria-pressed="true"] { color: #fff; }
+#screens [aria-pressed="true"] canvas { border: 3px solid #fff; }
+#line { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#line:focus-visible { outline-offset: -3px; }
+#graph { display: block; width: 100%; height: var(--graph); }
+#machine { position: relative; height: var(--machine); }
+#machine canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#tag { position: absolute; z-index: 3; background: var(--ink); color: #141210; padding: 5px 10px; line-height: 20px; white-space: nowrap; pointer-events: none; }
+#cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 
-section + section, details { margin-top: 38px; }
-#line + #controls { margin-top: 10px; }
-#rig + #result + #screens { margin-top: 18px; }
-.closer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; align-items: start; }
-#big { display: block; width: 100%; aspect-ratio: 1; background: var(--dark); }
-#profiles, #along { display: block; width: 100%; height: auto; margin-top: 18px; }
-svg text { font-size: 13px; fill: var(--ink-2); }
-table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 7px 16px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-thead th { color: var(--ink-2); font-weight: 400; }
-tbody th { font-weight: 400; }
-#numbers td:nth-child(2) { font-weight: 700; }
-.wide { overflow-x: auto; margin-top: 10px; }
-details { border-top: 1px solid var(--rule); }
-details + details { margin-top: 0; }
-details:last-of-type { border-bottom: 1px solid var(--rule); }
-summary { padding: 12px 0; min-height: 48px; cursor: pointer; font-weight: 700; }
-details[open] { padding-bottom: 20px; }
-footer { padding-top: 40px; padding-bottom: 48px; }
-footer p + p { margin-top: 10px; }
+/* below it: the controls on the side their magnets are, the picture between them */
+#desk { position: relative; flex: 1 1 0; min-height: 0; display: grid; grid-template: "left sees right" auto "hint sees acts" 1fr / 292px minmax(0, 1fr) 292px; column-gap: 34px; padding: var(--cable) var(--side) 0; }
+#left { grid-area: left; } #right { grid-area: right; }
+#left, #right { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.dial { --c: var(--steel); position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.dial label, .dial output { display: grid; line-height: 20px; white-space: nowrap; }
+.dial label span, .dial output span { color: var(--ink-2); font-weight: 400; font-size: 16px; }
+.dial label { font-weight: 600; font-size: 17px; }
+.dial output { text-align: right; font-weight: 600; font-size: 19px; }
+.dial .pull { grid-column: 1 / -1; position: relative; }
+.dial svg { display: block; width: 100%; height: var(--curve); overflow: visible; }
+.dial .track { position: relative; height: 32px; }
+.dial .track::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 6px; background: var(--slot); border-bottom: 1px solid var(--edge); }
+.dial input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: grab; }
+.dial input:focus-visible { outline: none; }
+.dial:has(input:focus-visible) .track { outline: 3px solid #fff; }
+.dial input:active { cursor: grabbing; }
+.dial input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 28px; margin-top: calc(var(--curve) + 2px); border: 0; border-radius: 3px; background: linear-gradient(90deg, var(--c) 9px, #141210 9px 11px, var(--c) 11px); }
+.dial input::-moz-range-track { background: none; height: 100%; }
+.dial input::-moz-range-thumb { width: 20px; height: 28px; border: 0; border-radius: 3px; transform: translateY(calc(var(--curve) / 2)); background: linear-gradient(90deg, var(--c) 9px, #141210 9px 11px, var(--c) 11px); }
 
-@media (max-width: 760px) {
-  :root { --edge: 16px; }
-  body { font-size: 16px; }
-  h1 { margin-top: 16px; }
-  #lede { font-size: 15px; line-height: 1.4; }
-  /* the beam stays in view while the sliders pass under it */
-  #line { margin-top: 4px; position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--rule); }
-  .line-bar { padding-bottom: 0; margin-bottom: -14px; }
-  #tunnel { height: 222px; }
-  #element { font-size: 14px; line-height: 1.35; min-height: 44px; }
-  #controls { margin-top: 0; }
-  #result { min-height: 5.6em; }
-  #result { font-size: 17px; }
-  #discs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
-  .disc { font-size: 13px; }
-  .closer { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  th, td { padding-right: 10px; }
-  #all-elements td, #all-settings td { font-size: 14px; }
+#sees { grid-area: sees; display: flex; flex-direction: column; min-height: 0; }
+#picture { position: relative; flex: 1; min-height: 170px; background: var(--vacuum); cursor: crosshair; }
+#picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sees-title { position: absolute; left: 16px; top: 11px; font-size: 20px; line-height: 24px; pointer-events: none; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 0 9px #000; }
+#sees-title span { font-weight: 400; }
+#tip { position: absolute; z-index: 4; background: var(--ink); color: #141210; padding: 3px 8px; white-space: nowrap; pointer-events: none; }
+#spot { position: absolute; background: var(--ink); color: #141210; padding: 3px 8px; white-space: nowrap; pointer-events: none; }
+#zoom { position: absolute; right: 16px; bottom: 14px; }
+#zoom, #acts button { background: var(--raised); padding: 7px 11px; font-weight: 600; white-space: nowrap; }
+#zoom:hover, #acts button:hover, #close:hover { background: #3a352e; }
+#numbers { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0 10px; padding-top: 9px; }
+#numbers button { text-align: left; display: grid; line-height: 19px; white-space: nowrap; }
+#numbers button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+#numbers i { font-style: normal; }
+#numbers b { font-size: 25px; line-height: 28px; }
+#numbers b small { font-size: 16px; font-weight: 400; }
+#numbers em { font-style: normal; font-weight: 600; height: 19px; }
+#hint { grid-area: hint; padding-top: 12px; line-height: 20px; color: var(--ink); overflow: hidden; }
+#hint b { font-weight: 600; }
+#acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 10px 12px; align-content: space-between; padding-top: 12px; }
+#verdict { width: 100%; line-height: 20px; }
+#result { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#result.bad { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; width: auto; height: auto; clip-path: none; padding: 14px var(--side); background: #fff; color: #141210; }
+footer { padding: 9px var(--side) 10px; color: var(--ink-2); }
+footer a { color: inherit; }
+
+/* all the numbers */
+dialog { width: min(1260px, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--room); color: var(--ink); }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(0, 0, 0, .66); }
+.top { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 20px 28px 14px; }
+.top h2 { font-size: 26px; }
+#close { background: var(--raised); padding: 7px 16px; font-weight: 600; }
+#tabs { grid-column: 1 / -1; display: flex; gap: 26px; overflow-x: auto; }
+#tabs button { padding: 7px 0; color: var(--ink-2); font-size: 17px; white-space: nowrap; border-bottom: 3px solid transparent; }
+#tabs button:hover { color: var(--ink); }
+#tabs [aria-selected="true"] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
+#tabs button:focus-visible { outline-offset: -3px; }
+#filter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+#find { width: 260px; margin-left: 8px; padding: 8px 10px; background: var(--slot); border: 1px solid var(--edge); border-radius: 0; font-size: 16px; }
+#used { width: 18px; height: 18px; vertical-align: -3px; margin-right: 5px; accent-color: var(--ink); }
+#count { color: var(--ink-2); margin-left: auto; }
+#sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 0 28px 28px; }
+#sheet-body p { max-width: 68ch; margin: 14px 0; line-height: 1.5; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: baseline; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--room); font-weight: 600; vertical-align: bottom; line-height: 1.25; }
+thead span { display: block; font-size: 16px; font-weight: 400; color: var(--ink-2); }
+tbody tr:nth-child(odd) { background: var(--raised); }
+tbody tr.on { background: var(--ink); color: #141210; }
+tbody tr.on td, tbody tr.on button { color: #141210; }
+.n { text-align: right; white-space: nowrap; }
+td.dim, td.dim * { color: var(--ink-2); }
+td .cell { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+td .cell s { flex: 0 0 72px; height: 10px; background: var(--slot); }
+td .cell s i { display: block; height: 100%; background: var(--glow); min-width: 1px; }
+tr.on td .cell s { background: #141210; }
+tbody th button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sw { display: inline-block; width: 12px; height: 12px; margin-right: 9px; }
+#sheet-body h3 { margin: 22px 0 0; font-size: 18px; font-weight: 600; }
+#sheet-body ul { padding: 0; list-style: none; max-width: 80ch; }
+#sheet-body li { padding: 6px 0; }
+
+@media (min-width: 861px) and (min-height: 1000px) { :root { --disc: 96px; --graph: 120px; --machine: 230px; --curve: 84px; --cable: 36px; } }
+@media (min-width: 861px) and (max-height: 819px) {
+  :root { --disc: 54px; --graph: 64px; --machine: 142px; --cable: 23px; --curve: 42px; }
+  header { padding-top: 7px; padding-bottom: 1px; }
+  #tools button { padding: 1px 0; }
+  #left, #right { gap: 6px; }
+  .dial .track { height: 28px; } .dial .track::before { top: 11px; }
+  .dial input::-webkit-slider-thumb { height: 25px; margin-top: calc(var(--curve) + 1px); }
+  #numbers { padding-top: 5px; } #hint, #acts { padding-top: 5px; } #hint, #verdict { line-height: 19px; } #acts button { padding: 5px 11px; } #numbers b { font-size: 23px; line-height: 25px; } #numbers em { height: 17px; line-height: 17px; }
+  footer { padding: 5px var(--side) 6px; }
 }
+@media (max-width: 1120px) and (min-width: 861px) { #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } #numbers button:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
+@media (max-width: 860px) {
+  :root { --disc: 48px; --graph: 58px; --machine: 122px; --side: 16px; --cable: 8px; --curve: 36px; }
+  body, main { display: block; }
+  header .why { display: none; }
+  header { flex-wrap: wrap; padding: 10px var(--side) 0; }
+  h1 { font-size: 21px; width: 100%; line-height: 24px; }
+  nav { margin: 0; gap: 0 18px; width: 100%; justify-content: space-between; }
+  nav a { padding: 5px 0; }
+  nav .quiet { display: none; }
+  #tools { position: static; display: flex; justify-content: space-between; padding: 0 var(--side); }
+  #tools div { display: flex; gap: 18px; order: -1; }
+  #tools button { padding: 5px 0; }
+  #screens { height: calc(var(--disc) + 21px); }
+  #screens b { height: 19px; line-height: 18px; }
+  #cables { display: none; }
+  #desk { grid-template: "left right" auto "sees sees" auto "hint hint" auto "acts acts" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; }
+  #left, #right { gap: 6px; }
+  .dial label { font-size: 16px; }
+  .dial label::before { content: ""; position: absolute; left: calc(-1 * var(--side) + 3px); top: 3px; width: 6px; height: 34px; background: var(--c); }
+  #right .dial label::before { left: -13px; }
+  .dial output { font-size: 17px; }
+  .dial output span { display: none; }
+  .dial label span { font-size: 16px; }
+  .dial .track { height: 36px; } .dial .track::before { top: 15px; }
+  .dial input::-webkit-slider-thumb { width: 24px; height: 34px; margin-top: calc(var(--curve) + 1px); background: linear-gradient(90deg, var(--c) 11px, #141210 11px 13px, var(--c) 13px); }
+  .dial input::-moz-range-thumb { width: 24px; height: 34px; }
+  #picture { height: 214px; flex: none; margin: 6px calc(-1 * var(--side)) 0; }
+  #numbers { grid-template-columns: repeat(3, auto); gap: 6px 12px; padding-top: 10px; }
+  #numbers i { display: block; min-height: 19px; }
+  #sees { min-width: 0; }
+  #hint { min-height: 78px; }
+  #acts button { padding: 11px 14px; }
+  footer { font-size: 16px; }
+  .top { padding: 14px 16px 10px; }
+  #tabs { gap: 20px; }
+  #sheet-body { padding: 0 16px 20px; }
+  #find { width: 190px; }
+  th, td { padding: 9px 10px 9px 6px; }
+  #sheet-body.wide table { min-width: 820px; }
+  tbody th:first-child { position: sticky; left: 0; background: inherit; }
+}
+@media (max-width: 380px) { :root { --disc: 42px; } header { padding-bottom: 4px; } nav { flex-wrap: wrap; } nav a { padding: 2px 0; } .dial { grid-template-columns: 1fr; } .dial output { text-align: left; } #numbers { gap: 10px 8px; } }
+@media (max-width: 860px) and (min-width: 600px) { :root { --disc: 72px; --graph: 90px; --machine: 180px; --curve: 60px; } #picture { height: 400px; } }
+@media (max-height: 640px) and (min-width: 861px) { #sees { min-height: 330px; } }

@@ -1,46 +1,72 @@
 "use strict";
 
-// The improved page: the pipe with the beam flying through it, a slider for each knob the stored runs vary, the six
-// screens, and the numbers. A slider stops only at settings that were run: every number is a stored run's
-// (`runs.js`). Only the pictures move between two of them.
+// The new page. On one axis from the gun to the last screen: the windows of the screens, the graph of the beam's size
+// and energy, and the machine with a bunch flying through it. Below: a fader for each knob the stored runs vary, on the
+// side its magnet is and joined to it by a cable, under the curve of what it does; between them the picture on the
+// chosen screen and its numbers. The rest is in one sheet. A fader stops only at settings that were run: every number
+// is a stored run's (`runs.js`). Only the pictures move between two.
 
 const $ = (id) => document.getElementById(id);
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// What a knob does, for someone who has never seen one: [name, sentence]. A knob without one shows the twin's own name.
-const PLAIN = {
-  SolM_current: ["Focusing magnet", "A coil around the pipe, just after the gun. It pulls the spreading electrons back together."],
-  SolL1_current: ["Focusing magnet after the first cavity", "A second coil, two metres down the line."],
-  SolL2_current: ["Focusing magnet after the second cavity", "A coil 4.6 metres down the line."],
-  SolL4_current: ["Focusing magnet after the third cavity", "A coil 6.6 metres down the line."],
-  charge_pC: ["Electrons", "How many fly together in one bunch. They repel one another, so a fuller bunch swells more."],
-  Gun_phid: ["Timing of the gun", "How far the laser flash is from the peak of the gun's field."],
-  DQ4_K1: ["Four-pole magnet", "It squeezes the beam in one direction and stretches it in the other."],
-  DT8_strength_x: ["Steering magnet", "A weak kick sideways. The beam lands off centre."],
-};
-const KINDS = { cavity: "accelerating cavity", solenoid: "solenoid, a focusing coil", quadrupole: "quadrupole, a four-pole magnet", corrector: "corrector, a steering magnet", screen: "screen" };
-const ELECTRONS_PER_PC = 1e-12 / 1.602176634e-19;
-// The flight as drawn: its length [s], the rest after it, the drawn length of the bunch [m], the dots drawn
-const FLIGHT = { s: 5.5, rest_s: 1.1, sigma_m: 0.1, dots: 900 };
-const GLIDE_MS = 380;
-// The half-height of the pipe as drawn and the radius of a disc [mm]
-const PIPE_MM = 20, DISC_MM = 25;
+const REPOSITORY = "https://github.com/radiasoft/awa-twin-apps", COMMIT = "093de36";
+const DEMO = "https://github.com/personallyvnguyen/awa-twin-apps/blob/web-demo/awa_twin_apps/web_demo";
+// Each part's line in the lattice, lattices/rftrack/twin/sources/zone<zone>_source.py at `COMMIT`: [zone, line]
+const LINES = { Gun: [1, 17], SolBF: [1, 37], SolM: [1, 55], DT1: [1, 73], L1: [1, 90], DT2: [1, 110], SolL1: [1, 127], YAG1: [1, 145], L2: [1, 161], DT3: [1, 181], SolL2: [1, 198], L3: [1, 216], YAG2: [1, 236], SolL4: [1, 252], DT4: [1, 270], DT5: [1, 287], L4: [1, 304], L5: [1, 324], YAG3: [1, 344], DT6: [1, 360], L6: [1, 377], DT7: [1, 397], YAG4: [1, 414], D_YAG4_DT8: [2, 18], DT8: [2, 39], D_DT8_DQ1: [2, 62], DQ1: [2, 83], D_DQ1_DQ2: [2, 105], DQ2: [2, 126], D_DQ2_DQ3: [2, 148], DQ3: [2, 169], D_DQ3_DT9: [2, 191], DT9: [2, 212], D_DT9_DT10: [2, 235], DT10: [2, 256], D_DT10_DQ4: [2, 279], DQ4: [2, 300], D_DQ4_DQ5: [2, 322], DQ5: [2, 343], D_DQ5_DQ6: [2, 365], DQ6: [2, 386], D_DQ6_DQ7: [2, 408], DQ7: [2, 429], D_DQ7_DT12: [2, 451], DT12: [2, 472], D_DT12_YAG5: [2, 495], YAG5: [2, 516], D_YAG5_DQ8: [2, 538], DQ8: [2, 559], D_DQ8_DQ9: [2, 581], DQ9: [2, 602], D_DQ9_ET2: [2, 624], ET2: [2, 645], D_ET2_DQ10: [2, 668], DQ10: [2, 689], D_DQ10_YAG7: [2, 711], YAG7: [2, 732] };
+const source = (n) => `${REPOSITORY}/blob/${COMMIT}/lattices/rftrack/twin/sources/zone${LINES[n][0]}_source.py#L${LINES[n][1]}`;
 
-const page = { values: {}, screen: "YAG3", plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, request: 0 };
-let d;
+// A knob of the grid: its term, its meaning, its colour, where its cable leaves the line [m], and what is told when it
+// is touched. A knob without one has the twin's own name and its element's colour and place.
+const PLAIN = {
+  charge_pC: ["Bunch charge", "electrons per bunch", "--glow", -0.14, "Electrons repel one another, so a fuller bunch swells. Each charge has its own best SolM current."],
+  SolM_current: ["SolM solenoid", "focusing coil", "--solenoid", 0.36, "It draws the electrons together, as a lens does with light. Too much, and they cross and spread again."],
+  DT8_strength_x: ["DT8 corrector", "steering magnet", "--corrector", undefined, "A weak kick in x. It moves the whole beam and keeps its shape. A positive kick lands at negative x."],
+  DQ4_K1: ["DQ4 quadrupole", "four-pole magnet", "--quadrupole", undefined, "It squeezes the beam in one direction and stretches it in the other. Positive K1 narrows x."],
+};
+// The kind of an element: [its term, its meaning, what is told when it is touched]
+const KINDS = {
+  cavity: ["RF cavity", "accelerator", "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer on a wave."],
+  solenoid: ["solenoid", "focusing coil", "A coil around the pipe that draws the beam together, as a lens does with light."],
+  quadrupole: ["quadrupole", "four-pole magnet", "It squeezes the beam in one direction and stretches it in the other."],
+  corrector: ["corrector", "steering magnet", "A weak magnet that nudges the beam sideways or up and down."],
+  screen: ["YAG screen", "glowing crystal", "A plate moved into the beam. It glows where electrons hit it, and a camera takes the picture."],
+};
+const GUN = ["RF gun", "electron source", "A laser flash knocks electrons out of the cathode, a metal plate, and a radio field pulls them away."];
+const FIRST = "Electrons fly from the gun to the screens. A good beam makes a small, round spot in the middle. Press any part, number or control to read about it. ";
+const ELECTRONS_PER_PC = 1e-12 / 1.602176634e-19;
+// The flight as drawn: its length [s], the rest after it, the drawn length of the bunch [m]
+const FLIGHT = { s: 6.5, rest_s: 0.9, sigma_m: 0.085 };
+const GLIDE_MS = 420;
+// The threads of light: how many macroparticles have one, and its points
+const THREADS = 420, EACH = 130;
+// The half-height of the pipe as drawn, the radius of a window and the half-height of the large picture [mm]
+const PIPE_MM = 15, DISC_MM = 14, BIG_MM = 9.5;
+const START_SCREEN = "YAG7";
+
+const page = { values: {}, screen: START_SCREEN, plane: "x", at: null, now: null, start: null, from: null, glide: 0, playing: !calm, t: 0, element: null, cursor: null, request: 0, zoom: false, tab: "screens", told: null, hit: 9 };
+let d, threads, big;
 
 const knobElement = (k) => k.split("_")[0];
 const digits = (v, n = 2) => (v === null || v === undefined ? "none" : Math.abs(v) < 10 ** -n / 2 ? (0).toFixed(n) : v.toFixed(n).replace("-", "\u2212"));
 const value = (v) => String(Number(Number(v).toPrecision(5))).replace("-", "\u2212");
+const unit = (u) => u.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0");
 const changed = () => page.at.some((v, i) => v !== page.startAt[i]);
 const names = () => [...d.screens.z1, ...d.screens.z2];
+const element = (n) => d.elements.find((e) => e.name === n);
+const kind = (e) => (e.name === "Gun" ? GUN : KINDS[e.kind]);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const link = (href, text) => el("a", { href, textContent: text });
+const knob = (k) => { const p = PLAIN[k] || [d.knobs[k][0], d.knobs[k][2], undefined, undefined, ""], e = element(knobElement(k)); return { term: p[0], meaning: p[1], color: p[2] || (e ? `--${e.kind}` : "--steel"), z: p[3] ?? (e ? e.z_m : 0), told: p[4] }; };
+const axisKnobs = () => Object.keys(Runs.axes()).sort((a, b) => knob(a).z - knob(b).z);
 
+// A knob's value with its unit, and in other words
 function shown(k, v) {
-  if (k === "charge_pC") return `${(v * ELECTRONS_PER_PC / 1e9).toFixed(1)} billion (${value(v)} pC)`;
-  const u = d.knobs[k][1].replace("^2", "\u00b2").replace("*", "\u00b7");
-  return `${value(v)}${u === "deg" ? "\u00b0" : u ? ` ${u}` : ""}`;
+  if (k === "charge_pC") return [`${value(v)} pC`, `${(v * ELECTRONS_PER_PC / 1e9).toFixed(1)} billion`];
+  const u = unit(d.knobs[k][1]);
+  if (k === "DT8_strength_x") return [`${value(v)} ${u}`, v === 0 ? "off" : v > 0 ? "to the left" : "to the right"];
+  if (k === "DQ4_K1") return [`${value(v)} ${u}`, v === 0 ? "off" : v > 0 ? "squeezes x" : "squeezes y"];
+  return [`${value(v)}${u === "\u00b0" ? "" : " "}${u}`, "current"];
 }
 
 // --- the beam between the stored points
@@ -76,12 +102,22 @@ function prepare(beam) {
   return beam;
 }
 
-// --- the pipe
+// The nearest stored point of the line to `z` [m]: {z, and each of the index's `envelope`}, of the current run
+function point(z) {
+  const e = z <= page.now.z1.z[page.now.z1.z.length - 1] ? page.now.z1 : page.now.z2, n = e.z.length;
+  const i = Math.max(0, Math.min(n - 1, Math.round((z - e.z[0]) / (e.z[n - 1] - e.z[0]) * (n - 1))));
+  return Object.fromEntries(["z", ...d.envelope].map((k) => [k, e[k][i]]));
+}
 
-const view = { w: 0, h: 0, r: 1, lo: -0.35, hi: 18.15, back: null };
+// --- the machine
+
+const view = { w: 0, h: 0, lo: -0.5, hi: 18.45 };
 const px = (z) => (z - view.lo) / (view.hi - view.lo) * view.w;
-const narrow = () => view.w < 760;
-const pipe = () => { const h = narrow() ? 112 : 150; return { h, y: narrow() ? 108 : 164, mm: h / 2 / PIPE_MM }; };
+const zAt = (x) => view.lo + x / view.w * (view.hi - view.lo);
+const end = () => d.range_m.z2[1];
+const narrow = () => view.w <= 860;
+// Above and below the pipe's wall, `t` thick, are the magnets, `m` high
+const pipe = () => { const t = narrow() ? 3 : 5, m = Math.round(view.h * 0.21), h = view.h - 2 * m - 2 * t; return { t, m, h, top: m + t, y: view.h / 2, mm: h / 2 / PIPE_MM }; };
 
 function size(canvas) {
   const r = Math.min(2, devicePixelRatio || 1), b = canvas.getBoundingClientRect();
@@ -92,159 +128,268 @@ function size(canvas) {
   return { c, w: b.width, h: b.height, r };
 }
 
-function drawElement(c, e, p) {
-  const top = p.y - p.h / 2, w = Math.max(px(e.z_m + e.width_m / 2) - px(e.z_m - e.width_m / 2), narrow() ? 2 : 4), x = px(e.z_m) - w / 2;
-  const both = (h, f) => { f(top - h - 2, h); f(top + p.h + 2, h); };
+function shade(c, y0, y1, ...stops) {
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+  return g;
+}
+
+// One half of an element, drawn above the pipe with its foot on the wall at y = 0 and up as negative y
+function drawHalf(c, e, m, t, lit) {
+  const w0 = px(e.width_m) - px(0), small = narrow(), x = px(e.z_m);
   if (e.kind === "cavity") {
-    // a row of copper cells
-    const n = Math.max(1, Math.round(w / (narrow() ? 6 : 12))), cw = w / n;
-    c.fillStyle = css("--copper");
-    // a cavity without power accelerates nothing
-    c.globalAlpha = d.base[`${e.name}_P_actual`] === 0 ? 0.35 : 1;
-    both(narrow() ? 12 : 20, (y, h) => { for (let i = 0; i < n; i++) { c.beginPath(); c.roundRect(x + i * cw + 0.5, y, cw - 1, h, Math.min(4, cw / 3)); c.fill(); } });
-    c.globalAlpha = 1;
+    // copper, cut open: thin discs stand between the cells, and the cells are open to the beam
+    const h = m * 0.74, off = d.base[`${e.name}_P_actual`] === 0, n = e.name === "Gun" ? (small ? 1 : 2) : Math.max(4, Math.round(w0 / (small ? 6.5 : 10.5))), w = Math.max(w0, 8), x0 = x - w / 2, cell = w / n, disc = small ? 1.6 : 2.8;
+    c.globalAlpha = off ? 0.38 : 1;
+    c.fillStyle = shade(c, -h, t, "#f3b283", "#c36f3a", "#8a4823", "#6b3417"); c.beginPath(); c.roundRect(x0 - 1, -h, w + 2, h + t, [4, 4, 0, 0]); c.fill();
+    for (let i = 0; i < n; i++) {
+      c.fillStyle = shade(c, -h + 4, t, "#6d3517", "#3a1a0a", "#120804");
+      c.beginPath(); c.roundRect(x0 + i * cell + disc / 2, -h + (small ? 3 : 5), cell - disc, h + t, [Math.min(4, cell / 3), Math.min(4, cell / 3), 0, 0]); c.fill();
+      // the light on the far wall of the cell
+      if (!small) { c.fillStyle = "rgba(255,190,140,.28)"; c.fillRect(x0 + i * cell + disc / 2 + 1.5, -h + 9, 1.2, h - 12); }
+    }
+    c.fillStyle = "rgba(255,225,200,.6)"; c.fillRect(x0 + 2, -h + 1, w - 4, 1);
   } else if (e.kind === "solenoid") {
-    const m = Math.min(w, px(0.42) - px(0));
-    c.fillStyle = css("--solenoid");
-    both(narrow() ? 20 : 34, (y, h) => c.fillRect(x + w / 2 - m / 2, y, m, h));
-  } else if (e.kind === "quadrupole" || e.kind === "corrector") {
-    c.fillStyle = css(`--${e.kind}`);
-    both(e.kind === "quadrupole" ? (narrow() ? 16 : 27) : (narrow() ? 7 : 11), (y, h) => c.fillRect(x, y, w, h));
-  }
-}
-
-function envelopePath(c, f, p, sizes) {
-  const n = Math.max(120, Math.round(view.w / 4)), z1 = d.range_m.z2[1];
-  const y = (z, s) => p.y - (f(`${page.plane}_mm`, z) + s * sizes * f(`rms_${page.plane}_mm`, z)) * p.mm;
-  c.beginPath();
-  for (let i = 0; i <= n; i++) c.lineTo(px(z1 * i / n), y(z1 * i / n, 1));
-  for (let i = n; i >= 0; i--) c.lineTo(px(z1 * i / n), y(z1 * i / n, -1));
-  c.closePath();
-}
-
-// Everything that stands still: kept, and drawn again when the size or the setting changes
-function drawBack() {
-  const { c, w, h } = size($("tunnel"));
-  Object.assign(view, { w, h });
-  const p = pipe(), top = p.y - p.h / 2, turn = new Set(Object.keys(Runs.axes()).map(knobElement));
-  c.clearRect(0, 0, w, h);
-  for (const e of d.elements) drawElement(c, e, p);
-  c.fillStyle = css("--dark");
-  c.fillRect(0, top, w, p.h);
-  c.save();
-  c.beginPath(); c.rect(0, top, w, p.h); c.clip();
-  envelopePath(c, drawn, p, 2);
-  c.fillStyle = "rgba(201,239,85,.2)"; c.fill();
-  envelopePath(c, drawn, p, 1);
-  c.fillStyle = "rgba(201,239,85,.26)"; c.fill();
-  if (changed()) {
-    envelopePath(c, (k, z) => along(page.start, k, z), p, 2);
-    c.strokeStyle = "rgba(233,237,235,.75)"; c.setLineDash([5, 5]); c.lineWidth = 1.25; c.stroke(); c.setLineDash([]);
-  }
-  c.restore();
-  // the screens, and the names
-  c.textBaseline = "alphabetic";
-  for (const e of d.elements.filter((x) => x.kind === "screen")) {
-    const s = e.name === page.screen;
-    c.fillStyle = s ? "#fff" : "rgba(233,237,235,.55)";
-    c.fillRect(px(e.z_m) - (s ? 1.5 : 0.75), top, s ? 3 : 1.5, p.h);
-  }
-  const f = "\"Helvetica Neue\", Helvetica, Arial, sans-serif";
-  if (narrow()) {
-    // a phone has room for the magnets one can turn and the screens
-    c.font = `700 13px ${f}`; c.fillStyle = css("--ink");
-    for (const e of d.elements.filter((x) => turn.has(x.name))) {
-      const t = e.name, tw = c.measureText(t).width;
-      c.fillText(t, Math.max(4, Math.min(w - tw - 4, px(e.z_m) - tw / 2)), top - 28);
+    // a coil cut open: its iron and the ends of its windings
+    const w = Math.max(w0, 8), x0 = x - w / 2, h = m - 3, r = small ? 1.3 : 2.1, s = small ? 3.6 : 5.4, nx = Math.max(1, Math.floor((w - 4) / s)), ny = Math.floor((h - 5) / s);
+    c.fillStyle = shade(c, -h, 0, "#7fb0ff", "#2f62c4", "#1b3c80", "#122a5c"); c.beginPath(); c.roundRect(x0, -h, w, h, 2); c.fill();
+    c.fillStyle = "#0c1c40"; c.fillRect(x0 + 2, -h + 3, w - 4, h - 5);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const cx = x0 + w / 2 + (i - (nx - 1) / 2) * s, cy = -h + 3 + (h - 5) / 2 + (j - (ny - 1) / 2) * s;
+      c.fillStyle = "#4a86ec"; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+      if (!small) { c.fillStyle = "rgba(255,255,255,.65)"; c.fillRect(cx - 1, cy - 1.4, 1.2, 1.2); }
     }
-    c.font = `12px ${f}`;
-    let last = -99;
-    for (const e of d.elements.filter((x) => x.kind === "screen")) {
-      const t = e.name.replace("YAG", "Y"), x = Math.min(w - 20, Math.max(last + 20, px(e.z_m) - 8));
-      c.fillText(t, x, top + p.h + 36); last = x;
-    }
-  } else {
-    let last = 0;
-    for (const e of [...d.elements].sort((a, b) => a.z_m - b.z_m)) {
-      const x = Math.max(last + 15, px(e.z_m) + 5), hot = turn.has(e.name) || e.name === page.screen;
-      last = x;
-      c.save(); c.translate(x, top - 42); c.rotate(-Math.PI / 2);
-      c.font = `${hot ? 700 : 400} 13px ${f}`; c.fillStyle = css(hot ? "--ink" : "--ink-2");
-      c.fillText(e.name, 0, 0); c.restore();
-    }
-  }
-  c.font = `12px ${f}`; c.fillStyle = css("--ink-2");
-  const step = narrow() ? 5 : 2;
-  for (let z = 0; z <= 17; z += step) {
-    const x = px(z);
-    c.fillText(z ? `${z} m` : "0", x - (z ? 9 : 3), h - 8);
-    c.fillRect(x - 0.5, h - 28, 1, 6);
-  }
-  if (page.element) {
-    c.strokeStyle = css("--ink"); c.lineWidth = 2;
-    const e = page.element, m = Math.max(10, px(e.width_m) - px(0)) + 6;
-    c.strokeRect(px(e.z_m) - m / 2, top - 38, m, p.h + 76);
-  }
-  view.back = view.back || document.createElement("canvas");
-  view.back.width = $("tunnel").width; view.back.height = $("tunnel").height;
-  view.back.getContext("2d").drawImage($("tunnel"), 0, 0);
-}
-
-// The bunch with its middle at `z0`
-function drawBunch(z0) {
-  const c = $("tunnel").getContext("2d");
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, view.back.width, view.back.height); c.drawImage(view.back, 0, 0); c.restore();
-  if (z0 === null) return;
-  const p = pipe(), s = names(), at = s.map((n) => d.positions[n]), u = page.now.places[page.plane], half = p.h / 2;
-  const end = d.range_m.z2[1];
-  c.fillStyle = css("--glow");
-  c.globalAlpha = 0.8;
-  for (let k = 0; k < FLIGHT.dots; k++) {
-    const z = z0 + page.spread[k] * FLIGHT.sigma_m;
-    if (z < 0 || z > end) continue;
-    let i = 0;
-    while (i < at.length - 1 && z > at[i + 1]) i++;
-    const a = u[i], b = u[Math.min(i + 1, u.length - 1)];
-    if (k >= a.length || k >= b.length) continue;
-    const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end) - at[i] || 1));
-    const y = (drawn(`${page.plane}_mm`, z) + drawn(`rms_${page.plane}_mm`, z) * (a[k] * (1 - g) + b[k] * g)) * p.mm;
-    if (Math.abs(y) < half - 1) c.fillRect(px(z) - 0.9, p.y - y - 0.9, 1.8, 1.8);
+  } else if (e.kind === "quadrupole") {
+    // an iron pole with a rounded tip, its coil around the neck
+    const w = Math.max(w0, small ? 4 : 10), x0 = x - w / 2, h = m * 0.94, g = c.createLinearGradient(x0, 0, x0 + w, 0);
+    g.addColorStop(0, "#ff8d7c"); g.addColorStop(0.35, "#dd4b3a"); g.addColorStop(1, "#7d1f15");
+    c.fillStyle = g; c.beginPath(); c.moveTo(x0, -h); c.lineTo(x0 + w, -h); c.lineTo(x0 + w, -h * 0.72); c.lineTo(x0 + w * 0.82, -h * 0.62); c.lineTo(x0 + w * 0.82, -w * 0.35); c.quadraticCurveTo(x0 + w / 2, w * 0.2, x0 + w * 0.18, -w * 0.35); c.lineTo(x0 + w * 0.18, -h * 0.62); c.lineTo(x0, -h * 0.72); c.fill();
+    c.fillStyle = "#8f4a22"; c.fillRect(x0 - 1, -h * 0.56, w + 2, h * 0.3);
+    c.fillStyle = "#e09460"; for (let y = 1; y < h * 0.3; y += small ? 2.5 : 3) c.fillRect(x0 - 1, -h * 0.56 + y, w + 2, 1);
+  } else if (e.kind === "corrector") {
+    const w = Math.max(w0, small ? 3 : 7), x0 = x - w / 2, h = m * 0.42;
+    c.fillStyle = shade(c, -h, 0, "#ffe07a", "#e0ab1d", "#7e5c08"); c.beginPath(); c.roundRect(x0, -h, w, h, 1.5); c.fill();
+    c.fillStyle = "rgba(60,40,0,.5)"; for (let y = 3; y < h - 1; y += 3) c.fillRect(x0, -h + y, w, 1);
   }
   c.globalAlpha = 1;
 }
 
+// What stands still: the machine, cut open along its middle
+function drawMachine() {
+  const { c, w, h } = size($("tunnel"));
+  Object.assign(view, { w, h });
+  const p = pipe(), turn = new Set(Object.keys(Runs.axes()).map(knobElement)), order = [...d.elements].sort((a, b) => (a.kind === "cavity") - (b.kind === "cavity") || turn.has(a.name) - turn.has(b.name));
+  c.clearRect(0, 0, w, h);
+  // the inside of the pipe, round and dark, with light along its walls
+  c.fillStyle = shade(c, p.top, h - p.top, "#4b4f51", "#1d2022", "#0a0c0d", "#040605", "#040605", "#070909", "#0e1011", "#1a1c1d", "#33373a"); c.fillRect(0, p.top, w, p.h);
+  // the wall, cut
+  for (const y of [p.top - p.t, h - p.top]) { c.fillStyle = shade(c, y, y + p.t, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(0, y, w, p.t); }
+  // the joints of the pipe
+  for (const e of d.elements.filter((x) => x.kind === "cavity" || x.kind === "screen")) for (const s of e.kind === "screen" ? [0] : [-1, 1]) {
+    const x = px(e.z_m + s * (e.width_m / 2 + 0.05)), a = narrow() ? 2 : 4;
+    c.fillStyle = shade(c, p.top - p.t - a, p.top, "#f4f7f8", "#7d8388"); c.fillRect(x - a / 2 - 0.5, p.top - p.t - a, a + 1, p.t + a);
+    c.fillStyle = shade(c, h - p.top, h - p.top + p.t + a, "#7d8388", "#3b3f42"); c.fillRect(x - a / 2 - 0.5, h - p.top, a + 1, p.t + a);
+    c.strokeStyle = "rgba(190,200,205,.13)"; c.lineWidth = narrow() ? 1 : 2; c.beginPath(); c.ellipse(x, p.y, p.h * 0.055, p.h / 2, 0, 0, 7); c.stroke();
+  }
+  for (const e of order) {
+    if (e.kind === "screen") continue;
+    const foot = e.kind === "cavity" ? p.top : p.top - p.t;
+    c.save(); c.translate(0, foot); drawHalf(c, e, p.m, 0); c.restore();
+    c.save(); c.translate(0, h - foot); c.scale(1, -1); drawHalf(c, e, p.m, 0); c.restore();
+    // what cannot be turned here stands in the shade
+    if (!turn.has(e.name) && e.kind !== "cavity") { const m = Math.max(px(e.width_m) - px(0), 10) + 3; c.fillStyle = "rgba(20,18,16,.5)"; for (const y of [0, h - p.m]) c.fillRect(px(e.z_m) - m / 2, y, m, p.m); }
+  }
+  // the light comes from above
+  c.fillStyle = shade(c, h - p.m, h, "rgba(10,8,6,.18)", "rgba(10,8,6,.5)"); c.globalCompositeOperation = "source-atop"; c.fillRect(0, h - p.m, w, p.m); c.globalCompositeOperation = "source-over";
+}
+
+// --- the light in the pipe
+
+// The way of each of the first macroparticles down the line, as threads: its place in the beam, in rms sizes, goes from
+// one screen's to the next's; the beam's size and centre there are the run's own
+const flight = { z: null, mid: null, rms: null, lines: null, places: null };
+
+function weave() {
+  const n = EACH, at = names().map((s) => d.positions[s]), u = page.now.places[page.plane], was = page.from && page.glide < 1 ? page.from.places[page.plane] : null, p = pipe();
+  flight.z ||= Float32Array.from({ length: n }, (_, i) => end() * (i / (n - 1)) ** 1.25);
+  const mid = [], rms = [], seg = [], mix = [];
+  for (let j = 0; j < n; j++) {
+    const z = flight.z[j];
+    let i = 0;
+    while (i < at.length - 1 && z > at[i + 1]) i++;
+    mid.push(drawn(`${page.plane}_mm`, z)); rms.push(drawn(`rms_${page.plane}_mm`, z)); seg.push(i); mix.push(z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1)));
+  }
+  const m = Math.min(THREADS, ...u.map((x) => x.length)), o = flight.lines && flight.lines.length === m * n * 4 ? flight.lines : new Float32Array(m * n * 4), last = at.length - 1;
+  const place = (k, i) => (was && k < was[i].length ? was[i][k] * (1 - page.glide) + u[i][k] * page.glide : u[i][k]);
+  for (let k = 0; k < m; k++) for (let j = 0; j < n; j++) {
+    const i = seg[j], f = mix[j], q = (k * n + j) * 4, v = place(k, i) * (1 - f) + place(k, Math.min(i + 1, last)) * f;
+    // less light where the beam is wide, as on a screen
+    o[q] = px(flight.z[j]); o[q + 1] = p.y - (mid[j] + rms[j] * v) * p.mm; o[q + 2] = flight.z[j]; o[q + 3] = 0.045;
+    if (Math.abs(o[q + 1] - p.y) > p.h / 2) o[q + 3] = 0;
+  }
+  flight.lines = o;
+}
+
+// The bunch with its middle at `z0` [m], or none. The macroparticles are in a quasi-random order: the first of them stand
+// for all, every n-th of them does not.
+function bunch(z0) {
+  if (z0 === null) return null;
+  const s = names(), at = s.map((n) => d.positions[n]), u = page.now.places[page.plane], p = pipe(), n = Math.min(...u.map((x) => x.length)), small = narrow();
+  const o = flight.cloud ||= new Float32Array(d.particles * 2 * 4);
+  let q = 0;
+  for (let k = 0; k < n; k++) {
+    const z = z0 + page.spread[k] * FLIGHT.sigma_m * (small ? 1.6 : 1);
+    if (z < 0 || z > end()) continue;
+    let i = 0;
+    while (i < at.length - 1 && z > at[i + 1]) i++;
+    const g = z <= at[0] ? 0 : Math.min(1, (z - at[i]) / ((at[i + 1] ?? end()) - at[i] || 1));
+    const y = (drawn(`${page.plane}_mm`, z) + drawn(`rms_${page.plane}_mm`, z) * (u[i][k] * (1 - g) + u[Math.min(i + 1, s.length - 1)][k] * g)) * p.mm;
+    if (Math.abs(y) > p.h / 2) continue;
+    o[q++] = px(z); o[q++] = p.y - y; o[q++] = small ? 2.2 : 3; o[q++] = small ? 0.2 : 0.3;
+    if (k < n / 6) { o[q++] = px(z); o[q++] = p.y - y; o[q++] = small ? 14 : 30; o[q++] = small ? 0.012 : 0.022; }
+  }
+  return o.subarray(0, q);
+}
+
+const place = () => (page.t < FLIGHT.s ? page.t / FLIGHT.s * end() : null);
+
+function drawFlight() {
+  const z0 = place();
+  threads.draw({ points: bunch(z0), threads: flight.lines, each: EACH, z0: z0 ?? end() + (page.t - FLIGHT.s) * 3, gain: 1 });
+  drawOver(z0);
+  // a screen lights up as the bunch goes through it, and fades
+  for (const n of names()) {
+    const late = z0 === null ? 9 : z0 - d.positions[n], v = late < 0 || late > 2 ? 0 : 1 - late / 2, c = $(`disc-${n}`);
+    if (c.lit !== v) { c.lit = v; c.style.filter = v ? `brightness(${(1 + 0.4 * v).toFixed(2)})` : ""; c.style.boxShadow = v ? `0 0 ${Math.round(26 * v)}px rgba(150,240,100,${(0.65 * v).toFixed(2)})` : ""; }
+    if (n === page.screen && page.hit !== v) { page.hit = v; if (page.playing) big.shine(lit()); }
+  }
+  $("line").setAttribute("aria-valuenow", (z0 ?? end()).toFixed(1));
+}
+
+// Over the light: the start's outline, the screens' plates, the cursor and the energy of the bunch
+function drawOver(z0) {
+  const { c, w, h } = size($("over")), p = pipe();
+  c.clearRect(0, 0, w, h);
+  c.save(); c.beginPath(); c.rect(0, p.top, w, p.h); c.clip();
+  if (changed()) {
+    c.strokeStyle = "rgba(255,255,255,.62)"; c.lineWidth = 1.25; c.setLineDash([5, 5]);
+    for (const s of [-1, 1]) { c.beginPath(); for (let i = 0; i <= 200; i++) { const z = end() * i / 200; c.lineTo(px(z), p.y - (along(page.start, `${page.plane}_mm`, z) + 2 * s * along(page.start, `rms_${page.plane}_mm`, z)) * p.mm); } c.stroke(); }
+    c.setLineDash([]);
+  }
+  for (const n of names()) {
+    const x = px(d.positions[n]), on = n === page.screen, late = z0 === null ? 9 : z0 - d.positions[n], v = late < 0 || late > 2 ? 0 : 1 - late / 2;
+    c.strokeStyle = v ? `rgba(${200 + 40 * v},255,${190},${0.5 + 0.5 * v})` : on ? "#fff" : "rgba(205,215,220,.45)"; c.lineWidth = on ? 2.5 : 1.75;
+    c.beginPath(); c.moveTo(x - p.h * 0.045, h - p.top); c.lineTo(x + p.h * 0.045, p.top); c.stroke();
+  }
+  c.restore();
+  if (z0 !== null && !narrow()) {
+    const t = `${along(page.now, "energy_mev", z0).toFixed(1)} MeV`, x = px(z0);
+    c.font = "600 16px Barlow, sans-serif"; c.fillStyle = "#fff"; c.strokeStyle = "rgba(4,6,5,.85)"; c.lineWidth = 4; c.lineJoin = "round";
+    const left = Math.max(6, Math.min(w - 74, x + 12)); c.strokeText(t, left, h - p.top - 9); c.fillText(t, left, h - p.top - 9);
+  }
+  if (page.element) {
+    const e = page.element, m = Math.max(12, px(e.width_m) - px(0)) + 6;
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(px(e.z_m) - m / 2, 1, m, h - 2);
+  }
+  if (page.cursor !== null) { c.fillStyle = "#fff"; c.fillRect(px(page.cursor) - 0.75, 0, 1.5, h); }
+}
+
+// --- the graph over the machine, on the same axis
+
+function drawGraph() {
+  const { c, w, h } = size($("graph")), n = 220, zs = Array.from({ length: n + 1 }, (_, i) => end() * i / n), small = narrow();
+  const most = Math.max(...zs.map((z) => Math.max(along(page.now, "rms_x_mm", z), along(page.now, "rms_y_mm", z), along(page.start, "rms_x_mm", z)))), mm = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30].find((v) => v >= most) || 40;
+  const top = small ? 22 : 26, foot = h - 4, Y = (v) => foot - v / mm * (foot - top), E = (v) => foot - v / 50 * (foot - top);
+  c.clearRect(0, 0, w, h);
+  // the stands of the screens' windows go through it
+  for (const s of names()) { const on = s === page.screen; c.strokeStyle = on ? "#fff" : css("--edge"); c.lineWidth = on ? 2.5 : 1.25; c.beginPath(); c.moveTo(windowAt(s), 0); c.lineTo(px(d.positions[s]), small ? 14 : Math.abs(windowAt(s) - px(d.positions[s])) > 1 ? 12 : 0); c.lineTo(px(d.positions[s]), h); c.stroke(); }
+  c.strokeStyle = "rgba(255,255,255,.2)"; c.lineWidth = 1; c.beginPath(); c.moveTo(px(0), foot + 0.5); c.lineTo(px(end()), foot + 0.5); c.stroke();
+  const line = (b, k, f, color, wide, dash = []) => { c.strokeStyle = color; c.lineWidth = wide; c.setLineDash(dash); c.lineJoin = "round"; c.beginPath(); for (const z of zs) c.lineTo(px(z), f(along(b, k, z))); c.stroke(); c.setLineDash([]); };
+  line(page.now, "energy_mev", E, css("--copper"), 2);
+  if (changed()) line(page.start, "rms_x_mm", Y, "rgba(255,255,255,.5)", 1.25, [5, 5]);
+  // the area under the width, faint, then width and height
+  c.fillStyle = shade(c, top, foot, "rgba(162,236,104,.24)", "rgba(162,236,104,.03)"); c.beginPath(); c.moveTo(px(0), foot); for (const z of zs) c.lineTo(px(z), Y(along(page.now, "rms_x_mm", z))); c.lineTo(px(end()), foot); c.fill();
+  line(page.now, "rms_x_mm", Y, css("--glow"), 2.5);
+  line(page.now, "rms_y_mm", Y, css("--pale"), 2, [7, 5]);
+  c.font = "16px Barlow, sans-serif"; c.textBaseline = "alphabetic";
+  // the names, in the gaps between the stands
+  let x = px(0) + 2;
+  const word = (t, color, bold) => { c.font = `${bold ? 600 : 400} 16px Barlow, sans-serif`; const m = c.measureText(t).width; c.fillStyle = css("--room"); c.globalAlpha = 0.8; c.fillRect(x - 4, 1, m + 8, 19); c.globalAlpha = 1; c.fillStyle = color; c.fillText(t, x, 16); x += m + (small ? 10 : 18); };
+  if (small) { word("rms x, width", css("--glow"), true); word("rms y, height", css("--pale"), true); word("energy", css("--copper-lit"), true); } else {
+    x = px(d.positions.YAG1) + 12; word("rms x, width", css("--glow"), true); word("rms y, height", css("--pale"), true);
+    x = px(d.positions.YAG2) + 12; word(`scale ${mm} mm`, css("--ink-2"));
+    x = px(d.positions.YAG4) + 12; word("mean energy", css("--copper-lit"), true); word(`up to ${d.energy_mev[page.at[0]].toFixed(1)} MeV`, css("--copper-lit"));
+  }
+  if (page.cursor !== null) {
+    const q = point(page.cursor), a = px(page.cursor);
+    c.fillStyle = "#fff"; c.fillRect(a - 0.75, 0, 1.5, h);
+    for (const [y, color] of [[E(q.energy_mev), css("--copper-lit")], [Y(q.rms_y_mm), css("--pale")], [Y(q.rms_x_mm), css("--glow")]]) { c.fillStyle = "#141210"; c.beginPath(); c.arc(a, y, 6, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(a, y, 4, 0, 7); c.fill(); }
+  }
+}
+
+// Where a screen's window stands: over its place, or beside it where two would touch
+function windowAt(n) {
+  const all = names(), r = $(`disc-${all[0]}`).offsetWidth, i = all.indexOf(n);
+  if (narrow()) return 16 + r / 2 + i * (view.w - 32 - r) / (all.length - 1);
+  const last = view.w - r / 2 - 10, xs = all.map((s) => px(d.positions[s]));
+  for (let j = xs.length - 1, most = last; j >= 0; j--) { xs[j] = Math.min(xs[j], most); most = xs[j] - r - 8; }
+  return xs[i];
+}
+
+// The windows at their places, and a cable from each magnet one can turn to its control
+function lay() {
+  view.w = $("line").clientWidth; view.h = $("machine").clientHeight;
+  for (const n of names()) $(`disc-${n}`).parentElement.style.left = `${windowAt(n)}px`;
+  const o = $("rig").getBoundingClientRect(), y0 = $("line").getBoundingClientRect().bottom - o.top - 3;
+  $("cables").innerHTML = narrow() ? "" : axisKnobs().map((k) => {
+    const a = knob(k), side = $(`dial-${k}`).closest("#left") ? 0 : 1, i = [...$(side ? "right" : "left").children].indexOf($(`dial-${k}`).closest(".dial")), b = $(`dial-${k}`).closest(".dial").getBoundingClientRect(), x = Math.max(6, px(a.z)), y = b.top - o.top, r = 9;
+    let path;
+    if (i === 0) {
+      const to = side ? Math.max(b.left - o.left + 8, Math.min(x, b.right - o.left - 8)) : Math.max(b.left - o.left + 5, x), mid = y0 + (y - y0) * 0.62, s = Math.sign(to - x), q = Math.min(r, Math.abs(to - x) / 2);
+      path = q < 1 ? `M${x} ${y0}V${y - 4}` : `M${x} ${y0}V${mid - q}Q${x} ${mid} ${x + s * q} ${mid}H${to - s * q}Q${to} ${mid} ${to} ${mid + q}V${y - 4}`;
+    } else {
+      // the second one: along the outer edge
+      const to = side ? b.right - o.left + 14 : b.left - o.left - 14, mid = y0 + (y0 < 0 ? 0 : 0) + 9, s = Math.sign(to - x), foot = y + 10;
+      path = `M${x} ${y0}Q${x} ${mid} ${x + s * r} ${mid}H${to - s * r}Q${to} ${mid} ${to} ${mid + r}V${foot - r}Q${to} ${foot} ${to - s * r} ${foot}`;
+    }
+    return `<path d="${path}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="7"/><path d="${path}" fill="none" stroke="var(${a.color})" stroke-width="4" stroke-linecap="round"/>`;
+  }).join("");
+}
+
 // --- the screens
 
-// `b` {x, y} [mm] as a camera sees it, `mm` across, on a canvas of `n` cells: smoothed over the macroparticles' spacing
+// `b` {x, y} [mm] as a camera sees it on a canvas, `mm` from its middle to its top: smoothed over the macroparticles'
+// spacing
 function drawGlow(canvas, b, mm, rms) {
-  const n = canvas.width, h = new Float32Array(n * n), k = n / mm;
+  const w = canvas.width, n = canvas.height, h = new Float32Array(w * n), k = n / 2 / mm;
   for (let i = 0; i < b.x.length; i++) {
-    const x = Math.floor(b.x[i] * k + n / 2), y = Math.floor(n / 2 - b.y[i] * k);
-    if (x >= 0 && x < n && y >= 0 && y < n) h[y * n + x] += 1;
+    const x = Math.floor(b.x[i] * k + w / 2), y = Math.floor(n / 2 - b.y[i] * k);
+    if (x >= 0 && x < w && y >= 0 && y < n) h[y * w + x] += 1;
   }
-  const s = [0, 1].map((a) => Math.max(0.8, Math.min(n / 14, rms[a] * k * 0.24)));
-  const g = blur(blur(h, n, s[0], 1), n, s[1], n);
+  const s = [0, 1].map((a) => Math.max(0.9, Math.min(n / 12, rms[a] * k * 0.18)));
+  const g = blur(blur(h, w, n, s[0], true), w, n, s[1], false);
   let top = 0;
   for (const v of g) top = Math.max(top, v);
-  const c = canvas.getContext("2d"), im = c.createImageData(n, n);
+  const c = canvas.getContext("2d"), im = c.createImageData(w, n);
   for (let i = 0; i < g.length; i++) {
-    const v = top ? (g[i] / top) ** 0.7 : 0, w = Math.max(0, v - 0.72) / 0.28;
-    im.data[4 * i] = 13 + (201 - 13) * v + 45 * w;
-    im.data[4 * i + 1] = 21 + (239 - 21) * v + 14 * w;
-    im.data[4 * i + 2] = 18 + (70 - 18) * v + 150 * w;
+    const v = top ? (g[i] / top) ** 0.8 : 0, q = Math.max(0, v - 0.7) / 0.3;
+    im.data[4 * i] = 4 + 122 * v * v + 110 * q;
+    im.data[4 * i + 1] = 6 + 225 * v + 24 * q;
+    im.data[4 * i + 2] = 5 + 80 * v + 130 * q;
     im.data[4 * i + 3] = 255;
   }
   c.putImageData(im, 0, 0);
 }
 
-function blur(h, n, sigma, stride) {
-  const r = Math.ceil(3 * sigma), w = Array.from({ length: r + 1 }, (_, i) => Math.exp(-(i * i) / (2 * sigma * sigma))), o = new Float32Array(h.length);
-  const other = stride === 1 ? n : 1;
-  for (let line = 0; line < n; line++) {
-    for (let i = 0; i < n; i++) {
-      const v = h[line * other + i * stride];
+// `h`, `w` by `n` cells, smoothed along its rows or its columns
+function blur(h, w, n, sigma, rows) {
+  const r = Math.ceil(3 * sigma), f = Array.from({ length: r + 1 }, (_, i) => Math.exp(-(i * i) / (2 * sigma * sigma))), o = new Float32Array(h.length);
+  const [lines, length, step, next] = rows ? [n, w, 1, w] : [w, n, w, 1];
+  for (let a = 0; a < lines; a++) {
+    for (let i = 0; i < length; i++) {
+      const v = h[a * next + i * step];
       if (!v) continue;
-      for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) o[line * other + j * stride] += v * w[Math.abs(i - j)];
+      for (let j = Math.max(0, i - r); j <= Math.min(length - 1, i + r); j++) o[a * next + j * step] += v * f[Math.abs(i - j)];
     }
   }
   return o;
@@ -258,119 +403,227 @@ function onScreen(name) {
   return { x: mix(a.x, b.x), y: mix(a.y, b.y) };
 }
 
-function drawDiscs() {
-  for (const n of names()) {
-    const s = Runs.stats(page.at, n);
-    drawGlow($(`disc-${n}`), onScreen(n), 2 * DISC_MM, [s[4] || 1, s[5] || 1]);
-  }
+const spot = (at, n) => { const s = Runs.stats(at, n); return [s[4] || 1, s[5] || 1]; };
+
+function drawDiscs() { for (const n of names()) drawGlow($(`disc-${n}`), onScreen(n), DISC_MM, spot(page.at, n)); }
+
+// The large picture's scale: {w, h [CSS px], half [mm], k [px/mm]}. It stays the same, so that a change of the beam is
+// seen as one; zoomed in, it is the beam's.
+function scale() {
+  const w = $("picture").clientWidth, h = $("picture").clientHeight, s = Runs.stats(page.at, page.screen);
+  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : BIG_MM;
+  return { w, h, half, k: h / 2 / half };
 }
 
-function writeDiscs() {
-  for (const n of names()) {
-    const s = Runs.stats(page.at, n), b = $(`disc-${n}`).parentElement;
-    b.setAttribute("aria-pressed", String(n === page.screen));
-    b.querySelector(".size").textContent = s[0] ? `${digits(s[4])} \u00d7 ${digits(s[5])} mm` : "no beam";
+// Brighter for a moment after the bunch has hit
+const lit = () => 1 + 0.55 * (page.hit > 1 ? 0 : page.hit);
+
+// The chosen screen: every macroparticle a grain of light, and around it the faint light of its neighbours
+function drawBig() {
+  const n = page.screen, { w, h, k } = scale(), b = onScreen(n), m = b.x.length, o = big.cloud ||= new Float32Array(d.particles * 2 * 4), s = spot(page.at, n);
+  const f = page.from && page.glide < 1 ? spot(page.from.at, n) : s, sx = (f[0] * (1 - page.glide) + s[0] * page.glide) * k, sy = (f[1] * (1 - page.glide) + s[1] * page.glide) * k;
+  // the soft light covers the gaps between the grains; both together keep the core just short of white
+  const soft = Math.max(5, Math.min(130, 3.4 * Math.sqrt(Math.max(1, sx) * Math.max(1, sy)) ** 0.62)), grain = 3.2, area = (r) => Math.PI * (r / 2) ** 2 * 0.22;
+  const crowd = (r) => m * area(r) / (2 * Math.PI * Math.hypot(Math.max(sx, 0.8), r / 5) * Math.hypot(Math.max(sy, 0.8), r / 5));
+  const a = 1.5 / crowd(soft), g = Math.min(0.75, 0.9 / crowd(grain));
+  for (let i = 0; i < m; i++) {
+    const x = w / 2 + b.x[i] * k, y = h / 2 - b.y[i] * k, q = 8 * i;
+    o[q] = x; o[q + 1] = y; o[q + 2] = soft; o[q + 3] = a; o[q + 4] = x; o[q + 5] = y; o[q + 6] = grain; o[q + 7] = g;
   }
+  big.draw({ points: o.subarray(0, 8 * m), gain: lit() });
 }
 
-// --- one screen in detail
-
-function drawCloser() {
-  const n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), z = d.positions[n];
-  $("closer-title").textContent = `Screen ${n}, ${z.toFixed(2)} m from the cathode`;
-  const rows = [["Width, rms x", s[4], o[4], "mm"], ["Height, rms y", s[5], o[5], "mm"], ["Width over height, rms x / y", s[4] / s[5], o[4] / o[5], ""],
-    ["Position x", s[2], o[2], "mm"], ["Position y", s[3], o[3], "mm"], ["Charge", s[1], o[1], "pC"],
-    ["Mean kinetic energy", along(page.now, "energy_mev", z), along(page.start, "energy_mev", z), "MeV"], ["Macroparticles that arrive", s[0], o[0], ""]];
-  $("numbers").tBodies[0].replaceChildren(...rows.map(([k, a, b, u]) => {
-    const f = (v) => (u === "pC" || k.startsWith("Macro") ? value(v) : digits(v)) + (u ? ` ${u}` : "");
-    return el("tr", {}, el("th", { scope: "row", textContent: k }), el("td", { textContent: f(a) }), el("td", { textContent: f(b) }));
-  }));
-  const big = $("big"), half = [2, 3, 5, 8, 12, 18, 25].find((v) => v > 3 * Math.max(s[4], s[5]) + Math.max(Math.abs(s[2]), Math.abs(s[3]))) || 40;
-  const t = big.scratch ||= el("canvas", { width: 220, height: 220 });
-  drawGlow(t, page.now.screens[n], 2 * half, [s[4] || 1, s[5] || 1]);
-  const { c, w } = size(big);
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(t, 0, 0, w, w);
+// What is written over the picture: the grid, the pipe's middle, the rms ellipse, and the light summed along both edges
+function drawMarks(mouse) {
+  const { c, w, h } = size($("marks")), { half, k } = scale(), n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), b = page.now.screens[n], X = (v) => w / 2 + v * k, Y = (v) => h / 2 - v * k;
+  c.clearRect(0, 0, w, h);
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find((v) => v * k > 42) || 20;
+  c.strokeStyle = "rgba(255,255,255,.075)"; c.lineWidth = 1; c.beginPath();
+  for (let v = step; v * k < w / 2; v += step) for (const q of [-v, v]) { c.moveTo(X(q), 0); c.lineTo(X(q), h); }
+  for (let v = step; v < half; v += step) for (const q of [-v, v]) { c.moveTo(0, Y(q)); c.lineTo(w, Y(q)); }
+  c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.moveTo(X(0) - 9, Y(0)); c.lineTo(X(0) + 9, Y(0)); c.moveTo(X(0), Y(0) - 9); c.lineTo(X(0), Y(0) + 9); c.stroke();
+  if (s[0]) {
+    const one = (v, length, height) => { const bins = Math.round(length / 7), q = new Array(bins).fill(0); for (const x of v) { const i = Math.floor((x * k / length + 0.5) * bins); if (i >= 0 && i < bins) q[i]++; } const top = Math.max(...q) || 1; return q.map((x, i) => [(i + 0.5) / bins * length, x / top * height]); };
+    c.fillStyle = "rgba(162,236,104,.2)"; c.strokeStyle = "rgba(200,250,160,.85)"; c.lineWidth = 1.5;
+    const px_ = one(b.x, w, h * 0.17), py_ = one(b.y, h, h * 0.17);
+    c.beginPath(); c.moveTo(0, h); for (const [x, v] of px_) c.lineTo(x, h - v); c.lineTo(w, h); c.fill(); c.beginPath(); for (const [x, v] of px_) c.lineTo(x, h - 1 - v); c.stroke();
+    c.beginPath(); c.moveTo(w, h); for (const [y, v] of py_) c.lineTo(w - v, h - y); c.lineTo(w, 0); c.fill(); c.beginPath(); for (const [y, v] of py_) c.lineTo(w - 1 - v, h - y); c.stroke();
+  }
+  const ring = (q, dash) => { c.setLineDash(dash); c.beginPath(); c.ellipse(X(q[2]), Y(q[3]), q[4] * k, q[5] * k, 0, 0, 7); c.stroke(); c.setLineDash([]); };
+  if (changed()) { c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1.25; ring(o, [5, 5]); }
+  c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = 1.25; ring(s, []);
   // a bar of a round length
-  const bar = [1, 2, 5, 10].reduce((a, v) => (v < half * 0.7 ? v : a), 1);
-  c.fillStyle = "#e9edeb"; c.fillRect(18, w - 22, bar / (2 * half) * w, 3);
-  c.font = "15px \"Helvetica Neue\", Helvetica, Arial, sans-serif"; c.fillText(`${bar} mm`, 18, w - 30);
-  big.setAttribute("aria-label", `The beam on ${n}: rms ${digits(s[4])} mm wide, ${digits(s[5])} mm high`);
-  drawProfiles(half);
+  const bar = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].reduce((a, v) => (v * k < Math.min(170, w * 0.28) ? v : a), 0.1);
+  c.fillStyle = "#fff"; c.fillRect(16, h - 18, bar * k, 2.5); c.fillRect(16, h - 23, 2, 12); c.fillRect(14 + bar * k, h - 23, 2, 12);
+  c.font = "16px Barlow, sans-serif"; c.shadowColor = "#000"; c.shadowBlur = 5; c.fillText(`${bar} mm`, 16, h - 30); c.shadowBlur = 0;
+  $("big").setAttribute("aria-label", `The beam on ${n}: rms x ${digits(s[4])} mm, rms y ${digits(s[5])} mm`);
+  const t = $("spot");
+  t.hidden = !mouse;
+  if (!mouse) return;
+  const x = (mouse[0] - w / 2) / k, y = (h / 2 - mouse[1]) / k, on = Math.abs(Math.hypot((x - s[2]) / s[4], (y - s[3]) / s[5]) - 1) < Math.max(0.12, 5 / Math.min(s[4] * k, s[5] * k));
+  c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1; c.beginPath(); c.moveTo(mouse[0], 0); c.lineTo(mouse[0], h); c.moveTo(0, mouse[1]); c.lineTo(w, mouse[1]); c.stroke();
+  t.textContent = on ? `rms ellipse, the core: ${digits(s[4])} \u00d7 ${digits(s[5])} mm` : `x ${digits(x, 1)}, y ${digits(y, 1)} mm`;
+  t.style.left = `${mouse[0] + 14 + t.offsetWidth > w ? mouse[0] - t.offsetWidth - 10 : mouse[0] + 14}px`; t.style.top = `${Math.max(4, mouse[1] - 34)}px`;
 }
 
-const COLORS = { x: "var(--solenoid)", y: "var(--copper)" };
-const line = (points, color, dash = "") => `<polyline points="${points.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="2.25"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+// --- the curve over each fader: the beam at the chosen screen at every setting of it that was run
 
-function drawProfiles(half) {
-  const W = narrow() ? 380 : 720, H = 230, L = 8, B = 34, bins = 41, b = page.now.screens[page.screen];
-  const X = (v) => L + (v + half) / (2 * half) * (W - 2 * L);
-  const one = (v) => {
-    const h = new Array(bins).fill(0);
-    for (const q of v) { const i = Math.floor((q + half) / (2 * half) * bins); if (i >= 0 && i < bins) h[i]++; }
-    const m = Math.max(...h) || 1;
-    return h.map((q, i) => [X(-half + (i + 0.5) * 2 * half / bins), H - B - q / m * (H - B - 28)]);
-  };
-  let s = "";
-  for (const v of [-half, -half / 2, 0, half / 2, half]) s += `<line x1="${X(v)}" x2="${X(v)}" y1="26" y2="${H - B}" stroke="var(--rule)"/><text x="${X(v)}" y="${H - 14}" text-anchor="${v === -half ? "start" : v === half ? "end" : "middle"}">${value(v)}${v === half ? " mm" : ""}</text>`;
-  s += line(one(b.x), COLORS.x) + line(one(b.y), COLORS.y);
-  s += `<text x="${L}" y="16" style="fill:${COLORS.x};font-weight:700">Horizontal profile, x</text><text x="${L + 170}" y="16" style="fill:${COLORS.y};font-weight:700">Vertical profile, y</text>`;
-  $("profiles").setAttribute("viewBox", `0 0 ${W} ${H}`);
-  $("profiles").innerHTML = s;
+function drawCurves() {
+  const at = page.screen, all = axisKnobs().map((k) => [k, Runs.axes()[k].map((v) => Runs.stats(Runs.find({ ...page.values, [k]: v }), at))]);
+  const moves = (k) => k.endsWith("strength_x") || k.endsWith("strength_y");
+  for (const [k, s] of all) {
+    const g = $(`curve-${k}`), w = g.clientWidth, h = g.clientHeight, cap = narrow() ? 12 : 10, now = Runs.axes()[k].indexOf(page.values[k]), a = knob(k), most = Math.max(...s.flatMap((x) => [x[4], x[5]]));
+    const X = (i) => cap + i / (s.length - 1) * (w - 2 * cap), side = Math.max(1, ...s.map((x) => Math.abs(x[2])));
+    const Y = moves(k) ? (v) => h / 2 - v / side * (h / 2 - 8) : (v) => h - 5 - v / most * (h - 14);
+    const line = (j, color, dash) => `<polyline points="${s.map((x, i) => `${X(i).toFixed(1)},${Y(x[j]).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>` + s.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x[j]).toFixed(1)}" r="${i === now ? 6 : 3}" fill="${i === now ? `var(${a.color})` : color}" ${i === now ? "stroke=\"#fff\" stroke-width=\"2\"" : ""}/>`).join("");
+    g.innerHTML = s.map((_, i) => `<path d="M${X(i)} 2V${h + 32}" stroke="${i === now ? "#fff" : "var(--edge)"}" stroke-opacity="${i === now ? 0.7 : 0.5}"/>`).join("") + (moves(k) ? `<path d="M0 ${h / 2}H${w}" stroke="var(--edge)" stroke-dasharray="3 4"/>${line(2, "var(--glow)", "")}` : line(5, "var(--pale)", "5 4") + line(4, "var(--glow)", ""));
+  }
 }
 
-function drawAlong() {
-  const W = narrow() ? 380 : 1380, H = narrow() ? 330 : 380, L = 40, R = 14, cut = H * 0.6, end = 18, n = 240;
-  const X = (z) => L + z / end * (W - L - R), zs = Array.from({ length: n + 1 }, (_, i) => d.range_m.z2[1] * i / n);
-  const top = Math.max(...zs.map((z) => Math.max(along(page.now, "rms_x_mm", z), along(page.now, "rms_y_mm", z), along(page.start, "rms_x_mm", z))));
-  const mm = [2, 4, 6, 8, 10, 15, 20, 30, 50, 80].find((v) => v >= top) || 100, mev = Math.ceil(Math.max(...zs.map((z) => along(page.now, "energy_mev", z))) / 20) * 20;
-  const Y = (v) => cut - v / mm * (cut - 30), E = (v) => H - 30 - v / mev * (H - 30 - cut - 40);
-  const of = (b, k, f) => zs.map((z) => [X(z), f(along(b, k, z))]);
-  let s = "";
-  for (const v of [0, mm / 2, mm]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${value(v)}</text>`;
-  for (const v of [0, mev]) s += `<line x1="${L}" x2="${W - R}" y1="${E(v)}" y2="${E(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${E(v) + 4}" text-anchor="end">${v}</text>`;
-  for (let z = 0; z <= 16; z += narrow() ? 4 : 2) s += `<text x="${X(z)}" y="${H - 8}" text-anchor="middle">${z ? `${z} m` : 0}</text>`;
-  if (changed()) s += line(of(page.start, "rms_x_mm", Y), "var(--ink-2)", "4 5");
-  s += line(of(page.now, "rms_x_mm", Y), COLORS.x) + line(of(page.now, "rms_y_mm", Y), COLORS.y, "9 4") + line(of(page.now, "energy_mev", E), "var(--ink)");
-  s += `<text x="${L}" y="16"><tspan style="fill:${COLORS.x};font-weight:700">rms x</tspan>  <tspan dx="8" style="fill:${COLORS.y};font-weight:700">rms y (dashed)</tspan><tspan dx="8">mm</tspan>${changed() ? "<tspan dx=\"8\">dotted: at the start</tspan>" : ""}</text>`;
-  s += `<text x="${L}" y="${cut + 28}" style="fill:var(--ink);font-weight:700">Mean kinetic energy, MeV</text>`;
-  $("along").setAttribute("viewBox", `0 0 ${W} ${H}`);
-  $("along").innerHTML = s;
-  $("along-read").textContent = `The beam leaves the last cavity with ${digits(d.energy_mev[page.at[0]], 1)} MeV of kinetic energy.`;
+// The value of a curve under the pointer
+function readCurve(k, ev) {
+  const t = $("tip"), g = $(`curve-${k}`).getBoundingClientRect(), xs = Runs.axes()[k], i = Math.max(0, Math.min(xs.length - 1, Math.round((ev.clientX - g.left - 10) / (g.width - 20) * (xs.length - 1)))), s = Runs.stats(Runs.find({ ...page.values, [k]: xs[i] }), page.screen), o = $("desk").getBoundingClientRect();
+  t.hidden = false;
+  t.replaceChildren(el("b", { textContent: shown(k, xs[i])[0] }), k.endsWith("strength_x") ? `: centroid x ${digits(s[2])} mm` : `: rms x ${digits(s[4])}, y ${digits(s[5])} mm`);
+  t.style.left = `${Math.max(4, Math.min(o.width - t.offsetWidth - 4, g.left - o.left + 10 + i / (xs.length - 1) * (g.width - 20) - t.offsetWidth / 2))}px`; t.style.top = `${g.top - o.top - 32}px`;
 }
 
-// --- the words and tables
+// --- the numbers
 
-function writeResult() {
-  const n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), z = d.positions[n].toFixed(1);
-  const where = `On screen ${n}, ${z} m down the line, the beam is ${digits(s[4], 1)} mm wide and ${digits(s[5], 1)} mm high`;
-  const r = $("result");
-  if (!changed()) { r.textContent = `${where}. Move a slider and watch it change.`; return; }
-  const say = (a, b, more, less) => { const c = Math.round(100 * (a / b - 1)); return Math.abs(c) < 2 ? null : `${Math.abs(c)}% ${c > 0 ? more : less}`; };
-  const round = Math.abs(s[4] / o[4] / (s[5] / o[5]) - 1) < 0.02;
-  const parts = (round ? [say(s[4], o[4], "larger", "smaller")] : [say(s[4], o[4], "wider", "narrower"), say(s[5], o[5], "taller", "flatter")]).filter(Boolean);
-  const off = Math.hypot(s[2] - o[2], s[3] - o[3]);
-  if (off > 0.2) parts.push(`${digits(off, 1)} mm off to the side`);
-  r.replaceChildren(`${where}. ${parts.length ? `That is ${parts.length > 2 ? `${parts[0]}, ${parts[1]} and ${parts[2]}` : parts.join(" and ")} compared with the start.` : "That is the same as at the start: this setting acts elsewhere on the line."} `,
-    el("button", { type: "button", textContent: "Back to the start", onclick: () => { page.values = Runs.start(); sync(); go(); } }));
+// How a number stands against the starting setting's
+function change(a, b, more, less) {
+  if (!changed()) return "";
+  const c = Math.round(100 * (a / b - 1));
+  return c === 0 ? "" : c >= 200 ? `${digits(a / b, 1)} times ${more}` : `${Math.abs(c)}% ${c > 0 ? more : less}`;
 }
 
-function writeTables() {
-  const t = $("all-screens").querySelector("table"), cols = ["Screen", "From the cathode", "rms x", "rms y", "rms x / y", "Position x", "Position y", "Charge", "Energy"];
-  t.tHead.replaceChildren(el("tr", {}, ...cols.map((c) => el("th", { scope: "col", textContent: c }))));
-  t.tBodies[0].replaceChildren(...names().map((n) => {
-    const s = Runs.stats(page.at, n), z = d.positions[n];
-    return el("tr", {}, el("th", { scope: "row", textContent: n }), ...[`${z.toFixed(3)} m`, `${digits(s[4], 3)} mm`, `${digits(s[5], 3)} mm`, digits(s[4] / s[5], 3), `${digits(s[2], 3)} mm`,
-      `${digits(s[3], 3)} mm`, `${value(s[1])} pC`, `${digits(along(page.now, "energy_mev", z))} MeV`].map((x) => el("td", { textContent: x })));
-  }));
-  $("all-settings").querySelector("tbody").replaceChildren(...Object.entries(d.knobs).filter(([k]) => k !== "EEX_D1_P_MeV").map(([k, [name, unit, note]]) =>
-    el("tr", {}, el("th", { scope: "row", textContent: name }), el("td", { textContent: k }), el("td", { textContent: `${value(page.values[k] ?? d.base[k])} ${unit}` }),
-      el("td", { textContent: k in Runs.axes() ? `stored at ${Runs.axes()[k].map(value).join(", ")}` : note }))));
+const NUMBERS = {
+  "rms x": "About two in three electrons land within this distance left or right of the beam's middle. Smaller is better.",
+  "rms y": "About two in three electrons land within this distance above or below the beam's middle. Good is nearly the same as rms x.",
+  "centroid x": "Where the beam's middle lands, from the middle of the pipe. Negative x is left in the picture. Good is zero.",
+  "mean energy": "The electrons' mean kinetic energy. 1 MeV is what one gains across a million volts. The cavities add it.",
+  "charge": "How much of the bunch arrives. What is missing was lost on the way. 1 pC is 6.2 million electrons.",
+};
+
+function writeNumbers() {
+  const n = page.screen, s = Runs.stats(page.at, n), o = Runs.stats(page.startAt, n), z = d.positions[n], e = along(page.now, "energy_mev", z), e0 = along(page.start, "energy_mev", z);
+  const rows = [["rms x", "width", digits(s[4]), "mm", change(s[4], o[4], "wider", "narrower")],
+    ["rms y", "height", digits(s[5]), "mm", change(s[5], o[5], "taller", "flatter")],
+    ["centroid x", "position", digits(s[2]), "mm", Math.abs(s[2]) < 0.05 ? "" : s[2] < 0 ? "to the left" : "to the right"],
+    ["mean energy", "", digits(e), "MeV", change(e, e0, "more", "less")],
+    ["charge", "arriving", value(s[1]), "pC", change(s[1], o[1], "more", "less")]];
+  $("numbers").replaceChildren(...rows.map(([k, x, v, u, w]) => el("button", { type: "button", onclick: () => tell(el("b", { textContent: `${k}${x ? `, ${x}` : ""}. ` }), NUMBERS[k]) }, el("span", {}, x ? `${k}, ` : k, el("i", { textContent: x })), el("b", {}, `${v} `, el("small", { textContent: u })), el("em", { textContent: w }))));
+  $("sees-title").replaceChildren(`Screen ${n}`, el("span", { textContent: `, ${z.toFixed(1)} m from the gun` }));
+  $("verdict").textContent = verdict(s);
+  $("reset").style.visibility = changed() ? "visible" : "hidden";
+  for (const m of names()) $(`disc-${m}`).parentElement.setAttribute("aria-pressed", String(m === n));
+  $("result").className = "";
+  $("result").textContent = `Screen ${n}: ${rows.map((r) => `${r[0]} ${r[2]} ${r[3]}${r[4] ? `, ${r[4]}` : ""}`).join("; ")}.`;
 }
 
-function tell(e) {
-  page.element = e;
-  const k = Object.keys(d.knobs).filter((x) => knobElement(x) === e.name).map((x) => `${d.knobs[x][0].replace(`${e.name} `, "")} ${value(page.values[x] ?? d.base[x])} ${d.knobs[x][1]}`.trim());
-  $("element").replaceChildren(el("b", { textContent: e.name }), `, ${KINDS[e.kind]}, ${e.z_m.toFixed(2)} m from the cathode${k.length ? `: ${k.join(", ")}` : ""}`);
+// The spot in words, and its place among all the computed ones on this screen
+function verdict(s) {
+  if (!s[0]) return "No electrons arrive here.";
+  const wide = 4 * Math.max(s[4], s[5]), as = [[1.2, "a pinhead"], [3, "a sesame seed"], [6, "a lentil"], [10, "a pea"], [15, "a blueberry"], [23, "a cherry"], [34, "a walnut"], [50, "a golf ball"]].find(([v]) => wide <= v) || [0, "an apple"];
+  const q = s[4] / s[5], shape = q > 1.25 ? "flat" : q < 0.8 ? "tall" : "round", size_ = (x) => Math.hypot(x[4], x[5]);
+  const all = d.screens.z1.includes(page.screen) ? d.stats1.map((x) => x[d.screens.z1.indexOf(page.screen)]) : d.stats2.flat().map((x) => x[d.screens.z2.indexOf(page.screen)]);
+  const better = all.filter((x) => x[0] && size_(x) < size_(s) - 1e-9).length;
+  return `A ${shape} spot, as large as ${as[1]}. ${better ? `${better} of ${all.length} computed settings make a smaller one.` : `The smallest of all ${all.length} computed settings.`}`;
+}
+
+const why = () => el("button", { type: "button", className: "why", textContent: "What is it for?", onclick: () => open("about") });
+
+function open(tab) { page.tab = tab; sheet(); $("sheet").showModal(); $("sheet-body").scrollTo(0, 0); }
+
+// The one place where things are explained
+function tell(...what) { $("hint").replaceChildren(...what); page.told = true; }
+
+function tellPart(e) {
+  const [term, meaning, text] = kind(e), off = d.base[`${e.name}_P_actual`] === 0;
+  tell(el("b", { textContent: `${e.name}, ${term}, ${meaning}. ` }), off ? "Switched off in this state. " : "", `${text} `, link(source(e.name), `${e.name} in the lattice`));
+}
+
+function tellKnob(k) {
+  const a = knob(k), e = element(knobElement(k));
+  tell(el("b", { textContent: `${a.term}, ${a.meaning}. ` }), `${a.told} `, ...(e ? [link(source(e.name), `${e.name} in the lattice`)] : []));
+}
+
+// --- the sheet with everything
+
+const head = (...cols) => el("thead", {}, el("tr", {}, ...cols.map(([k, x, c]) => el("th", { scope: "col", className: c || "" }, k, el("span", { textContent: x || "\u00a0" })))));
+const cell = (t, c = "") => el("td", { className: c }, t);
+const swatch = (k) => { const s = el("span", { className: "sw" }); s.style.background = `var(--${k === "screen" ? "glow" : k})`; return s; };
+
+const SHEET = {
+  screens() {
+    const at = names().map((n) => [n, Runs.stats(page.at, n), Runs.stats(page.startAt, n), d.positions[n]]), top = Math.max(...at.map(([, s]) => Math.max(s[4], s[5])));
+    const bar = (v) => { const s = el("s"), i = el("i"); i.style.width = `${100 * v / top}%`; s.append(i); return cell(el("div", { className: "cell" }, s, digits(v, 3)), "n"); };
+    return [el("table", {}, head(["Screen", ""], ["Place", "m", "n"], ["rms x, width", "mm", "n"], ["at the start", "mm", "n"], ["rms y, height", "mm", "n"], ["at the start", "mm", "n"], ["x / y", "", "n"], ["centroid x", "mm", "n"], ["centroid y", "mm", "n"], ["Charge", "pC", "n"], ["Energy", "MeV", "n"], ["Particles", "simulated", "n"]),
+      el("tbody", {}, ...at.map(([n, s, o, z]) => el("tr", { className: n === page.screen ? "on" : "" }, el("th", { scope: "row" }, el("button", { type: "button", textContent: n, title: `Show ${n} on the page`, onclick: () => { choose(n); sheet(); $("sheet-body").querySelector("tr.on button").focus(); } })),
+        cell(z.toFixed(3), "n"), bar(s[4]), cell(digits(o[4], 3), "n dim"), bar(s[5]), cell(digits(o[5], 3), "n dim"), cell(digits(s[4] / s[5], 3), "n"), cell(digits(s[2], 3), "n"), cell(digits(s[3], 3), "n"),
+        cell(digits(s[1], 1), "n"), cell(digits(along(page.now, "energy_mev", z)), "n"), cell(String(s[0]), "n"))))),
+      el("p", { textContent: "rms is the root mean square distance from the beam's own middle, over every macroparticle that arrives. The place is measured from the cathode." })];
+  },
+  settings() {
+    const word = $("find").value.trim().toLowerCase(), axes = Runs.axes(), all = Object.entries(d.knobs).filter(([k]) => k !== "EEX_D1_P_MeV");
+    const rows = all.map(([k, [name, u, note]]) => {
+      const e = element(knobElement(k)), v = page.values[k] ?? d.base[k];
+      return { k, v, u: unit(u) || "\u2013", name, what: e ? `${kind(e)[0]}, ${kind(e)[1]}` : k.startsWith("laser") ? "laser on the cathode" : k.startsWith("gun") ? "electron source" : k === "charge_pC" ? "electrons in a bunch" : "cathode", turns: k in axes, note: k in axes ? `can be set to ${axes[k].map(value).join(", ")}` : note === "zone 2" ? "" : note };
+    }).filter((r) => (!$("used").checked || r.v !== 0 || r.turns) && `${r.what} ${r.name} ${r.k} ${r.note}`.toLowerCase().includes(word)).sort((a, b) => b.turns - a.turns);
+    $("count").textContent = `${rows.length} of ${all.length}`;
+    return [el("table", {}, head(["Setting", ""], ["What it is", ""], ["Value", "", "n"], ["Unit", ""], ["Name in the twin", ""], ["Note", ""]),
+      el("tbody", {}, ...rows.map((r) => el("tr", {}, el("th", { scope: "row", textContent: r.name }), cell(r.what), cell(value(r.v), "n"), cell(r.u), cell(r.k), cell(r.note)))))];
+  },
+  parts() {
+    const word = $("find").value.trim().toLowerCase(), rows = d.elements.filter((e) => `${e.name} ${kind(e).slice(0, 2).join(" ")}`.toLowerCase().includes(word));
+    $("count").textContent = `${rows.length} of ${d.elements.length}`;
+    return [el("table", {}, head(["Part", ""], ["Kind", ""], ["What it is", ""], ["Place of its middle", "m", "n"], ["Length drawn", "m", "n"], ["Definition", "on GitHub"]),
+      el("tbody", {}, ...rows.map((e) => el("tr", {}, el("th", { scope: "row" }, swatch(e.kind), e.name), cell(kind(e)[0]), cell(kind(e)[1]), cell(e.z_m.toFixed(3), "n"), cell(e.width_m.toFixed(3), "n"), cell(link(source(e.name), `${e.name} in the lattice`))))))];
+  },
+  about() {
+    const runs = Object.values(Runs.axes()).reduce((n, x) => n * x.length, 1), ns = end() / 0.299792458, p = (...t) => el("p", {}, ...t), h = (t) => el("h3", { textContent: t }), li = (href, a, b) => el("li", {}, link(href, a), b);
+    return [h("What it is for"), p("The laboratory tests how to give particles the same energy over a much shorter distance. Accelerators, which treat cancer, make the X-rays that show proteins and batteries, and serve chip making and physics, could then become smaller and cheaper. This is research, not a finished product. It only works with a tight, centred bunch, and the digital twin lets the scientists try settings on a computer first. ", link("https://www.anl.gov/awa", "Source: Argonne's page of the accelerator")),
+      h("What you see"), p(`This is the Argonne Wakefield Accelerator near Chicago, ${end().toFixed(1)} metres of it. RadiaSoft built a digital twin of it: a simulation that takes the machine's settings and gives the beam. This page shows stored results of that twin.`),
+      h("What was run"), p(`RF-Track ${d.rf_track}, ${d.particles} macroparticles, seed ${d.seed}, space charge by particle in cell on a grid of ${d.space_charge.grid.join(" by ")}, at all ${runs} combinations of the four controls. The start is the machine's magnet settings of 19 November 2026. A control stops only at settings that were run, and no number is estimated between two of them.`),
+      h("How it is drawn"), p(`The real flight takes ${Math.round(ns)} billionths of a second; the film is ${Math.round(FLIGHT.s / (ns * 1e-9) / 1e6)} million times slower. The pipe is drawn ${2 * PIPE_MM} mm high, far larger than the length beside it, and the bunch is drawn longer than it is. A wide beam leaves the drawing, not the real pipe. Each thread of light is one macroparticle; between two screens it follows the computed size of the beam. When a setting changes, the picture moves from one computed beam to the next. A dashed line is always the start. Dark cavities, L4 and L6, are switched off. Each screen is as bright as its own brightest spot.`),
+      h("Links"), el("ul", {}, li("https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo", "Code of this page on GitHub", ""), li(`${DEMO}/runs.py`, "The script that ran the simulations", ""), li(`${DEMO}/README.md`, "How to run it yourself", ""),
+        li(REPOSITORY, "Original project by RadiaSoft", ", awa-twin-apps"), li("https://awa-twin-old.funplannrweb.workers.dev", "The original viewer", " with the same stored results"), li("https://www.radiasoft.net", "RadiaSoft", ", who made the twin"),
+        li("https://pypi.org/project/RF-Track/", "RF-Track", ", the simulation program, from CERN"), li("https://www.anl.gov/awa", "Argonne Wakefield Accelerator", " at Argonne National Laboratory"), li("LICENSE.txt", "Apache License 2.0", " of the code"), li("barlow-OFL.txt", "Open Font License", " of the typeface, Barlow")),
+      p("The beams are simulated. The laboratory's own measurements are not public, so none are shown. This is an unofficial demo, not run by RadiaSoft or Argonne.")];
+  },
+};
+
+function sheet() {
+  for (const b of $("tabs").children) { const on = b.id === `tab-${page.tab}`; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
+  $("filter").hidden = !["settings", "parts"].includes(page.tab);
+  $("used-label").hidden = page.tab !== "settings";
+  $("sheet-body").className = page.tab === "about" ? "" : "wide";
+  $("sheet-body").setAttribute("aria-labelledby", `tab-${page.tab}`);
+  $("sheet-body").replaceChildren(...SHEET[page.tab]());
+}
+
+// --- the cursor along the line, one for the graph and the machine
+
+function cursor(z) {
+  page.cursor = z === null ? null : Math.max(0, Math.min(end(), z));
+  const t = $("tag");
+  t.hidden = z === null;
+  page.element = null;
+  if (z !== null) {
+    const q = point(page.cursor), x = px(page.cursor), e = d.elements.find((a) => Math.abs(px(a.z_m) - px(z)) < Math.max(5, (px(a.width_m) - px(0)) / 2 + 2)), by = kindOrder(z) || e;
+    page.element = by || null;
+    t.replaceChildren(el("b", { textContent: by ? `${by.name}, ${kind(by)[1]}` : `${q.z.toFixed(2)} m` }), el("br"), `${by ? `${q.z.toFixed(2)} m, ` : ""}rms x ${digits(q.rms_x_mm)}, y ${digits(q.rms_y_mm)} mm${narrow() ? "" : `, ${digits(q.energy_mev, 1)} MeV`}`);
+    t.style.left = `${Math.max(6, x + 16 + t.offsetWidth > view.w - 6 ? x - t.offsetWidth - 16 : x + 16)}px`; t.style.top = `${$("graph").offsetHeight - 26}px`;
+  }
+  drawGraph();
+  if (!page.playing) drawFlight();
+}
+
+// Of several parts at one place, the smallest: a trim beside a cavity, the gun inside its coils
+function kindOrder(z) {
+  const near = d.elements.filter((a) => Math.abs(px(a.z_m) - px(z)) < Math.max(4, (px(a.width_m) - px(0)) / 2 + 1));
+  return near.sort((a, b) => Math.abs(a.z_m - z) / a.width_m - Math.abs(b.z_m - z) / b.width_m)[0];
 }
 
 // --- a change
@@ -378,7 +631,7 @@ function tell(e) {
 function writeUrl() {
   const q = new URLSearchParams(), s = Runs.start();
   for (const [k, v] of Object.entries(page.values)) if (v !== s[k]) q.set(k, v);
-  if (page.screen !== "YAG3") q.set("screen", page.screen);
+  if (page.screen !== START_SCREEN) q.set("screen", page.screen);
   if (page.plane !== "x") q.set("plane", page.plane);
   history.replaceState(null, "", String(q) ? `?${q}` : location.pathname);
 }
@@ -393,10 +646,10 @@ function readUrl() {
 
 function sync() {
   for (const [k, xs] of Object.entries(Runs.axes())) {
-    const i = $(`dial-${k}`);
+    const i = $(`dial-${k}`), [a, b] = shown(k, page.values[k]);
     i.value = xs.indexOf(page.values[k]);
-    i.setAttribute("aria-valuetext", shown(k, page.values[k]));
-    $(`out-${k}`).textContent = shown(k, page.values[k]);
+    i.setAttribute("aria-valuetext", `${a}, ${b}`);
+    $(`out-${k}`).replaceChildren(a, el("span", { textContent: b }));
   }
 }
 
@@ -404,93 +657,134 @@ async function go() {
   const id = ++page.request, at = Runs.find(page.values);
   writeUrl();
   let b;
-  try { b = prepare(await Runs.beam(at)); } catch (e) { if (id === page.request) $("result").textContent = `The result for this setting did not load. ${e.message}`; return; }
+  try { b = prepare(await Runs.beam(at)); } catch (e) { if (id === page.request) fail(`The result for this setting did not load. ${e.message}`); return; }
   if (id !== page.request) return;
+  b.at = at;
   page.from = page.now; page.now = b; page.at = at;
   page.glide = page.from && page.from !== b && !calm ? 0 : 1; page.glideFrom = performance.now();
   writeAll();
 }
 
-function writeAll() {
-  writeResult(); writeDiscs(); writeTables(); drawCloser(); drawAlong(); drawBack(); drawDiscs();
-  if (page.element) tell(page.element);
-  if (!page.playing) drawBunch(null);
-}
+function fail(text) { $("result").className = "bad"; $("result").textContent = text; }
 
-function choose(screen) { page.screen = screen; writeUrl(); writeResult(); writeDiscs(); drawCloser(); drawBack(); if (!page.playing) drawBunch(null); }
+function writeAll() { writeNumbers(); drawCurves(); drawMarks(); redraw(); }
+
+// Everything that follows the beam's shape
+function redraw() { weave(); drawGraph(); drawDiscs(); drawBig(); if (!page.playing) drawFlight(); }
+
+function choose(screen) { page.screen = screen; writeUrl(); writeNumbers(); drawCurves(); drawMarks(); drawGraph(); drawBig(); if (!page.playing) drawFlight(); }
 
 let last = null;
 function frame(now) {
   if (page.glide < 1) {
-    page.glide = Math.min(1, (now - page.glideFrom) / GLIDE_MS);
-    drawBack(); drawDiscs();
-    if (!page.playing) drawBunch(null);
+    const g = Math.min(1, (now - page.glideFrom) / GLIDE_MS);
+    page.glide = g < 1 ? g * g * (3 - 2 * g) : 1;
+    redraw();
   }
   if (page.playing) {
     page.t = (page.t + Math.min(0.05, (now - (last ?? now)) / 1000)) % (FLIGHT.s + FLIGHT.rest_s);
-    drawBunch(page.t < FLIGHT.s ? page.t / FLIGHT.s * (d.range_m.z2[1] + 0.3) : null);
+    drawFlight();
   }
   last = now;
   requestAnimationFrame(frame);
 }
 
+function play(on) { page.playing = on; views(); if (!on) drawFlight(); }
+
 // --- the page
 
 function build() {
-  $("controls").replaceChildren(...Object.entries(Runs.axes()).map(([k, xs]) => {
-    const [name, does] = PLAIN[k] || [d.knobs[k][0], d.knobs[k][2]], i = el("input", { type: "range", id: `dial-${k}`, min: 0, max: xs.length - 1, step: 1 });
-    i.addEventListener("input", () => { page.values[k] = xs[Number(i.value)]; sync(); go(); });
-    const e = k === "charge_pC" ? "" : ` Its name on the line is ${knobElement(k)}.`;
-    return el("div", { className: "dial" }, el("label", { htmlFor: i.id, textContent: name }), el("output", { id: `out-${k}`, htmlFor: i.id }), i, el("p", { className: "does", textContent: does + e }));
-  }));
-  $("discs").replaceChildren(...names().map((n) => el("button", { type: "button", className: "disc", onclick: () => choose(n) },
-    el("canvas", { id: `disc-${n}`, width: 140, height: 140 }), el("b", { textContent: n }), el("span", { textContent: `at ${d.positions[n].toFixed(1)} m` }), el("span", { className: "size" }))));
-  $("discs-note").textContent = `Each disc is ${2 * DISC_MM} mm across, and each is as bright as its own brightest spot. Sizes are rms, width \u00d7 height: about six in ten electrons land within that distance of the centre, to either side. Pick a screen to look closer.`;
-  $("all-elements").querySelector("tbody").replaceChildren(...d.elements.map((e) => el("tr", {}, el("th", { scope: "row", textContent: e.name }), el("td", { textContent: KINDS[e.kind] }),
-    el("td", { textContent: `${e.z_m.toFixed(3)} m` }), el("td", { textContent: `${e.width_m.toFixed(3)} m` }))));
-  const runs = Object.values(Runs.axes()).reduce((n, x) => n * x.length, 1), ns = d.range_m.z2[1] / 0.299792458;
-  $("about").textContent = `The line is the Argonne Wakefield Accelerator near Chicago, ${d.range_m.z2[1].toFixed(1)} metres of it. RadiaSoft's digital twin of it, built on the program RF-Track, was run ahead of time at all ${runs} combinations of the settings above, with ${d.particles} macroparticles standing in for the billions of electrons. `
-    + `The sliders stop only at settings that were run, and no number is estimated between two of them. The start is the machine's magnet settings of 19 November 2026. The real flight takes ${Math.round(ns)} billionths of a second. The dark band shows ${2 * PIPE_MM} mm from top to bottom, far larger than the length beside it, and the bunch is drawn longer than it is. The pale cavities, L4 and L6, are switched off in this state. Between two screens the dots follow the computed size of the beam.`;
-  for (const b of document.querySelectorAll("[data-plane]")) b.addEventListener("click", () => { page.plane = b.dataset.plane; views(); writeUrl(); drawBack(); if (!page.playing) drawBunch(null); });
-  $("play").addEventListener("click", () => { page.playing = !page.playing; views(); if (!page.playing) drawBunch(null); });
-  const c = $("tunnel"), near = (x) => d.elements.reduce((a, e) => (Math.abs(px(e.z_m) - x) < Math.abs(px(a.z_m) - x) ? e : a));
-  const point = (ev) => { const e = near(ev.clientX - c.getBoundingClientRect().left); if (e !== page.element) { tell(e); drawBack(); if (!page.playing) drawBunch(null); } return e; };
-  c.tabIndex = 0;
-  c.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse") point(ev); });
-  c.addEventListener("click", (ev) => { const e = point(ev); if (e.kind === "screen") choose(e.name); });
+  for (const [i, k] of axisKnobs().entries()) {
+    const a = knob(k), xs = Runs.axes()[k], input = el("input", { type: "range", id: `dial-${k}`, min: 0, max: xs.length - 1, step: 1 }), g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    g.id = `curve-${k}`; g.setAttribute("aria-hidden", "true");
+    input.addEventListener("input", () => { page.values[k] = xs[Number(input.value)]; sync(); go(); });
+    for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
+    input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse") readCurve(k, ev); });
+    input.addEventListener("pointerleave", () => { $("tip").hidden = true; });
+    const box = el("div", { className: "dial" }, el("label", { htmlFor: input.id }, a.term, el("span", { textContent: a.meaning })), el("output", { id: `out-${k}`, htmlFor: input.id }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input));
+    box.style.setProperty("--c", `var(${a.color})`);
+    $(i < 2 ? "left" : "right").append(box);
+  }
+  $("screens").replaceChildren(...names().map((n) => el("button", { type: "button", title: `${n}, ${d.positions[n].toFixed(1)} m from the gun`, onclick: () => { choose(n); tellPart(element(n)); } }, el("b", { textContent: n }), el("canvas", { id: `disc-${n}`, width: 150, height: 150 }))));
+  for (const b of document.querySelectorAll("[data-plane]")) b.addEventListener("click", () => { page.plane = b.dataset.plane; views(); writeUrl(); weave(); if (!page.playing) drawFlight(); });
+  $("play").addEventListener("click", () => play(!page.playing));
+  $("reset").addEventListener("click", () => { page.values = Runs.start(); sync(); go(); $("open").focus({ preventScroll: true }); });
+  $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; $("zoom").textContent = page.zoom ? "Zoom out" : "Zoom in"; $("zoom").setAttribute("aria-pressed", String(page.zoom)); drawBig(); drawMarks(); });
+  $("open").addEventListener("click", () => open("screens"));
+  $("why").addEventListener("click", () => open("about"));
+  $("close").addEventListener("click", () => $("sheet").close());
+  $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) $("sheet").close(); });
+  const tabs = [...$("tabs").children];
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => { page.tab = b.id.slice(4); $("find").value = ""; sheet(); $("sheet-body").scrollTo(0, 0); });
+    b.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (s) { const t = tabs[(i + s + tabs.length) % tabs.length]; t.click(); t.focus(); } });
+  });
+  $("find").addEventListener("input", sheet); $("used").addEventListener("change", sheet);
+  handleLine(); 
+  const over = (ev) => { const r = $("picture").getBoundingClientRect(); drawMarks([ev.clientX - r.left, ev.clientY - r.top]); };
+  $("picture").addEventListener("pointermove", over); $("picture").addEventListener("pointerdown", over); $("picture").addEventListener("pointerleave", () => drawMarks());
+  let w = "";
+  const seen = new ResizeObserver(() => { const n = `${$("line").clientWidth} ${$("machine").clientHeight} ${$("picture").clientWidth} ${$("picture").clientHeight}`; if (n !== w) { w = n; resize(); } });
+  for (const x of [$("line"), $("picture")]) seen.observe(x);
+}
+
+function resize() { lay(); drawMachine(); drawCurves(); drawMarks(); redraw(); }
+
+// Point at the line to read it; press and drag to carry the bunch along it
+function handleLine() {
+  const c = $("line"), z = (ev) => zAt(ev.clientX - c.getBoundingClientRect().left);
+  let held = null;
+  const carry = (at) => { page.t = Math.max(0, Math.min(end(), at)) / end() * FLIGHT.s * 0.9999; if (page.playing) play(false); else drawFlight(); };
+  c.addEventListener("pointerdown", (ev) => { if (ev.button) return; held = ev.clientX; c.setPointerCapture(ev.pointerId); cursor(z(ev)); });
+  c.addEventListener("pointermove", (ev) => { if (held !== null && (held === true || Math.abs(ev.clientX - held) > 4)) { held = true; cursor(z(ev)); carry(z(ev)); } else if (ev.pointerType === "mouse") cursor(z(ev)); });
+  c.addEventListener("pointerup", (ev) => {
+    const e = held !== true && held !== null ? page.element : null;
+    held = null;
+    if (ev.pointerType !== "mouse") setTimeout(() => cursor(null), 1800);
+    if (!e) return;
+    const k = Object.keys(Runs.axes()).find((x) => knobElement(x) === e.name);
+    if (e.kind === "screen") choose(e.name);
+    if (k) { tellKnob(k); $(`dial-${k}`).focus({ preventScroll: true }); } else tellPart(e);
+  });
+  c.addEventListener("pointercancel", () => { held = null; cursor(null); });
+  c.addEventListener("pointerleave", () => { if (held === null) cursor(null); });
+  c.addEventListener("blur", () => { if (held === null) cursor(null); });
+  // by keyboard: the arrows go from part to part
   c.addEventListener("keydown", (ev) => {
-    const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+    const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], all = [...d.elements].sort((a, b) => a.z_m - b.z_m);
+    if (ev.key === " ") { ev.preventDefault(); play(!page.playing); }
+    if (ev.key === "Enter" && page.element && page.element.kind === "screen") choose(page.element.name);
     if (!s) return;
     ev.preventDefault();
-    tell(d.elements[Math.max(0, Math.min(d.elements.length - 1, d.elements.indexOf(page.element) + s))]);
-    drawBack(); if (!page.playing) drawBunch(null);
+    const at = page.cursor ?? (s > 0 ? -1 : 99), e = s > 0 ? all.find((a) => a.z_m > at + 0.02) : all.reverse().find((a) => a.z_m < at - 0.02);
+    if (e) { cursor(e.z_m); page.element = e; carry(e.z_m); tellPart(e); }
   });
-  let w = 0;
-  new ResizeObserver(() => { const n = c.clientWidth; if (n !== w) { w = n; drawBack(); drawCloser(); drawAlong(); if (!page.playing) drawBunch(null); } }).observe(c);
+  c.setAttribute("aria-valuemax", end().toFixed(1));
 }
 
 function views() {
   for (const b of document.querySelectorAll("[data-plane]")) b.setAttribute("aria-pressed", String(b.dataset.plane === page.plane));
-  $("play").textContent = page.playing ? "Pause the flight" : "Play the flight";
-  $("play").setAttribute("aria-pressed", String(page.playing));
+  $("play").textContent = page.playing ? "Pause" : "Play";
 }
 
 async function init() {
   try {
     d = await Runs.open();
-    // the bunch's length as drawn: a fixed spread, one number a dot
-    page.spread = Array.from({ length: FLIGHT.dots }, (_, i) => Math.sqrt(-2 * Math.log((i + 0.5) / FLIGHT.dots)) * Math.cos(i * 2.399963));
+    // the bunch's length as drawn: a fixed spread, one number a macroparticle
+    page.spread = Array.from({ length: d.particles }, (_, i) => Math.sqrt(-2 * Math.log((i + 0.5) / d.particles)) * Math.cos(i * 2.399963));
+    threads = new Light($("threads"), false); big = new Light($("big"), true);
     readUrl();
     page.startAt = Runs.find({});
     page.start = page.now = prepare(await Runs.beam(page.startAt));
-    page.at = page.startAt;
-    view.w = $("tunnel").clientWidth;
-    $("element").textContent = "Point at a part of the line, or tap it, to read its name.";
-    build(); sync(); views(); writeAll();
+    page.at = page.now.at = page.startAt;
+    if (document.fonts) await Promise.race([Promise.all([document.fonts.load("600 16px Barlow"), document.fonts.load("16px Barlow")]), new Promise((ok) => setTimeout(ok, 1500))]);
+    build(); sync(); views(); $("hint").append(FIRST, why());
+    if (calm) page.t = FLIGHT.s;
+    resize(); writeNumbers();
     await go();
     requestAnimationFrame(frame);
   } catch (e) {
-    $("result").textContent = `The page could not load its stored results. ${e.message}`;
+    fail(`The page could not load its stored results. ${e.message}`);
   }
 }
 

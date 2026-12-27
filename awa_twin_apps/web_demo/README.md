@@ -35,20 +35,28 @@ zone 1. The two states of `notebooks/states/` are run once each, with their cali
 
 ## What changed in the new page, and why
 
-- **The beam moves.** The viewer draws the beamline as labelled boxes. The new page flies the bunch through it, so what
-  a magnet does is seen where it does it.
-- **The controls are the magnets.** The viewer asks for a dataset, a step and an edit in a table. The new page has one
-  slider for each setting that was varied, with a sentence on what it does and its name in the twin.
-- **All six screens at once, at one scale.** The viewer shows one screen at a time. Side by side, the same beam can be
-  followed down the line.
-- **The start stays in view.** A dashed outline and a column of numbers keep the starting setting beside the current
-  one.
-- **Beam size and energy along the line.** The twin computes them everywhere, and the viewer shows the screens only.
-- **It fits a phone and loads fast.** The viewer's plots need a 4.5 MB library. The new page draws its own.
-- **Nothing is estimated.** A slider stops only at settings that were run.
+- **One screen.** The machine, its controls, the picture on the chosen screen and the numbers fit a laptop's window
+  without scrolling, so a control and what it does are seen in one look. On a phone the line, the controls and the
+  picture stay in view together.
+- **The beam moves.** The viewer draws the beamline as labelled boxes. The new page shows the machine cut open and
+  flies the bunch through it. The line can be dragged to carry the bunch along.
+- **One axis.** The screens' windows, the graph of rms size and mean energy, and the machine share the distance from the
+  cathode. A cursor reads all of them at one place.
+- **A control is joined to its magnet.** Each one that was varied has a cable to its place on the line, and stands
+  under the curve of what it does at the chosen screen, over every setting that was run. The curve can be pressed.
+- **The picture is the macroparticles.** Each is a grain of light, with the rms ellipse, the profiles along the edges
+  and a grid in mm (`new/light.js`: WebGL 2, or 2D without it). It keeps one scale, so that a smaller beam looks smaller;
+  a button zooms in.
+- **Terms and their meaning together.** "SolM solenoid, focusing coil": the expert's word and the plain one are both
+  always there. A longer sentence comes in one place when a part, a number or a control is pressed, with a link to the
+  part's definition in the lattice.
+- **All the numbers in one sheet.** Every screen, setting and part, with a search. A dashed line is always the start.
+- **Nothing is estimated.** A control stops only at settings that were run.
+- **It loads fast.** The viewer's plots need a 4.5 MB library. The new page draws its own; its typeface is Barlow
+  (`new/barlow-OFL.txt`).
 
-Every element name, setting, unit and beam number of the viewer is still there, in the tables at the bottom of the page.
-The two shipped states and the plot of the position against a setting are on the old page only.
+Every element name, setting, unit and beam number of the viewer is still there. The two shipped states and the plot of
+the position against a setting are on the old page only.
 
 What the dots do between two screens is a drawing: each keeps its place in the beam, in rms sizes, while the beam's size
-and centre there are the run's own (`get_transport_table()`).
+and centre there are the run's own (`get_transport_table()`). So is the picture between two settings.
