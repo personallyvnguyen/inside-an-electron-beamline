@@ -80,6 +80,7 @@ PAGES = {
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "better-machine": ("better", "A better machine", "Results"),
+    "real-beam": ("measured", "The real beam beside ours", "Analysis"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),
     "tried": ("tried", "Three methods we tried", "Analysis"),
@@ -126,6 +127,7 @@ READING = (
     "results",
     "best-settings",
     "findings",
+    "real-beam",
     "research",
     "better-machine",
     "notes",
@@ -161,6 +163,7 @@ ANSWERS = (
     "results",
     "better-machine",
     "report",
+    "real-beam",
     "research",
     "next",
     "tried",
@@ -176,6 +179,7 @@ ANSWERS = (
 # The reports, which say when they were written
 DATED = (
     "next",
+    "real-beam",
     "research",
     "notes",
     "changes",
