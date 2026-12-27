@@ -10,6 +10,7 @@ import { ALL, Cards, Mixer, longer, partOf } from "./controls.js";
 import { KINDS, along, small, spot, step } from "./pictures.js";
 import { Bunches, LONGER } from "./bunches.js";
 import { Words } from "./words.js";
+import { Stations } from "./stations.js";
 import { Scales } from "./scale.js";
 import { Pan } from "../pan.js";
 import { recenter } from "../recenter.js";
@@ -44,7 +45,7 @@ const TASKS = {
 };
 const MOST = 7, FROM = -0.45, TO = 18.25;
 const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", knob: "charge_pC", set: "charge", speed: 5, from: 0, to: 99, loop: true, back: false, quiet: false, focus: false, marks: true, large: false, big: null, own: false, phase: false, kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
-let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, bar, words, reader, pan, scales, drawnAt = 0, recenters = [], half = 10, wide = 10, last = 0, source = "";
+let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, bar, words, reader, pan, scales, stations, drawnAt = 0, recenters = [], half = 10, wide = 10, last = 0, source = "";
 
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
@@ -273,6 +274,25 @@ function marksEntry() {
   const halves = /^[xy]$/.test(page.kind) ? " In the orange corners electrons head outwards, in the blue ones back to the middle." : "";
   return { ...Terms.list["look-marks"], text: `Ten coloured electrons, blue at the front of the bunch and grey at its back, are the same ones in every graph and at every place.${ahead}${halves}` };
 }
+// The part the bunch is in lights up on the machine
+function light({ e, on }) {
+  const name = e && on ? e.name : "", lit = $("lit");
+  if (lit.dataset.part === name && lit.wide === page.W) return;
+  lit.dataset.part = name;
+  lit.wide = page.W;
+  lit.hidden = !name;
+  if (!name) return;
+  const m = $("machine"), narrow = page.W < 700, full = narrow ? page.W / 4.2 * (TO - FROM) : page.W;
+  const left = (z) => (narrow ? parseFloat(m.style.backgroundPositionX) || 0 : 0) + (z - FROM) / (TO - FROM) * full;
+  const half = Math.max(e.width_m / 2, 0.06);
+  lit.style.left = `${left(e.z_m - half)}px`;
+  lit.style.width = `${left(e.z_m + half) - left(e.z_m - half)}px`;
+}
+// The card of a picture in the player: the whole sentence
+function playerEntry(id) {
+  const picture = id === "player:now" ? bar.now : bar.next, text = picture.sentence;
+  return { term: id === "player:now" ? "Now" : "Next", plain: picture.name.textContent, drawing: "", text: `${text[0].toUpperCase()}${text.slice(1)}` };
+}
 // The targets over the names under the line, made again only when one has moved
 function label(at) {
   const key = at && JSON.stringify(at);
@@ -285,7 +305,7 @@ function paint() {
   const many = page.view === "many", shown = many ? page.tiles.filter((t) => t.beam) : [{ beam }]; if (!page.W || !beam) return;
   const focus = data.index.elements.filter((e) => e.kind === "solenoid" || e.kind === "quadrupole").map((e) => [e.z_m, e.width_m, e.kind === "solenoid" ? "#4a86ec" : "#e0503f", many ? e.name === "SolM" || e.name === "SolBF" : strength(e)]);
   if (shown.length) label(along($("along").firstChild, { lines: shown.map((t) => t.beam.line()), lit: many ? Math.max(0, shown.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first.line() : null, X, half: many ? wide : half, focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end, clock: clock() }));
-  $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; const [metres, time, after] = $("place").children, [late, long] = after.querySelectorAll("i"); text(metres.firstChild, page.z.toFixed(2)); text(time.firstChild, ns.toFixed(1)); text(late, C.behind(page.z).toFixed(3)); text(long, ps.toFixed(2)); { const b = flight().brief(page.z), n = b.next; page.much = b.much; bar.tell(b, n ? Math.max(0, C.at(n.z) - ns) : 0); bar.show(ns, n ? clamp((page.z - b.since) / Math.max(0.01, n.z - b.since), 0, 1) : 1); } $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
+  $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; const [metres, time, after] = $("place").children, [late, long] = after.querySelectorAll("i"); text(metres.firstChild, page.z.toFixed(2)); text(time.firstChild, ns.toFixed(1)); text(late, C.behind(page.z).toFixed(3)); text(long, ps.toFixed(2)); { const b = flight().brief(page.z), n = b.next; page.much = b.much; const here = stations.at(flight(), page.z); bar.tell(b, n ? Math.max(0, C.at(n.z) - ns) : 0, here, stations.next(flight(), n)); light(here); bar.show(ns, n ? clamp((page.z - b.since) / Math.max(0.01, n.z - b.since), 0, 1) : 1); } $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
   if (many) { const at = page.tiles.map((t) => (t.beam ? t.beam.at(page.z) : null));
     const halves = page.own ? page.tiles.map((t) => (t.beam ? ownHalf(t, t.beam.numbers(page.z)) : 1)) : wide;
     const rings = page.own ? halves.map(ringOf) : ringOf(wide), phase = page.phase && fitCube(at.filter(Boolean));
@@ -326,7 +346,7 @@ const beamPictures = () => [...document.querySelectorAll("#along, #flat canvas, 
 async function begin() {
   const q = new URLSearchParams(location.search); beams = page.beams = await new Beams("../data2/").open(); data = beams.data; page.z = data.end; data.order = [...data.index.elements].sort((a, b) => a.z_m - b.z_m); sets = SETS(data);
   words = new Words({ elements: data.index.elements, end: data.end, value: (k) => Setting.get(k) }); reader = new Reader($("say"), $("read"));
-  const explained = Terms.cards("../", { watch: $("sim"), never: beamPictures, entry: (id, e) => (id === "look-marks" ? marksEntry() : words.entry(id, e)) });
+  const explained = Terms.cards("../", { watch: $("sim"), never: beamPictures, entry: (id, e) => (id === "look-marks" ? marksEntry() : id.startsWith("player:") ? playerEntry(id) : words.entry(id, e)) });
   await Settings.open("../"); cards = page.cards = new Cards($("knobs"), { data, take, held: (yes) => { page.held = yes; }, all: () => all(true), photo: place, stat });
   mixer = page.mixer = new Mixer($("mixer"), { axes: data.axes, held: (yes) => { page.held = yes; }, take: (k) => { page.knob = k; if (page.part !== partOf(k)) choose(partOf(k)); }, changed: () => changed(), close: () => { all(false); $("faders").focus(); }, ready: [["Start setting", {}, true], ["Smallest stored spot", { SolM_current: 460 }, true], ["Quadrupoles off", () => Object.fromEntries(ALL.filter((k) => k.endsWith("_K1")).map((k) => [k, 0]))]] });
   // setting.js asks the stored runs through this
@@ -342,7 +362,8 @@ async function begin() {
   press($("marking"), page.marks = q.get("marks") !== "0"); $("marking").addEventListener("click", () => { page.marks = !page.marks; press($("marking"), page.marks); page.stale = true; later(); });
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
   first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link"));
-  page.to = data.end; bar = page.bar = new Bar($("bar"), { page, end: data.end, screens: data.stops.map((n) => [n, data.where[n]]), play: () => fly(!page.flying), go: (z) => go(z, "hand"), part: onward, by: (d) => { fly(false); go(page.z + d, "keys"); }, hold: (yes) => { page.grab = yes ? "bar" : null; page.rest = 0; page.stale = true; }, speed: pace, back: (yes) => { page.back = yes; bar.state(); }, loop: (yes) => { page.loop = yes; bar.state(); later(); }, trim, quiet: (yes) => { page.quiet = yes; bar.state(); later(); }, focus });
+  page.to = data.end; stations = new Stations(data.index.elements);
+  bar = page.bar = new Bar($("bar"), { page, line: { from: FROM, to: TO }, end: data.end, screens: data.stops.map((n) => [n, data.where[n]]), play: () => fly(!page.flying), go: (z) => go(z, "hand"), part: onward, by: (d) => { fly(false); go(page.z + d, "keys"); }, hold: (yes) => { page.grab = yes ? "bar" : null; page.rest = 0; page.stale = true; }, speed: pace, back: (yes) => { page.back = yes; bar.state(); }, loop: (yes) => { page.loop = yes; bar.state(); later(); }, trim, quiet: (yes) => { page.quiet = yes; bar.state(); later(); }, focus });
   page.loop = q.get("loop") !== "0"; page.quiet = q.has("quiet"); pace(Number(q.get("speed")) || 5); trim(Number(q.get("from")) || 0, Number(q.get("to")) || data.end); if (q.has("focus")) focus(true, true); page.own = q.has("own"); page.phase = q.has("space"); for (const k of ["own", "phase"]) { press($(k), page[k]); $(k).addEventListener("click", () => { page[k] = !page[k]; press($(k), page[k]); scale(); page.stale = true; later(); }); } for (const b of document.querySelectorAll("[data-large]")) b.addEventListener("click", () => large(!page.large));
   for (const w of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(w, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) focus(false); });
   $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("faders").addEventListener("click", () => all(!page.all)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); page.stale = true; later(); }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
