@@ -11,10 +11,10 @@ const REACH: f64 = 4.0;
 const FROM: f64 = 7.0;
 /// Bins of the charge along z, their edges at FROM (i / BINS)^2 cells
 const BINS: usize = 96;
-/// Squares across the spot, along x and y
-const ACROSS: usize = 8;
 
 pub struct Sheet {
+    /// how many squares' nodes across the spot, along x and along y
+    across: usize,
     /// the squares' first node and their number per mm
     lo: [f64; 2],
     per: [f64; 2],
@@ -60,14 +60,14 @@ impl Sheet {
     /// Of the charges (each one unit) at `p`, [x, y, z] in mm; the grid's first node along z `first` and its cell `cell`
     /// [mm], which is `rest` in the frame of the bunch. None if there is no such layer: the bunch has left the cathode, or
     /// is not flat enough for sheets
-    pub fn new(p: impl Iterator<Item = [f64; 3]> + Clone, lo: [f64; 3], hi: [f64; 2], first: f64, cell: f64, rest: f64) -> Option<Self> {
+    pub fn new(p: impl Iterator<Item = [f64; 3]> + Clone, lo: [f64; 3], hi: [f64; 2], first: f64, cell: f64, rest: f64, across: usize) -> Option<Self> {
         let w = [(hi[0] - lo[0]).max(1e-6), (hi[1] - lo[1]).max(1e-6)];
         if lo[2] > REACH * cell || FROM * rest > 0.5 * w[0].min(w[1]) {
             return None;
         }
-        let per = w.map(|w| (ACROSS - 1) as f64 / (w * 1.0001));
-        let mut r = Sheet { lo: [lo[0], lo[1]], per, cell, v: vec![0.0; ACROSS * ACROSS * (BINS + 1)] };
-        let mut q = vec![0.0; ACROSS * ACROSS * BINS];
+        let per = w.map(|w| (across - 1) as f64 / (w * 1.0001));
+        let mut r = Sheet { across, lo: [lo[0], lo[1]], per, cell, v: vec![0.0; across * across * (BINS + 1)] };
+        let mut q = vec![0.0; across * across * BINS];
         for a in p.filter(|a| a[2] >= 0.0 && a[2] < FROM * cell) {
             let b = ((a[2] / cell / FROM).sqrt() * BINS as f64) as usize;
             for (c, w) in r.squares(a[0], a[1]) {
@@ -85,7 +85,7 @@ impl Sheet {
                 })
             })
             .collect();
-        for c in 0..ACROSS * ACROSS {
+        for c in 0..across * across {
             let q = &q[c * BINS..(c + 1) * BINS];
             for i in 0..=BINS {
                 r.v[c * (BINS + 1) + i] = d[i * BINS..(i + 1) * BINS].iter().zip(q).map(|(d, q)| d * q).sum::<f64>() / area;
@@ -96,17 +96,17 @@ impl Sheet {
 
     fn squares(&self, x: f64, y: f64) -> [(usize, f64); 4] {
         let c = |v: f64, a: usize| {
-            let t = ((v - self.lo[a]) * self.per[a]).clamp(0.0, (ACROSS - 1) as f64);
-            let i = (t as usize).min(ACROSS - 2);
+            let t = ((v - self.lo[a]) * self.per[a]).clamp(0.0, (self.across - 1) as f64);
+            let i = (t as usize).min(self.across - 2);
             (i, t - i as f64)
         };
         let ((i, f), (j, g)) = (c(x, 0), c(y, 1));
-        let k = j * ACROSS + i;
+        let k = j * self.across + i;
         [
             (k, (1.0 - f) * (1.0 - g)),
             (k + 1, f * (1.0 - g)),
-            (k + ACROSS, (1.0 - f) * g),
-            (k + ACROSS + 1, f * g),
+            (k + self.across, (1.0 - f) * g),
+            (k + self.across + 1, f * g),
         ]
     }
 

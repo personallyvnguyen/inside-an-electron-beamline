@@ -63,6 +63,12 @@ same numbers each time.
 The branch to EYG1; the gun's 3D field map; everything the twin leaves out too. Do not use it for a result to publish: run
 the twin.
 
+## When the laser spot is too small for the charge
+
+The bunch's own field and its image then hold electrons back at the cathode, and some fall back: `stats.YAG1` has less charge
+than was asked for. A page should say so when it is under 99 percent. The tracker takes this from flat sheets near the cathode
+(`rust/src/sheet.rs`) and keeps the short-pulse limit, eps0 E0 an area, within 6 percent (a test).
+
 ## Building
 
 `./build.sh`, then `python rust/make_maps.py` only if a field map of `lattices/` changed (before the build). `python/` has the

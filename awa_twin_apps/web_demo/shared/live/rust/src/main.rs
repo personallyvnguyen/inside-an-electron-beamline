@@ -36,6 +36,7 @@ fn main() {
             "image" => steps.image = f() != 0.0,
             "image_along" => steps.image_along = f() != 0.0,
             "sheet" => steps.sheet = f() != 0.0,
+            "disk" => steps.disk = f(),
             "direct" => steps.direct = f(),
             "first_order" => steps.first_order = f() != 0.0,
             "after_yag4" => steps.after_yag4 = f() != 0.0,
