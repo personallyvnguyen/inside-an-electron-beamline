@@ -1,0 +1,72 @@
+{
+ "hospital": {
+  "alt": "An empty hospital treatment room: a white machine taller than a door bends over a narrow table",
+  "size": [
+   720,
+   588
+  ],
+  "title": "Linearbeschleuniger Kiel",
+  "author": "Universitätsklinikum Schleswig-Holstein",
+  "page": "https://commons.wikimedia.org/wiki/File:Linearbeschleuniger_Kiel.jpg",
+  "licence": "CC BY-SA 3.0 de",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "changes": "cropped",
+  "what": "Treatment room with a linear accelerator, Kiel, Germany"
+ },
+ "wafer": {
+  "alt": "A round silicon disc covered with hundreds of small chips that shine in green, blue and pink",
+  "size": [
+   720,
+   631
+  ],
+  "title": "Silicon Wafer 20190210",
+  "author": "Enrique Jiménez",
+  "page": "https://commons.wikimedia.org/wiki/File:Silicon_Wafer_20190210.jpg",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "changes": "cropped",
+  "what": "Silicon wafer with finished chips"
+ },
+ "robot": {
+  "alt": "A blue robot arm among steel pipes and cables at the end of an X-ray beam",
+  "size": [
+   420,
+   1073
+  ],
+  "title": "Diamond-Light-Source-Beamline-01",
+  "author": "Sintakso",
+  "page": "https://commons.wikimedia.org/wiki/File:Diamond-Light-Source-Beamline-01.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Measuring place at the Diamond Light Source, England"
+ },
+ "ring": {
+  "alt": "A long tunnel with red, green and yellow magnets in a row on a gently curved line",
+  "size": [
+   1000,
+   647
+  ],
+  "title": "Diamond-Light-Source-Storage-Ring",
+  "author": "Sintakso",
+  "page": "https://commons.wikimedia.org/wiki/File:Diamond-Light-Source-Storage-Ring.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "Storage ring of the Diamond Light Source, England"
+ },
+ "diffraction": {
+  "alt": "Thousands of small dark dots around a pale middle, on the light grey tiles of a detector",
+  "size": [
+   700,
+   678
+  ],
+  "title": "Thaumatin diffraction",
+  "author": "Perditax",
+  "page": "https://commons.wikimedia.org/wiki/File:Thaumatin_diffraction.png",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "changes": "cropped",
+  "what": "X-ray diffraction picture of a thaumatin crystal, taken at BESSY II, Berlin"
+ }
+}

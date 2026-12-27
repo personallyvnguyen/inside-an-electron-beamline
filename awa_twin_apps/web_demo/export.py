@@ -85,6 +85,7 @@ PAGES = {
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
     "how-it-was-made": ("made", "How it was made", "For the team"),
+    "photographs": ("photographs", "Photographs and who took them", "For the team"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
@@ -100,6 +101,7 @@ READING = (
     "notes",
     "changes",
     "how-it-was-made",
+    "photographs",
 )
 # The pages that fill the window: without next and back, which would make them longer
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
@@ -292,6 +294,7 @@ def _pages(out, index):
             *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
+        p = _photographs(p, s, root)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
         p = re.sub(
             r'<a data-needs="([\w-]+)"(.*?</a>)',
@@ -311,6 +314,42 @@ def _pages(out, index):
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _photographs(page: str, shared, root: str) -> str:
+    """`page` with its photographs: `{{photo:NAME}}` is the picture in three sizes, `{{by:NAME}}` the line that says who
+    took it, and `{{credits}}` the list of all, out of `shared/photos/credits.json`.
+    """
+    c = json.loads((shared / "photos" / "credits.json").read_text())
+    e = html.escape
+
+    def picture(m):
+        p, f = c[m[1]], f"{root}photos/{m[1]}"
+        return (
+            f'<picture><source media="(max-width: 860px)" srcset="{f}-small.webp">'
+            f'<source media="(min-width: 1800px), (min-resolution: 1.5dppx)" srcset="{f}-large.webp">'
+            f'<img src="{f}.webp" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy" decoding="async" '
+            f'alt="{e(p["alt"])}"></picture>'
+        )
+
+    def by(p):
+        n = e(p["licence"])
+        n = f'<a href="{e(p["licence_url"])}">{n}</a>' if p["licence_url"] else n
+        return f'Photo: <a href="{e(p["page"])}">{e(p["author"])}</a>, {n}, {e(p["changes"])}'
+
+    def row(k, p):
+        return (
+            f'<li id="{k}"><img src="{root}photos/{k}-small.webp" width="{p["size"][0]}" height="{p["size"][1]}" '
+            f'loading="lazy" alt=""><div><h2>{e(p["what"])}</h2><p>&ldquo;{e(p["title"])}&rdquo;</p><p>{by(p)}</p></div></li>'
+        )
+
+    page = re.sub(r"\{\{photo:([\w-]+)\}\}", picture, page)
+    page = re.sub(
+        r"\{\{by:([\w-]+)\}\}",
+        lambda m: f'<small class="by">{by(c[m[1]])}</small>',
+        page,
+    )
+    return page.replace("{{credits}}", "\n".join(row(k, p) for k, p in c.items()))
 
 
 def _fixed(out):

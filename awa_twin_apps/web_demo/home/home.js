@@ -23,7 +23,7 @@ async function film() {
   });
 }
 
-// The machine as an object: closed at both ends, on a rail with legs, a person beside it. Lengths and the person are true to
+// The machine as an object: closed at both ends, on a rail with legs. Lengths are true to
 // the scale; the pipe is drawn wider than it is
 const FLOOR = () => ($("hall").clientWidth < 700 ? 58 : 92);
 function hall() {
@@ -34,7 +34,6 @@ function hall() {
   c.fillStyle = shade(c, rail, rail + (small ? 4 : 9), "#cfd6da", "#7c848a", "#474d52"); c.fillRect(a + 4, rail, b - a - 8, small ? 4 : 9);
   c.save(); c.beginPath(); c.rect(a, 0, b - a, H); c.clip(); l.draw(c); c.restore();
   for (const x of [a, b]) { const k = small ? 4 : 9, o = small ? 3 : 7; c.fillStyle = shade(c, l.top - l.t - o, H - l.top + l.t + o, "#f4f7f8", "#8b9196", "#6b7176", "#3b3f42"); c.beginPath(); c.roundRect(x - k / 2, l.top - l.t - o, k, l.ph + 2 * l.t + 2 * o, 2); c.fill(); }
-  person(c, l.px(small ? 19 : 18.95), floor, 1.75 * m);
   // the floor is the scale: a tick a metre
   const ink = css("--ink-2"); c.fillStyle = css("--edge"); c.fillRect(0, floor, w, 1.5);
   for (let i = 0; i <= 18; i++) { const x = l.px(i), long = i % 3 === 0; c.fillStyle = ink; c.fillRect(x - 0.75, floor, 1.5, long ? 9 : 5); if (i % (small ? 6 : 3) === 0) text(c, i ? `${i} m` : "0", x, floor + (small ? 20 : 27), { px: small ? 14 : 15, color: ink, align: "center" }); }
@@ -212,7 +211,7 @@ function parts() {
   choose("gun");
 }
 
-// --- 4: sizes true to scale, the wave, the hundred
+// --- 4: sizes true to scale, the wave
 
 function sizes() {
   const wide = (v) => 22 * (16000 / 22) ** (v / 1000), out = control("out", (v) => { const m = wide(v); return m < 1000 ? `${num(m)} m across` : `${num(m / 1000, 1)} km across`; });
@@ -231,7 +230,7 @@ function sizes() {
     c.globalAlpha = 1;
     // this line: the machine itself, then a line of its length, never thinner than one can see
     const L = 17.8 * k, H = clamp(3.6 * k, 0, 104), near = clamp((90 - m) / 45, 0, 1);
-    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); person(c, X(18.75), base - 14, 1.75 * k); c.globalAlpha = 1; }
+    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); c.globalAlpha = 1; }
     c.fillStyle = light ? "#1c7427" : GLOW; c.fillRect(x0, base - 8, Math.max(4, L), 6); if (L < 12) { c.strokeStyle = light ? "#1c7427" : GLOW; c.lineWidth = 2; c.beginPath(); c.arc(x0 + 2, base - 5, 11, 0, TAU); c.stroke(); }
     say(m < 1500 ? "this beamline, 18 m" : "this beamline", L < 12 ? x0 + 20 : x0, m < 900 ? base + 22 : base - 14);
     c.restore();
@@ -267,8 +266,6 @@ function wake() {
     text(c, `+${num(E)} MeV`, w, y1 + 11, { px: small ? 18 : 22, bold: true, align: "right" });
   });
 }
-
-function hundred() { for (const f of document.querySelectorAll("#hundred figure")) { const n = Number(f.style.getPropertyValue("--n")), e = f.querySelector(".dots"); for (let i = 0; i < n; i++) { const o = document.createElement("i"); if (n === 15 && i === n - 1) o.className = "giant"; e.append(o); } } }
 
 // --- 5: one setting, two machines: above the real one, below it the same line as numbers, place under place
 
@@ -314,7 +311,6 @@ function door() {
 }
 
 async function init() {
-  hundred();
   $("still").addEventListener("click", () => { moving = !moving; $("still").textContent = moving ? "Pause all motion" : "Start the motion"; again(); });
   if (calm) $("still").textContent = "Start the motion";
   document.addEventListener("mode", again);
