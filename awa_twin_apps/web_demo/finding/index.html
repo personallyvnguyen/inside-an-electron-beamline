@@ -39,6 +39,24 @@
 <div class="tabs" id="where" role="group" aria-label="Which machine and what is looked for"></div>
 <figure class="odds" id="race"></figure>
 <p id="race-says"></p></section>
+<!-- sections -->
+<section id="sections"><h2>In sections, as at the machine</h2>
+<p>At a machine one sets one part after the other and looks at a screen after each. We searched that way too, and once with all settings together.</p>
+<figure class="ways-of"><div class="way-head"><span style="left:0">Gun</span><span style="left:16.8%">YAG1</span><span style="left:63.9%">YAG4</span><span style="left:100%">YAG7</span></div>
+<div class="way-cols"><p>Emittance at YAG7, mm mrad</p><p>Lost at 50 nC</p></div>
+<ol>
+<li><b>SolM alone, judged on YAG1, then the rest</b><div class="way-bar"><i style="width:16.8%">SolM</i><i style="width:47.1%">3</i><i style="width:36.1%">4</i></div><span>1 nC: 5.63</span><span>50 nC: 69.4</span><span>0.1 percent</span></li>
+<li><b>All of the first part, judged on YAG1, then the rest</b><div class="way-bar"><i style="width:16.8%">6</i><i style="width:47.1%">3</i><i style="width:36.1%">4</i></div><span>1 nC: 1.09</span><span>50 nC: 16.5</span><span class=bad>39 to 60 percent</span></li>
+<li><b>Gun to YAG4 in one, then the four magnets</b><div class="way-bar"><i style="width:63.9%">9 settings</i><i style="width:36.1%">4</i></div><span>1 nC: 1.13</span><span>50 nC: 16.7</span><span>none</span></li>
+<li><b>Everything at once</b><div class="way-bar"><i style="width:100.0%">13 settings</i></div><span>1 nC: 1.07</span><span>50 nC: 16.8</span><span>none</span></li>
+</ol>
+<figcaption>Each bar is one section with the number of settings turned in it; the screen at its end judges it. Smaller emittance is better. The middle of three searches, simulated with Pocketbeam.</figcaption></figure>
+<p><b>YAG1 alone misleads.</b> At 50 nC the beam with the smallest emittance there is at its narrowest and spreads soon after: 39 to 60 percent of the electrons are lost later. Judged on YAG4 instead, none are lost, and the emittance is as small as with everything at once.</p>
+<h3>Our ladder against the methods of Xopt</h3>
+<figure class="odds" id="xopt"></figure>
+<p id="xopt-says">After 40 runs our ladder is ahead in all three repeats. After 120 there is no clear winner: in one repeat Nelder-Mead is ahead. The ladder has a help that the others lack: its quick model tries hundreds of settings between the runs. Emittance at YAG4 at 1 nC, eight settings, Pocketbeam with 2,000 particles; thin lines are single repeats.</p>
+<p>With three runs side by side, Xopt makes 1,339 runs a minute through libEnsemble and 1,308 through Dask, measured once each.</p></section>
+<!-- /sections -->
 <section id="ranges"><h2>What these numbers rest on</h2>
 <ul><li>Every setting is drawn evenly over its whole range, independently of the others. That is our choice; people at the machine do not turn knobs at random.</li><li>The ranges are those of the control system's logs, of this website, or our guess. Other ranges give other numbers.</li><li>The pipe is taken as 15 mm in radius all along. The machine's true one is not known to us.</li><li>The charge is 2,000 pC. <span data-odds-charge></span></li><li>Very small spots are too rare to meet by chance. For all settings we walked from good ones to better ones step by step. For the centred beam we cut the machine in two and joined the halves: 225 billion settings in seven minutes on one small computer.</li></ul></section>
 </main>
@@ -65,7 +83,8 @@ document.getElementById("rungs").replaceChildren(...found.rungs.map(([name, spee
 let now; const run = (m, g) => { now = [m, g]; for (const b of where.children) b.setAttribute("aria-pressed", b.dataset.m === m && b.dataset.g === g); race(at, found, m, g); document.getElementById("race-says").textContent = found.says[`${m} ${g}`] ?? ""; title.textContent = g === "spot" ? "The smallest spot found so far" : "The smallest emittance found so far"; };
 for (const [m, G] of Object.entries(found.machines)) for (const g of Object.keys(G)) { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.dataset.g = g; b.textContent = `${m === "argonne" ? "Argonne" : "A made-up beamline"}, ${g}`; b.onclick = () => run(m, g); where.append(b); }
 run(Object.keys(found.machines)[0], "spot");
-let rw = at.clientWidth; new ResizeObserver(() => { if (Math.abs(at.clientWidth - rw) > 40) { rw = at.clientWidth; race(at, found, ...now); } }).observe(at);
+const xopt = await (await fetch("sections.json")).json(), xat = document.getElementById("xopt"); race(xat, xopt, "argonne", "emittance");
+let rw = at.clientWidth; new ResizeObserver(() => { if (Math.abs(at.clientWidth - rw) > 40) { rw = at.clientWidth; race(at, found, ...now); race(xat, xopt, "argonne", "emittance"); } }).observe(at);
 </script>
 </body>
 </html>

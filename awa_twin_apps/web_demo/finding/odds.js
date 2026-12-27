@@ -53,22 +53,23 @@ export function map(box, data, way, goal) {
   }));
 }
 
-/** The best found so far against the runs of the slower simulation: a thick line for the middle of the repeats, thin ones for each */
+/** The best found so far against the runs of the slower simulation: a thick line for the middle of the repeats, thin ones for each.
+ * The data may name its own `ticks`, the `names` of its methods [wide, small], and `side`: names at the right end on a phone too */
 export function race(box, data, machine, goal) {
-  const { runs: n, methods: M } = data.machines[machine][goal], W = box.clientWidth > 620 ? 860 : 390, small = W < 500, H = small ? 340 : 400, L = small ? 58 : 128, R = small ? 14 : 170, T = 16, B = 62, unit = goal === "spot" ? "mm" : "mm mrad";
+  const { runs: n, methods: M, ticks, names, side } = data.machines[machine][goal], W = box.clientWidth > 620 ? 860 : 390, small = W < 500, H = small ? 340 : 400, L = small ? (side ? 40 : 58) : 128, R = small ? (side ? 104 : 14) : 170, T = 16, B = 62, unit = goal === "spot" ? "mm" : "mm mrad";
   const all = Object.values(M).flat(2), top = Math.min(Math.max(...all), goal === "spot" ? 3 : 20), low = Math.min(...all) / 1.15, svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" });
-  const x = v => L + (W - L - R) * Math.log(v) / Math.log(n.at(-1)), y = v => T + (H - T - B) * Math.log(top / Math.min(v, top)) / Math.log(top / low);
-  for (const v of [30, 10, 3, 1, .3, .1, .03, .01]) if (v <= top && v >= low) svg.append(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }), el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, small ? String(v) : `${v} ${unit}`));
-  for (const v of small ? [1, 8, 64, n.at(-1)] : n.slice(0, -2).concat(n.at(-1))) svg.append(el("text", { x: x(v), y: H - B + 24, "text-anchor": "middle" }, String(v)));
-  svg.append(el("text", { x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle" }, small ? "runs of the slower simulation" : "runs of the slower simulation, each step twice as many"));
+  const x = v => L + (W - L - R) * Math.log(v / n[0]) / Math.log(n.at(-1) / n[0]), y = v => T + (H - T - B) * Math.log(top / Math.min(v, top)) / Math.log(top / low);
+  for (const v of top / low > 6 ? [30, 10, 3, 1, .3, .1, .03, .01] : [5, 4, 3, 2, 1.5, 1.2, 1]) if (v <= top && v >= low) svg.append(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }), el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, small ? String(v) : `${v} ${unit}`));
+  for (const v of ticks || small ? ticks || [1, 8, 64, n.at(-1)] : n.slice(0, -2).concat(n.at(-1))) svg.append(el("text", { x: x(v), y: H - B + 24, "text-anchor": "middle" }, String(v)));
+  svg.append(el("text", { x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle" }, small ? "runs of the slower simulation" : ticks ? "runs of the slower simulation" : "runs of the slower simulation, each step twice as many"));
   const words = { ladder: "with the ladder", cma: "evolution strategy", gp: "Gaussian process", random: "at random" }, last = [];
   for (const [m, r] of Object.entries(M)) {
     const path = b => `M${b.map((v, i) => `${x(n[i])} ${y(v)}`).join("L")}`, mid = n.map((_, i) => { const s = r.map(a => a[i]).sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; });
     for (const a of r) svg.append(el("path", { class: `line thin ${m}`, d: path(a) }));
     svg.append(el("path", { class: `line ${m}`, d: path(mid) }));
-    last.push([small ? y(mid[2]) - 10 : y(mid.at(-1)) + 5, words[m] ?? m]);
+    last.push([small && !side ? y(mid[2]) - 10 : y(mid.at(-1)) + 5, names?.[m]?.[small ? 1 : 0] ?? words[m] ?? m]);
   }
   // names that would lie on each other move apart
-  last.sort((a, b) => a[0] - b[0]).forEach((v, i) => { if (i) v[0] = Math.max(v[0], last[i - 1][0] + 19); svg.append(el("text", { class: "who", x: small ? x(n[2]) : x(n.at(-1)) + 12, y: v[0] }, v[1])); });
+  last.sort((a, b) => a[0] - b[0]).forEach((v, i) => { if (i) v[0] = Math.max(v[0], last[i - 1][0] + 19); svg.append(el("text", { class: "who", x: small && !side ? x(n[2]) : x(n.at(-1)) + (small ? 6 : 12), y: v[0] }, v[1])); });
   box.replaceChildren(svg);
 }

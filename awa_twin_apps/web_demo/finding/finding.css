@@ -6,6 +6,10 @@
 .odds .line.all { stroke-dasharray: 9 6; }
 .odds .line.cma { stroke-dasharray: 9 6; }
 .odds .line.gp { stroke-dasharray: 3 5; }
+#xopt .line.ladder:not(.thin) { stroke-width: 6; }
+#xopt .line.ei:not(.thin) { stroke-width: 2; }
+.odds .line.neldermead { stroke-dasharray: 14 5; }
+.odds .line.cnsga { stroke-dasharray: 10 5 2 5; }
 .odds .line.random { stroke-dasharray: 1 8; stroke-linecap: round; }
 .odds .thin { stroke-width: 1; opacity: .45; }
 .odds .band { fill: var(--ink); opacity: .13; }
@@ -29,3 +33,10 @@
 .rungs li { width: var(--w); margin: 0 auto; min-height: 58px; padding: var(--s2) var(--s3); background: var(--panel); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s3); text-align: center; line-height: 1.3; }
 .rungs b { white-space: nowrap; }
 @media (max-width: 860px) { .rungs li { width: max(var(--w), 62%); } }
+/* sections against the whole line: a bar from the gun to YAG7 for each way, cut where a screen judges */
+.ways-of { margin: var(--s4) 0; } .ways-of ol { list-style: none; margin: 0; padding: 0; } .ways-of li, .way-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1) var(--s3); }
+.ways-of li { padding: var(--s3) 0; border-top: 1px solid var(--edge); max-width: none; } .ways-of :is(li > b, .way-bar) { grid-column: 1 / -1; } .ways-of li span { font-variant-numeric: tabular-nums; } .way-cols { font-size: var(--t2); color: var(--ink-2); padding-bottom: var(--s2); } .way-cols p { margin: 0; } .way-cols p:first-child { grid-column: 1 / 3; }
+.way-head { position: relative; height: 28px; font-size: var(--t2); font-weight: 600; } .way-head > span { position: absolute; transform: translateX(-50%); } .way-head > span:first-child { transform: none; } .way-head > span:last-child { transform: translateX(-100%); }
+#sections h3 { margin-top: var(--s5, 40px); } #sections h3 + figure + p { margin-top: var(--s3); } @media (max-width: 500px) { .way-head > span:first-child { display: none; } }
+.way-bar { display: flex; gap: 0; } .way-bar i { height: 30px; font-style: normal; font-size: var(--t2); line-height: 30px; text-align: center; white-space: nowrap; background: var(--panel); border-right: 3px solid var(--ink); overflow: hidden; } .ways-of .bad { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ways-of figcaption { font-size: var(--t2); color: var(--ink-2); margin-top: var(--s2); }
