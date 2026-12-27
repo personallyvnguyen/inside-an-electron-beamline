@@ -82,13 +82,14 @@ export class Stage {
   // "Names": what everything in the real machine's room is called (../real/names.js): all of it, what one points at, or nothing
   async _button(box) {
     const { switcher } = await import("../real/names.js");
-    this.naming = switcher(() => this.call(), "off");
-    this.name = this.naming.element;
-    // the list of all things (../real/inventory.js), beside it
+    this.naming = switcher(() => this.call(), "off", "names-mode-simulator");
+    this.name = Object.assign(document.createElement("div"), { className: "names-row" });
+    // the list of all things (../real/inventory.js), a button of its own beside the switch
     this.lister = Object.assign(document.createElement("button"), { type: "button", textContent: "Inventory", onclick: () => this.call(!this.list?.on) });
     this.lister.setAttribute("aria-pressed", "false");
-    this.lister.style.marginLeft = "10px";
-    this.name.append(this.lister);
+    const alone = document.createElement("div");
+    alone.append(this.lister);
+    this.name.append(this.naming.element, alone);
     this.name.hidden = !this.real;
     this.view.element.querySelector("label").after(this.name);
     box.style.setProperty("--card-left", "calc(var(--mv-left) + 0px)");
