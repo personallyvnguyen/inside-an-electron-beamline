@@ -102,7 +102,16 @@ export async function baked(index, options = {}) {
     },
     sawn: { lit: { value: 1 } } };
   api.close = (k) => { api.closed = k; edge.value = (-40 + 131 * k) * Math.PI / 180; for (const o of lids) o.visible = k > 0.001 || (o.parent?.userData.apart > 0); };
-  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); await load(line[0], got);
+  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); 
+  // `ask`: a page that shows single parts loads only the pieces it needs, api.need(0 to 5), and their finer textures, api.fine(id, 2048 or 4096)
+  if (options.ask) {
+    const asked = new Map(), of = (id) => pieces.find((p) => p.i === id);
+    api.need = (id) => { if (!asked.has(id)) asked.set(id, load(of(id), options.progress && got).then(() => of(id), (e) => { asked.delete(id); throw e; })); return asked.get(id); };
+    api.fine = async (id, size) => { const p = await api.need(id); if (light || p.want >= size || p.size >= size) return; p.want = size; const t = await picture(`${id}-${size}.webp`, 8), u = p.uniforms.light; if (p.size > size) { t.dispose(); return; } u.value.dispose(); u.value = t; p.size = size; api.on?.(); };
+    api.rest = Promise.resolve();
+    return api;
+  }
+  await load(line[0], got);
   api.rest = (async () => { for (const p of line.slice(1)) { try { await load(p); } catch (e) { console.error(e); } } })();
   return api;
 }

@@ -43,9 +43,10 @@ details i { font-family: Georgia, serif; }
 /* a piece: the model and its words, under them the hard part and what a wrong setting does */
 .js .piece.on, html:not(.js) .piece { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) 3.4vw; align-content: start; }
 .stage { position: relative; }
-.stage canvas { width: 100%; height: clamp(270px, var(--room-left) - 376px, 760px); cursor: grab; }
+.stage canvas { width: 100%; height: clamp(270px, var(--room-left) - 430px, 700px); cursor: grab; }
 .stage canvas:active { cursor: grabbing; }
-.stage button { position: absolute; left: 0; bottom: var(--s1); }
+.stage .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; } .stage .acts [hidden] { display: none; } .stage .acts > p { color: var(--ink-2); }
+.stage .machine-view { position: static; margin-left: auto; max-width: none; } .stage .machine-view p { order: 1; }
 html:not(.live) .stage button, html:not(.live) .turn { visibility: hidden; }
 .figure { margin: 0; }
 .figure svg { display: block; width: 100%; height: auto; max-height: clamp(270px, var(--room-left) - 376px, 760px); font-family: inherit; }
@@ -116,3 +117,11 @@ dd { margin: 0; color: var(--ink-2); }
 .stage[data-model="klystron"] canvas:not(.drawn) { background: url(pictures/klystron.webp) center / contain no-repeat; }
 .flat .stage button, .flat #shelf canvas, .flat #shelf .turn, .flat #shelf .lead p { display: none; }
 
+/* the real pieces, unless the visitor chose the drawing */
+html[data-machine="real"] .stage[data-model="steering-magnet"] canvas:not(.drawn) { background-image: url(pictures/real-steering-magnet.webp); }
+html[data-machine="real"] .stage[data-model="quadrupole"] canvas:not(.drawn) { background-image: url(pictures/real-quadrupole.webp); }
+html[data-machine="real"] .stage[data-model="solenoid"] canvas:not(.drawn) { background-image: url(pictures/real-solenoid.webp); }
+html[data-machine="real"] .stage[data-model="gun-solenoids"] canvas:not(.drawn) { background-image: url(pictures/real-gun-solenoids.webp); }
+html[data-machine="real"] .stage[data-model="gun"] canvas:not(.drawn) { background-image: url(pictures/real-gun.webp); }
+html[data-machine="real"] .stage[data-model="cavity"] canvas:not(.drawn) { background-image: url(pictures/real-cavity.webp); }
+html[data-machine="real"] .stage[data-model="screen"] canvas:not(.drawn) { background-image: url(pictures/real-screen.webp); }
