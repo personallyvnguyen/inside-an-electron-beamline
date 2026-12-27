@@ -1,4 +1,4 @@
-import { open, possible } from "{{root}}real/real.js";
+import { open, possible } from "../real/real.js";
 const $ = (id) => document.getElementById(id), stage = $("stage"), canvas = $("scene"), split = $("split"), state = $("state"), PICTURES = { photo: ["data/photo.jpg", "Photograph, 2012"], old: ["data/old.jpg", "3D view until now"] };
 let s = null, size = 0, want = new URLSearchParams(location.search).get("detail") || "auto", took = 0;
 const weak = () => matchMedia("(pointer: coarse)").matches || innerWidth < 700 || (navigator.deviceMemory || 8) < 4;
@@ -15,7 +15,7 @@ const ends = () => { $("fly").textContent = s.busy ? "Stop the bunch" : "Let the
 function where(z) { const q = s.numbers(Math.min(z, s.end)); $("z").value = Math.round(q.z * 1000); $("nums").textContent = `${q.z.toFixed(2)} m from the cathode, ${q.energy_mev.toFixed(1)} MeV, ${q.rms_x_mm.toFixed(1)} mm wide (rms)`; }
 async function inside(on) {
   if (!s) { say("The look inside needs the 3D view."); return; }
-  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("data/bunch.json")).json()); s.ended = ends; }
+  if (on && !inside.ready) { inside.ready = 1; s.show(await (await fetch("../real/data/bunch.json")).json()); s.ended = ends; }
   if (on) { compare(null); if (s.z === null) s.at(1.9); where(s.z); } else s.pause();
   s.inside(on ? 1 : 0); $("inside").setAttribute("aria-pressed", String(on)); for (const n of ["fly", "along", "nums"]) $(n).hidden = !on;
 }

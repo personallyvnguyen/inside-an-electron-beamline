@@ -24,7 +24,7 @@ const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.c
 const partOf = (k) => (/^(charge|laser|work|gun_|Gun)/.test(k) ? "Gun" : k.split("_")[0]);
 
 export class SettingsDoor {
-  // `on.look(part)`: go there
+  // `on.look(part)`: go there; `on.bench()`: opens the workbench, which then has the full list instead of this door
   constructor(box, machine, on) {
     Object.assign(this, { box, machine, on, rows: new Map() });
     this.find = make("input", { type: "search", placeholder: "Find a setting", className: "door-find" });
@@ -41,7 +41,9 @@ export class SettingsDoor {
     this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
     const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
     Setting.share(share);
-    box.append(this.find, this.changed, this.presets, ...this.groups, this.empty, make("nav", { className: "door-more" }, share));
+    const open = make("button", { type: "button", className: "btn main", textContent: "All settings, on the workbench" });
+    open.addEventListener("click", () => on.bench());
+    box.append(...(on.bench ? [open] : [this.find]), this.changed, this.presets, ...(on.bench ? [this.groups[0]] : [...this.groups, this.empty]), make("nav", { className: "door-more" }, share));
     machine.on("setting", () => this.show()).on("beam", () => this.show());
   }
 

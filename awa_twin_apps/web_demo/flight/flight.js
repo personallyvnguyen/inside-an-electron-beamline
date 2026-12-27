@@ -2,6 +2,7 @@
 // is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `at` [m], `door`, `expand`.
 import { recenter } from "../recenter.js";
 import { sizes } from "../size.js";
+import { address, chosen, views } from "../views.js";
 import { Bar } from "./bar.js";
 import { Eye } from "./eye.js";
 import { Gauge, shown } from "./gauge.js";
@@ -11,6 +12,7 @@ import { Stage } from "./stage.js";
 import { BeamDoor } from "./doors/beam.js";
 import { CompareDoor } from "./doors/compare.js";
 import { SettingsDoor } from "./doors/settings.js";
+import { READY, mount } from "./bench/bench.js";
 
 const $ = (id) => document.getElementById(id);
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
@@ -31,6 +33,33 @@ const query = new URLSearchParams(location.search);
 const page = window.flight = { z: 0, playing: false, speed: 1, phase: null, picked: null, knob: "", door: "", ready: false };
 let machine, stage, bar, gauge, eye, end, row, doors, scale, task;
 
+// --- two ways of working with one state: "bench" (./bench/bench.js) and "watch" (this page's stage)
+
+const hears = { place: [], way: [] };
+export const shared = window.flight.shared = {
+  get machine() { return machine; },        // get, turn(knob, value, moving), many(values), changed, beam, flight, on("beam" | "setting" | "work", f)
+  get z() { return page.z; },               // the place of the bunch [m]
+  get playing() { return page.playing; },
+  get way() { return page.way; },
+  go(z) { fly(false); go(z); remember(); },
+  fly(yes) { fly(yes); },
+  look(part, knob) { show("watch"); look(part, knob); }, // shows a part in the machine
+  show(way) { show(way); },
+  on(name, f) { hears[name].push(f); return shared; }, // "place": f(z), in each frame in which it changed; "way": f(way)
+  half: () => scale.now,                    // from the middle to the edge of a round picture of the beam [mm], for an Eye
+};
+let bench, ways;
+function show(way) {
+  if (way === page.way) return;
+  page.way = way;
+  $("flight").dataset.way = way;
+  $("bench").hidden = way !== "bench";
+  ways?.mark(way);
+  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; }
+  for (const f of hears.way) f(way);
+  remember();
+}
+
 // --- the place
 
 function go(z, picked = null) {
@@ -40,6 +69,7 @@ function go(z, picked = null) {
   if (p !== page.phase) turnTo(p);
   stage?.go(page.z, p);
   page.stale = true;
+  for (const f of hears.place) f(page.z);
 }
 function look(name, knob) {
   const e = machine.elements.find((q) => q.name === (name === "SolBF" ? "Gun" : name));
@@ -179,6 +209,7 @@ function frame(now) {
     if (page.z >= machine.end - 1e-4) { fly(false); landed(); page.flown = true; }
   }
   if (Math.abs(scale.now - scale.to) > 0.02) { scale.now += (scale.to - scale.now) * (1 - Math.exp(-dt * 7)); page.stale = page.ended = true; } else if (scale.now !== scale.to) { scale.now = scale.to; page.stale = page.ended = true; }
+  if (page.way === "bench") return;
   if (page.stale) { page.stale = false; draw(now); }
   if (page.ended) { page.ended = false; last(); }
 }
@@ -214,6 +245,7 @@ function remember() {
     for (const k of ["mode", "expand", "task", "machine"]) if (old.has(k)) q.set(k, old.get(k));
     if (!page.playing && page.touched) q.set("at", page.z.toFixed(2));
     if (page.door) q.set("door", page.door.toLowerCase());
+    if (READY && page.way === "watch") q.set("way", "watch");
     history.replaceState(null, "", `${location.pathname}${`${q}` ? `?${q}` : ""}`);
   }, 400);
 }
@@ -253,6 +285,14 @@ function next(way) {
 }
 
 async function begin() {
+  Runs.root = "../";
+  // whoever took the workbench last time gets it again, unless the link is one into the machine
+  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand"].some((k) => query.has(k))) {
+    await Runs.open();
+    Setting.read(query);
+    location.replace(address("bench"));
+    return;
+  }
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -265,7 +305,7 @@ async function begin() {
   });
   gauge = new Gauge($("gauge"), { turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
-    Settings: new SettingsDoor($("settings"), machine, { look }),
+    Settings: new SettingsDoor($("settings"), machine, { look, bench: READY ? () => show("bench") : null }),
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),
     Compare: new CompareDoor($("compare"), machine),
   };
@@ -308,6 +348,11 @@ async function begin() {
   if (compare) doors.Compare.first(compare);
   const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
+  // links to a task, a door, a comparison or a control are links into the machine
+  const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k));
+  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch") { show(id); return true; } return false; } });
+  show(READY && !watch && chosen() !== "watch" ? "bench" : "watch");
+  if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");
   requestAnimationFrame(frame);

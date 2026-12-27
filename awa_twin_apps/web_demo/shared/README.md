@@ -7,6 +7,7 @@
 | `header.html`, `footer.html` | the head and the foot of every page (`{{header}}`, `{{footer}}`) |
 | `site.css`, `theme.js` | the colours, the lettering, light and dark |
 | `way.js` | the menu, the sidebar, the search |
+| `reading-aid.js`, `reading-aid.css` | on a page that is read: the line of progress, the section one is in and the minutes left, the list of sections, the keys J and K. `../export.py` counts the words and writes the sections in (`_reading_aid()`) |
 | `terms.json`, `terms.js` | every word and unit, and its explanation where it stands |
 | `settings.json`, `settings.js` | every setting of the machine in plain words |
 | `runs.js` | reads the stored runs of `/data/` |
