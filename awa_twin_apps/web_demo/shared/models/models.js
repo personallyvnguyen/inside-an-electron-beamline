@@ -6,10 +6,13 @@
 const files = new Map();
 const ARRAY = { 5120: Int8Array, 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array };
 
+// Where the files are once more, compressed: `export.py`'s `_packed()` fills it in
+const PACKED = "";
+
 async function read(url) {
-  const r = await fetch(url);
+  const small = PACKED && "DecompressionStream" in globalThis, r = await fetch(small ? new URL(`${PACKED}${url.split("/").pop()}.pack`, import.meta.url) : url);
   if (!r.ok) throw new Error(`the model ${url} did not load (${r.status})`);
-  const b = await r.arrayBuffer(), n = new DataView(b).getUint32(12, true);
+  const b = await (small ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))) : r).arrayBuffer(), n = new DataView(b).getUint32(12, true);
   return { doc: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, n))), bin: b, from: 28 + n };
 }
 

@@ -5,6 +5,9 @@ The list of all pages and their folders is in [the overview](../../.github/READM
 The original viewer and a website about the twin, which need no server, no RF-Track and none of AWA's data: anyone with the link can use them.
 The twin is run ahead of time at a grid of settings, and the pages show those runs.
 
+- `original`: the page at `/original/` of the new site: the same viewer as `old`, in a frame under the site's head, light or
+  dark with it. Beside it a panel explains what is pressed: every setting's name, meaning, more and less, and runs of
+  it, from `shared/settings.json` (`shared/settings.js`: `Settings.says("SolM_current", 280)`). The setting goes along between it and the simulator (`carry()` in `shared/way.js`).
 - `old`: the [twin viewer](../twin_viewer/README.md), its style and script unchanged. Its `/api/` requests are
   answered in the browser from the stored runs (`old/adapter.js`). AWA's measurements are not in this repository, so
   the measured side is empty and says why.

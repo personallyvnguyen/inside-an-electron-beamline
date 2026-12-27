@@ -12,7 +12,7 @@ const Terms = {
     this.root = root; this.place = place;
     this.list = await (await fetch(`${root}terms.json`)).json();
     // the lessons are another page, which may not be there
-    this.lessons = !!document.querySelector("nav a[href*='how-it-works']");
+    this.lessons = !!document.querySelector("nav a[href*='learn/']");
     const at = (ev) => ev.target.closest && ev.target.closest("[data-term]");
     document.addEventListener("pointerover", (ev) => { if (ev.pointerType === "mouse" && at(ev)) this.show(at(ev)); });
     document.addEventListener("pointerout", (ev) => { if (ev.pointerType === "mouse" && at(ev)) this.back(); });
@@ -31,7 +31,7 @@ const Terms = {
     const b = document.createElement("b"), d = document.createElement("span");
     b.textContent = `${t.term}, ${t.plain}. `; d.className = "drawing"; d.innerHTML = t.drawing;
     p.replaceChildren(d, b, `${t.text} `);
-    if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#${t.lesson}`; a.textContent = "Learn more"; p.append(a); }
+    if (this.lessons && t.lesson) { const a = document.createElement("a"); a.href = `${this.root}learn/#deeper-${t.lesson}`; a.textContent = "Learn more"; p.append(a); }
   },
 
   back() { if (this.before) { const [p, was] = this.before; this.before = null; p.replaceChildren(...was); } },

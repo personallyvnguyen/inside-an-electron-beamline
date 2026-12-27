@@ -88,7 +88,7 @@ The twin uses 60 mm everywhere, on purpose wider than the machine, so that it ne
 
 ## What was built, and why
 
-The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-old.funplannrweb.workers.dev). How each piece is made: [what changed](https://awa-twin-new.funplannrweb.workers.dev/changes/).
+The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-new.funplannrweb.workers.dev/original/). How each piece is made: [what changed](https://awa-twin-new.funplannrweb.workers.dev/changes/).
 
 ### The twin runs ahead of time, and the page shows the stored runs.
 
@@ -102,7 +102,7 @@ The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) be
 
 ### Your viewer is online too, with its script and style unchanged.
 
-It is [the original viewer](https://awa-twin-old.funplannrweb.workers.dev) with the stored runs behind it. Its measured side is empty and says why.
+It is [the original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) with the stored runs behind it. Its measured side is empty and says why.
 
 **Why.** So that the two can be compared, and because yours shows things the new page does not.
 
