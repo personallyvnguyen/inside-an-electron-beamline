@@ -1,22 +1,19 @@
-// The front page's first picture: the machine in its hall, in 3D (beam3d/). The camera glides along the line and comes back,
+// The front page's first picture: the machine in its hall, in 3D (beam3d/). The camera glides a few metres along the line and comes back,
 // bunch after bunch flies through. It begins with just the picture that hall-wide-*.webp or hall-phone-*.webp shows, so
 // that it can take that one's place unseen (home.css has the pictures).
-import * as T from "./beam3d/three.js";
 import { open, possible } from "./beam3d/beam3d.js";
-import { piece } from "./models/models.js";
 
-const RAD = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = (k) => k * k * (3 - 2 * k);
 // Two framings, each cropped at its sides by a narrower window, as `background-size: cover` crops its picture. From x to
 // `far` and back in twice `half` seconds; z0: the first bunch's place
-const WIDE = { x: 4, far: 14.6, y: -0.4, az: 35, el: 14, d: 5.5, fov: 42, shift: 0.2, z0: 4.8, half: 52, ahead: 4.4 };
-const PHONE = { x: 3.4, far: 15.6, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18, z0: 2.5, half: 60, ahead: 3 };
-const SPEED = 2.3, PERSON = { x: 4.56, z: -0.92, az: 10 };
+const WIDE = { x: 4, far: 7, y: -0.4, az: 35, el: 14, d: 5.5, fov: 42, shift: 0.2, z0: 4.8, half: 45, ahead: 4.4 };
+const PHONE = { x: 3.4, far: 6.2, y: -0.25, az: 60, el: 10, d: 5.3, fov: 46, shift: 0.18, z0: 2.5, half: 45, ahead: 3 };
+const SPEED = 2.3;
 
 export { possible };
 
 export async function hero(canvas, Runs) {
-  const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true }), [beam, person] = await Promise.all([Runs.beam(Runs.find({})), piece(T, "person", new URL("./models/", import.meta.url).href)]);
-  person.position.set(PERSON.x, -1.2, PERSON.z); person.rotation.y = PERSON.az * RAD; s.scene.add(person);
+  const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true }), beam = await Runs.beam(Runs.find({}));
   let t = 0, z, age = 9, on = false, held = false, idle = 0, f, slow = 0;
   // as home.css chooses its picture
   const narrow = matchMedia("(max-aspect-ratio: 9/10)"), end = Math.max(...s.index.elements.map((e) => e.z_m));
@@ -28,7 +25,7 @@ export async function hero(canvas, Runs) {
     s.shift = f.shift;
     // the scene steps back in a narrow window; here the window crops
     const back = mix(1, clamp(1.25 / a, 1, 1.9), 0.62);
-    s.look({ x: mix(f.x, f.far, k), y: f.y, z: 0, az: f.az + 7 * Math.sin(Math.PI * t / f.half) ** 2, el: f.el, d: f.d / back, fov: f.fov });
+    s.look({ x: mix(f.x, f.far, k), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
     s.light = clamp(age / 0.7, 0, 1); s.at(z); s.flow = t * 0.09; s.field(null);
     for (const e of s.index.elements) if (e.kind === "cavity" || e.kind === "solenoid") { const q = Math.abs(z - e.z_m); if (q < 1) s.field(e.name, 0.18 * s.light * (1 - soft(clamp((q - 0.35) / 0.65, 0, 1)))); }
   }

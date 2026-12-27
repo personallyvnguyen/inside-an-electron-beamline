@@ -295,7 +295,11 @@ function door() {
   });
 }
 
+// the bar at the top: on the picture, then solid; and the small name once the large one is out of view
+function bar() { const c = document.documentElement.classList; c.toggle("scrolled", scrollY > 8); c.toggle("past", $("film-title").getBoundingClientRect().bottom < 50); }
+
 async function init() {
+  bar(); addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
   hundred();
   $("still").addEventListener("click", () => { if ($("still").textContent === "Show it in 3D") { enter(); return; } moving = !moving; Hero.it?.go(moving); label(); again(); });
   document.addEventListener("mode", again);

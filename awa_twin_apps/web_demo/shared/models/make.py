@@ -37,7 +37,6 @@ MATERIALS = {
     "crystal": ((0.62, 0.7, 0.3), 0.0, 0.12),
     "glass": ((0.35, 0.42, 0.47), 0.1, 0.05),
     "beam": ((0.36, 0.85, 0.14), 0.0, 0.5),
-    "figure": ((0.13, 0.17, 0.22), 0.0, 0.85),
     "ceramic": ((0.8, 0.78, 0.72), 0.0, 0.5),
 }
 MU0 = 4e-7 * math.pi
@@ -1224,101 +1223,6 @@ def pump():
     return nodes
 
 
-def person():
-    """A plain figure 1.7 m tall, to show how large the machine is: no face, no clothes in detail, the hands behind the
-    back. It stands on the floor at the origin and looks towards the viewer. One surface round simple bodies that melt
-    into each other, found on a grid and moved onto the true surface."""
-    step, lo = 0.019, np.array([-0.34, -0.03, -0.3])
-    n = (np.array([0.34, 1.76, 0.26]) - lo) // step + 2
-    axes = [lo[i] + step * np.arange(int(n[i])) for i in range(3)]
-
-    def rod(p, a, b, r, q):
-        """How far `p` is from a rod from `a` to `b`, `r` thick at one end and `q` at the other"""
-        a, b = np.array(a), np.array(b)
-        t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
-        return np.linalg.norm(p - a - t[..., None] * (b - a), axis=-1) - r - t * (q - r)
-
-    def egg(p, c, r):
-        k = np.linalg.norm((p - np.array(c)) / r, axis=-1)
-        return (k - 1) * k / (np.linalg.norm((p - np.array(c)) / np.square(r), axis=-1) + 1e-9)
-
-    def melt(a, b, k):
-        h = np.maximum(k - np.abs(a - b), 0) / k
-        return np.minimum(a, b) - h * h * k / 4
-
-    def far(p):
-        d = melt(
-            egg(p, (0, 1.245, 0), (0.158, 0.2, 0.104)),
-            rod(p, (-0.135, 1.388, -0.012), (0.135, 1.388, -0.012), 0.054, 0.054),
-            0.09,
-        )
-        d = melt(d, egg(p, (0, 1.06, 0.002), (0.136, 0.17, 0.095)), 0.08)
-        d = melt(d, egg(p, (0, 0.93, -0.004), (0.163, 0.13, 0.112)), 0.08)
-        d = melt(d, rod(p, (0, 1.4, -0.012), (0, 1.53, 0.004), 0.058, 0.05), 0.05)
-        d = melt(d, egg(p, (0, 1.588, 0.014), (0.074, 0.112, 0.092)), 0.03)
-        for s in (-1, 1):
-            # one foot a little forward
-            z = 0.035 * s
-            leg = rod(p, (s * 0.083, 0.9, 0), (s * 0.098, 0.49, 0.012 + z), 0.088, 0.064)
-            leg = melt(
-                leg,
-                rod(p, (s * 0.098, 0.49, 0.012 + z), (s * 0.108, 0.1, z - 0.01), 0.064, 0.05),
-                0.04,
-            )
-            foot = rod(p, (s * 0.11, 0.045, z - 0.045), (s * 0.135, 0.03, z + 0.125), 0.045, 0.036)
-            d = melt(d, melt(leg, foot, 0.04), 0.03)
-            arm = rod(p, (s * 0.19, 1.372, -0.014), (s * 0.248, 1.105, -0.07), 0.052, 0.042)
-            arm = melt(
-                arm,
-                rod(p, (s * 0.248, 1.105, -0.07), (s * 0.06, 0.93, -0.165), 0.042, 0.032),
-                0.03,
-            )
-            d = melt(d, melt(arm, egg(p, (s * 0.02, 0.91, -0.17), (0.055, 0.04, 0.03)), 0.03), 0.055)
-        # flat soles
-        return np.maximum(d, -p[..., 1])
-
-    g = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
-    v = far(g)
-    cells = np.stack(
-        [
-            v[i : v.shape[0] - 1 + i, j : v.shape[1] - 1 + j, k : v.shape[2] - 1 + k]
-            for i in (0, 1)
-            for j in (0, 1)
-            for k in (0, 1)
-        ]
-    )
-    on = (cells.min(0) < 0) & (cells.max(0) >= 0)
-    at = np.argwhere(on)
-    points = lo + step * (at + 0.5)
-    for _ in range(12):
-        e = 1e-4
-        d = far(points)
-        slope = np.stack(
-            [(far(points + e * u) - far(points - e * u)) / (2 * e) for u in np.eye(3)], -1
-        )
-        slope /= np.maximum(np.linalg.norm(slope, axis=1), 1e-6)[:, None]
-        points = points - 0.8 * d[:, None] * slope
-    place = -np.ones(on.shape, int)
-    place[tuple(at.T)] = np.arange(len(at))
-    m, tris = Mesh(), []
-    for a in range(3):
-        b, c = (a + 1) % 3, (a + 2) % 3
-        u, w = np.eye(3, dtype=int)[[b, c]]
-        first = np.moveaxis(v, a, 0)[:-1] < 0
-        cross = np.moveaxis(first != (np.moveaxis(v, a, 0)[1:] < 0), 0, a)
-        inside = np.moveaxis(first, 0, a)
-        for q in np.argwhere(cross):
-            if min(q[b], q[c]) < 1:
-                continue
-            o = [place[tuple(x)] for x in (q - u - w, q - w, q, q - u)]
-            if inside[tuple(q)]:
-                tris += [(o[0], o[1], o[2]), (o[0], o[2], o[3])]
-            else:
-                tris += [(o[0], o[2], o[1]), (o[0], o[3], o[2])]
-    m.tri("figure", points[np.array(tris)])
-    return {"figure": (m, (0, 0, 0))}
-
-
 def pieces():
     """{file: nodes}"""
     return {
@@ -1331,7 +1235,6 @@ def pieces():
         "gun-solenoids": lambda: gun_pair(0.13, 48),
         "pump": pump,
         "klystron": klystron,
-        "person": person,
     }
 
 
