@@ -4,7 +4,7 @@ A website, a fast simulation and some exploratory research about the electron be
 Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
 
 **[Open the website](https://awa-twin-new.funplannrweb.workers.dev)** · [Turn the magnets](https://awa-twin-new.funplannrweb.workers.dev/simulator/) · [Watch the film](https://awa-twin-new.funplannrweb.workers.dev/story/) ·
-[Original viewer](https://awa-twin-old.funplannrweb.workers.dev) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
+[Original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. Corrections are very welcome in the
@@ -40,6 +40,8 @@ make it a bit better, with Claude. Corrections are very welcome in the
 | [/story/](https://awa-twin-new.funplannrweb.workers.dev/story/) | The film: one bunch of electrons from the laser to the last screen | [`story/`](../awa_twin_apps/web_demo/story) |
 | [/explore/](https://awa-twin-new.funplannrweb.workers.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
 | [/simulator/](https://awa-twin-new.funplannrweb.workers.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
+| [/original/](https://awa-twin-new.funplannrweb.workers.dev/original/) | RadiaSoft's own viewer inside this website, on the stored runs, with the setting carried over from the simulator and back | [`original/`](../awa_twin_apps/web_demo/original) and [`old/`](../awa_twin_apps/web_demo/old) |
+| [/original/](https://awa-twin-new.funplannrweb.workers.dev/original/) | RadiaSoft's own viewer, unchanged, on stored runs | [`original/`](../awa_twin_apps/web_demo/original), [`old/`](../awa_twin_apps/web_demo/old) |
 | [/learn/](https://awa-twin-new.funplannrweb.workers.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
 | [/parts/](https://awa-twin-new.funplannrweb.workers.dev/parts/) | How each part looks, how it is built and what its field does | [`parts/`](../awa_twin_apps/web_demo/parts) |
 | [/how-it-computes/](https://awa-twin-new.funplannrweb.workers.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
