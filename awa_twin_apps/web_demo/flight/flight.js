@@ -92,7 +92,7 @@ function story() {
   put($("title"), p.kind === "screen" ? `Screen ${p.name}` : p.title);
   put($("expert"), [EXPERT[p.kind], p.kind === "screen" || p.kind === "free" || p.kind === "Gun" ? "" : p.name].filter(Boolean).join(" "));
   put($("does"), p.does);
-  put($("now"), v.more);
+  put($("now"), p.kind === "free" ? drift(p) : v.more);
   const tabs = $("knobs"), key = p.knobs.join();
   if (tabs.dataset.of !== key) {
     tabs.dataset.of = key;
@@ -110,14 +110,20 @@ function story() {
     put($("verdict"), v.word);
     $("verdict").classList.toggle("good", Boolean(v.good));
   }
+  $("back-to-start").hidden = !knob || !machine.changed.includes(knob);
   gauge.show(p, knob, machine);
   $("seek").hidden = !(p.kind === "solenoid" && !machine.spots(knob));
   page.stale = true;
 }
+// What a beam does by itself between two parts
+function drift(p) {
+  const size = (z) => { const n = machine.beam.numbers(z); return Math.hypot(n.rms_x_mm, n.rms_y_mm); }, change = size(p.to) / size(p.from) - 1;
+  return Math.abs(change) < 0.03 ? "It keeps its size." : change > 0 ? "By itself it gets wider." : "It is still getting narrower.";
+}
 // What came into the part and what is there now
 function effect(now) {
   const p = page.phase, was = machine.beam.numbers(Math.max(0.01, p.from - 0.02)), d = (v) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
-  if (p.kind === "Gun" || p.kind === "cavity") return [`${d(p.kind === "Gun" ? 0 : was.energy_mev)} \u2192 ${now.energy_mev.toFixed(1)}`, "MeV"];
+  if (p.kind === "Gun" || p.kind === "cavity") return [`${p.kind === "Gun" ? 0 : was.energy_mev.toFixed(1)} \u2192 ${now.energy_mev.toFixed(1)}`, "MeV"];
   if (p.kind === "quadrupole") return [`${d(now.rms_x_mm)} \u00d7 ${d(now.rms_y_mm)}`, "mm, width \u00d7 height"];
   if (p.kind === "screen") return [d(now.rms_x_mm), "mm wide"];
   return [`${d(was.rms_x_mm)} \u2192 ${d(now.rms_x_mm)}`, "mm wide"];
@@ -129,7 +135,8 @@ function reach() {
   const { rms_x_mm: a, rms_y_mm: b, x_mm: x, y_mm: y, z } = machine.beam.line();
   let most = 0;
   for (let i = 0; i < z.length; i++) most = Math.max(most, Math.abs(x[i]) + 2.3 * a[i], Math.abs(y[i]) + 2.3 * b[i]);
-  return [3, 5, 8, 11, 14, 18, 24, 32, 45, 60].find((s) => s >= most * 1.05) || 60;
+  // room for the words above the beam
+  return [3, 4, 5, 6, 8, 10, 12, 14, 17, 20, 25, 32, 45, 60].find((s) => s >= most * 1.22) || 60;
 }
 function draw(now) {
   const beam = machine.beam, at = beam.at(page.z), p = page.phase, came = beam.numbers(Math.max(0.01, p.from - 0.02));
@@ -250,7 +257,7 @@ async function begin() {
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes) }),
     Compare: new CompareDoor($("compare"), machine),
   };
-  machine.on("setting", () => { story(); remember(); $("back-to-start").hidden = !page.knob || !machine.changed.includes(page.knob); });
+  machine.on("setting", () => { story(); remember(); });
   machine.on("beam", () => {
     row = phases(machine);
     if (!page.picked && !page.playing) page.phase = phaseAt(row, page.z);

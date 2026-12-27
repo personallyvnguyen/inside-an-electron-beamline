@@ -1,0 +1,20 @@
+# The simulator (/simulator/)
+
+The machine over the whole window with the beam flying through it; in the console the part the beam is in, how strong it is
+set and what becomes of the beam; the line at the foot. `flight.js` wires it, its head says what stands in the address.
+
+| File | What |
+|---|---|
+| `machine.js` | the setting and its beam: a stored run (`../shared/beams.js`), or computed here (`../shared/live`) |
+| `phases.js` | the flight as a row of phases; their names, signs and the verdict on a setting |
+| `stage.js` | the 3D scene and its camera; `REAL` changes over to the photorealistic machine |
+| `eye.js` | the beam looking down the pipe |
+| `gauge.js`, `bar.js` | the strength of a part; play, line and speed |
+| `doors/` | Settings, Beam, Compare |
+| `strengths.json` | what each setting alone does to the last screen, by `make/strengths.mjs` (Pocketbeam, 2,000 particles) |
+
+"Right" on the gauge of a focusing coil is the stretch of currents whose spot at the last screen is within 15 percent of the
+smallest, all else as set. While other settings are changed it is not known until "Find the right strength" has computed it.
+
+The simulator before 27 December 2026 is at /simulator-before/ (`../simulator/`). To put it back: change the directory of
+"simulator" in `PAGES` of `../export.py`.

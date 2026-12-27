@@ -58,7 +58,7 @@ export class BeamDoor {
     const q = Setting.write(new URLSearchParams());
     if (this.link !== `${q}`) {
       this.link = `${q}`;
-      this.more.replaceChildren(...[["../data/", "All numbers and pictures, 10,000 particles, export"], ["../explore/", "Forces, slices, and one electron alone"], ["../compare/", "Compare with your measurement"]].map(([to, name]) => make("a", { href: `${to}?${q}`, textContent: name })));
+      this.more.replaceChildren(...[["../data/", "All numbers and pictures, 10,000 particles, export"], ["../ride/", "Forces, slices, and one electron alone"], ["../laboratory/", "The laboratory: any two values against each other"], ["../compare/", "Compare with your measurement"]].map(([to, name]) => make("a", { href: `${to}?${q}`, textContent: name })));
     }
   }
 

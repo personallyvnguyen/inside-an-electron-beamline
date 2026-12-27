@@ -39,11 +39,14 @@ export function phases(machine) {
   for (const p of live) {
     const last = row.at(-1);
     if (last && p.from - last.to > EMPTY_M) row.push({ name: "", kind: "free", title: NAMES.free[0], does: NAMES.free[1], knobs: [], from: last.to + 0.35, to: p.from - LEAD_M, z: (last.to + p.from) / 2 });
+    // the gun reaches into the first coil: there the gun has the word until its end
+    if (last && p.from < last.to) p.from = last.to;
     row.push(p);
   }
+  row.forEach((p, i) => { p.begins = i ? Math.max(row[i - 1].to + 0.02, p.from - LEAD_M) : 0; });
   return row;
 }
-export const phaseAt = (row, z) => row.findLast((p) => p.from - LEAD_M <= z) || row[0];
+export const phaseAt = (row, z) => row.findLast((p) => p.begins <= z) || row[0];
 
 // --- how strong a setting is
 
