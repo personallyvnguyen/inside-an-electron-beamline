@@ -44,7 +44,7 @@ export function machineView(box, { first = "real", change, cut, shows }) {
   let slider = null;
   if (cut) {
     const l = document.createElement("label");
-    l.innerHTML = '<span>Cut open</span><input type="range" min="0" max="1" step="0.01" value="1" dir="rtl" aria-label="How far the machine is cut open"><span>Closed</span>';
+    l.innerHTML = '<span>Open</span><input type="range" min="0" max="1" step="0.01" value="1" dir="rtl" aria-label="How far the machine is cut open"><span>Closed</span>';
     slider = l.querySelector("input");
     slider.addEventListener("input", () => cut(Number(slider.value)));
     e.append(l);
