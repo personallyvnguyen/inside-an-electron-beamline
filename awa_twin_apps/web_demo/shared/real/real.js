@@ -21,7 +21,7 @@ void main() {
     vec3 was = look(reflect(v0, n), r) * k0, now = look(reflect(v1, n), r) * k1, tone = f0 > 0.2 ? c / max(max(c.r, max(c.g, c.b)), 0.001) : vec3(1.0);
     c = max(c * 0.6, c + (now - was) * tone * 0.4 * smoothstep(0.0, 0.5, away) * smoothstep(0.0, 0.25, dot(c, vec3(0.333)))); }
   // a small camera of 2012: its curve, the corner's shade, the sensor's grain
-  c *= GAIN; c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(0.985, 1.0, 0.965), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
+  c *= GAIN; c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(0.985, 1.0, 0.965), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52);
   vec2 q = gl_FragCoord.xy / px - 0.5; c *= 1.0 - 0.16 * dot(q, q); float g = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); o = vec4(c + (g - 0.5) * 0.016, 1.0);
 }`;
 export const possible = () => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; } };
@@ -33,7 +33,7 @@ async function bytes(url) {
 const picture = async (url) => createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: "none" });
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
 
-export async function open(canvas, { size = 4096, gain = 1.44 } = {}) {
+export async function open(canvas, { size = 4096, gain = 1.7 } = {}) {
   const [bin, tex, pano] = await Promise.all([bytes(new URL("scene.bin.gz", HERE)), picture(new URL(`atlas-${size}.webp`, HERE)), picture(new URL("pano.webp", HERE))]);
   const n0 = new DataView(bin).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, n0)));
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false }), P = gl.createProgram();

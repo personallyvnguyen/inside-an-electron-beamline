@@ -4,7 +4,7 @@ from PIL import Image
 tag,S,O=sys.argv[1],int(sys.argv[2]),sys.argv[3]; os.makedirs(O,exist_ok=True); E=float(os.environ.get('EXPO','1'))
 f=['dn']; enc=lambda x:(np.clip(x*E/(1+x*E),0,1)**(1/2.2)*255+.5).astype('u1')
 im=Image.fromarray(np.load(f'out/{tag}-{S}-dn.npy')); 
-for s,q in ((4096,86),(2048,84)):
+for s,q in ((4096,94),(2048,92)):
     if s<=S: (im if s==S else im.resize((s,s),Image.BOX)).save(f'{O}/atlas-{s}.webp',quality=q,method=6)
 p=np.load(f'out/{tag}-pano.npy'); Image.fromarray(enc(p)).resize((512,256),Image.BOX).save(f'{O}/pano.webp',quality=90)
 d=np.load('geo.npz');a=np.load('out/atlas.npz'); F=d['F'][a['keep']]; use=np.unique(F); mp=np.full(len(d['V']),-1); mp[use]=np.arange(len(use)); F=mp[F]; V=d['V'][use];N=d['N'][use];uv=a['uv'][use]

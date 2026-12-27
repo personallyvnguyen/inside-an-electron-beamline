@@ -18,7 +18,7 @@ cams=[(c,*basis(y,p)) for c,y,p in cams]
 n=C.max()+1; order=np.argsort(C,kind='stable'); st=np.searchsorted(C[order],np.arange(n+1)); g=np.random.default_rng(1); dens=np.zeros(n,'f4')
 cen=V[F].mean(1); fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); ar=np.linalg.norm(fn,axis=1); fn/=np.maximum(ar[:,None],1e-12)
 for k in range(n):
-    f=order[st[k]:st[k+1]]; m=min(14,max(4,len(f))) ; p=ar[f]/ar[f].sum(); pick=g.choice(f,m,p=p); u=g.random((m,2)); u[u.sum(1)>1]=1-u[u.sum(1)>1]; a=V[F[pick]]; P=a[:,0]+(a[:,1]-a[:,0])*u[:,:1]+(a[:,2]-a[:,0])*u[:,1:]; best=0.
+    f=order[st[k]:st[k+1]]; m=min(14,max(4,len(f))) if ar[f].sum()<.06 else 70 ; p=ar[f]/ar[f].sum(); pick=g.choice(f,m,p=p); u=g.random((m,2)); u[u.sum(1)>1]=1-u[u.sum(1)>1]; a=V[F[pick]]; P=a[:,0]+(a[:,1]-a[:,0])*u[:,:1]+(a[:,2]-a[:,0])*u[:,1:]; best=0.
     for c,Fw,Rt,Up in cams:
         w=c-P; z=-(w@Fw); ins=(z>.05)&(abs(w@Rt)<.80*z)&(-(w@Up)<.42*z)&(-(w@Up)>-.78*z); L=np.linalg.norm(w,axis=1); cs=np.einsum('ij,ij->i',w,fn[pick])/L
         for i in np.where((cs>.02)&ins)[0]:
@@ -26,5 +26,5 @@ for k in range(n):
             if v<=best: continue
             o=P[i]+fn[pick[i]]*4e-4; hit=bv.ray_cast(Vector(o),Vector(w[i]/L[i]),L[i]-.002)
             if hit[0] is None: best=v
-    dens[k]=best
+    dens[k]=max(best,90.) if mats[M[f[0]]] in ('floor','wall','ceil') else best
 np.savez('out/vis.npz',dens=dens); print('SHOT vis',(dens>0).sum(),'of',n,'patches seen',round(time.time()-t),'s',flush=True)
