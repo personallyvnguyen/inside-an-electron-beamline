@@ -452,7 +452,7 @@ def _pages(out, index):
 
 
 def _best(data) -> dict:
-    """The numbers of the best setting for a narrow tube at 2,000 pC, out of the results page's own data."""
+    """The numbers of a narrow tube at 2,000 pC when only the four magnets change, out of the results page's own data."""
     if not data.is_file():
         return {}
     c = next(
@@ -460,7 +460,7 @@ def _best(data) -> dict:
         for x in json.loads(data.read_text())["cases"]
         if x["goal"] == "structure" and x["q"] == 2000
     )
-    now, best = c["now"]["r95"], c["best"]["r95"]
+    now, best = c["now"]["r95"], c["quads"] or c["best"]["r95"]
     return {
         "tube-now": f"{now:.1f}",
         "tube-best": f"{best:.1f}",

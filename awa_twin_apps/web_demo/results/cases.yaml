@@ -1,20 +1,36 @@
 # Simulated, not measured. Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml
+structure_100pC:
+  status: confirmed in RF-Track
+  knobs:
+    charge_pC: 100.0
+    DQ4_K1: -5.3395
+    DQ5_K1: 3.6654
+    DQ6_K1: 8.0391
+    DQ7_K1: -7.8395
+spot7_100pC:
+  status: confirmed in RF-Track
+  knobs:
+    charge_pC: 100.0
+    DQ4_K1: -0.2675
+    DQ5_K1: 0.6332
+    DQ6_K1: -7.3208
+    DQ7_K1: 7.1088
 structure_500pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 500.0
-    DQ4_K1: -0.7584
-    DQ5_K1: -1.1375
-    DQ6_K1: 7.7498
-    DQ7_K1: -6.9738
+    DQ4_K1: -0.7971
+    DQ5_K1: -2.4392
+    DQ6_K1: 8.595
+    DQ7_K1: -6.0765
 spot7_500pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 500.0
-    DQ4_K1: 0.1902
-    DQ5_K1: -0.1465
-    DQ6_K1: 3.6708
-    DQ7_K1: -4.2051
+    DQ4_K1: 0.2034
+    DQ5_K1: -0.184
+    DQ6_K1: 3.6906
+    DQ7_K1: -4.2023
 structure_1000pC:
   status: confirmed in RF-Track
   knobs:
@@ -58,21 +74,31 @@ spot7_2000pC:
     DQ6_K1: 6.7592
     DQ7_K1: -5.4766
 structure_3000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 3000.0
-    DQ4_K1: -5.237
-    DQ5_K1: 5.5504
-    DQ6_K1: 4.4758
-    DQ7_K1: -5.6403
+    laser_sigma_mm: 1.1052
+    laser_length_ps: 10.0
+    SolBF_current: 650.0
+    Gun_phid: -7.0353
+    SolM_current: 500.0
+    L1_phid: -29.982
+    SolL1_current: 0.0
+    L2_phid: -19.4814
+    SolL2_current: 7.195
+    SolL4_current: 46.6864
+    DQ4_K1: -5.8969
+    DQ5_K1: 3.8933
+    DQ6_K1: 6.5901
+    DQ7_K1: -5.2506
 spot7_3000pC:
-  status: RF-Track, being repeated with 300 emission steps
+  status: confirmed in RF-Track
   knobs:
     charge_pC: 3000.0
-    DQ4_K1: 1.3262
-    DQ5_K1: 0.4248
-    DQ6_K1: -6.629
-    DQ7_K1: 5.2833
+    DQ4_K1: 1.255
+    DQ5_K1: 0.4851
+    DQ6_K1: -6.6428
+    DQ7_K1: 5.3088
 emittance_3000pC:
   status: fast program only
   knobs:
