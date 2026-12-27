@@ -222,13 +222,15 @@ def data():
          [[r["id"], r["n"], "x".join(map(str, r["grid"])), json.dumps(r["volume"]), *r["at"]["YAG1"], *r["at"]["YAG4"]] for r in runs])
     ball = [[n, abs(N.fo[f"uniform ball's field, grid {n}x{n}x{2 * n} [1/mm2]"][2])] for n in (8, 16, 32, 64)]
     _csv("ball", ["grid nodes across the bunch", "error of the field, percent"], ball)
+    start = {k: v.get("start") for k, v in json.loads((OUT.parent / "shared/settings.json").read_text())["settings"].items()}
+    changed = lambda knobs: {k: v for k, v in knobs.items() if start.get(k) is None or abs(v - start[k]) > 1e-3 * max(1, abs(start[k]))}
     both = []
     for r in N.co:
         o = {}
         for y, v in r["at"].items():
             a, b = v["rf"], v["pb"]
             o[y] = [[(p[c + "x"] * p[c + "y"]) ** 0.5 for p in (a, b)] for c in ("s", "e")]
-        both.append(dict(id=r["id"], kind=r["kind"], knobs=r["knobs"], at=o))
+        both.append(dict(id=r["id"], kind=r["kind"], knobs=changed(r["knobs"]), at=o))
     _csv("comparison", ["setting", "kind", "knobs that differ from the start settings", "screen", "rms size RF-Track mm", "rms size Pocketbeam mm", "emittance RF-Track mm mrad", "emittance Pocketbeam mm mrad"],
          [[r["id"], r["kind"], json.dumps(r["knobs"]), y, *o[0], *o[1]] for r in both for y, o in r["at"].items()])
     spots = N.D("four_magnets_electrons")["at"]

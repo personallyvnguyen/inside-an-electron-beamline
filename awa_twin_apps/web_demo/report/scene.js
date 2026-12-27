@@ -18,13 +18,13 @@ const PARTS = [["machine", "The whole machine"], ["Gun", "Gun"], ["SolM", "SolM"
 const KINDS = { cavity: "a cavity: radio waves in it push the bunch on", solenoid: "a solenoid: a coil that focuses the beam", quadrupole: "a quadrupole: it squeezes the beam one way and stretches it the other", corrector: "a steering magnet: it pushes the whole beam aside", screen: "a screen: it glows where the electrons hit it" };
 
 const places = [...document.querySelectorAll("[data-view]")];
-let scene = null, opening = null, wrap = null, now = null;
+let scene = null, opening = null, wrap = null, now = null, gone = false;
 
 async function begin() {
   Runs.root = "../"; if (!Runs.index) await Runs.open();
   wrap = el("div", { className: "scene" }); const canvas = el("canvas"); canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "The beamline in 3D, cut open. Drag to turn it."); wrap.append(canvas); places[0].append(wrap);
   const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true });
-  s.show(await Runs.beam(Runs.find({}))); s.on("lost", () => { wrap.remove(); now = null; });
+  s.show(await Runs.beam(Runs.find({}))); s.on("lost", stay);
   s.on("press", (part) => part && now?.dataset.view === "machine" && showPart(part.name)); document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   return s;
 }
@@ -36,10 +36,12 @@ function showPart(name) {
   document.querySelectorAll("#parts button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
   say.textContent = e ? `${name}, at ${e.z_m.toFixed(2)} m, is ${e.name === "Gun" ? "where the electrons start" : KINDS[e.kind] || "a part of the line"}.` : "Drag to turn it, or press a part. The outsides are drawn by us after photographs; the bunch is drawn 4 times wider and 30 times longer than it is.";
 }
+/** The scene is taken away for good, and the stills below it are seen: the graphics chip gave up, or it did not load */
+function stay() { gone = true; scene?.stop(); wrap?.remove(); document.getElementById("parts").hidden = true; document.getElementById("part-says").textContent = ""; }
 async function move(place) {
-  if (place === now) return; now = place;
-  try { scene ??= await (opening ??= begin()); } catch (e) { console.warn(`The pictures stay still: ${e.message}`); places.length = 0; wrap?.remove(); return; }
-  if (now !== place) return;
+  if (gone || place === now) return; now = place;
+  try { scene ??= await (opening ??= begin()); } catch (e) { console.warn(`The pictures stay still: ${e.message}`); stay(); return; }
+  if (gone || now !== place) return;
   const v = VIEWS[place.dataset.view]; place.append(wrap); wrap.hidden = false; scene.size?.();
   scene.field(null); scene.screen(v.screen || null); if (v.field) scene.field(...v.field); scene.at(v.z); scene.camera(v.camera, 0); scene.start();
   if (place.dataset.view === "machine" && place.id === "stage-machine") showPart("machine");
@@ -53,7 +55,7 @@ if (possible()) {
   const watch = new IntersectionObserver((all) => {
     for (const x of all) seen.set(x.target, x.isIntersecting ? x.intersectionRect.height : 0);
     const best = places.reduce((a, b) => ((seen.get(b) || 0) > (seen.get(a) || 0) ? b : a), places[0]);
-    if (best && seen.get(best) > 40) { if (best === now) scene?.start(); else move(best); } else scene?.stop();
+    if (best && seen.get(best) > 40) { if (best === now) { if (!gone) scene?.start(); } else move(best); } else scene?.stop();
   }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
   places.forEach((p) => watch.observe(p));
 }

@@ -86,3 +86,4 @@ progress { display: block; width: 100%; max-width: 760px; height: 6px; margin: 1
 .parts { display: flex; flex-wrap: wrap; gap: 6px; } .parts button { min-height: 38px; padding: 6px 13px; background: var(--raised); font-size: 16px; } .parts button:hover { background: var(--hover); } .parts button[aria-pressed="true"] { background: var(--ink); color: var(--room); font-weight: 600; } #part-says { min-height: 1.5em; margin-top: 10px; }
 .live .pair { flex-wrap: nowrap; gap: 12px; min-height: 200px; } [data-figure="phase"] .pair { flex-wrap: wrap; gap: 26px 36px; }
 @media (max-width: 1000px) { .beside { grid-template-columns: minmax(0, 1fr); } .there, .intro .there { height: 230px; } .wide-view { height: 300px; } }
+.live .pair { margin-bottom: 16px; }
