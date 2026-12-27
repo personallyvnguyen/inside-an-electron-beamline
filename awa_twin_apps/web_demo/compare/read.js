@@ -33,6 +33,7 @@ const COLUMNS = {
   cx: ["x", "centre_x", "center_x", "position_x", "mean_x", "centroid_x", "cx"],
   cy: ["y", "centre_y", "center_y", "position_y", "mean_y", "centroid_y", "cy"],
   ec: ["position_error", "centre_error", "center_error"],
+  kind: ["size_kind", "kind"],
   charge: ["charge", "q", "ict", "bunch_charge"],
   energy: ["energy", "kinetic_energy", "mean_energy"],
 };
@@ -76,6 +77,7 @@ export function readTable(text, knows = () => false) {
       const [k, per] = c;
       if (k === "screen") { r.screen = screenIn(t) || ""; if (!r.screen) bad = `there is no screen \u201c${t.slice(0, 20)}\u201d in the simulation`; return; }
       if (k === "label") { r.label = t; return; }
+      if (k === "kind") { r.kind = { rms: "all", all: "all", window: "window", "3 rms": "window", fit: "gauss", gauss: "gauss" }[t.toLowerCase()]; if (!r.kind) bad = `\u201c${t.slice(0, 20)}\u201d is no kind of size: write rms, window or fit`; return; }
       const v = Number(t.replace("\u2212", "-").replace(/^(-?\d+),(\d+)$/, "$1.$2"));
       if (!Number.isFinite(v)) { bad = `\u201c${t.slice(0, 20)}\u201d is not a number`; return; }
       if (k in COLUMNS) r[k] = v * per; else r.knobs[k] = v;

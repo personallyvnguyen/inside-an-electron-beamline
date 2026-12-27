@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' http://127.0.0.1:8765; img-src 'self' data: blob:; form-action 'none'; frame-src 'none'; object-src 'none'">
 <title>Your measurement beside the simulation</title>
 <meta name="description" content="Bring sizes or pictures from the screens of the Argonne Wakefield Accelerator's beamline and see them beside the simulation. Everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
@@ -34,22 +34,44 @@
           <div><dt>screen</dt><dd>YAG1 to YAG5 and YAG7, or the laboratory's names DYG1 to DYG6. The only one that must be there, with at least one measured value.</dd></div>
           <div><dt>size_x, size_y</dt><dd>rms size, in mm. Write size_x_um for micrometres.</dd></div>
           <div><dt>error, position_error</dt><dd>how uncertain a size or a position is, in the same unit.</dd></div>
+          <div><dt>size_kind</dt><dd>how the size was made: rms, window (rms within 3 rms of the middle) or fit (a bell curve).</dd></div>
           <div><dt>x, y</dt><dd>the middle of the beam, from the middle of the screen.</dd></div>
           <div><dt>charge_pC, energy_MeV</dt><dd>if they were measured.</dd></div>
           <div><dt>SolM_current, or any other setting</dt><dd>its value for that row. So one table can hold a whole scan. The names are those of the page <a href="{{root}}data/">Every setting</a>.</dd></div>
         </dl>
+      </details>
+      <details id="lab"><summary>At the laboratory: the project's files and live values</summary>
+        <p>A small program from our repository runs on your own computer. It turns the project's HDF5 files into this table, or reads the present values from the control system and hands them to this page. It only reads: it has no way to change the machine. It was tried with made-up values, not at the laboratory. Safari does not let a page reach such a program; use Chrome, Edge or Firefox.</p>
+        <pre>pip install pyepics "awa-twin-apps @ git+https://github.com/personallyvnguyen/inside-an-electron-beamline@website"
+awa-web-demo-bring table DATA DATASET &gt; table.csv
+awa-web-demo-bring live</pre>
+        <div class="files"><label>Screen that is in the beam <select id="live-screen"><option value="">none</option><option>YAG1</option><option>YAG2</option><option>YAG3</option><option>YAG4</option><option>YAG5</option><option>YAG7</option></select></label><button type="button" id="live">Read the machine now</button></div>
+        <p id="live-say" role="status"></p>
       </details>
     </div>
     <p id="say" role="status"></p>
   </section>
 
   <section id="beside" aria-labelledby="beside-title" hidden>
-    <div class="bar"><h2 id="beside-title">Measured and simulated</h2><label id="which" hidden>Setting <select id="at"></select></label></div>
+    <div class="bar"><h2 id="beside-title">Measured and simulated</h2><label id="which" hidden>Setting <select id="at"></select></label><a href="#refine-title">Adjust the simulation to it</a></div>
     <p id="verdict" role="status"></p>
     <progress id="going" max="1" value="0" aria-label="Computing" hidden></progress>
     <div id="line"></div>
     <div id="strip"></div>
     <div id="scan" hidden></div>
+  </section>
+
+  <section id="refine" aria-labelledby="refine-title" hidden>
+    <h2 id="refine-title">Adjust the simulation to your measurement</h2>
+    <p>Some values of the real machine are not known exactly. The page changes them, each about as far as it may be off, until the simulated sizes fit yours. Take out what you are sure of.</p>
+    <div id="values" role="table" aria-label="The values that may be off"></div>
+    <div class="go"><button type="button" id="adjust" class="main">Adjust the simulation</button><div id="working" hidden><span id="fitting-say" role="status"></span><progress id="fitting" max="1" value="0" aria-label="Adjusting"></progress></div></div>
+    <div id="outcome" hidden><div id="told" role="status"></div><button type="button" id="save-fit">Save the adjusted setting</button></div>
+    <div id="next-one" hidden><h2>What to measure next</h2><p>The page computed what each of about ten possible measurements would tell, and these would tell most for the work they take. The numbers are how uncertain each value is now and how uncertain it would be then, if sizes are measured to 5 percent.</p><ol id="next-list"></ol></div>
+    <details><summary>For experts: how it is done, and what it cannot do</summary>
+      <p>Least squares on the logarithm of the rms sizes, and on the energy where given, with the measured error and the simulation's own added in squares. Each value is held near its nominal one with the uncertainty you see as one rms. Positions are not used: they depend on the steering and on how parts are aligned. The errors come from the slopes at the answer, so they are right only near it; a second start far away looks for another answer.</p>
+      <p>The simulation is Pocketbeam with 2,000 macroparticles. Against RF-Track, the program of the laboratory's twin, half of its sizes agree within about 1 percent and the worst is 7.8 percent off. It loses no electrons at the cathode, so do not trust it for a small laser spot with much charge. Its errors at neighbouring screens are alike, which this method does not know, so the true uncertainty is larger than the numbers here. The linac solenoids, quadrupoles and the alignment are taken as set.</p>
+    </details>
   </section>
 
   <section id="given" aria-labelledby="given-title" hidden>
@@ -71,5 +93,6 @@
 <script src="{{root}}files.js"></script>
 <script src="{{root}}glow.js"></script>
 <script type="module" src="compare.js"></script>
+<script type="module" src="refine.js"></script>
 </body>
 </html>
