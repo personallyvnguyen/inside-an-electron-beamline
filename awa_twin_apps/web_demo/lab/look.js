@@ -13,7 +13,7 @@ export const LOOKS = {
 // {colour: [name, sign and unit, 1: from below to above zero]}
 export const COLOURS = { glow: ["Glow", "as it looks", 0], dk: ["Energy", "ΔE, keV", 1], dt: ["Arrival", "t, ps", 1], xp: ["Heading x", "x', mrad", 1], yp: ["Heading y", "y', mrad", 1], density: ["Density", "pC/mm³", 0] };
 
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), STEPS = [2, 3, 5, 7.5, 10, 15, 20, 30, 40, 60], sprites = new Map();
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sprites = new Map();
 function sprite(css, r) {
   const key = `${css}${r}`; if (sprites.has(key)) return sprites.get(key); const c = document.createElement("canvas"), n = c.width = c.height = Math.max(2, Math.ceil(r * 2)), g = c.getContext("2d"), f = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
   f.addColorStop(0, `rgba(${css},1)`); f.addColorStop(0.35, `rgba(${css},.42)`); f.addColorStop(1, `rgba(${css},0)`); g.fillStyle = f; g.fillRect(0, 0, n, n); if (sprites.size > 200) sprites.clear(); sprites.set(key, c); return c;
@@ -22,16 +22,28 @@ function sprite(css, r) {
 // The colour value of each point, and its range
 export function colouring(at, by, charge) {
   if (by === "glow") return null;
-  if (by === "density") { const r = at.raw, i = finite(r.dt); if (at.dense?.r !== r) at.dense = { r, v: density({ x_mm: pick(r.x, i), y_mm: pick(r.y, i), t_ps: pick(r.dt, i) }, charge), i }; const v = new Float32Array(r.x.length).fill(NaN); at.dense.i.forEach((k, n) => { v[k] = at.dense.v[n]; }); return { v, range: range(at.dense.v), signed: 0 }; }
+  if (by === "density") { const r = at.raw, i = finite(r.dt).slice(0, 600); if (at.dense?.r !== r) at.dense = { r, v: density({ x_mm: pick(r.x, i), y_mm: pick(r.y, i), t_ps: pick(r.dt, i) }, charge), i }; const v = new Float32Array(r.x.length).fill(NaN); at.dense.i.forEach((k, n) => { v[k] = at.dense.v[n]; }); return { v, range: range(at.dense.v), signed: 0 }; }
   const v = at.raw[by]; return { v, range: range(v.filter((q) => q === q), 1), signed: 1 };
 }
 const finite = (a) => { const o = []; a.forEach((v, i) => v === v && o.push(i)); return o; }, pick = (a, i) => Float32Array.from(i, (k) => a[k]);
 
-// What a look shows of the beam at a place: {keys, lists, ranges, equal}
-export function view(at, look, own, hold) {
-  const keys = look === "own" ? own : LOOKS[look][2], shape = keys[0] === "x" && keys[1] === "y", lists = shape ? [at.x, at.y] : keys.map((k) => at.raw[k]);
-  if (shape) { let m = 0; const s = [], n = at.x.length; for (let i = 0; i < n; i++) s.push(Math.max(Math.abs(at.x[i]), Math.abs(at.y[i]))); s.sort((a, b) => a - b); m = s[Math.floor(n * 0.995)] * 1.12; const half = hold || STEPS.find((q) => q >= m) || 60; return { keys, lists, ranges: [[-half, half], [-half, half]], shape, half }; }
-  const ranges = lists.map((l) => { const s = l.filter((v) => v === v).sort(), a = s[Math.floor(s.length * 0.004)], b = s[Math.ceil(s.length * 0.996) - 1], p = (b - a || 1) * 0.1; return [a - p, b + p]; }); return { keys, lists, ranges };
+// The scales of all pictures. Zero stays in the middle and a scale changes only when it must, so that what changes in the
+// beam is seen as a change. `aim()` looks at the beam, `now` goes there softly; true while it is on its way
+const NICE = [1, 1.5, 2, 3, 4, 5, 7.5, 10];
+export class Scales {
+  constructor() { this.to = {}; this.now = {}; }
+  aim(at, soft = 0.18) {
+    let moving = false; const need = {};
+    for (const k of Object.keys(AXES)) { const s = [], l = at.raw[k], n = Math.min(l.length, 600); for (let i = 0; i < n; i++) if (l[i] === l[i]) s.push(Math.abs(l[i])); s.sort((a, b) => a - b); need[k] = (s[Math.floor(s.length * 0.99)] || 1e-3) * 1.15; }
+    need.x = need.y = Math.max(need.x, need.y);
+    for (const [k, m] of Object.entries(need)) { const h = this.to[k]; if (!h || m > h || m < h / 2.6) { const e = 10 ** Math.floor(Math.log10(m * 1.05)); this.to[k] = NICE.find((q) => q * e >= m * 1.05) * e; } const was = this.now[k], to = this.to[k]; this.now[k] = !was || Math.abs(was / to - 1) < 0.004 ? to : was * (to / was) ** soft; moving ||= this.now[k] !== to; }
+    return moving;
+  }
+}
+
+// What a look shows of the beam at a place: {keys, lists, ranges, shape, half}
+export function view(at, look, own, half) {
+  const keys = look === "own" ? own : LOOKS[look][2], shape = keys[0] === "x" && keys[1] === "y"; return { keys, lists: keys.map((k) => at.raw[k]), ranges: keys.map((k) => [-half[k], half[k]]), shape, half: half.x };
 }
 
 // `box`: the plot's place on the canvas [CSS px]; small pictures have the whole canvas

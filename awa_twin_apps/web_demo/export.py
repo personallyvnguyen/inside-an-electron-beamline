@@ -369,6 +369,7 @@ def _ahead(out, page, needs: set, text: str) -> str:
     def at(f):
         return os.path.relpath(f, page.parent)
 
+    page_is_lab = 'id="lab"' in text
     a = [
         f'<link rel="modulepreload" href="{at(f)}">'
         for f in sorted(needs)
@@ -377,7 +378,8 @@ def _ahead(out, page, needs: set, text: str) -> str:
     a += [
         f'<link rel="preload" href="{at(out / f)}" as="fetch" crossorigin>'
         for f in _AT_ONCE
-        if out / f in needs
+        # the laboratory reads the packed runs' index instead (`data2/`)
+        if out / f in needs and not (page_is_lab and "data" in str(f))
     ]
     i = json.loads((out / "data" / "index.json").read_text())
     m = re.search(r"\{\{run:?([^}]*)\}\}", text)

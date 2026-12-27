@@ -3,6 +3,8 @@
 // run of RF-Track, or from ../live/ for a setting that was not run. Lost macroparticles are left out; a column that was
 // kept for the first ones only holds NaN for the others.
 
+import { Flight, START_M } from "./carry.js";
+
 const SHORT = { x_mm: "x", y_mm: "y", xp_mrad: "xp", yp_mrad: "yp", t_ps: "dt", k_kev: "dk" };
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -60,7 +62,7 @@ export class Data {
 // What ../live/ gives, in the same form
 export function fromLive(r) {
   const screens = {}; for (const [n, s] of Object.entries(r.screens)) { const m = (a) => { let q = 0; for (const v of a) q += v / a.length; return a.map((v) => v - q); }; if (s.x_mm.length) screens[n] = { id: s.id, x: s.x_mm, y: s.y_mm, xp: s.xp_mrad, yp: s.yp_mrad, dt: m(s.t_ps), dk: m(s.k_kev) }; }
-  return { z1: r.z1, z2: r.z2, screens, stats: r.stats, live: true, seconds: r.seconds };
+  return { z1: r.z1, z2: r.z2, screens, stats: r.stats, planes: r.planes, live: true, seconds: r.seconds };
 }
 
 // The beam at any place: `numbers(z)`, and the macroparticles there
@@ -70,20 +72,37 @@ export class Way {
     this.keys = Object.keys(zones[0]).filter((k) => k !== "z" && zones[0][k]?.length); this.line = Object.fromEntries(["z", ...this.keys].map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
     // only macroparticles that are at every screen can be followed from one to the next
     const sets = names.map((n) => new Set(beam.screens[n].id)), all = Array.from(beam.screens[names[0]]?.id || []).filter((i) => sets.every((s) => s.has(i)));
-    this.stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); for (const k of ["x", "y"]) out[`u${k}`] = unit(out[k]); return out; });
-    this.angle = this.stops.slice(1).map((b, i) => ["ux", "uy"].map((k) => { let c = 0; const a = this.stops[i][k]; for (let j = 0; j < a.length; j++) c += a[j] * b[k][j] / a.length; return Math.min(Math.acos(clamp(c, -1, 1)), 0.94 * Math.PI); }));
+    this.stops = names.map((name) => { const s = beam.screens[name], at = new Map(Array.from(s.id, (k, i) => [k, i])), pick = all.map((k) => at.get(k)), out = { name, z: where[name], full: s }; for (const k of ["x", "y", "xp", "yp", "dt", "dk"]) out[k] = Float32Array.from(pick, (i) => s[k][i]); return out; });
   }
   numbers(z) {
     const w = this.line, n = w.z.length; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (w.z[m] <= z) a = m; else b = m; }
     const t = clamp((z - w.z[a]) / (w.z[b] - w.z[a] || 1), 0, 1); return Object.fromEntries(this.keys.map((k) => [k, mix(w[k][a], w[k][b], t)]));
   }
   near(z) { return this.stops.reduce((a, s) => Math.abs(s.z - z) < Math.abs(a.z - z) ? s : a, this.stops[0]); }
-  // {x, y [mm], exact: the screen's name where it is one, dt, dk, xp, yp of the screen it is or that comes before}
+  // Every macroparticle at `z`: {x, y, raw: {x, y, xp, yp, dt, dk}, exact: the screen's name where it is one, how}. `how`:
+  // "screen"; "planes": between two of the 96 places where the tracker kept them; "carried": from YAG4 by the magnets'
+  // formulas (carry.js); "straight": in straight flight from the nearest screen, until the tracker has run
   at(z) {
-    const S = this.stops, here = S.find((s) => Math.abs(s.z - z) < 0.012); if (here) return { x: here.full.x, y: here.full.y, raw: here.full, exact: here.name, from: here };
-    let i = 0; while (i < S.length - 2 && z > S[i + 1].z) i++; const a = S[i], b = S[i + 1], q = this.numbers(z), t = clamp((z - a.z) / (b.z - a.z), 0, 1), from = z < a.z ? a : z > b.z ? b : a;
-    const one = (k, o, size, mid) => { const [u, v] = o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)], p = a[k], r = b[k], out = new Float32Array(p.length); for (let j = 0; j < p.length; j++) out[j] = mid + (u * p[j] + v * r[j]) * size; return out; };
-    return { x: one("ux", this.angle[i][0], q.rms_x_mm, q.x_mm), y: one("uy", this.angle[i][1], q.rms_y_mm, q.y_mm), raw: from, exact: null, from };
+    const S = this.stops, here = S.find((s) => Math.abs(s.z - z) < 0.012), done = (raw, how, from) => ({ x: raw.x, y: raw.y, raw, exact: how === "screen" ? here.name : null, how, from: from || here });
+    if (here) return done(here.full, "screen"); const last = S.find((s) => s.name === "YAG4");
+    if (z > START_M && last) { this.flight ||= new Flight(last.full, this.beam.stats.YAG4.energy_mev, this.beam.values || {}); return done(this.flight.to(z).now(), "carried", last); }
+    const p = this.beam.planes; if (p) return done(between(p, z), "planes", S.filter((s) => s.z < z).pop() || S[0]);
+    const s = S.filter((q) => q.z < z).pop() || S[0], d = z - s.z, f = s.full, q = this.numbers(z), k = (v, m, r) => { let a = 0, c = 0, n = 0; for (const x of v) if (x === x) { a += x; c += x * x; n++; } a /= n; const w = Math.sqrt(c / n - a * a) || 1; return v.map((x) => m + (x - a) / w * r); };
+    // held at the size and place the run's envelope has here
+    return done({ ...f, x: k(f.x.map((v, i) => f.xp[i] === f.xp[i] ? v + f.xp[i] * d : NaN), q.x_mm, q.rms_x_mm), y: k(f.y.map((v, i) => f.yp[i] === f.yp[i] ? v + f.yp[i] * d : NaN), q.y_mm, q.rms_y_mm) }, "straight", s);
   }
 }
-function unit(a) { let m = 0, q = 0; for (const v of a) m += v / a.length; for (const v of a) q += (v - m) ** 2 / a.length; q = Math.sqrt(q) || 1; return a.map((v) => (v - m) / q); }
+
+// Between two kept places: a curve with the right place and angle at both ends
+function between({ z: Z, all, n }, z) {
+  let i = 0; while (i < Z.length - 2 && Z[i + 1] <= z) i++; const a = i * 6 * n, b = a + 6 * n, d = Z[i + 1] - Z[i], t = clamp((z - Z[i]) / d, 0, 1), u = t * t, w = u * t, h = [2 * w - 3 * u + 1, (w - 2 * u + t) * d, 3 * u - 2 * w, (w - u) * d], out = Object.fromEntries(["x", "y", "xp", "yp", "dt", "dk"].map((k) => [k, new Float32Array(n)]));
+  for (let j = 0; j < n; j++) { const p = a + 6 * j, q = b + 6 * j; for (const [k, c] of [["x", 0], ["y", 1]]) out[k][j] = h[0] * all[p + c] + h[1] * all[p + c + 2] + h[2] * all[q + c] + h[3] * all[q + c + 2]; out.xp[j] = mix(all[p + 2], all[q + 2], t); out.yp[j] = mix(all[p + 3], all[q + 3], t); out.dt[j] = mix(all[p + 4], all[q + 4], t); out.dk[j] = mix(all[p + 5], all[q + 5], t); }
+  return out;
+}
+
+// On the way from one computed beam to the next, `k` from 0 to 1: every macroparticle between its places in both
+export class Mix {
+  constructor(a, b, k) { this.a = a instanceof Mix && a.a instanceof Mix ? a.b : a; this.b = b; this.k = k; }
+  numbers(z) { const p = this.a.numbers(z), q = this.b.numbers(z); return Object.fromEntries(Object.keys(q).map((n) => [n, mix(p[n] ?? q[n], q[n], this.k)])); }
+  at(z) { const p = this.a.at(z), q = this.b.at(z); if (p.x.length !== q.x.length) return q; const raw = {}; for (const c of ["x", "y", "xp", "yp", "dt", "dk"]) raw[c] = q.raw[c].map((v, i) => mix(p.raw[c][i], v, this.k)); return { ...q, x: raw.x, y: raw.y, raw }; }
+}

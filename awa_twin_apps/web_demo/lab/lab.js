@@ -1,7 +1,8 @@
 // The laboratory: the machine in 3D as the stage, its controls, and the beam at a place. The state is the address:
 // changed knobs (setting.js), place, picture, colour, how far the machine is open.
-import { Data, Way, fromLive } from "./data.js";
-import { AXES, COLOURS, LOOKS, colouring, draw, orderly, view } from "./look.js";
+import { behind, redo } from "./carry.js";
+import { Data, Mix, Way, fromLive } from "./data.js";
+import { AXES, COLOURS, LOOKS, Scales, colouring, draw, orderly, view } from "./look.js";
 import { gradient } from "../beam3d/properties.js";
 import { side } from "./side.js";
 
@@ -18,19 +19,39 @@ const HELP = {
   shape: "What a screen shows here: the bunch from behind, x to the right. The ring is one rms.", x: "Each electron: how far left or right it is, and where it is heading. A thin line is an orderly beam that a lens can focus.", y: "Each electron: how high it is, and where it is heading. A thin line is an orderly beam that a lens can focus.",
   energy: "Early electrons are at the left. A slope means that early and late ones differ in energy: a chirp.", own: "Any two values against each other. Press an axis' name in the picture to change it.",
 };
-const page = window.lab = { z: 17.7927, look: "shape", by: "glow", own: ["x", "dk"], open: 67, ray: false, flat: false, part: null, half: 0, flying: false, follow: false, choosing: null };
-let data, way, s, room, drawing, stale = true, thumbs = 0, last = 0, source = "";
+const page = window.lab = { z: 17.7927, look: "shape", by: "glow", own: ["x", "dk"], open: 67, ray: false, flat: false, part: null, flying: false, follow: false, choosing: null, cost: { carry: 0, scene: 0, pictures: 0 } };
+let data, way, s, room, drawing, stale = true, last = 0, source = "", told = "", kept = "", feeding = false, fed = 0, blend = null, wanted = null, paths = null;
+const scales = new Scales(), HOW = { screen: "", planes: " Between the screens: our tracker's electrons, kept at 96 places.", carried: " Behind YAG4 every electron is carried by the magnets' formulas, as the twin does.", straight: " Between the screens in straight flight until the tracker has run." };
 
 // --- the beam
 
+const early = (v) => JSON.stringify(Object.entries(v).filter(([k, x]) => !behind(k) && Math.abs(x - (data.start()[k] ?? data.index.base[k])) > 1e-9).sort());
 function take(beam, quick) {
-  const at = beam.at?.stats; if (at) { const name = data.index.stats, r = { ...beam, stats: Object.fromEntries(Object.entries(at).map(([k, v]) => [k, Object.fromEntries(name.map((n, i) => [n, v[i]]))])) }; const [, w, more] = Setting.live.where(beam); source = `${w}: computed in your browser by our own small tracker, not RF-Track${more ? `; ${more}` : ""}. Its emittances are still being verified.`; beam = { ...fromLive(r), quick }; }
+  const at = beam.at?.stats, values = beam.values || Setting.state(); if (beam.carried) source = `${beam.live ? "Our own small tracker, not RF-Track," : "RF-Track"} to YAG4, then every electron by the magnets' formulas.`;
+  else if (at) { const name = data.index.stats, r = { ...beam, stats: Object.fromEntries(Object.entries(at).map(([k, v]) => [k, Object.fromEntries(name.map((n, i) => [n, v[i]]))])) }; const [, w, more] = Setting.live.where(beam); source = `${w}: computed in your browser by our own small tracker, not RF-Track${more ? `; ${more}` : ""}. Its emittances are still being verified.`; beam = fromLive(r); }
   else source = `A stored run of RF-Track with ${data.index.particles.toLocaleString("en")} macroparticles.`;
-  const next = new Way(beam, data.where); if (next.stops.length < 2 || next.stops[0].x.length < 10) { say("Almost no electron gets through at this setting. The picture shows the last one that did."); return; }
-  way = next; page.beam = beam; stale = true; thumbs = 0; if (s) feed(); if (page.part) card(); say();
+  beam.values = { ...values }; beam.quick = quick; const next = new Way(beam, data.where); if (next.stops.length < 2 || next.stops[0].x.length < 10) { say("Almost no electron gets through at this setting. The picture shows the last one that did."); return; }
+  // two rough runs after each other have the same macroparticles: the pictures glide from one to the other
+  const now = performance.now(), glide = quick && page.beam?.quick && beam.live && !beam.carried; blend = glide ? { from: way, to: next, t0: now, ms: clamp(now - page.beam.came, 60, 450) } : null; if (!glide) way = next;
+  beam.came = now; page.beam = beam; stale = feeding = true; if (!beam.carried) { page.base = beam; page.sign = early(values); } kept = ""; if (page.part) card(); track(); say();
 }
-function feed(ms = 350) { const b = page.beam; s.change({ z1: b.z1, z2: b.z2, screens: Object.fromEntries(way.stops.map((q) => [q.name, { id: q.full.id, x: q.full.x, y: q.full.y }])) }, b.live ? 0 : ms); s.screen(s.inserted); s.dirty = true; }
-function say(text) { $("say").textContent = text || `${HELP[page.look]} ${source}`; }
+// The stored runs have the electrons only at the screens: between them our tracker's, run once for each setting
+async function track() {
+  const b = page.beam, sign = page.sign; if (b.planes || b.live || page.moving) return; const old = track.kept.get(sign); if (old) { b.planes = page.base.planes = old; stale = true; return; }
+  if (paths?.sign === sign) return; paths?.job.cancel(); const mod = await tracker(); if (page.sign !== sign || page.moving) return;
+  const put = (r) => { if (page.sign !== sign || !r?.planes) return; page.beam.planes = page.base.planes = r.planes; stale = true; }, job = mod.run(page.base.values, { preview: true }, ({ preview }) => put(preview)); paths = { sign, job };
+  try { const r = await job; track.kept.set(sign, r.planes); if (track.kept.size > 6) track.kept.delete(track.kept.keys().next().value); put(r); } catch (e) { if (e.name !== "AbortError") console.error(e); } if (paths?.job === job) paths = null;
+}
+track.kept = new Map();
+// The tracker, asked for the electrons at all its kept places too
+const tracker = async () => Setting.live.mod ||= await import("../live/live.js").then((m) => ({ ...m, run: (state, options, told) => m.run(state, { ...options, planes: true }, told) }));
+function setUp() {
+  const l = Setting.live, ask = l.ask, shape = l.beam, stop = l.stop; let turn = 0; l.stop = function () { turn++; stop.call(this); }; l.beam = function (r, state, rough) { return Object.assign(shape.call(this, r, state, rough), { planes: r.planes, values: state }); };
+  l.ask = async function (state, moving) { if (page.base && early(state) === page.sign) { wanted = state; stale = true; if (moving || !page.base.quick) { if (!page.base.quick) this.stop(); return; } }
+    else wanted = null; paths?.job.cancel(); paths = null; if (!this.mod) { const mine = ++turn; await tracker(); if (mine !== turn) return; } return ask.call(this, state, moving); };
+}
+function feed() { const b = page.beam, to = blend?.to || way, same = blend || b.carried; s.change({ z1: b.z1, z2: b.z2, screens: Object.fromEntries(to.stops.map((q) => [q.name, { id: q.full.id, x: q.full.x, y: q.full.y }])) }, blend ? blend.ms : same ? 0 : 350); s.screen(s.inserted); s.dirty = true; }
+function say(text) { told = text || ""; $("say").textContent = text || `${HELP[page.look]} ${source}${HOW[page.how] || ""}`; }
 
 // --- the place
 
@@ -46,23 +67,26 @@ function whereabouts() {
 
 // --- the pictures
 
-function picture(now) {
-  if (!way) return; const at = way.at(page.z), n = way.numbers(page.z), charge = Setting.get("charge_pC"), big = $("big").firstElementChild, W = big.clientWidth, H = big.clientHeight, target = view(at, "shape").half; if (!W) return;
-  page.half = !page.half || Math.abs(page.half - target) < 0.01 ? target : page.half + (target - page.half) * 0.16; const easing = page.look === "shape" && page.half !== target;
-  const v = view(at, page.look, page.own, page.half), paint = colouring(at, page.by, charge), plane = page.look === "x" || page.look === "y" ? page.look : null, t = plane && orderly(at, plane, at.exact ? page.beam.stats[at.exact].energy_mev : way.numbers(at.from.z).energy_mev), stat = page.beam.stats?.[at.from.name];
+// The large picture, the small ones, the numbers and the pictures at a part: all of one beam, in one frame
+function picture() {
+  if (!way) return; const shown = blend ? new Mix(blend.from, blend.to, clamp((performance.now() - blend.t0) / blend.ms, 0, 1)) : way, at = shown.at(page.z), n = shown.numbers(page.z), charge = Setting.get("charge_pC"), big = $("big").firstElementChild, W = big.clientWidth, H = big.clientHeight; if (!W) return;
+  const easing = scales.aim(at), half = scales.now;
+  const v = view(at, page.look, page.own, half), paint = colouring(at, page.by, charge), plane = page.look === "x" || page.look === "y" ? page.look : null, t = plane && orderly(at, plane, n.energy_mev), stat = at.exact && !blend && page.beam.stats?.[at.exact];
   draw(big, v, { box: [48, 34, W - 62, H - 78], paint, spot: v.shape ? n : null, ring: t?.ring });
   const [ax, ay] = v.keys; $("across").textContent = `${AXES[ax][0]}, ${AXES[ax][1]}`; $("upward").textContent = `${AXES[ay][0]}, ${AXES[ay][1]}`;
-  $("caption").textContent = t ? `ε ${few(stat?.[`emit_${plane}_um`] ?? t.emit_um)} mm mrad   β ${few(t.beta)} m   α ${few(t.alpha)}` : v.shape ? at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m` : ""; if (!v.shape && !at.exact) $("caption").textContent += `${t ? "   " : "Values "}at ${at.from.name}`;
+  $("caption").textContent = t ? `ε ${few(stat ? stat[`emit_${plane}_um`] : n[`emit_${plane}_um`] ?? t.emit_um)} mm mrad   β ${few(t.beta)} m   α ${few(t.alpha)}` : v.shape ? at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m` : ""; if (!v.shape && !t) $("caption").textContent = at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m`;
+  if (page.how !== at.how) { page.how = at.how; if (!told && !Terms.before) say(); }
   for (const b of $("colours").querySelectorAll("[data-by]")) { const on = b.dataset.by === page.by, m = b.querySelector("small"); if (on && paint) m.textContent = `${paint.signed ? "\u00b1" : `${few(paint.range[0])} to `}${few(paint.range[1])} ${page.by === "density" ? "" : COLOURS[page.by][1].split(", ").pop()}`; else m.textContent = COLOURS[b.dataset.by][1]; }
   const q = [["rms x, width", n.rms_x_mm, "mm", "rms"], ["rms y, height", n.rms_y_mm, "mm", "rms"], ["centre x", n.x_mm, "mm", "centroid"], ["emittance εx", n.emit_x_um, "mm mrad", "emittance"], ["emittance εy", n.emit_y_um, "mm mrad", "emittance"], ["mean energy", n.energy_mev, "MeV", "energy"], ["length, rms", n.length_ps, "ps", "length"]];
   if ($("numbers").children.length !== q.length) $("numbers").replaceChildren(...q.map(([a, , u, term]) => el("div", {}, el("dt", {}, el("span", { "data-term": term, tabIndex: 0, textContent: a })), el("dd", {}, el("b"), ` ${u}`)))); q.forEach(([, x], i) => { $("numbers").children[i].querySelector("b").textContent = few(Math.abs(x) < 0.005 ? 0 : x); });
   $("place").firstChild.textContent = `${page.z.toFixed(2)} m`; $("place").lastChild.textContent = PHONE() ? whereabouts() : `${whereabouts()}, ${few(n.energy_mev)} MeV`; if (document.activeElement !== $("z") || page.flying) $("z").value = page.z; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${whereabouts()}`);
-  if (now - thumbs > (page.flying ? 160 : 60)) { thumbs = now; for (const b of $("looks").children) { const k = b.dataset.look, w = view(at, k, page.own); draw(b.firstChild, w, { small: true, paint: colouring(at, page.by, charge), ring: k === "x" || k === "y" ? orderly(at, k, n.energy_mev).ring : null }); } if (page.part) around(); stale = false; }
-  if (easing) stale = true;
+  for (const b of $("looks").children) { const k = b.dataset.look, w = view(at, k, page.own, half); draw(b.firstChild, w, { small: true, paint: paint, ring: k === "x" || k === "y" ? k === plane ? t.ring : orderly(at, k, n.energy_mev).ring : null }); }
+  if (page.part) around(shown); page.drawn = (page.drawn || 0) + 1; stale = Boolean(easing || blend); if (blend && performance.now() - blend.t0 >= blend.ms) { way = blend.to; blend = null; stale = true; }
 }
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (page.flying) { const z = page.z + dt * 1.5; z >= data.end ? (go(data.end), page.pause = (page.pause || 0) + dt) : go(z); if (page.pause > 1.6) { page.pause = 0; go(0); } }
-  if (stale) { picture(now); if (page.flat) drawing.draw(way, page.z, page.part); } if (page.part) lead();
+  if (wanted) { const v = wanted, c0 = performance.now(); wanted = null; take({ ...redo(page.base, v, data.where, page.moving), values: v }, page.moving); page.cost.carry += performance.now() - c0; }
+  if (feeding && s && !(page.moving && page.beam.carried && now - fed < 50)) { feeding = false; fed = now; const c0 = performance.now(); feed(); page.cost.scene += performance.now() - c0; } if (stale) { const c0 = performance.now(); picture(); page.cost.pictures += performance.now() - c0; if (page.flat) drawing.draw(blend?.to || way, page.z, page.part); } if (page.part) lead();
 }
 
 // --- the controls
@@ -72,7 +96,7 @@ function knob(k, title, label, color, small) {
   const a = Setting.about(k), [lo, hi] = data.axes[k] && !small ? [data.axes[k][0], data.axes[k].at(-1)] : [a.lo, a.hi], slide = el("input", { type: "range", min: lo, max: hi, step: "any" }), box = el("div", { className: "knob", style: `--c:var(--${color})` }), first = Setting.start(k), back = el("button", { type: "button", className: "back", textContent: "put back" });
   slide.setAttribute("aria-label", `${title}, ${label}`); const marks = el("i", { className: "marks" }); if (!small) for (const x of data.axes[k] || []) marks.append(el("i", { style: `--p:${(x - lo) / (hi - lo)}` }));
   const near = (v) => { for (const x of [...(data.axes[k] || []), first]) if (Math.abs(x - v) < (hi - lo) * 0.012) return x; const q = Setting.step(k); return Setting.clean(Math.round(v / q) * q); };
-  slide.addEventListener("input", () => Setting.set(k, near(Number(slide.value)), true)); slide.addEventListener("change", () => Setting.go());
+  slide.addEventListener("input", () => { page.moving = true; Setting.set(k, near(Number(slide.value)), true); }); slide.addEventListener("change", () => { page.moving = false; Setting.go(); });
   slide.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); Setting.set(k, Setting.clean(Setting.get(k) + d * Setting.step(k) * (e.shiftKey ? 10 : 1)), "steps"); } });
   back.addEventListener("click", () => { Setting.set(k, first); });
   const name = el("h2", {}, el("span", { textContent: title }), el("small", { textContent: label })); if (!small) { name.tabIndex = 0; name.setAttribute("role", "button"); name.title = "Show this part"; const show = () => choose(data.index.elements.find((e) => e.name === MAIN.find((m) => m[0] === k)[3])); name.addEventListener("click", show); name.addEventListener("keydown", (e) => e.key === "Enter" && show()); }
@@ -96,7 +120,7 @@ function card(fresh) {
   if (mine.length) c.append(el("div", { className: "set" }, ...mine.map((k) => { const a = Setting.about(k); return knob(k, a.name.replace(`${e.name} `, "").replace(/^./, (x) => x.toUpperCase()), a.plain && a.plain !== "Electrons in the bunch" ? a.plain : k, color, true); })));
   if (e.kind !== "screen" && e.name !== "Gun") c.append(el("div", { className: "around" }, el("figure", {}, el("canvas"), el("figcaption", { textContent: "before it" })), el("figure", {}, el("canvas"), el("figcaption", { textContent: "1 m after it" })))); around();
 }
-function around() { const f = $("part").querySelectorAll(".around canvas"), e = page.part; if (!f.length || !way) return; const a = way.at(Math.max(0.02, e.z_m - e.width_m / 2)), b = way.at(Math.min(data.end, e.z_m + e.width_m / 2 + 1)), half = Math.max(view(a, "shape").half, view(b, "shape").half); [a, b].forEach((q, i) => draw(f[i], view(q, "shape", null, half), { small: true, paint: colouring(q, page.by, Setting.get("charge_pC")) })); }
+function around(shown = way) { const f = $("part").querySelectorAll(".around canvas"), e = page.part; if (!f.length || !shown) return; const a = shown.at(Math.max(0.02, e.z_m - e.width_m / 2)), b = shown.at(Math.min(data.end, e.z_m + e.width_m / 2 + 1)), half = scales.now; [a, b].forEach((q, i) => draw(f[i], view(q, "shape", null, half), { small: true, paint: colouring(q, page.by, Setting.get("charge_pC")) })); }
 function lead() {
   const e = page.part, r = $("part").getBoundingClientRect(), t = $("stage").getBoundingClientRect(), p = page.flat ? [drawing.x(e.z_m), t.height * 0.27] : s?.project(e.z_m, 0.03, 0); if (!p) return; const x = r.left - t.left, y = r.top - t.top + 24, side = p[0] < x; $("lead").style.visibility = side && innerWidth > 860 ? "" : "hidden"; $("lead").firstChild.setAttribute("d", `M${p[0]} ${p[1]}L${Math.max(p[0], x - 40)} ${y}H${x}`); $("lead").lastChild.setAttribute("cx", p[0]); $("lead").lastChild.setAttribute("cy", p[1]);
 }
@@ -114,18 +138,18 @@ function tone() { if (!s) return; const m = document.documentElement.dataset.mod
 let timer; function later() { clearTimeout(timer); timer = setTimeout(address, 250); }
 function address() { const q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode"); if (Math.abs(page.z - data.end) > 0.005) q.set("z", page.z.toFixed(2)); if (page.look !== "shape") q.set("look", page.look); if (page.by !== "glow") q.set("colour", page.by); if (page.look === "own") q.set("axes", page.own.join(",")); if (page.open !== 67) q.set("open", Math.round(page.open)); if (page.ray) q.set("xray", 1); if (page.flat) q.set("view", "drawing"); if (page.part) q.set("part", page.part.name); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`); const a = $("more"); if (a) a.href = `${a.dataset.to}?${Setting.write(new URLSearchParams())}`; }
 
-function look(k) { page.look = k; page.choosing = null; for (const b of $("looks").children) press(b, b.dataset.look === k); choices(); stale = true; thumbs = 0; say(); later(); }
+function look(k) { page.look = k; page.choosing = null; for (const b of $("looks").children) press(b, b.dataset.look === k); choices(); stale = true;  say(); later(); }
 function choices() {
-  const c = $("colours"); if (page.choosing === null) { c.replaceChildren(...Object.entries(COLOURS).map(([k, [name, unit, signed]]) => { const b = el("button", { type: "button", "data-by": k }, el("i", { style: `background:${k === "glow" ? "linear-gradient(90deg,#04140a,#2fbf46,#d9ffb0)" : gradient(signed)}` }), el("span", { textContent: name }), el("small", { textContent: unit })); press(b, k === page.by); b.addEventListener("click", () => { page.by = k; for (const o of c.children) press(o, o === b); stale = true; thumbs = 0; later(); }); return b; })); return; }
-  c.replaceChildren(...Object.entries(AXES).map(([k, [sign, unit, plain]]) => { const b = el("button", { type: "button" }, el("span", { textContent: `${sign}, ${unit}` }), el("small", { textContent: plain })), keys = view(way.at(page.z), page.look, page.own).keys; press(b, keys[page.choosing] === k); b.addEventListener("click", () => { const o = [...keys]; o[page.choosing] = k; page.own = o; look("own"); }); return b; })); say(page.choosing ? "Choose what goes up." : "Choose what goes across."); c.querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
+  const c = $("colours"); if (page.choosing === null) { c.replaceChildren(...Object.entries(COLOURS).map(([k, [name, unit, signed]]) => { const b = el("button", { type: "button", "data-by": k }, el("i", { style: `background:${k === "glow" ? "linear-gradient(90deg,#04140a,#2fbf46,#d9ffb0)" : gradient(signed)}` }), el("span", { textContent: name }), el("small", { textContent: unit })); press(b, k === page.by); b.addEventListener("click", () => { page.by = k; for (const o of c.children) press(o, o === b); stale = true;  later(); }); return b; })); return; }
+  c.replaceChildren(...Object.entries(AXES).map(([k, [sign, unit, plain]]) => { const b = el("button", { type: "button" }, el("span", { textContent: `${sign}, ${unit}` }), el("small", { textContent: plain })), keys = page.look === "own" ? page.own : LOOKS[page.look][2]; press(b, keys[page.choosing] === k); b.addEventListener("click", () => { const o = [...keys]; o[page.choosing] = k; page.own = o; look("own"); }); return b; })); say(page.choosing ? "Choose what goes up." : "Choose what goes across."); c.querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
 }
 
 async function begin() {
   const q = new URLSearchParams(location.search); data = await new Data("../data2/").open(); page.z = data.end;
   // setting.js asks the stored runs through this
-  window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: (v) => data.find(v), beam: async (at) => ({ ...await data.beam(at) }) };
+  window.Runs = { index: data.index, axes: () => data.axes, start: () => data.start(), find: (v) => page.moving ? null : data.find(v), beam: async (at) => ({ ...await data.beam(at) }) };
   Setting.open({ changed, beam: take, working() { const l = Setting.live; $("say").classList.toggle("busy", l.running); if (l.running) say(`Computing this setting in your browser, ${Math.round(l.part * 100)} %`); }, say: (t, x) => say(`${t} ${x || ""}`), about() {} });
-  Setting.read(q); if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); for (const n of data.stops) if (Math.abs(data.where[n] - page.z) < 0.012) page.z = data.where[n]; if (q.get("screen") in data.where) page.z = data.where[q.get("screen")]; if (LOOKS[q.get("look")]) page.look = q.get("look"); if (COLOURS[q.get("colour")]) page.by = q.get("colour"); const own = (q.get("axes") || "").split(","); if (own.length === 2 && own.every((k) => AXES[k])) page.own = own; if (q.has("open")) page.open = clamp(Number(q.get("open")) || 0, 0, 100); page.ray = q.has("xray");
+  setUp(); Setting.read(q); if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); for (const n of data.stops) if (Math.abs(data.where[n] - page.z) < 0.012) page.z = data.where[n]; if (q.get("screen") in data.where) page.z = data.where[q.get("screen")]; if (LOOKS[q.get("look")]) page.look = q.get("look"); if (COLOURS[q.get("colour")]) page.by = q.get("colour"); const own = (q.get("axes") || "").split(","); if (own.length === 2 && own.every((k) => AXES[k])) page.own = own; if (q.has("open")) page.open = clamp(Number(q.get("open")) || 0, 0, 100); page.ray = q.has("xray");
   $("knobs").append(...MAIN.map(([k, a, b, , c]) => knob(k, a, b, c)));
   for (const [k, [a, b]] of Object.entries(LOOKS)) { const e = el("button", { type: "button", "data-look": k }, el("canvas"), el("span", { innerHTML: a }), el("small", { textContent: b })); e.addEventListener("click", () => look(k)); $("looks").append(e); }
   for (const [v, t] of STOPS) { const b = el("button", { type: "button", textContent: t, "data-v": v }); b.addEventListener("click", () => slideTo(v)); $("stops").append(b); }
@@ -140,7 +164,7 @@ async function begin() {
   $("flat").addEventListener("click", (e) => { const p = drawing.at(e.offsetX, e.offsetY); p ? choose(p) : go(drawing.z(e.offsetX), "hand"); });
   $("scene").addEventListener("keydown", (e) => { if (!s) return; const t = e.shiftKey, a = { ArrowLeft: () => t ? s.spin(-6, 0) : s.pan(60, 0), ArrowRight: () => t ? s.spin(6, 0) : s.pan(-60, 0), ArrowUp: () => t ? s.spin(0, 5) : s.pan(0, 40), ArrowDown: () => t ? s.spin(0, -5) : s.pan(0, -40), "+": () => step(0.8), "=": () => step(0.8), "-": () => step(1.25), 0: whole, " ": () => fly(!page.flying) }[e.key]; if (a) { e.preventDefault(); a(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && page.part && !e.defaultPrevented) choose(null); if (e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return; const k = Object.keys(LOOKS)[Number(e.key) - 1]; if (k) look(k); });
-  document.addEventListener("mode", () => { tone(); stale = true; }); addEventListener("resize", () => { stale = true; thumbs = 0; if (s && !page.part && !s.fly && !page.held) s.dirty = true; });
+  document.addEventListener("mode", () => { tone(); stale = true; }); addEventListener("resize", () => { stale = true;  if (s && !page.part && !s.fly && !page.held) s.dirty = true; });
   const to = document.querySelector('#way a[href$="data/"], .head a[href$="data/"]'); if (to) { const a = el("a", { id: "more", textContent: "Plots, scans and tables of this setting" }); a.dataset.to = to.getAttribute("href"); $("tools").append(a); }
   // on a phone the picture stands above the controls, its colours below them
   const settle = () => { const c = $("colours"), low = PHONE(); if (low !== (c.parentElement.id === "lab")) low ? $("lab").append(c) : $("looks").after(c); }; settle(); addEventListener("resize", settle);
@@ -153,7 +177,7 @@ async function begin() {
   if (q.get("view") === "drawing") calm(true);
   try {
     const h = await import("./hall.js"); room = h.room; const scene = await h.hall($("scene"), data.index, { mode: document.documentElement.dataset.mode }); while (!way) await new Promise((k) => setTimeout(k, 20));
-    s = page.scene = scene; feed(0); tone(); go(page.z); s.camera(HALL(), 0); if (first) choose(first, true); s.on("press", (e) => { if (e) choose(e); else if (page.part) choose(null); }).on("turn", () => { page.held = true; if (page.follow) { page.follow = false; press($("follow"), false); } }).on("lost", () => { s = null; calm(true); $("calm").disabled = true; }); if (!page.flat) s.start(); document.body.classList.add("ready");
+    s = page.scene = scene; feeding = true; feed(); tone(); go(page.z); s.camera(HALL(), 0); if (first) choose(first, true); s.on("press", (e) => { if (e) choose(e); else if (page.part) choose(null); }).on("turn", () => { page.held = true; if (page.follow) { page.follow = false; press($("follow"), false); } }).on("lost", () => { s = null; calm(true); $("calm").disabled = true; }); if (!page.flat) s.start(); document.body.classList.add("ready");
   } catch (e) { console.error(e); calm(true); $("calm").disabled = true; }
   page.ready = true;
 }
