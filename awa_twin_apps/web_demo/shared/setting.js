@@ -1,7 +1,7 @@
 "use strict";
 
 // The setting of the machine, for every page: the value of each knob, typed or moved in fine steps, and its beam, stored
-// (`runs.js`) or computed live in this browser (`live/live.js`). Any knob at any value; a steering magnet's kick has two
+// (runs.js) or computed live in this browser (`live/live.js`). Any knob at any value; a steering magnet's kick has two
 // parts as in the twin viewer, the setpoint's (`DT1_strength_x`) and the steering's (`DT1_strength_x.steering`), and the
 // twin runs with their sum. Load after runs.js:
 //
