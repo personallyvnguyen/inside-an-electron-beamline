@@ -101,3 +101,7 @@ html { scroll-padding-top: 58px; }
 /* who took a photograph */
 .by { display: block; font-size: 15px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
 .dated { color: var(--ink-2); margin: -4px 0 16px; }
+/* the bar begins and ends at the same place on every page, whatever the margins of the page are */
+@media (min-width: 861px) {
+  body > .head { padding-left: 28px; padding-right: 28px; }
+}

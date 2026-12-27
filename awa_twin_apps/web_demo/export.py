@@ -97,7 +97,7 @@ PAGES = {
     "how-it-was-made": ("made", "How it was made", "Resources"),
     "photographs": ("photographs", "Photographs", "Resources"),
 }
-# The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
+# The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
     "parts",
@@ -304,7 +304,7 @@ def _pages(out, index):
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
-            ("beside", " data-beside open" if k in READING else ""),
+            ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
