@@ -5,9 +5,9 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
 \usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.7)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.8)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
 \input{numbers}
-\newcommand{\version}{0.1.7}\newcommand{\rdate}{27 December 2026}
+\newcommand{\version}{0.1.8}\newcommand{\rdate}{27 December 2026}
 \newcommand{\site}{https://pocketbeam.pages.dev/}
 \newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
 \newcommand{\mmmrad}{mm\,mrad}
@@ -26,11 +26,11 @@
 \noindent\fcolorbox{ink}{ink!5}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\vspace{2pt}
 \textbf{Summary in plain words.} At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.
 
-\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and, when both compute finely, on its size to about \nCmpSizeMed\ percent in the usual case, ours being the smaller one. On how finely the beam can be focused they are then \nCmpEmitMed\ percent apart in the usual case. When both compute coarsely and many settings change at once, it is up to \nCmpOffEmitWorst\ percent. The reference itself also changes by several percent when it is computed more finely. In the simulation, setting four magnets gives a spot of about 0.08 millimetres (rms) on the last screen, with 2\,nC.
+\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and, when both compute finely, on its size to about \nCmpSizeMed\ percent in the usual case, ours being the smaller one. On how finely the beam can be focused they are then \nCmpEmitMed\ percent apart in the usual case. When both compute coarsely and many settings change at once, it is up to \nCmpOffEmitWorst\ percent. The reference itself also changes by several percent when it is computed more finely. In the simulation, setting four magnets gives a spot of about 0.08 millimetres (rms) on the last screen, with 2\,nC. With the laser, the gun phase, the solenoids and the cavity phases changed as well, the spot is 0.016 millimetres.
 
 \textbf{What this is not.} Nobody has tried any of these settings on the machine. Beside measurements of 2021, made with the older gun, our simulated beam heights are \nRealHeld\ percent off at settings the fit had not seen. The real beam's directions spread more than in either program: an emittance of about \nRealMissing\,\mmmrad\ is missing. The table in Section~\ref{sec:check} lists what has to be checked before anyone relies on it.\vspace{3pt}\end{minipage}}
 \vspace{9pt}
-\begin{quote}\small\textbf{Abstract.} We study the drive beamline of the Argonne Wakefield Accelerator from the photocathode to the screen YAG7 with RadiaSoft's digital twin, which is built on RF-Track 2.7.3, and with Pocketbeam, a particle-in-cell tracker of our own that runs natively and in a browser. Pocketbeam reproduces formulas for drifts, quadrupoles, solenoids, a cavity and a charged ball. At 2\,nC, refining the twin's space-charge grid from $16\times16\times32$ to $32\times32\times64$ changes the rms size at YAG1 by \nGridSize\,\% and the normalized emittance by \nGridEmit\,\%. Without space charge the twin's usual integration tolerance overstates the emittance by \nNoscOver\,\%; with it, by \nTightLo\ to \nTightHi\,\%. From the same 50,000 electrons the two codes differ by \nSameSizeDiff\,\% in size and \nSameEmitDiff\,\% in emittance at YAG1; the cause of the difference in size is not settled. In strict RF-Track runs, the quadrupoles DQ4 to DQ7 alone give an rms spot of \nSpotSeven\,mm at YAG7, and \nSpotThree\,mm with a finer emission, with \nKeptThree\,\% of the electrons kept. A scan of the gun phase with a fixed steering kick locates the energy crest in simulation without knowing the gun's field. No setting of this report has been measured.\end{quote}
+\begin{quote}\small\textbf{Abstract.} We study the drive beamline of the Argonne Wakefield Accelerator from the photocathode to the screen YAG7 with RadiaSoft's digital twin, which is built on RF-Track 2.7.3, and with Pocketbeam, a particle-in-cell tracker of our own that runs natively and in a browser. Pocketbeam reproduces formulas for drifts, quadrupoles, solenoids, a cavity and a charged ball. At 2\,nC, refining the twin's space-charge grid from $16\times16\times32$ to $32\times32\times64$ changes the rms size at YAG1 by \nGridSize\,\% and the normalized emittance by \nGridEmit\,\%. Without space charge the twin's usual integration tolerance overstates the emittance by \nNoscOver\,\%; with it, by \nTightLo\ to \nTightHi\,\%. From the same 50,000 electrons the two codes differ by \nSameSizeDiff\,\% in size and \nSameEmitDiff\,\% in emittance at YAG1; the cause of the difference in size is not settled. In strict RF-Track runs, the quadrupoles DQ4 to DQ7 alone give an rms spot of \nSpotSeven\,mm at YAG7, and \nSpotThree\,mm with a finer emission, with \nKeptThree\,\% of the electrons kept. With laser, gun phase, solenoids and cavity phases changed too, the smallest spot we found is 0.0159\,mm, with 99.1\,\% kept; magnet errors of 0.1\,\% typically make it 0.036\,mm. A scan of the gun phase with a fixed steering kick locates the energy crest in simulation without knowing the gun's field. No setting of this report has been measured.\end{quote}
 \vspace{6pt}
 \end{@twocolumnfalse}]
 
@@ -43,7 +43,7 @@ Check & Why it matters & Who can do it & State & How\\\midrule
 A real measurement & Every number here is computed. The model may leave out what matters on the machine. & The laboratory & \state{open} & Set DQ4 to DQ7 as in Table~\ref{tab:magnets}, photograph the beam at YAG7, compare with Fig.~\ref{fig:spot}.\\[3pt]
 A second established program & Our tracker follows the same model as the twin, so both can share a mistake. & Anyone with ASTRA, OPAL, GPT or Impact-T & \state{open} & Run the start settings and Table~\ref{tab:magnets}; the repository holds OPAL and Impact-T inputs up to YAG4.\\[3pt]
 Strict RF-Track runs at other charges & The strict result for the four magnets exists at 2\,nC only. & Us, or a reader with RF-Track & \state{running} & Tolerance $10^{-9}$, grid $32\times32\times64$, 0.1 to 3\,nC.\\[3pt]
-More particles in the strict run & It has 10,000 macroparticles. The spot is a few hundredths of a millimetre wide. & Us & \state{running} & The same with 50,000 and with another random start.\\[3pt]
+More particles in the strict run & It has 10,000 macroparticles. The spot is a few hundredths of a millimetre wide. & Us & \state{running} & The same with 50,000 and with another random start. For the smallest spot (Section~\ref{sec:smallest}) the run with 50,000 is under way.\\[3pt]
 Losses and time step at the cathode & How finely the emission is computed can decide how many electrons survive a small laser spot. The runs here use RF-Track's default of ten emission steps. With 300, the two settings of the four magnets hardly change (Section~\ref{sec:magnets}). & Us, RF-Track's author & \state{running} & Repeat the other runs with 300 emission steps; compare with a direct sum over all pairs of electrons.\\[3pt]
 Difference in size between the codes & \nSameSizeDiff\,\% from the same electrons is more than the scatter. At least one of the two is off. & RF-Track's author, us & \state{running} & Compare the fields of both solvers on the same electrons.\\[3pt]
 Limits of DQ5 to DQ7 & The settings need up to \nGradSpot\,T/m for the spot and \nGradTube\,T/m for the tube. We do not know what the supplies allow. & The laboratory & \state{open} & Look up the largest current and the field per ampere.\\[3pt]
@@ -151,11 +151,11 @@ Behaviour at the cathode for dense bunches & under repair, such settings left ou
 
 \section{Four magnets and a small spot}\label{sec:magnets}
 \subsection{Result}
-We asked which magnet settings give the smallest spot at the last screen, YAG7, and the narrowest beam through a tube such as a wakefield structure needs. The search used a fast model; the answers were then computed with RF-Track in strict form: tolerance $10^{-9}$, grid $32\times32\times64$ up to YAG4, 10,000 macroparticles, and the push between electrons switched on behind YAG4 as well. The laser, the gun and the cavities stay at the start settings.
+We asked which magnet settings give the smallest spot at the last screen, YAG7, and the narrowest beam through a tube such as a wakefield structure needs. The search used a fast model; the answers were then computed with RF-Track in strict form: tolerance $10^{-9}$, grid $32\times32\times64$ up to YAG4, 10,000 macroparticles, and the push between electrons switched on behind YAG4 as well. The laser, the gun and the cavities stay at the start settings, except in Section~\ref{sec:smallest}.
 
 Only DQ4 to DQ7 were allowed to change. A published paper describes DQ1 to DQ3 as skew magnets, turned by 45$^\circ$ \cite{xu19}, while the twin has them upright, and DQ8 to DQ10 may stand in a side branch. A setting that needs those magnets might not exist on the machine.
 
-\begin{table}[t]\small\centering\caption{Strict RF-Track results at 2\,nC. $K_1$ is for a momentum of 60\,MeV$/c$, as in the twin. $r_{95}$ is the radius that holds 95\,\% of the electrons all along a tube 0.3\,m long, centred 4.6\,m after YAG4 (an assumed place). The last two columns are two different goals.}\label{tab:magnets}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/magnets}}\end{table}
+\begin{table}[t]\small\centering\caption{Strict RF-Track results at 2\,nC with only the four magnets changed. $K_1$ is for a momentum of 60\,MeV$/c$, as in the twin. $r_{95}$ is the radius that holds 95\,\% of the electrons all along a tube 0.3\,m long, centred 4.6\,m after YAG4 (an assumed place). The last two columns are two different goals.}\label{tab:magnets}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/magnets}}\end{table}
 
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/spot}\caption{The simulated spot at YAG7 with the four magnets set. Each dot is one of 2,000 macroparticles of the strict RF-Track run. (b) is the square in (a); 31 of the 2,000 lie outside it.}\label{fig:spot}\end{figure*}
 
@@ -163,8 +163,26 @@ With the four magnets the spot at YAG7 is \nSpotSeven\,mm (Table~\ref{tab:magnet
 
 \textbf{How certain is it?} With the usual numerics instead of the strict ones the spot is \nSpotUsual\,mm, and with a random start bunch \nSpotDraw\,mm; for the tube, \nTubeUsual\ and \nTubeDraw\,mm. We therefore read the results as about 0.08\,mm and 0.6\,mm, not to three digits. For the spot, grids from $16^2\times32$ to $128^2\times32$ behind YAG4 and half the step give \nSpotGridLo\ to \nSpotGridHi\,mm. Leaving out the push there gives \nSpotNoPush\,mm, so it cannot be left out. A pipe of 10\,mm radius would still pass \nPipeKept\,\%. A beam 3\,mm off the axis at YAG4 gives a spot of at most \nSpotOff\,mm, in a model whose magnets have no field errors.
 
+\subsection{The smallest spot we found}\label{sec:smallest}
+Then the laser spot and its length, the gun phase, the solenoids and the phases of L1 and L2 were allowed to change too. Our search tried about 8,100 settings in Pocketbeam and counted only beams that keep their electrons in a pipe of 15\,mm radius. The best one was computed with RF-Track 2.7.3: 10,000 macroparticles, tolerance $10^{-9}$, 202 emission steps, grid $32\times32\times64$ up to YAG4, and the push between electrons all the way.
+
+\begin{table}[t]\small\centering\caption{The setting of the smallest spot, 2\,nC, computed with RF-Track. $K_1$ is for a momentum of 60\,MeV$/c$. The size is the square root of the mean of $\sigma_x^2$ and $\sigma_y^2$.}\label{tab:smallest}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrlr@{}}\toprule
+Knob & Value & Knob & Value\\\midrule
+Laser spot, rms & 0.589\,mm & SolL2 & 2.135\,A\\
+Laser length & 12.125\,ps & SolL4 & 0\,A\\
+Gun phase & $-10.156^\circ$ & DQ4 $K_1$ & 0.9973\,m$^{-2}$\\
+SolBF & 506.424\,A & DQ5 $K_1$ & 0.6231\,m$^{-2}$\\
+SolM & 413.564\,A & DQ6 $K_1$ & $-6.5733$\,m$^{-2}$\\
+L1 phase & $0.446^\circ$ & DQ7 $K_1$ & 5.3571\,m$^{-2}$\\
+SolL1 & 20.979\,A & $\sigma_x$, $\sigma_y$ at YAG7 & 0.0131, 0.0182\,mm\\
+L2 phase & $-2.606^\circ$ & Size at YAG7 & 0.0159\,mm\\\bottomrule\end{tabular}}\end{table}
+
+The spot at YAG7 is 0.0159\,mm, 0.0131 by 0.0182\,mm (Table~\ref{tab:smallest}), and 99.1\,\% of the electrons arrive. Behind YAG4, a grid twice as fine with steps half as long gives the same size. A run with 50,000 macroparticles is under way. Pocketbeam gives 0.0196\,mm at the same setting. So the two programs are further apart here than for larger spots.
+
+This spot is hard to hold. Magnet errors of 0.1\,\% make it typically 0.036\,mm in Pocketbeam. If every setting is off by 1\,\% and the four magnets are then set again, it is 0.020\,mm. For this beam, no setting of DQ4 to DQ7 can go below 0.0042\,mm in Pocketbeam, if the push does not lower the emittance inside a thin slice of the bunch. We have not proven that assumption. For other laser, gun and solenoid settings we have no limit, only the search. At 0.1\,nC the same search gives 0.0044\,mm in RF-Track, with 96.9\,\% of the electrons kept.
+
 \subsection{How exact must the magnets be?}
-We gave each of the four magnets a random error, 16 times at each level (Fig.~\ref{fig:errors}). At 0.1\,\% the spot does not notice. At 1\,\% the median is \nErrCMed\,mm and the worst case \nErrCMax\,mm; at 3\,\%, \nErrDMed\ and \nErrDMax\,mm. These runs start from the beam of the usual numerics.
+This section is about the four magnets alone. We gave each of the four magnets a random error, 16 times at each level (Fig.~\ref{fig:errors}). At 0.1\,\% the spot does not notice. At 1\,\% the median is \nErrCMed\,mm and the worst case \nErrCMax\,mm; at 3\,\%, \nErrDMed\ and \nErrDMax\,mm. These runs start from the beam of the usual numerics.
 
 \begin{figure}[t]\includegraphics[width=\columnwidth]{figures/errors}\caption{Magnets must hold their strength to a few tenths of a percent. Each dot is one RF-Track run with random errors on DQ4 to DQ7; the bar and the number are the median, the dashed line is the spot without errors.}\label{fig:errors}\end{figure}
 
@@ -202,9 +220,10 @@ The spot matters because the cathode alone gives a beam its first emittance: \nT
 Pocketbeam's magnets, cavity and solenoids follow the formulas & exact cases\\
 The twin's usual grid is too coarse for emittance at 2\,nC & RF-Track, two settings\\
 The usual tolerance overstates emittance clearly only without space charge & RF-Track, four tighter ways\\
-DQ4 to DQ7 give a spot of about 0.08\,mm at 2\,nC & strict RF-Track, ten and 300 emission steps\\
+DQ4 to DQ7 alone give a spot of about 0.08\,mm at 2\,nC & strict RF-Track, ten and 300 emission steps\\
 A kick finds the energy crest & RF-Track, five disturbed cases\\\midrule
 \multicolumn{2}{@{}l}{\textbf{Likely, rests on one check}}\\
+Laser, gun, solenoids, phases and four magnets give a spot of 0.016\,mm at 2\,nC & RF-Track, 10,000 macroparticles; Pocketbeam gives 0.020\,mm\\
 The ranking of the knobs & Pocketbeam only\\
 Sizes at one setting cannot separate four source values & RF-Track, usual numerics\\\midrule
 \multicolumn{2}{@{}l}{\textbf{In progress on \rdate}}\\
@@ -217,7 +236,7 @@ Table~\ref{tab:sure} sorts the statements of this report. The limits, in short:
 \item Both programs use the same maps, positions and start settings. An error in those shows in neither.
 \item No statement holds to better than a few percent for emittance.
 \item The strict result for the four magnets is one charge, one start state and 10,000 macroparticles.
-\item Settings with small laser spots are left out until the behaviour at the cathode is understood.
+\item Settings with small laser spots depend on how the emission is computed. The one with the smallest spot has a laser spot of 0.589\,mm. It rests on one start state and 202 emission steps.
 \item An AI did the work and wrote the text. It can be wrong in ways that sound right. That is why Section~\ref{sec:repeat} exists.
 \end{itemize}
 
@@ -289,6 +308,7 @@ The model of the beamline, its field maps and its calibration are the work of Ra
 
 \section*{Changes}
 \begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.1.8] \rdate. Section~\ref{sec:smallest}: the smallest spot we found, 0.0159\,mm, with laser, gun phase, solenoids and cavity phases changed too.
 \item[0.1.7] \rdate. Table~\ref{tab:cmp} and Fig.~\ref{fig:cmp}: the 130 settings with one knob changed computed finely in both programs; the comparison with the measurements of 2021 corrected, their spread of directions stood at half its value.
 \item[0.1.6] \rdate. The four magnets with 300 emission steps; no comparison of their spot with the start settings any more; the measurements of 2021 named.
 \item[0.1.5] \rdate. Table~\ref{tab:cmp} and Fig.~\ref{fig:cmp} computed again with the faster tracker the website uses now, 2,000 macroparticles in both programs.

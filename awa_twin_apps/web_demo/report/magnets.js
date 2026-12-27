@@ -2,7 +2,7 @@
 // own numbers are strict RF-Track runs: they stand below, with the settings they belong to.
 import { choices, el, frame, line, show, simulator, wide } from "./chart.js";
 
-const MAGNETS = ["DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1"], NAMES = { today: "Start settings", spot4: "Smallest spot", tube4: "Narrowest in the tube" };
+const MAGNETS = ["DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1"], NAMES = { today: "Start settings", spot4: "Small spot", tube4: "Narrowest in the tube" };
 const PICTURES = [["place", "Where they hit the screen"], ["phase", "Place against direction"]];
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;

@@ -35,6 +35,7 @@ flowchart LR
 | Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
 | Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
+| With laser, gun, solenoids, phases and four magnets changed, the simulated spot at YAG7 is 0.0159 mm rms at 2 nC | [results.md](results.md), RF-Track, 10,000 macroparticles, 202 emission steps; 50,000 still running | our program gives 0.0196 mm at the same setting; magnets off by 0.1 percent typically give 0.036 mm; not tried on the machine |
 | With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; not tried on the machine |
 | The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
 

@@ -11,6 +11,24 @@ spot7_100pC:
   status: computed with RF-Track
   knobs:
     charge_pC: 100.0
+    laser_sigma_mm: 0.3
+    laser_length_ps: 2.9504
+    SolBF_current: 515.77
+    Gun_phid: -22.0865
+    SolM_current: 353.414
+    L1_phid: 4.0806
+    SolL1_current: 350.0
+    L2_phid: -19.2654
+    SolL2_current: 32.41
+    SolL4_current: 104.202
+    DQ4_K1: 3.00367
+    DQ5_K1: -7.71912
+    DQ6_K1: 8.08422
+    DQ7_K1: -3.50129
+spotq_100pC:
+  status: computed with RF-Track
+  knobs:
+    charge_pC: 100.0
     DQ4_K1: -0.2675
     DQ5_K1: 0.6332
     DQ6_K1: -7.3208
@@ -23,7 +41,7 @@ structure_500pC:
     DQ5_K1: -2.4392
     DQ6_K1: 8.595
     DQ7_K1: -6.0765
-spot7_500pC:
+spotq_500pC:
   status: computed with RF-Track
   knobs:
     charge_pC: 500.0
@@ -39,7 +57,7 @@ structure_1000pC:
     DQ5_K1: -7.7524
     DQ6_K1: -0.9432
     DQ7_K1: 4.4889
-spot7_1000pC:
+spotq_1000pC:
   status: computed with RF-Track
   knobs:
     charge_pC: 1000.0
@@ -69,6 +87,24 @@ spot7_2000pC:
   status: computed with RF-Track
   knobs:
     charge_pC: 2000.0
+    laser_sigma_mm: 0.58923
+    laser_length_ps: 12.125
+    SolBF_current: 506.424
+    Gun_phid: -10.156
+    SolM_current: 413.564
+    L1_phid: 0.4464
+    SolL1_current: 20.979
+    L2_phid: -2.6058
+    SolL2_current: 2.135
+    SolL4_current: 0.0
+    DQ4_K1: 0.99728
+    DQ5_K1: 0.62314
+    DQ6_K1: -6.57331
+    DQ7_K1: 5.35712
+spotq_2000pC:
+  status: computed with RF-Track
+  knobs:
+    charge_pC: 2000.0
     DQ4_K1: 0.2119
     DQ5_K1: -1.8999
     DQ6_K1: 6.7592
@@ -91,7 +127,7 @@ structure_3000pC:
     DQ5_K1: 3.8933
     DQ6_K1: 6.5901
     DQ7_K1: -5.2506
-spot7_3000pC:
+spotq_3000pC:
   status: computed with RF-Track
   knobs:
     charge_pC: 3000.0

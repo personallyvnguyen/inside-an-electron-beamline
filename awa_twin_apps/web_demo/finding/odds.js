@@ -23,12 +23,12 @@ export function curve(box, data, ways = ["centred", "all"]) {
   const W = box.clientWidth > 620 ? 860 : 390, small = W < 500, H = small ? 420 : 440, L = small ? 92 : 128, R = small ? 14 : 150, T = 34, B = 62;
   const sizes = [10, 5, 3, 2, 1, .7, .5, .3, .2, .15, .1, .07, .05], svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-labelledby": "odds-says" });
   const least = Math.min(...ways.flatMap(w => Object.values(data.ways[w].shares).map(s => s[1] || s[0]))), low = 10 ** Math.floor(Math.log10(least));
-  const x = v => L + (W - L - R) * (1 - Math.log10(v / .05) / Math.log10(10 / .05)), y = s => T + (H - T - B) * Math.log10(Math.max(s, low)) / Math.log10(low);
+  const x = v => L + (W - L - R) * (1 - Math.log10(v / .01) / Math.log10(10 / .01)), y = s => T + (H - T - B) * Math.log10(Math.max(s, low)) / Math.log10(low);
   for (let e = 0; 10 ** -e >= low * .99; e += small ? 3 : 1) {
     svg.append(el("line", { class: "grid", x1: L, x2: W - R, y1: y(10 ** -e), y2: y(10 ** -e) }));
     if (e % 3 === 0) svg.append(el("text", { x: L - 10, y: y(10 ** -e) + 5, "text-anchor": "end" }, e ? `1 in ${many(10 ** e)}` : "all"));
   }
-  for (const v of small ? [10, 1, .1] : [10, 3, 1, .3, .1]) svg.append(el("text", { x: x(v), y: H - B + 24, "text-anchor": "middle" }, `${v} mm`));
+  for (const v of small ? [10, 1, .1, .01] : [10, 3, 1, .3, .1, .03, .01]) svg.append(el("text", { x: x(v), y: H - B + 24, "text-anchor": small && v === .01 ? "end" : "middle" }, `${v} mm`));
   svg.append(el("text", { x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle" }, small ? "size of the spot, smaller to the right" : "size of the spot on the last screen, smaller to the right"));
   for (const w of ways) {
     const s = data.ways[w].shares, on = sizes.filter(v => s[v]), up = on.map(v => `${x(v)} ${y(s[v][2])}`), down = on.map(v => `${x(v)} ${y(s[v][1] || low)}`).reverse();
@@ -36,7 +36,7 @@ export function curve(box, data, ways = ["centred", "all"]) {
     const last = on.at(-1), words = { all: ["every setting", "at random"], centred: ["beam already", "in the middle"], charge: ["any charge"] }[w];
     if (!small) words.forEach((t, i) => svg.append(el("text", { class: "who", x: x(last) + 12, y: y(s[last][0]) + 5 + i * 19 }, t)));
   }
-  for (const [v, t] of [[data.best.today, "today"], [data.best.best, "best checked"]]) svg.append(el("line", { class: "mark", x1: x(v), x2: x(v), y1: T, y2: H - B }), el("text", { class: "who", x: x(v), y: T - 12, "text-anchor": "middle" }, t));
+  for (const [v, t] of [[data.best.today, "today"], [data.best.best, "best checked"]]) svg.append(el("line", { class: "mark", x1: x(v), x2: x(v), y1: T, y2: H - B }), el("text", { class: "who", x: small && x(v) > W - 70 ? W - 2 : x(v), y: T - 12, "text-anchor": small && x(v) > W - 70 ? "end" : "middle" }, t));
   box.replaceChildren(svg);
 }
 

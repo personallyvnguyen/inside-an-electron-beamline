@@ -32,8 +32,27 @@ tube:
     DQ5_K1: -6.3111
     DQ6_K1: 0.0003
     DQ7_K1: 2.1738
-spot:
+small:
   name: "The smallest spot found on YAG7"
+  status: RF-Track
+  knobs:
+    charge_pC: 2000.0
+    laser_sigma_mm: 0.58923
+    laser_length_ps: 12.125
+    SolBF_current: 506.424
+    Gun_phid: -10.156
+    SolM_current: 413.564
+    L1_phid: 0.4464
+    SolL1_current: 20.979
+    L2_phid: -2.6058
+    SolL2_current: 2.135
+    SolL4_current: 0.0
+    DQ4_K1: 0.99728
+    DQ5_K1: 0.62314
+    DQ6_K1: -6.57331
+    DQ7_K1: 5.35712
+spot:
+  name: "The smallest spot found with DQ4 to DQ7 alone"
   status: RF-Track
   knobs:
     charge_pC: 2000.0

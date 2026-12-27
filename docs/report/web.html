@@ -21,7 +21,7 @@
 <h1>How far can the two programs be trusted?</h1>
 <p class="answer-say">They agree within a few percent, usually.</p>
 <figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent: 130 settings, both computed finely</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / 9)"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / 9)"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / 9)"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:KnobEmitWorst]]</b><i style="--long: calc(100% * [[n:KnobEmitWorst]] / 9)"></i></li></ul></figure>
-<ul class="answer-lines"><li>With four magnets set, the simulated spot on the last screen is about 0.08 mm.</li><li>This is simulated, not measured.</li></ul>
+<ul class="answer-lines"><li>The smallest simulated spot on the last screen is 0.016 mm. With only four magnets changed it is about 0.08 mm.</li><li>This is simulated, not measured.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
@@ -82,8 +82,14 @@
 <p>With the usual numerics the spot is [[n:SpotUsual]] mm, with a random start bunch [[n:SpotDraw]] mm. So the last digit means nothing. The start settings in the table were not chosen for a small spot.</p>
 [[table:tab:magnets]]</section>
 
+<section id="smallest"><h2>With laser, gun and solenoids changed too, the spot is 0.0159 mm</h2>
+<p>At 2 nC, RF-Track gives a spot of 0.0131 by 0.0182 mm, and 99.1 percent of the electrons arrive. The laser spot and its length, the gun phase, the solenoids, the phases of L1 and L2 and the four magnets are changed for it. Pocketbeam gives 0.0196 mm at the same setting.</p>
+<p>RF-Track computed 10,000 macroparticles with the push between electrons all the way. Behind YAG4, a grid twice as fine gives the same size. A run with 50,000 is under way.</p>
+<p>This spot is hard to hold. Magnet errors of 0.1 percent make it typically 0.036 mm. For this beam, no setting of the four magnets can go below 0.0042 mm, if the push does not lower the emittance inside a thin slice of the bunch. We have not proven that assumption.</p>
+[[table:tab:smallest]]</section>
+
 <section id="errors"><h2>The magnets must hold their strength to a few tenths of a percent</h2>
-<p>We gave each of the four magnets a random error, 16 times at each level. At 0.1 percent the spot hardly changes. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
+<p>This is about the setting with only four magnets changed. We gave each of them a random error, 16 times at each level. At 0.1 percent the spot hardly changes. At 1 percent the median is [[n:ErrCMed]] mm and the worst case [[n:ErrCMax]] mm.</p>
 [[figure:errors]]</section>
 
 <section id="phase"><h2>A small sideways kick shows the gun's phase; the beam's size does not</h2>

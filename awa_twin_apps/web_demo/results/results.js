@@ -1,8 +1,8 @@
 /* The results page: a chooser of charge and goal, the beam to scale, and the tables, all from data.json (made by make_results.py) */
 const $ = (i) => document.getElementById(i);
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k in e && k !== "list" ? (e[k] = v) : e.setAttribute(k, v); e.append(...c.filter((x) => x != null)); return e; };
-const num = (v) => v == null || !isFinite(v) ? "not known" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
-const shift = (v) => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
+const num = (v) => v == null || !isFinite(v) ? "not known" : !v ? "0" : Math.abs(v) < .02 ? v.toFixed(4) : Math.abs(v) < .1 ? v.toFixed(3) : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+const shift = (v) => v == null ? "not known" : (Math.abs(v) < .005 ? 0 : v).toFixed(2);
 const pct = (v) => v == null ? "not run" : `${(v * 100).toFixed(1)} percent`;
 const pc = (q) => `${q.toLocaleString("en-US")} pC`;
 let D, page = { goal: "structure", q: 2000 }, order = { by: "goal", up: true };
@@ -36,10 +36,10 @@ function draw() {
   [...$("charges").children].forEach((b, i) => { b.setAttribute("aria-pressed", D.charges[i] === page.q); b.disabled = !find(page.goal, D.charges[i]); });
   $("verdict").textContent = `${g.what} is ${num(c.best[g.key])} ${g.unit}, the smallest we found.`;
   $("status").textContent = c.status === "confirmed"
-    ? `Simulated, not measured. ${c.fine ? `RF-Track computed it with ${c.n.toLocaleString("en-US")} particles, on a finer grid than the project's twin, with a 1,000 times smaller error allowed in each step and with 300 instead of 10 steps at the cathode.` : `RF-Track gave this with ${c.n.toLocaleString("en-US")} particles, but the run is being repeated: with only 10 steps at the cathode it may count lost electrons wrongly. So this number may still change.`} ${pct(c.kept)} of the electrons arrive. Our own program gives ${num(c.fast)} ${g.unit} for the same setting.${c.dropped ? ` Another setting gave ${num(c.dropped)} ${g.unit}, but it lost more than 3 percent of the electrons at the start${c.fine ? ", so it does not count" : ". That may come from the calculation alone, and it is being repeated"}.` : ""}`
+    ? `Simulated, not measured. ${c.how ? c.how : c.fine ? `RF-Track computed it with ${c.n.toLocaleString("en-US")} particles, on a finer grid than the project's twin, with a 1,000 times smaller error allowed in each step and with 300 instead of 10 steps at the cathode.` : `RF-Track gave this with ${c.n.toLocaleString("en-US")} particles, but the run is being repeated: with only 10 steps at the cathode it may count lost electrons wrongly. So this number may still change.`} ${pct(c.kept)} of the electrons arrive. Our own program gives ${num(c.fast)} ${g.unit} for the same setting.${c.dropped ? ` Another setting gave ${num(c.dropped)} ${g.unit}, but it lost more than 3 percent of the electrons at the start${c.fine ? ", so it does not count" : ". That may come from the calculation alone, and it is being repeated"}.` : ""}`
     : "Simulated, not measured. Our own program found it; RF-Track has not run it.";
   if (c.quads) $("status").textContent += ` Changing only the magnets DQ4 to DQ7 gives ${num(c.quads)} ${g.unit}${c.quadsok ? "" : " in our fast program, which RF-Track has not run"}.${c.quads < c.best[g.key] * 1.05 ? " So the simpler change may do the same." : ""}`;
-  $("gains").replaceChildren(el("table", {}, el("tbody", {}, ...NUMBERS.map(([k, t, u]) => el("tr", {}, el("td", { textContent: t }), el("td", { className: "n" }, el("b", { textContent: num(c.best[k]) }), ` ${u}`))))));
+  $("gains").replaceChildren(el("table", {}, el("tbody", {}, ...NUMBERS.filter(([k]) => c.best[k] != null).map(([k, t, u]) => el("tr", {}, el("td", { textContent: t }), el("td", { className: "n" }, el("b", { textContent: num(c.best[k]) }), ` ${u}`))))));
   $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting with all its knobs" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
   const ch = Object.entries(c.k).filter(([k, v]) => k !== "charge_pC" && Math.abs(v - D.knobs[k].today) > 1e-3);
   $("knobs").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Knob", "Start setting, 19 November 2026", "This setting", "Unit"].map((t, i) => el("th", { textContent: t, className: i === 1 || i === 2 ? "n" : "" })))),
@@ -54,7 +54,7 @@ function text(c) { return `# ${D.goals[c.goal].want}, ${c.q} pC. Simulated, not 
 function picture() {
   const c = find(page.goal, page.q), g = D.goals[page.goal], v = $("picture"), w = v.clientWidth, h = v.clientHeight, r = devicePixelRatio || 1; if (w < 100) return;
   v.width = w * r; v.height = h * r; const x = v.getContext("2d"), small = w < 460; x.scale(r, r); x.textAlign = "center"; x.font = `${small ? 14 : 17}px Barlow, sans-serif`;
-  const R = Math.min(w / 4, h / 2) - (small ? 12 : 26), cy = h / 2, P = c.pts.best, far = P.map(([a, b]) => Math.hypot(a, b)).sort((a, b) => a - b), near = [.1, .2, .5, 1, 2, 5, 10].find((m) => m >= (far[Math.floor(far.length * .95)] || 0) * 1.3);
+  const R = Math.min(w / 4, h / 2) - (small ? 12 : 26), cy = h / 2, P = c.pts.best, far = P.map(([a, b]) => Math.hypot(a, b)).sort((a, b) => a - b), near = [.02, .05, .1, .2, .5, 1, 2, 5, 10].find((m) => m >= (far[Math.floor(far.length * .95)] || 0) * 1.3);
   [[g.view, w / 4], [Math.min(near, g.view), 3 * w / 4]].forEach(([view, cx]) => {
     const mm = R / view; x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = "#000"; x.fill(); x.strokeStyle = "#8b9196"; x.lineWidth = 2; x.stroke(); x.clip();
     x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(162,236,104,.55)";
@@ -77,14 +77,14 @@ function tries() {
   const most = Math.max(...D.tries.flatMap((t) => S.map((x) => t.at[x]?.sx || 0)));
   const line = (at, c) => sv("path", { class: c, d: "M" + S.map((x, i) => at[x] && `${6 + i * 33.6} ${38 - at[x].sx / most * 32}`).filter(Boolean).join("L") });
   const see = (t) => sv("svg", { viewBox: "0 0 180 42", width: 180, height: 42, role: "img", "aria-label": `Width of the beam on the screens, in mm: ${S.filter((x) => t.at[x]).map((x) => `${x} ${num(t.at[x].sx)}`).join(", ")}` }, sv("path", { class: "axis", d: "M0 39.5H180" }), line(t.at, "is"));
-  const last = (t) => { const x = S.filter((x) => t.at[x]).pop(); return el("span", { className: "last" }, `${num(t.at[x].sx)} mm`, el("small", { textContent: `on ${x}` })); };
+  const last = (t) => { const x = S.filter((x) => t.at[x]).pop(); return el("span", { className: "last" }, `${num(t.size ?? t.at[x].sx)} mm`, el("small", { textContent: `on ${x}` })); };
   $("tries").replaceChildren(...D.tries.map((t) => { const p = new URLSearchParams({ ...t.k, push: "all" }), y = Object.entries(t.k).map(([k, v]) => `${k}: ${v}`).join("\n");
     const ch = Object.entries(t.k).filter(([k, v]) => k !== "charge_pC" || v !== 2000);
     return el("details", {}, el("summary", {}, el("b", { textContent: t.name }), see(t), last(t), el("span", { className: "ease", textContent: t.ease.split(/[:,]/)[0] })),
       el("p", { textContent: `${t.goal} ${t.ease}.` }),
       el("p", {}, el("b", { textContent: "Change: " }), ch.length ? ch.map(([k, v]) => `${k} = ${+v.toFixed(3)} ${name(k)}`).join(", ") : "nothing"),
       el("table", {}, el("thead", {}, el("tr", {}, ...["Screen", "Width σx, mm", "Height σy, mm", "Shift x, mm", "Shift y, mm", "Emittance x, mm mrad", "Energy, MeV"].map((h, i) => el("th", { textContent: h, className: i ? "n" : "" })))), el("tbody", {}, ...S.filter((s) => t.at[s]).map((s) => { const a = t.at[s]; return el("tr", {}, ...[s, num(a.sx), num(a.sy), shift(a.x), shift(a.y), num(a.ex), num(a.K)].map((v, i) => el("td", { textContent: v, className: i ? "n" : "" }))); }))),
-      el("p", {}, el("b", { textContent: "The simulation is wrong if: " }), t.wrong), el("p", { className: "quiet", textContent: t.status === "RF-Track" ? "Computed with RF-Track, 10,000 particles and 300 steps at the cathode." : t.status !== "fast program only" ? "Computed with RF-Track, 10,000 particles. It is being repeated with 300 instead of 10 steps at the cathode." : "Computed with our fast program, 10,000 particles; RF-Track has not checked it yet." }),
+      el("p", {}, el("b", { textContent: "The simulation is wrong if: " }), t.wrong), el("p", { className: "quiet", textContent: t.how ? t.how : t.status === "RF-Track" ? "Computed with RF-Track, 10,000 particles and 300 steps at the cathode." : t.status !== "fast program only" ? "Computed with RF-Track, 10,000 particles. It is being repeated with 300 instead of 10 steps at the cathode." : "Computed with our fast program, 10,000 particles; RF-Track has not checked it yet." }),
       el("p", { className: "files" }, el("a", { href: `../data/?${p}`, textContent: "Open this setting with all its knobs" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(`# ${t.name}. Simulated, not measured\n${y}\n`).then(() => { e.target.textContent = "The setting is copied"; }) }))); }));
 }
 function wants() { $("wants").replaceChildren(el("dl", {}, ...D.wants.map((w) => el("div", {}, el("dt", { textContent: w[0] }), el("dd", { textContent: w[1] }), el("dd", { className: "f", textContent: w[2] }))))); }
@@ -115,7 +115,7 @@ function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) =>
 
 /* What was reached at each charge, from zero on one scale of millimetres: RF-Track's number and our fast program's */
 function gainsChart() {
-  const goals = [["structure", "The narrowest 30 cm tube that 95 of 100 electrons pass, radius"], ["spot7", "The smallest spot on the last screen, YAG7, rms"]], all = D.cases.filter((c) => c.status === "confirmed" && goals.some(([k]) => k === c.goal));
+  const goals = [["structure", "The narrowest 30 cm tube that 95 of 100 electrons pass, radius"], ["spot7", "The smallest spot on the last screen, YAG7, rms"], ["spotq", "The spot with only the four magnets set, YAG7, rms"]], all = D.cases.filter((c) => c.status === "confirmed" && goals.some(([k]) => k === c.goal));
   const top = Math.ceil(Math.max(...all.flatMap((c) => [c.rft, c.fast || 0])) * 10 + .4) / 10, both = all.filter((c) => c.fast), off = both.toSorted((a, b) => Math.abs(Math.log(b.fast / b.rft)) - Math.abs(Math.log(a.fast / a.rft)))[0], u = (v) => `${num(v)} mm`;
   $("gains-say").textContent = `Two programs computed these beams; they are not measurements. They differ most for ${off.goal === "structure" ? "the tube" : "the spot"} at ${pc(off.q)}: ${u(off.rft)} in RF-Track, ${u(off.fast)} in our fast program.`;
   $("gains-chart").replaceChildren(el("p", { className: "key" }, el("span", {}, el("i", { className: "dot" }), "RF-Track"), el("span", {}, el("i", { className: "ring" }), "our fast program"), el("span", { textContent: "Press a line to see that beam below." })), ...goals.map(([k, title]) => {

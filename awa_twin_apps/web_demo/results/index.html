@@ -24,7 +24,7 @@
     <figcaption>The beam at the middle of the tube, 2,000 pC. The circle is the narrowest 30 cm tube that lets 95 of 100 electrons through.</figcaption>
     <svg id="tube" viewBox="-0.6 -0.32 1.2 0.8" role="img" aria-label="The electrons inside a circle of {{count-tube-best}} mm radius, above a scale of 1 mm"><g id="tube-beam"></g><circle r="{{count-tube-best}}"/><path d="M-.5 .3V.36H.5V.3M0 .36V.32"/><text y=".44">1 mm</text></svg>
   </figure>
-  <ul class="answer-lines"><li>With 2,000 pC, a tube 30 cm long, at a place we assumed: 4.6 m behind YAG4.</li><li>Laser, gun, solenoids and four magnets are changed for it. The four magnets alone reach {{count-tube-four}} mm.</li></ul>
+  <ul class="answer-lines"><li>With 2,000 pC, a tube 30 cm long, at a place we assumed: 4.6 m behind YAG4.</li><li>Laser, gun, solenoids and four magnets are changed for it. The four magnets alone reach {{count-tube-four}} mm.</li><li>On one screen the beam gets smaller: <a href="#limit">a spot of 0.0159 mm rms</a>. It is wide again soon after.</li></ul>
   <p class="answer-sure is-open"><b>Simulated, not measured.</b> RF-Track gives {{count-tube-best}} mm, our own program {{count-tube-ours}} mm.</p>
 </section>
 {{smaller}}
@@ -33,7 +33,7 @@
   <p id="gains-say"></p>
   <div id="gains-chart"></div>
   <details class="expert"><summary>Details for experts: every case in one table</summary>
-    <p>RF-Track, the project's own simulation, computed all but the last setting with 10,000 particles. In those runs the beam lost at most 3 percent more electrons than at the start setting. The last setting comes from our program alone. At 100, 500 and 1,000 pC only the magnets DQ4 to DQ7 were changed. Press a heading to sort. Press a case to see it below.</p>
+    <p>RF-Track, the project's own simulation, computed all but the last setting with 10,000 particles. In those runs the beam lost at most 3 percent more electrons than at the start setting. The last setting comes from our program alone. For the tube at 100, 500 and 1,000 pC, and in the rows that say so, only the magnets DQ4 to DQ7 were changed. Press a heading to sort. Press a case to see it below.</p>
     <div id="cases"></div>
     <p class="files"><a href="cases.csv" download>Download the table as CSV</a> <a href="cases.yaml" download>Download all settings as YAML</a></p>
   </details>
@@ -42,13 +42,13 @@
 <section id="limit">
   <h2>How small can the spot get? 0.0159 mm so far</h2>
   <p>With 2,000 pC the smallest spot we found on the last screen is 0.0159 mm, rms: 0.0131 mm wide and 0.0182 mm high. 99.1 percent of the electrons arrive. The laser spot and its length, the gun phase, the solenoids and the cavity phases are changed for it, and the four magnets DQ4 to DQ7.</p>
-  <p><b>So small a spot is hard to hold.</b> If the magnets are off by 0.1 percent, it is typically 0.036 mm in our program. If every setting is off by 1 percent and the four magnets are then set again, it is 0.020 mm.</p>
+  <p><b>So small a spot is hard to hold.</b> If the magnets are off by 0.1 percent, it is typically 0.036 mm, by our own program. If every setting is off by 1 percent and the four magnets are then set again, it is 0.020 mm.</p>
   <figure><figcaption>Beam size on the last screen, rms, simulated with RF-Track. The scale goes from 0.001 to 0.1 mm; the line in the middle is 0.01 mm.</figcaption><ul class="lim-rows"><li><b>100 pC</b><div class="lim-axis"><i class="lim-gap" style="left:7.1%;width:25.1%"></i><i class="lim-floor" style="left:7.1%"></i><i class="lim-best" style="left:32.2%"></i></div><span>Limit 0.0014 mm, smallest found 0.0044 mm, 96.9 percent arrive</span></li><li><b>2,000 pC</b><div class="lim-axis"><i class="lim-gap" style="left:31.4%;width:28.6%"></i><i class="lim-floor" style="left:31.4%"></i><i class="lim-best" style="left:60.0%"></i></div><span>Limit 0.0042 mm, smallest found 0.0159 mm, 99.1 percent arrive</span></li></ul>
   <p class="lim-key"><i class="lim-floor"></i> limit for that beam <i class="lim-best"></i> smallest we found</p></figure>
   <figure><figcaption>From all combinations of the settings down to the few that were tried. Each bar's length is the number of zeros.</figcaption><ol class="lim-funnel"><li><b>All 62 settings</b><i style="width:100.0%"></i><strong>10<sup>120</sup></strong><span>every value the screen can tell apart</span></li><li><b>The 14 used for the spot</b><i style="width:23.2%"></i><strong>10<sup>28</sup></strong><span>steering only moves the spot; the others stay at the start setting</span></li><li><b>The 10 before YAG4</b><i style="width:15.3%"></i><strong>10<sup>18</sup></strong><span>the four magnets behind follow from formulas</span></li><li><b>Tried by the quick calculation</b><i style="width:5.0%"></i><strong>1,100,000</strong><span>it goes downhill and skips bad regions</span></li><li><b>Tried by our tracker</b><i style="width:3.3%"></i><strong>8,100</strong><span>only the best places and their surroundings</span></li><li><b>Computed by RF-Track</b><i style="width:0.6%"></i><strong>3</strong><span>one for each of three charges; one of them lost too many electrons</span></li></ol></figure>
   <details class="expert"><summary>Details for experts: how exact this is, what the limit assumes, and the ways of searching</summary>
   <p>RF-Track computed the spot with 10,000 particles and with the electrons' push on each other all the way. Behind YAG4, a grid twice as fine and steps half as long give the same size. A check of the whole run with 50,000 particles is still running. The size is the square root of the mean of the squared width and the squared height.</p>
-  <p>Our own program gives 0.027 mm at exactly this setting. With the four magnets set again for its own beam it gives 0.0187 mm. When it takes over RF-Track's electrons at YAG4, it gives 0.0160 mm at YAG7. So the two programs differ before YAG4, and so small a spot shows it.</p>
+  <p>Our own program gives 0.0196 mm at exactly this setting, also with 10,000 particles. The limit, the search and the effect of errors come from an earlier version of it. That version gives 0.0187 mm with the four magnets set again for its own beam. When it takes over RF-Track's electrons at YAG4, it gives 0.0160 mm at YAG7. So most of the difference arises before YAG4.</p>
   <p>The limit holds for the beam of the smallest spot we found, as our program computes it. It assumes a pipe of 15 mm radius, DQ7 as the last magnet used, and one thing that is not proven: that the electrons' push does not lower the emittance inside a thin slice of the bunch. For all other laser, gun and solenoid settings there is no limit, only the search.</p>
   <h3>Which way of searching gets there first</h3><p>The smallest spot in mm at 2,000 pC after so many settings in our program. Each way was tried once, with 2,000 particles. RF-Track has not run every winner, and some of them lose too many electrons there.</p><table><tr><th>Way of searching</th><th>100</th><th>300</th><th>600</th></tr><tr><td>Evolution strategy (CMA-ES)</td><td>0.027</td><td>0.022</td><td>0.018</td></tr><tr><td>Gaussian process that learns as it goes</td><td>0.031</td><td>0.023</td><td>0.019</td></tr><tr><td>Quick calculation first, then our program</td><td>0.030</td><td>0.025</td><td>0.022</td></tr><tr><td>Differential evolution</td><td>0.036</td><td>0.030</td><td>0.025</td></tr><tr><td>Even spread, nothing learned</td><td>0.043</td><td>0.032</td><td>0.028</td></tr><tr><td>All 14 settings at once, not split (CMA-ES)</td><td>0.518</td><td>0.319</td><td>0.228</td></tr></table></details>
 </section>
@@ -65,7 +65,7 @@
 </section>
 <section id="attack">
   <h2>We tried to break the result: magnets that drift and a less orderly beam make the spot larger</h2>
-  <p>Each dot is the spot on YAG7 at 2,000 pC with the four magnets on, after one thing was changed.</p>
+  <p>Each dot is the spot on YAG7 at 2,000 pC with only the four magnets set, after one thing was changed.</p>
   <div id="attack-chart"></div>
   <details class="expert"><summary>Details for experts: all ten attempts, what we did and what came out</summary><p id="attack-lead"></p><div id="attack-table"></div></details>
 </section>
@@ -83,7 +83,7 @@
   <p id="point" aria-live="polite">Point at a dot to read its numbers. Press it to open that setting.</p>
 </section>
 <section id="try">
-  <h2>Sixteen settings are ready to try on the machine</h2>
+  <h2>Seventeen settings are ready to try on the machine</h2>
   <p>Each line is the beam's width from the first screen to the last, all to one scale. Open one for the numbers, and for what would prove the simulation wrong.</p>
   <div id="tries"></div>
   <p class="files"><a href="configurations.csv" download>Download the list as CSV</a> <a href="configurations.yaml" download>Download the settings as YAML</a></p>
