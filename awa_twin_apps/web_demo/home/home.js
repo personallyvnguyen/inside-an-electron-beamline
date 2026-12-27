@@ -4,81 +4,16 @@
 // touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
 // sketch is drawn from the plain law it shows.
 
-const $ = (id) => document.getElementById(id);
-const TAU = 2 * Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = (f) => f * f * (3 - 2 * f);
-const FLIGHT_S = 6.5, REST_S = 1.2, C = 299792458, GLOW = "#a2ec68";
-const num = (v, n = 0) => v.toFixed(n).replace("-", "\u2212");
-let d, moving = !calm;
+const FLIGHT_S = 6.5, REST_S = 1.2;
 
-// --- the clock: one for the page. {el, draw(t, dt)}, drawn while in view; once more after a change when all stands still
-const acts = [];
-function act(el, draw) {
-  const a = { el, draw, seen: false, stale: true, t: 0 };
-  acts.push(a);
-  new IntersectionObserver((es) => { a.seen = es[es.length - 1].isIntersecting; }, { rootMargin: "80px" }).observe(el);
-  new ResizeObserver(() => { a.stale = true; a.resized = true; }).observe(el);
-  return a;
-}
-let last = 0;
-function tick(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  for (const a of acts) if (a.seen && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
-  requestAnimationFrame(tick);
-}
-const again = () => { for (const a of acts) { a.stale = true; a.resized = true; } };
-
-function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
-  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  const c = canvas.getContext("2d");
-  c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = "round"; c.lineJoin = "round";
-  return { c, w, h };
-}
-function text(c, s, x, y, { px = 16, color = css("--ink"), align = "left", bold = false } = {}) { c.font = `${bold ? 600 : 400} ${px}px Barlow, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); }
-function path(c, pts, color, width = 2, dash = []) { c.strokeStyle = color; c.lineWidth = width; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
-function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-function arrow(c, x0, y0, x1, y1, color, width = 3) {
-  const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0), k = Math.min(9 + width, l * 0.6);
-  if (l < 3) return;
-  path(c, [[x0, y0], [x1, y1]], color, width); path(c, [[x1 - k * Math.cos(a - 0.5), y1 - k * Math.sin(a - 0.5)], [x1, y1], [x1 - k * Math.cos(a + 0.5), y1 - k * Math.sin(a + 0.5)]], color, width);
-}
-// an electron: a grain of light with its glow
-const sprite = (() => { const s = document.createElement("canvas"); s.width = s.height = 64; const c = s.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "#fbffe8"); g.addColorStop(0.16, "#c8fb95"); g.addColorStop(0.32, "rgba(120,225,70,.5)"); g.addColorStop(1, "rgba(60,180,40,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return s; })();
-const electron = (c, x, y, r) => c.drawImage(sprite, x - r * 3, y - r * 3, r * 6, r * 6);
-
-// --- the stored runs' pictures: a round window, `mm` from its middle to its edge
-const START = {}, windows = new Map();
-async function look(values, screen, mm = 9.5, px = 300) {
-  const at = Runs.find(values), k = `${at} ${screen} ${mm} ${px}`;
-  if (!windows.has(k)) windows.set(k, Runs.beam(at).then((b) => { const e = document.createElement("canvas"); e.width = e.height = px; const s = Runs.stats(at, screen); drawGlow(e, b.screens[screen], mm, [s[4] || 1, s[5] || 1]); return { picture: e, stats: s }; }));
-  return windows.get(k);
-}
-// the same, for a drawing that cannot wait: the last one until the asked one is there
-function shelf(a) { let shown = null, asked = ""; return (values, screen, mm) => { const k = JSON.stringify([values, screen, mm]); if (k !== asked) { asked = k; look(values, screen, mm).then((v) => { if (asked === k) { shown = v; a().stale = true; } }).catch(() => {}); } return shown; }; }
-function plate(c, spot, x, y, r, flash = 0) {
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = "#040605"; c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  if (spot) { if (flash) c.filter = `brightness(${1 + 0.5 * flash})`; c.drawImage(spot.picture, x - r, y - r, 2 * r, 2 * r); c.filter = "none"; }
-  c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.moveTo(x, y - 5); c.lineTo(x, y + 5); c.stroke();
-  c.restore(); c.strokeStyle = css("--steel"); c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-}
-
-// a control: it plays by itself until a hand is on it
-function control(id, say) {
-  const input = $(id), out = $(id.startsWith("turn-") ? `now-${id.slice(5)}` : `${id}-now`), k = { input, free: !calm, touch: () => {}, get v() { return Number(input.value); }, set(v) { v = Math.round(v); if (v !== k.v) { input.value = v; k.write(); } }, write() { out.textContent = say(k.v); input.setAttribute("aria-valuetext", out.textContent); } };
-  for (const e of ["pointerdown", "keydown", "input"]) input.addEventListener(e, (ev) => { if (ev.key === "Tab") return; k.free = false; k.write(); again(); k.touch(); });
-  k.write();
-  return k;
-}
-
-// --- 1: the machine with its beam, and a bowling lane at the same scale
+// --- 1: the machine with its beam, on its stands, with a metre scale
 
 async function film() {
   const b = await Runs.beam(Runs.find({})), s = await look({}, "YAG7", 9.5, 640), light = new Light($("hall-light"), false);
   let line, threads, hit = -1;
   const a = act($("film"), (t) => {
     if (!line || a.resized) {
-      const { c, w, h } = size($("hall-machine")); line = new Line(d, w, h, -0.5, 19.45); line.draw(c); for (const e of document.querySelectorAll("#tags span")) e.style.left = `${line.px(Number(e.dataset.z))}px`; threads = line.threads(b, w < 700 ? 240 : 420); lane(line);
+      line = hall(); for (const e of document.querySelectorAll("#tags span")) e.style.left = `${line.px(Number(e.dataset.z))}px`; threads = line.threads(b, line.small ? 240 : 420);
       const e = $("last-spot"), n = Math.round(e.clientWidth * Math.min(2, devicePixelRatio || 1)); e.width = e.height = n; e.getContext("2d").drawImage(s.picture, 0, 0, n, n);
     }
     const u = calm ? 3 : t % (FLIGHT_S + REST_S), z = u / FLIGHT_S * line.end;
@@ -88,21 +23,22 @@ async function film() {
   });
 }
 
-function lane(line) {
-  const { c, w, h } = size($("lane")), m = line.px(1) - line.px(0), x = (z) => line.px(z), small = w < 700, ink = css("--ink"), dim = css("--ink-2"), y = h - (small ? 26 : 34);
-  // the lane, seen from its side: boards, foul line, person 1.75 m, ball 21.6 cm, pins 38 cm
-  c.fillStyle = shade(c, y, y + 9, "#d9a566", "#a8713a"); c.fillRect(x(0), y, x(18.29) - x(0) + 1, 9);
-  c.fillStyle = css("--edge"); c.fillRect(0, y + 1, x(0) - 3, 8); c.fillRect(x(18.29) + 0.9 * m, y + 1, w, 8);
-  c.fillStyle = "#a8713a"; c.fillRect(x(18.29), y + 1, 0.9 * m, 8);
-  const H = 1.75 * m, px_ = x(0) + 0.35 * m;
-  c.strokeStyle = ink; c.lineWidth = Math.max(2.5, 0.15 * m); c.lineCap = "round"; c.lineJoin = "round";
-  dot(c, px_, y - H + 0.12 * m, 0.125 * m, ink);
-  c.beginPath(); c.moveTo(px_, y - H + 0.38 * m); c.lineTo(px_ - 0.04 * m, y - 0.85 * m); c.stroke();
-  c.lineWidth = Math.max(2, 0.12 * m); c.beginPath(); c.moveTo(px_ - 0.26 * m, y - 1); c.lineTo(px_ - 0.04 * m, y - 0.85 * m); c.lineTo(px_ + 0.24 * m, y - 0.46 * m); c.lineTo(px_ + 0.2 * m, y - 1); c.stroke();
-  c.lineWidth = Math.max(1.6, 0.085 * m); c.beginPath(); c.moveTo(px_, y - H + 0.42 * m); c.lineTo(px_ + 0.3 * m, y - 1.05 * m); c.lineTo(px_ + 0.52 * m, y - 0.85 * m); c.stroke();
-  dot(c, x(2.2), y - 0.108 * m, Math.max(2.5, 0.108 * m), css("--solenoid"));
-  for (const k of [0, 0.26, 0.53, 0.79]) { const q = x(18.29 + k), p = 0.38 * m; c.fillStyle = "#f4f1ea"; c.strokeStyle = "#5b5f63"; c.lineWidth = 0.75; c.beginPath(); c.moveTo(q - 0.12 * p, y); c.bezierCurveTo(q - 0.27 * p, y - 0.5 * p, q - 0.02 * p, y - 0.6 * p, q - 0.12 * p, y - 0.88 * p); c.arc(q, y - 0.88 * p, 0.12 * p, Math.PI, 0); c.bezierCurveTo(q + 0.02 * p, y - 0.6 * p, q + 0.27 * p, y - 0.5 * p, q + 0.12 * p, y); c.closePath(); c.fill(); c.stroke(); if (!small) { c.strokeStyle = "#c22f22"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(q - 0.09 * p, y - 0.72 * p); c.lineTo(q + 0.09 * p, y - 0.72 * p); c.stroke(); } }
-  for (let i = 0; i <= 18; i += small ? 6 : 3) text(c, i ? `${i} m` : "0", x(i), h - 6, { px: small ? 14 : 15, color: dim, align: "center" });
+// The machine as an object: closed at both ends, on a rail with legs, a person beside it. Lengths and the person are true to
+// the scale; the pipe is drawn wider than it is
+const FLOOR = () => ($("hall").clientWidth < 700 ? 58 : 92);
+function hall() {
+  const { c, w, h } = size($("hall-machine")), small = w < 700, H = h - FLOOR(), l = new Line(d, w, H, small ? -0.7 : -0.95, small ? 19.9 : 20.1), a = l.px(-0.36), b = l.px(17.98), floor = h - (small ? 22 : 34), m = l.px(1) - l.px(0);
+  // the rail and its legs, behind
+  const rail = H + 3, legs = [0.75, 3.35, 6.45, 9.68, 12.1, 14.9, 17.4];
+  for (const z of legs) { const x = l.px(z), k = small ? 3 : 7; c.fillStyle = shade(c, rail, floor, "#6d757b", "#454b50"); c.fillRect(x - k / 2, rail, k, floor - rail); c.fillStyle = shade(c, floor - 4, floor, "#a9b1b6", "#5a6166"); c.fillRect(x - k * 1.4, floor - (small ? 2 : 4), k * 2.8, small ? 2 : 4); c.fillStyle = "#7d858b"; c.fillRect(x - k * 0.9, H - 2, k * 1.8, 6); }
+  c.fillStyle = shade(c, rail, rail + (small ? 4 : 9), "#cfd6da", "#7c848a", "#474d52"); c.fillRect(a + 4, rail, b - a - 8, small ? 4 : 9);
+  c.save(); c.beginPath(); c.rect(a, 0, b - a, H); c.clip(); l.draw(c); c.restore();
+  for (const x of [a, b]) { const k = small ? 4 : 9, o = small ? 3 : 7; c.fillStyle = shade(c, l.top - l.t - o, H - l.top + l.t + o, "#f4f7f8", "#8b9196", "#6b7176", "#3b3f42"); c.beginPath(); c.roundRect(x - k / 2, l.top - l.t - o, k, l.ph + 2 * l.t + 2 * o, 2); c.fill(); }
+  person(c, l.px(small ? 19 : 18.95), floor, 1.75 * m);
+  // the floor is the scale: a tick a metre
+  const ink = css("--ink-2"); c.fillStyle = css("--edge"); c.fillRect(0, floor, w, 1.5);
+  for (let i = 0; i <= 18; i++) { const x = l.px(i), long = i % 3 === 0; c.fillStyle = ink; c.fillRect(x - 0.75, floor, 1.5, long ? 9 : 5); if (i % (small ? 6 : 3) === 0) text(c, i ? `${i} m` : "0", x, floor + (small ? 20 : 27), { px: small ? 14 : 15, color: ink, align: "center" }); }
+  return l;
 }
 
 // --- 2: electrons in the pipe, seen along it. Every pair pushes with 1/r; the coil pulls each to the middle with k r and
@@ -133,8 +69,13 @@ function push() {
     if (dt) { step(dt / 2); step(dt / 2); }
     const { c, w, h } = size(dish), X = w / 2, Y = h / 2, R = Math.min(w, h) * 0.36, on = ring.v / 100, T = R * 1.045, coil = R * 1.33;
     // the coil: windings around the pipe
-    for (let i = 0; i < 5; i++) { const r = mix(T + 8, coil, (i + 0.5) / 5); c.strokeStyle = shade(c, Y - r, Y + r, "#7fb0ff", "#2f62c4", "#1b3c80"); c.globalAlpha = 0.35 + 0.65 * on; c.lineWidth = (coil - T - 8) / 5 - 2.5; c.beginPath(); c.arc(X, Y, r, 0, TAU); c.stroke(); c.strokeStyle = "rgba(210,228,255,.4)"; c.lineWidth = 1.5; c.beginPath(); c.arc(X, Y, r + (coil - T - 8) / 10 - 4, -2.7, -0.45); c.stroke(); }
-    c.globalAlpha = 1;
+    const mid = (T + 8 + coil) / 2, thick = coil - T - 8, steel = c.createRadialGradient(X, Y, T + 8, X, Y, coil); steel.addColorStop(0, "#14264f"); steel.addColorStop(0.3, "#3f78dc"); steel.addColorStop(0.52, "#8ab6ff"); steel.addColorStop(0.75, "#2f62c4"); steel.addColorStop(1, "#122a5c");
+    c.strokeStyle = steel; c.lineWidth = thick; c.beginPath(); c.arc(X, Y, mid, 0, TAU); c.stroke();
+    c.strokeStyle = "rgba(8,20,48,.5)"; c.lineWidth = 1.5; c.beginPath(); for (let i = 1; i < 7; i++) { const r = T + 8 + i * thick / 7; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, TAU); } c.stroke();
+    // iron clamps, and the shade of the lower half
+    for (let i = 0; i < 6; i++) { c.save(); c.translate(X, Y); c.rotate(i * TAU / 6 + 0.26); c.fillStyle = shade(c, -9, 9, "#d9dfe2", "#8b9196", "#4c5155"); c.beginPath(); c.roundRect(T + 4, -9, thick + 8, 18, 3); c.fill(); dot(c, mid, 0, 3, "#2a2e31"); c.restore(); }
+    c.strokeStyle = shade(c, Y - coil, Y + coil, "rgba(255,255,255,.1)", "rgba(0,0,0,0)", "rgba(0,0,0,.42)"); c.lineWidth = thick; c.beginPath(); c.arc(X, Y, mid, 0, TAU); c.stroke();
+    if (!on) { c.strokeStyle = css("--veil"); c.lineWidth = thick + 1; c.beginPath(); c.arc(X, Y, mid, 0, TAU); c.stroke(); }
     if (on) for (let i = 0; i < 3; i++) { const q = turn * 0 + t * (0.4 + on) + i * TAU / 3, r = mix(T + 8, coil, 0.5); c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, r, q, q + 0.35); c.stroke(); const e = [X + r * Math.cos(q + 0.35), Y + r * Math.sin(q + 0.35)], g = q + 0.35 + Math.PI / 2; arrow(c, e[0] - 12 * Math.cos(g), e[1] - 12 * Math.sin(g), e[0], e[1], "rgba(255,255,255,.85)"); }
     // the pipe
     c.strokeStyle = shade(c, Y - T, Y + T, "#eef2f4", "#8b9196", "#4c5155"); c.lineWidth = R * 0.07; c.beginPath(); c.arc(X, Y, T, 0, TAU); c.stroke();
@@ -157,16 +98,13 @@ function push() {
 
 // --- 3: the parts. Left of the plate a sketch of the part at work, on the plate the computed beam for this setting
 
-const PIPE = { solenoid: ["#7fb0ff", "#2f62c4", "#1b3c80"], corrector: ["#ffe07a", "#e0ab1d", "#7e5c08"], cavity: ["#f3b283", "#c36f3a", "#6b3417"] };
-function tube(c, x0, x1, y, r) { c.fillStyle = shade(c, y - r, y + r, "#4b4f51", "#15181a", "#050706", "#050706", "#121415", "#33373a"); c.fillRect(x0, y - r, x1 - x0, 2 * r); for (const q of [y - r - 6, y + r]) { c.fillStyle = shade(c, q, q + 6, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(x0, q, x1 - x0, 6); } }
-function block(c, kind, x, y, w, h) { c.fillStyle = shade(c, y, y + h, ...PIPE[kind]); c.beginPath(); c.roundRect(x, y, w, h, 4); c.fill(); }
 
 const axis = (k) => Runs.axes()[k];
 const PARTS = {
   gun: { color: "--glow", stops: () => axis("charge_pC"), start: 3, say: (v) => `${num(v)} pC`, over: 3, spot: (v) => [{ SolM_current: 280, charge_pC: v }, "YAG1", 19], caption: "first screen, weak lens",
     toy(c, g, v, t) {
       const { x0, x1, y, r } = g, n = Math.round(3 + v / 60), u = (t % 2.6) / 2.6, X = x0 + 26;
-      block(c, "cavity", x0 + 10, y - r - 34, (x1 - x0) * 0.42, 34); block(c, "cavity", x0 + 10, y + r, (x1 - x0) * 0.42, 34);
+      for (const q of [0, 1]) part(c, "cavity", x0 + 12 + (x1 - x0) * 0.21, q ? y + r : y - r, (x1 - x0) * 0.42, 70, !!q, "Gun");
       c.fillStyle = shade(c, y - r, y + r, "#eef2f4", "#8b9196", "#4c5155"); c.fillRect(x0, y - r, 16, 2 * r);
       // the flash of light, from the right, slanted, then what it knocks out
       if (u < 0.22) { const f = u / 0.22, a = [mix(x1, X, f), mix(y - r * 0.9, y, f)], b = [mix(x1, X, clamp(f - 0.18, 0, 1)), mix(y - r * 0.9, y, clamp(f - 0.18, 0, 1))]; path(c, [a, b], `rgba(190,170,255,${0.45 + v / 6000})`, 3 + v / 300); } else {
@@ -175,26 +113,24 @@ const PARTS = {
         for (let i = 0; i < n; i++) { const a = i * 2.39996, q = Math.sqrt((i + 0.5) / n); electron(c, z + 10 * Math.cos(i * 1.7) * q, y + q * grow * Math.sin(a), 4.5); }
         c.restore();
       }
-      text(c, "metal plate", x0, y + r + 58, { px: 16 }); text(c, "laser flash", x1, y - r - 16, { px: 16, align: "right" });
+      text(c, "metal plate", x0, y + r + 72, { px: 16 }); text(c, "laser flash", x1, y - r - 16, { px: 16, align: "right" });
     } },
   "focusing-magnet": { color: "--solenoid", stops: () => axis("SolM_current"), start: 3, say: (v) => `${num(v)} A`, over: 6, spot: (v) => [{ SolM_current: v }, "YAG7", 23],
     toy(c, g, v, t) {
       // a thin lens: 1/f grows with the current squared, and at 460 A the rays meet on the plate
       const { x0, x1, y, r } = g, L = x1 - x0, lens = x0 + 0.29 * L, s = 0.25, f = (1 / s + 1 / 0.71) * (v / 460) ** 2 - 1 / s;
-      const w = 64, wind = (q) => { block(c, "solenoid", lens - w / 2, q, w, 44); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) dot(c, lens + (i - 2) * 12, q + 10 + j * 12, 3.6, i % 2 ? "#a9c8ff" : "#6f9ff2"); };
-      wind(y - r - 48); wind(y + r + 6);
+      const w = 66; part(c, "solenoid", lens, y - r - 6, w, 62); part(c, "solenoid", lens, y + r + 6, w, 62, true);
       c.save(); c.beginPath(); c.rect(x0, y - r, L, 2 * r); c.clip();
       const at = (k, x) => { const a = k * r * 0.62; return x < lens ? y + a * (0.02 + 0.98 * (x - (lens - s * L)) / (s * L)) : y + a * (1 - f * (x - lens) / L); };
       for (let i = -4; i <= 4; i++) { const k = i / 4; path(c, [[Math.max(x0, lens - s * L), at(k, Math.max(x0, lens - s * L))], [lens, at(k, lens)], [x1, at(k, x1)]], "rgba(120,220,80,.55)", 2); }
       c.globalCompositeOperation = "lighter"; const x = x0 + ((t * 0.42) % 1.1) * L; for (let i = 0; i < 34; i++) { const q = x + 13 * Math.cos(i * 2.4) * Math.sqrt(i / 34); if (q > x0 + 0.05 * L) electron(c, q, at(((i * 0.618) % 1) * 2 - 1, q), 4.5); }
-      c.restore(); text(c, "ring of wire, cut open", lens - w / 2 - 6, y - r - 60, { px: 16 });
+      c.restore(); text(c, "ring of wire, cut open", lens - w / 2, y - r - 76, { px: 16 });
     } },
   cavity: { color: "--copper", stops: () => Array.from({ length: 9 }, (_, i) => (i - 4) * 45), start: 4, say: (v) => (v === 0 ? "right on time" : Math.abs(v) === 180 ? "half a wave off" : `${num(Math.abs(v) / 3.6)}% of a wave ${v < 0 ? "early" : "late"}`), over: -1,
     toy(c, g, v, t) {
       // neighbouring cells push opposite ways and swap in the time the bunch needs for one cell
       const { x0, x1, y, r } = g, n = 5, a = x0 + 0.1 * (x1 - x0), cell = 0.8 * (x1 - x0) / n, u = (t % 5) / 5 * 1.12, x = x0 + (x1 - x0) * u, p = (x - a) / cell - 0.5, h = r * 0.56;
-      block(c, "cavity", a - 6, y - r - 44, n * cell + 12, 44); block(c, "cavity", a - 6, y + r, n * cell + 12, 44);
-      for (let i = 0; i < n; i++) for (const s of [-1, 1]) { c.fillStyle = "#170a04"; c.beginPath(); const q = s < 0 ? y - r - 34 : y + r - 2; c.roundRect(a + i * cell + 7, q, cell - 14, 36, 8); c.fill(); }
+      for (const q of [0, 1]) for (let i = 0; i < n; i++) { const x = a + i * cell, k = q ? 1 : -1, Y = y + k * r; c.fillStyle = q ? shade(c, Y, Y + 46, "#6b3417", "#a55a2c", "#6b3417") : shade(c, Y - 46, Y, "#f3b283", "#c36f3a", "#6b3417"); c.beginPath(); c.roundRect(x - 1, q ? Y - 5 : Y - 46, cell + 2, 51, 4); c.fill(); c.fillStyle = q ? shade(c, Y - 6, Y + 36, "#120804", "#3a1a0a", "#7a3d1c") : shade(c, Y - 38, Y + 6, "#7a3d1c", "#3a1a0a", "#120804"); c.beginPath(); c.roundRect(x + 5, q ? Y - 7 : Y - 37, cell - 10, 44, q ? [0, 0, 9, 9] : [9, 9, 0, 0]); c.fill(); }
       for (let i = 0; i < n; i++) { const E = Math.cos(Math.PI * (p - i) + v * Math.PI / 180), m = a + (i + 0.5) * cell, l = E * cell * 0.36; for (const q of [-0.62, 0.62]) arrow(c, m - l, y + q * r, m + l, y + q * r, E > 0 ? "#f0ab77" : "#8fa3b5", 3 + 2 * Math.abs(E)); }
       c.globalCompositeOperation = "lighter"; for (let i = 0; i < 16; i++) electron(c, x + 9 * Math.cos(i * 2.4) * Math.sqrt(i / 16), y + 13 * Math.sin(i * 2.4) * Math.sqrt(i / 16), 5); c.globalCompositeOperation = "source-over";
       text(c, "arrows: the wave's push, swinging", a, y - r - 58, { px: 16 });
@@ -206,12 +142,12 @@ const PARTS = {
   "steering-magnet": { color: "--corrector", stops: () => axis("DT8_strength_x"), start: 2, say: (v) => (v === 0 ? "0, off" : `${v > 0 ? "+" : "\u2212"}${Math.abs(v)} T\u00b7mm`), over: -2, spot: (v) => [{ DT8_strength_x: v }, "YAG7", 17],
     toy(c, g, v, t) {
       const { x0, x1, y, r } = g, L = x1 - x0, m = x0 + 0.3 * L, k = v / 0.3 * 0.62;
-      block(c, "corrector", m - 22, y - r - 30, 44, 24); block(c, "corrector", m - 22, y + r + 6, 44, 24); for (let i = 0; i < 5; i++) for (const q of [y - r - 28, y + r + 8]) { c.fillStyle = "rgba(60,40,0,.45)"; c.fillRect(m - 17 + i * 8, q, 2, 20); }
+      part(c, "corrector", m, y - r - 6, 46, 72); part(c, "corrector", m, y + r + 6, 46, 72, true);
       const at = (x) => y + (x > m ? k * r * (x - m) / (x1 - m) : 0);
       path(c, [[x0, y], [x1, y]], "rgba(255,255,255,.35)", 1.5, [5, 6]);
       c.save(); c.beginPath(); c.rect(x0, y - r, L, 2 * r); c.clip(); for (let i = -3; i <= 3; i++) path(c, [[x0, y + i * 5], [m, y + i * 5], [x1, at(x1) + i * 5]], "rgba(120,220,80,.5)", 2);
       c.globalCompositeOperation = "lighter"; const x = x0 + ((t * 0.42) % 1.1) * L; for (let i = 0; i < 24; i++) { const q = x + 13 * Math.cos(i * 2.4) * Math.sqrt(i / 24); electron(c, q, at(q) + 17 * Math.sin(i * 2.4) * Math.sqrt(i / 24), 4.5); }
-      c.restore(); if (v) arrow(c, m, y, m, y + Math.sign(v) * r * 0.62, "#ffe07a", 4); text(c, "seen from above", x0, y - r - 16, { px: 16 });
+      c.restore(); if (v) arrow(c, m, y, m, y + Math.sign(v) * r * 0.62, "#ffe07a", 4); text(c, "seen from above", x0, y - r - 48, { px: 16 });
     } },
   "four-pole-magnet": { color: "--quadrupole", stops: () => axis("DQ4_K1"), start: 2, say: (v) => (v === 0 ? "0, off" : `${v > 0 ? "+" : "\u2212"}${Math.abs(v)} 1/m\u00b2`), over: -2, spot: (v) => [{ DQ4_K1: v }, "YAG7", 15],
     toy(c, g, v, t) {
@@ -279,78 +215,88 @@ function parts() {
 // --- 4: sizes true to scale, the wave, the hundred
 
 function sizes() {
-  const wide = (v) => 21 * (16000 / 21) ** (v / 1000), say = (v) => { const m = wide(v); return m < 1000 ? `${num(m)} m across` : `${num(m / 1000, 1)} km across`; }, out = control("out", say);
-  const THINGS = [["This beamline", 17.8, "18 m"], ["A football pitch", 105, "105 m"], ["Straight accelerator, SLAC, California", 3200, "3.2 km"], ["Ring at CERN, Geneva", 8594, "27 km round"]];
+  const wide = (v) => 22 * (16000 / 22) ** (v / 1000), out = control("out", (v) => { const m = wide(v); return m < 1000 ? `${num(m)} m across` : `${num(m / 1000, 1)} km across`; });
   act($("size"), (t) => {
-    if (out.free) { const u = t % 17; out.set(1000 * (u < 1 ? 0 : u < 8 ? ease((u - 1) / 7) : u < 11.5 ? 1 : 1 - ease(Math.min(1, (u - 11.5) / 4.5)))); }
-    const { c, w, h } = size($("zoom")), m = wide(out.v), k = (w - 8) / m, ink = css("--ink"), dim = css("--ink-2"), base = h - 40, show = (n) => clamp((n * k / w - 0.035) / 0.05, 0, 1), small = w < 500, fs = small ? 15 : 17;
-    // the map: everything starts at the same place
-    const x0 = 4;
-    const near = (n) => clamp((m - n * 0.34) / (n * 0.22), 0, 1);
-    c.globalAlpha = show(8594) * near(8594) * 0.9; if (c.globalAlpha) { const R = 8594 / 2 * k, x0 = 4 + 3500 * k; c.strokeStyle = css("--steel"); c.lineWidth = 7; c.beginPath(); c.arc(x0 + R + 3, base - 12 - R, R, 0, TAU); c.stroke(); c.globalAlpha *= clamp((m - 9000) / 3000, 0, 1); text(c, THINGS[3][0], x0 + R + 3, base - 20 - R, { px: fs + 2, bold: true, align: "center" }); text(c, small ? "27 km round" : "27 km round, 100 m under ground", x0 + R + 3, base + 2 - R, { px: fs, color: dim, align: "center" }); }
-    c.globalAlpha = show(3200) * near(3200) * 1; if (c.globalAlpha) { c.fillStyle = css("--copper"); c.fillRect(x0, base - 18, 3200 * k, 8); if (3200 * k < w * 1.2) { text(c, small ? "SLAC, 3.2 km" : "SLAC, California, 3.2 km", x0, base - 28, { px: fs, bold: true }); } }
-    c.globalAlpha = show(105) * near(105) * clamp((3400 - m) / 1200, 0, 1); if (c.globalAlpha) { const W = 105 * k, H = 68 * k; c.fillStyle = document.documentElement.dataset.mode === "light" ? "#b9c4bb" : "#262c28"; c.fillRect(x0, base - 24 - H, W, H); c.strokeStyle = dim; c.lineWidth = 2; c.strokeRect(x0, base - 24 - H, W, H); c.beginPath(); c.moveTo(x0 + W / 2, base - 24 - H); c.lineTo(x0 + W / 2, base - 24); c.moveTo(x0 + W / 2 + 9.15 * k, base - 24 - H / 2); c.arc(x0 + W / 2, base - 24 - H / 2, 9.15 * k, 0, TAU); for (const s of [0, 1]) c.rect(x0 + s * (W - 16.5 * k), base - 24 - H / 2 - 20 * k, 16.5 * k, 40 * k); c.stroke(); if (W < w * 2.4) text(c, "football pitch, 105 m", x0 + W + 10 < w - 170 ? x0 + W + 10 : x0 + 10, x0 + W + 10 < w - 170 ? base - 34 : base - 34, { px: fs, bold: true }); }
+    if (out.free) { const u = t % 18; out.set(1000 * (u < 1.6 ? 0 : u < 9 ? ease((u - 1.6) / 7.4) : u < 13 ? 1 : 1 - ease(Math.min(1, (u - 13) / 5)))); }
+    const { c, w, h } = size($("zoom")), m = wide(out.v), k = w / m, f = out.v / 1000, small = w < 500, fs = small ? 15 : 17, x0 = 0.07 * w, base = mix(h * 0.6, h * 0.86, ease(f)), light = document.documentElement.dataset.mode === "light", ink = css("--ink"), dim = css("--ink-2"), X = (v) => x0 + v * k;
+    c.save(); c.beginPath(); c.roundRect(0, 0, w, h, 6); c.clip(); c.fillStyle = light ? "#d5dbdf" : "#1b1a18"; c.fillRect(0, 0, w, h);
+    // the paper: squares of 1, 10, 100 m, 1 km
+    for (const q of [1, 10, 100, 1000]) { const p = q * k, a = clamp((p - 9) / 24, 0, 1) * clamp((w * 1.2 - p) / w, 0, 1); if (!a) continue; c.globalAlpha = a * (light ? 0.75 : 0.5); c.strokeStyle = light ? "#b3bcc2" : "#3b3834"; c.lineWidth = 1; c.beginPath(); for (let x = x0 % p; x < w; x += p) { c.moveTo(x, 0); c.lineTo(x, h); } for (let y = base % p; y < h; y += p) { c.moveTo(0, y); c.lineTo(w, y); } c.stroke(); }
+    const seen = (n) => clamp((n * k / w - 0.04) / 0.06, 0, 1) * clamp((w * 1.7 - n * k) / (w * 0.6), 0, 1), say = (s, x, y, o = {}) => text(c, s, x, y, { px: fs, bold: true, ...o });
+    // the ring near Geneva, its tunnel as a tube
+    if ((c.globalAlpha = seen(8594))) { const R = 4297 * k, cx = X(3500) + R, cy = base + 26 - R; for (const [q, col] of [[9, "#4c5155"], [6, "#8b9196"], [2, "#eef2f4"]]) { c.strokeStyle = col; c.lineWidth = q; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke(); } c.globalAlpha *= clamp((m - 9000) / 3000, 0, 1); say("the largest: a ring at CERN", cx, cy - 4, { align: "center" }); text(c, "27 km round", cx, cy + 20, { px: fs, color: dim, align: "center" }); }
+    // the straight one in California, copper
+    if ((c.globalAlpha = seen(3200))) { const W = 3200 * k, y = base + 16; c.fillStyle = shade(c, y, y + 9, "#f3b283", "#c36f3a", "#6b3417"); c.beginPath(); c.roundRect(x0, y, W, 9, 2); c.fill(); if (m > 2300) { say(small ? "SLAC, 3.2 km" : "a straight one at SLAC, 3.2 km", x0, y + 30); } }
+    if ((c.globalAlpha = seen(105))) { const W = 105 * k, H = 68 * k, y = base - 34 - H; c.fillStyle = light ? "#a9c0ac" : "#223026"; c.fillRect(x0, y, W, H); for (let i = 1; i < 12; i += 2) { c.fillStyle = light ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.035)"; c.fillRect(x0 + i * W / 12, y, W / 12, H); } c.strokeStyle = light ? "#fff" : "#b9c4bb"; c.lineWidth = Math.max(1, 0.25 * k); c.beginPath(); c.rect(x0, y, W, H); c.moveTo(x0 + W / 2, y); c.lineTo(x0 + W / 2, y + H); c.moveTo(x0 + W / 2 + 9.15 * k, y + H / 2); c.arc(x0 + W / 2, y + H / 2, 9.15 * k, 0, TAU); for (const q of [0, 1]) c.rect(x0 + q * (W - 16.5 * k), y + H / 2 - 20.15 * k, 16.5 * k, 40.3 * k); c.stroke(); c.globalAlpha *= clamp((1500 - m) / 600, 0, 1); say("a football pitch, 105 m", x0, y - 10); }
     c.globalAlpha = 1;
-    const L = Math.max(3, 17.8 * k), y = base - 12; if (m < 60) { c.globalAlpha = clamp((60 - m) / 25, 0, 1); person(c, x0 + 19 * k, y, k, ink); const l = new Line(d, 17.8 * k, Math.max(8, 1.1 * k * 1.6), 0, 17.8, 0.24); c.save(); c.translate(x0, y - 2.1 * k); c.beginPath(); c.rect(0, 0, 17.8 * k, l.h); c.clip(); l.draw(c); c.fillStyle = "rgba(162,236,104,.85)"; c.fillRect(0, l.y - 2, 17.8 * k, 4); c.restore(); c.globalAlpha = 1; }
-    c.fillStyle = document.documentElement.dataset.mode === "light" ? "#1c7427" : GLOW; c.fillRect(x0, y, L, 7);
-    text(c, m < 300 ? "this beamline, 18 m" : m < 1500 ? "this beamline" : "this beamline: the green speck", x0, base + 24, { px: fs, bold: true });
+    // this line: the machine itself, then a line of its length, never thinner than one can see
+    const L = 17.8 * k, H = clamp(3.6 * k, 0, 104), near = clamp((90 - m) / 45, 0, 1);
+    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); person(c, X(18.75), base - 14, 1.75 * k); c.globalAlpha = 1; }
+    c.fillStyle = light ? "#1c7427" : GLOW; c.fillRect(x0, base - 8, Math.max(4, L), 6); if (L < 12) { c.strokeStyle = light ? "#1c7427" : GLOW; c.lineWidth = 2; c.beginPath(); c.arc(x0 + 2, base - 5, 11, 0, TAU); c.stroke(); }
+    say(m < 1500 ? "this beamline, 18 m" : "this beamline", L < 12 ? x0 + 20 : x0, m < 900 ? base + 22 : base - 14);
+    c.restore();
   });
 }
-function person(c, x, y, m, ink) { const H = 1.75 * m; dot(c, x, y - H + 0.12 * m, 0.125 * m, ink); c.strokeStyle = ink; c.lineWidth = Math.max(1, 0.17 * m); c.beginPath(); c.moveTo(x, y - H + 0.42 * m); c.lineTo(x, y - 0.85 * m); c.lineTo(x - 0.16 * m, y); c.moveTo(x, y - 0.85 * m); c.lineTo(x + 0.16 * m, y); c.stroke(); }
 
+// Two bunches in a narrow tube, the camera flying along: the first leaves a field behind it, the second sits where that
+// field pushes. Below: the length each way needs for the same energy, 30 MeV: 300 MeV a metre here, 9.7 in this line's
+// cavities (8.97 MeV in 0.923 m)
 function wake() {
-  // the wave behind the boat stands still beside it: y = cos(k s) at the distance s behind; who sits where it falls
-  // towards the boat is pushed on. The same drawing below is the field behind the first bunch
-  const push_ = (s) => Math.sin(TAU * s), where = (v) => 0.35 + v / 100 * 1.25, ride = control("ride", (v) => { const p = push_(where(v)); return p > 0.35 ? "pushed forward" : p < -0.35 ? "held back" : "hardly any push"; });
-  let got = 0.5;
-  act($("wake"), (t, dt) => {
-    if (ride.free) ride.set(50 - 50 * Math.cos(t * 0.45));
-    const { c, w, h } = size($("water")), light = document.documentElement.dataset.mode === "light", small = w < 500, s = where(ride.v), p = push_(s), lam = w * 0.36, boat = w * 0.8, y0 = h * 0.33, A = h * 0.085, ink = css("--ink"), X = boat - 10 - s * lam;
-    got = clamp(got + p * dt * 0.35, 0.04, 1);
-    const wave = (x) => { const q = (boat - 10 - x) / lam; return q < 0 ? y0 : y0 + A * Math.cos(TAU * q) * (1 - Math.exp(-q * 6)) * Math.exp(-q * 0.12); };
-    c.beginPath(); c.moveTo(0, h * 0.5); for (let x = 0; x <= w; x += 4) c.lineTo(x, wave(x)); c.lineTo(w, h * 0.5); c.closePath(); c.fillStyle = shade(c, y0 - A, h * 0.5, light ? "#6d93ad" : "#35556a", light ? "#9db4c3" : "#17242d"); c.fill();
-    c.strokeStyle = light ? "#fff" : "#a9c4d4"; c.lineWidth = 2.5; c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, wave(x)); c.stroke();
-    for (let i = 0; i < 14; i++) { const x = ((i * 97 - t * 85) % w + w) % w, q = h * (0.42 + 0.055 * (i % 2)) ; path(c, [[x, q], [x + 26, q]], light ? "rgba(255,255,255,.7)" : "rgba(170,200,215,.3)", 2); }
-    // the boat
-    const by = y0 + 3 + 2 * Math.sin(t * 3), u = small ? 0.75 : 1; c.save(); c.translate(boat, by); c.scale(u, u); c.fillStyle = ink; c.beginPath(); c.moveTo(-26, -20); c.lineTo(104, -30); c.quadraticCurveTo(84, 6, 58, 8); c.lineTo(-20, 8); c.closePath(); c.fill(); c.strokeStyle = ink; c.lineWidth = 4; c.beginPath(); c.moveTo(24, -24); c.lineTo(38, -46); c.stroke(); dot(c, 6, -46, 8, ink); c.lineWidth = 10; c.beginPath(); c.moveTo(4, -34); c.lineTo(4, -24); c.stroke(); c.restore();
-    // the surfer, on the slope
-    const sl = Math.atan2(wave(X + 8) - wave(X - 8), 16), sy = wave(X), q = small ? 0.8 : 1.1; c.save(); c.translate(X, sy); c.rotate(sl); c.scale(q, q); c.strokeStyle = css("--copper-lit"); c.lineWidth = 6; c.beginPath(); c.moveTo(-26, -4); c.lineTo(28, -5); c.stroke(); c.strokeStyle = ink; c.lineWidth = 6; c.beginPath(); c.moveTo(-10, -9); c.lineTo(-7, -21); c.lineTo(0, -29); c.lineTo(11, -20); c.lineTo(12, -9); c.moveTo(0, -29); c.lineTo(4, -48); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(-15, -40); c.lineTo(3, -44); c.lineTo(21, -38); c.stroke(); dot(c, 7, -57, 6.5, ink); c.restore();
-    const tell = (y, col) => { if (Math.abs(p) > 0.1) arrow(c, X, y, X + p * w * 0.12, y, col, 5); };
-    tell(y0 - A - 62 * q, ink);
-    // the pipe: the first bunch, its wake, the second bunch
-    const Y = h * 0.76, r = h * 0.13; tube(c, 0, w, Y, r);
-    for (let i = 0; i < 46; i++) { const z = boat - 26 - i * w / 58, k = (boat - 10 - z) / lam, E = push_(k) * (1 - Math.exp(-k * 6)); if (z < 6) break; for (const o of [-0.58, 0.58]) if (i % 2 === (o > 0 ? 1 : 0)) { const l = E * w * 0.021; if (Math.abs(l) > 2) arrow(c, z - l, Y + o * r, z + l, Y + o * r, E > 0 ? "#f0ab77" : "#7d8f9f", 2.5); } }
-    c.globalCompositeOperation = "lighter"; for (let i = 0; i < 70; i++) { const f = Math.sqrt((i + 0.5) / 70), b = i * 2.39996; electron(c, boat + 12 + 22 * f * Math.cos(b), Y + r * 0.62 * f * Math.sin(b), 4.5); } for (let i = 0; i < 9; i++) { const f = Math.sqrt((i + 0.5) / 9), b = i * 2.39996; electron(c, X + 9 * f * Math.cos(b), Y + 9 * f * Math.sin(b), 4.5); } c.globalCompositeOperation = "source-over";
-    path(c, [[X, sy + 8], [X, Y - r - 8]], css("--edge"), 1.5, [3, 6]);
-    text(c, "first bunch", clamp(boat + 12, 0, w - 44), Y + r + 28, { px: small ? 15 : 17, bold: true, align: "center" }); text(c, "second bunch", clamp(X, 52, boat - 90), Y + r + 28, { px: small ? 15 : 17, bold: true, align: "center" });
+  const GAIN = 30, fly = control("ride", (v) => `${num(v)} cm`);
+  act($("wake"), (t) => {
+    if (fly.free) { const u = t % 13; fly.set(u < 3 ? 0 : Math.min(10, (u - 3) * 1.25)); }
+    const { c, w, h } = size($("water")), light = document.documentElement.dataset.mode === "light", small = w < 500, ink = css("--ink"), dim = css("--ink-2"), v = fly.free ? clamp(((t % 13) - 3) * 1.25, 0, 10) : fly.v, got = v / 10, fs = small ? 14.5 : 17, first = fly.free ? ease(clamp((t % 13) / 0.9, 0, 1)) : 1, trail = fly.free ? ease(clamp(((t % 13) - 0.7) / 1.1, 0, 1)) : 1, second = fly.free ? ease(clamp(((t % 13) - 1.7) / 1.2, 0, 1)) : 1;
+    // the tube: a narrow copper one with fine ribs, cut open; the ribs run past
+    const y = h * 0.165, r = h * 0.105, wall = h * 0.058, a = w * 0.745, b = a - w * 0.31, run = (t * 260) % 22;
+    c.save(); c.beginPath(); c.roundRect(0, y - r - wall, w, 2 * (r + wall), 5); c.clip();
+    c.fillStyle = shade(c, y - r - wall, y + r + wall, "#f3b283", "#a55a2c", "#4a210d", "#8a4823", "#6b3417"); c.fillRect(0, y - r - wall, w, 2 * (r + wall));
+    c.fillStyle = "#050706"; c.fillRect(0, y - r, w, 2 * r); c.fillStyle = "#1c0c05"; for (let x = -22 + 22 - run; x < w + 22; x += 22) for (const q of [y - r - wall * 0.5, y + r - 1]) { c.beginPath(); c.roundRect(x, q, 14, wall * 0.5 + 1, 3); c.fill(); }
+    // the push behind the first bunch: a glow that begins behind it, is strongest where the second flies, and fades
+    if (trail) { const l = a - w * 0.62 * trail, f = c.createLinearGradient(l, 0, a, 0); f.addColorStop(0, "rgba(255,170,90,0)"); f.addColorStop(clamp((b - l) / (a - l), 0.02, 0.98), "rgba(255,170,90,.8)"); f.addColorStop(1, "rgba(255,170,90,.04)"); c.fillStyle = f; c.fillRect(l, y - r, a - l, 2 * r); for (let i = 0; i < 9; i++) { const x = a - w * 0.62 + i * w * 0.066, k = Math.exp(-(((x - b) / (w * 0.15)) ** 2)) * trail; if (k > 0.12 && x > l) for (const o of [-0.62, 0.62]) { c.globalAlpha = k; arrow(c, x - 15, y + o * r, x + 15, y + o * r, "#fff1df", 3); c.globalAlpha = 1; } } }
+    c.globalCompositeOperation = "lighter"; const swarm = (x, n, rx, ry, e) => { for (let i = 0; i < n; i++) { const f = Math.sqrt((i + 0.5) / n), q = i * 2.39996; electron(c, x + rx * f * Math.cos(q), y + ry * f * Math.sin(q), e); } };
+    swarm(mix(-60, a, first), small ? 40 : 64, w * 0.028, r * 0.62, small ? 3 : 4.2); if (second) swarm(mix(-60, b, second), 7, w * 0.012, r * 0.2, small ? 3 : 4); c.restore();
+    // what each electron has: the first pays, the second collects
+    const Y = y + r + wall + (small ? 26 : 32), W = w * 0.25, bar = (x, name, e, max, col, alpha, sign) => { c.globalAlpha = alpha; text(c, name, x, Y, { px: fs, bold: true, align: "center" }); c.fillStyle = css("--slot"); c.fillRect(x - W / 2, Y + 10, W, 14); c.fillStyle = col; c.fillRect(x - W / 2, Y + 10, W * e / max, 14); text(c, sign, x, Y + 45, { px: fs, color: dim, align: "center" }); c.globalAlpha = 1; };
+    bar(a, "first bunch, dense", 1 - 0.3 * got, 1, css("--steel"), first, got > 0.02 ? "loses energy" : "full of energy"); bar(b, "second, small", 0.12 + 0.88 * got, 1, css("--glow"), second, got > 0.02 ? "gains energy" : "just beginning");
+    // the same gain, two lengths, one scale
+    const y1 = h * 0.64, y2 = h * 0.88, L = 3.09, k = (w - 4) / L, cm = v / 100, E = cm * 300;
+    text(c, small ? "10 cm behind a dense bunch" : "In the wake of a dense bunch: 10 cm", 0, y1 - 14, { px: fs, bold: true }); text(c, small ? "3 m in this line's cavities" : "In cavities like this line's: 3 metres, for the same energy", 0, y2 - 31, { px: fs, bold: true });
+    c.fillStyle = shade(c, y1 - 5, y1 + 17, "#f3b283", "#a55a2c", "#6b3417"); c.fillRect(0, y1 - 5, 0.1 * k, 22); c.fillStyle = "#050706"; c.fillRect(0, y1 + 2, 0.1 * k, 8); c.fillStyle = GLOW; c.fillRect(0, y1 + 3, cm * k, 6);
+    for (let i = 0; i < 3; i++) { const x = i * L / 3 * k + 2, q = L / 3 * k - 5; for (const dn of [0, 1]) part(c, "cavity", x + q / 2, dn ? y2 + 17 : y2 + 1, q, 22, !!dn); }
+    c.fillStyle = "#050706"; c.fillRect(0, y2 + 1, w, 16); c.fillStyle = GLOW; c.fillRect(0, y2 + 6, E / 9.72 * k, 6);
+    text(c, `+${num(E)} MeV`, w, y1 + 11, { px: small ? 18 : 22, bold: true, align: "right" });
   });
 }
 
 function hundred() { for (const f of document.querySelectorAll("#hundred figure")) { const n = Number(f.style.getPropertyValue("--n")), e = f.querySelector(".dots"); for (let i = 0; i < n; i++) { const o = document.createElement("i"); if (n === 15 && i === n - 1) o.className = "giant"; e.append(o); } } }
 
-// --- 5: one setting, two machines
+// --- 5: one setting, two machines: above the real one, below it the same line as numbers, place under place
 
 function twin() {
-  const xs = axis("SolM_current"), feed = control("feed", (v) => `${num(xs[v])} A`), at = shelf(() => a);
+  const xs = axis("SolM_current"), feed = control("feed", (v) => `${num(xs[v])} A`), at = shelf(() => a); let beam = null, asked = null;
   const a = act($("twin"), (t) => {
-    if (feed.free) { const o = [3, 4, 5, 6, 5, 4, 3, 2, 1, 2]; feed.set(o[Math.floor(t / 1.5) % o.length]); }
-    const { c, w, h } = size($("both")), small = w < 700, ink = css("--ink"), dim = css("--ink-2"), blue = css("--solenoid"), s = at({ SolM_current: xs[feed.v] }, "YAG7", 13);
-    const box = small ? [[0, 26, w, 170], [0, 262, w, 170]] : [[0, 40, w * 0.36, h - 80], [w * 0.64, 40, w * 0.36, h - 80]], mid = [w / 2, h - 62];
-    const [L, R] = box;
-    text(c, "The real machine", L[0], L[1] - 12, { px: small ? 19 : 23, bold: true }); text(c, "The computer copy", R[0], R[1] - 12, { px: small ? 19 : 23, bold: true });
-    // the settings go to both
-    if (!small) { const y = h * 0.5; for (const [x, k] of [[L[0] + L[2], -1], [R[0], 1]]) { const p = [[mid[0], h - 112], [mid[0], y], [x, y]]; path(c, p, blue, 5); const f = (t * 0.7) % 1, l1 = h - 112 - y, l2 = Math.abs(x - mid[0]), q = f * (l1 + l2); dot(c, q < l1 ? mid[0] : mid[0] + k * (q - l1), q < l1 ? h - 112 - q : y, 7, ink); } text(c, "same setting", mid[0], y - 14, { px: 18, bold: true, align: "center" }); }
-    // left: the line in its hall, and a camera picture we do not have
-    const pr = Math.min(L[3] * 0.34, 78), lw = L[2] - 2 * pr - 26, l = new Line(d, lw, small ? 84 : 128, -0.3, 18.1, 0.24); c.save(); c.translate(L[0], L[1] + L[3] / 2 - l.h / 2); c.beginPath(); c.rect(0, 0, lw, l.h); c.clip(); l.draw(c); c.fillStyle = "rgba(140,230,90,.8)"; c.fillRect(0, l.y - 3, lw, 6); c.restore();
-    c.fillStyle = css("--steel"); c.fillRect(L[0], L[1] + L[3] / 2 + l.h / 2 + 12, lw, 5); for (let i = 0; i < 4; i++) c.fillRect(L[0] + 14 + i * (lw - 34) / 3, L[1] + L[3] / 2 + l.h / 2 + 2, 6, small ? 20 : 34);
-    const lx = L[0] + L[2] - pr - 4, ly = L[1] + L[3] / 2; plate(c, null, lx, ly, pr); text(c, "its pictures", lx, ly - 12, { px: small ? 14 : 16, color: "#d5dad5", align: "center" }); text(c, "stay with the", lx, ly + 7, { px: small ? 14 : 16, color: "#d5dad5", align: "center" }); text(c, "laboratory", lx, ly + 26, { px: small ? 14 : 16, color: "#d5dad5", align: "center" });
-    // right: a screen with the same line as numbers, and the picture it works out
-    const qx = R[0] + pr + 4, x0 = R[0] + 2 * pr + 28, sw = R[0] + R[2] - x0, sh = Math.min(R[3] * 0.72, sw * 0.66), sy = R[1] + R[3] / 2 - sh / 2 - 8; plate(c, s, qx, ly - L[1] + R[1], pr);
-    c.fillStyle = css("--steel"); c.beginPath(); c.roundRect(x0, sy, sw, sh, 8); c.fill(); c.fillRect(x0 + sw / 2 - 22, sy + sh, 44, 18); c.fillRect(x0 + sw / 2 - 56, sy + sh + 16, 112, 7); c.fillStyle = "#060908"; c.fillRect(x0 + 8, sy + 8, sw - 16, sh - 16);
-    const m = [x0 + 18, sy + sh / 2, sw - 36, sh / 2 - 22]; c.strokeStyle = "rgba(160,190,170,.35)"; c.lineWidth = 1; for (let i = 0; i <= 8; i++) { c.beginPath(); c.moveTo(m[0] + i * m[2] / 8, m[1] - m[3]); c.lineTo(m[0] + i * m[2] / 8, m[1] + m[3]); c.stroke(); } for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(m[0], m[1] + i * m[3] / 2); c.lineTo(m[0] + m[2], m[1] + i * m[3] / 2); c.stroke(); }
-    const b = a.beam && a.beam.k === feed.v ? a.beam.b : null; if (!b) { const k = feed.v; Runs.beam(Runs.find({ SolM_current: xs[k] })).then((v) => { a.beam = { k, b: v }; a.stale = true; }); }
-    const show = a.beam && a.beam.b; if (show) for (const g of [-2, 2]) { c.strokeStyle = GLOW; c.lineWidth = 2.5; c.beginPath(); for (const z of [show.z1, show.z2]) for (let i = 0; i < z.z.length; i += 2) c.lineTo(m[0] + z.z[i] / 17.8 * m[2], m[1] - clamp(g * z.rms_x_mm[i] / 24, -1, 1) * m[3]); c.stroke(); }
-    if (s) text(c, `${num(s.stats[4], 2)} mm`, qx, ly - L[1] + R[1] + pr + 26, { px: small ? 18 : 21, bold: true, align: "center" }); text(c, "computed", qx, ly - L[1] + R[1] + pr + 46, { px: 16, color: dim, align: "center" });
+    if (feed.free) { const o = [3, 4, 5, 6, 5, 4, 3, 2, 1, 2]; feed.set(o[Math.floor(t / 1.6) % o.length]); }
+    const { c, w, h } = size($("both")), small = w < 700, ink = css("--ink"), dim = css("--ink-2"), blue = css("--solenoid"), s = at({ SolM_current: xs[feed.v] }, "YAG7", 13), light = document.documentElement.dataset.mode === "light";
+    if (asked !== feed.v) { const k = asked = feed.v; Runs.beam(Runs.find({ SolM_current: xs[k] })).then((b) => { if (asked === k) { beam = b; a.stale = true; } }); }
+    const R = small ? 46 : Math.min(74, h * 0.18), x0 = small ? 0 : w * 0.31, x1 = w - 2 * R - (small ? 16 : 44), W = x1 - x0, H = small ? 96 : h * 0.36, y1 = small ? 28 : 34, y2 = h - H - (small ? 46 : 12), q = w - R - 4;
+    text(c, "The real machine", x0, y1 - 12, { px: small ? 18 : 20, bold: true }); text(c, "Its computer copy", x0, y2 - 12, { px: small ? 18 : 20, bold: true });
+    if (!small) {
+      // one cable, two ends; what is sent runs along it
+      const m = [w * 0.235, h / 2 + 10], e = [[x0 - 6, y1 + H / 2], [x0 - 6, y2 + H / 2]], k = [w * 0.275, 0];
+      for (const p of e) { path(c, [m, [k[0], m[1]], [k[0], p[1]], p], light ? "#123a80" : "#1b3c80", 8); path(c, [m, [k[0], m[1]], [k[0], p[1]], p], blue, 4); const l = [k[0] - m[0], Math.abs(p[1] - m[1]), p[0] - k[0]], f = (t * 0.75 % 1) * (l[0] + l[1] + l[2]); dot(c, f < l[0] ? m[0] + f : f < l[0] + l[1] ? k[0] : k[0] + f - l[0] - l[1], f < l[0] ? m[1] : f < l[0] + l[1] ? m[1] + Math.sign(p[1] - m[1]) * (f - l[0]) : p[1], 6, light ? "#fff" : "#dce9ff"); }
+    }
+    const l = new Line(d, W, H, -0.4, 18.1, 0.22);
+    c.save(); c.translate(x0, y1); c.beginPath(); c.rect(0, 0, W, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 9, 0, l.y + 9); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(170,245,120,.6)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(l.px(0), l.y - 9, l.px(17.79) - l.px(0), 18); c.restore();
+    plate(c, null, q, y1 + H / 2, R); for (const [i, v] of ["its pictures", "stay with the", "laboratory"].entries()) text(c, v, q, y1 + H / 2 - 13 + i * (small ? 16 : 20), { px: small ? 12.5 : 16, color: "#cdd4d0", align: "center" });
+    // the copy: every part as an outline at its place, and the computed size of the beam
+    c.save(); c.translate(x0, y2); c.fillStyle = "#060b0a"; c.beginPath(); c.roundRect(-1, -4, W + 2, H + 8, 5); c.fill(); c.strokeStyle = css("--steel"); c.lineWidth = 2; c.stroke(); c.beginPath(); c.rect(0, -3, W, H + 6); c.clip();
+    c.strokeStyle = "rgba(130,180,160,.16)"; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 18; i++) { c.moveTo(l.px(i), -4); c.lineTo(l.px(i), H + 4); } for (let i = 0; i <= 6; i++) { c.moveTo(0, i * H / 6); c.lineTo(W, i * H / 6); } c.stroke();
+    c.strokeStyle = "rgba(200,225,215,.75)"; c.lineWidth = 1.5; c.beginPath(); for (const y of [l.top, H - l.top]) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+    const COL = { cavity: "#e39a63", solenoid: "#7fb0ff", quadrupole: "#ff8d7c", corrector: "#ffd65c" };
+    for (const e of d.elements) { const x = l.px(e.z_m), b = Math.max(l.px(e.width_m) - l.px(0), small ? 3 : 6), k = l.m * { cavity: 0.74, solenoid: 0.94, quadrupole: 0.94, corrector: 0.42 }[e.kind]; c.lineWidth = 1.5; if (e.kind === "screen") { c.strokeStyle = "rgba(200,225,215,.4)"; c.beginPath(); c.moveTo(x, l.top); c.lineTo(x, H - l.top); c.stroke(); continue; } c.strokeStyle = COL[e.kind]; for (const y of [l.top - k, H - l.top]) c.strokeRect(x - b / 2, y, b, k); }
+    if (beam) { const p = []; for (const z of [beam.z1, beam.z2]) for (let i = 0; i < z.z.length; i += 2) p.push([l.px(z.z[i]), Math.min(2 * z.rms_x_mm[i] * l.mm, l.ph / 2)]); c.beginPath(); p.forEach(([x, r], i) => (i ? c.lineTo(x, l.y - r) : c.moveTo(x, l.y - r))); for (const [x, r] of [...p].reverse()) c.lineTo(x, l.y + r); c.closePath(); c.fillStyle = "rgba(140,230,90,.22)"; c.fill(); c.strokeStyle = GLOW; c.lineWidth = 2; c.stroke(); }
+    c.restore();
+    plate(c, s, q, y2 + H / 2, R); if (s) { if (small) text(c, `computed: ${num(s.stats[4], 2)} mm`, w, y2 + H / 2 + R + 20, { px: 15, bold: true, align: "right" }); else text(c, `computed spot, ${num(s.stats[4], 2)} mm`, q + R, y2 - 12, { px: 18, color: dim, align: "right" }); }
   });
 }
 

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>What a particle accelerator is</title>
+<meta name="description" content="Source, push, magnets, screen: what an accelerator is, this one at its true size, and seven others around the world.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="{{root}}stage.css">
+<link rel="stylesheet" href="world.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>What an accelerator is</h1>
+<p class="first">A machine that makes tiny charged particles fast and brings them to one spot. Nearly all of them do the same five things.</p>
+
+<section id="five">
+<h2>Five steps, from metal to a use</h2>
+<div class="roll"><canvas id="toy" role="img" aria-label="A drawn accelerator: a flash frees electrons from a plate, copper chambers push them, a coil and a four-pole magnet hold them together, a screen shows them, and a target uses them"></canvas></div>
+<ol class="steps">
+<li><b>Source.</b> A flash of ultraviolet light knocks electrons out of a metal plate, and a strong field pulls them away. Old television tubes used a hot plate instead.</li>
+<li><b>Push.</b> Radio waves swing in copper chambers, the <a data-needs="parts" href="{{root}}parts/">cavities</a>. Electrons that come at the right moment are pushed each time.</li>
+<li><b>Hold and aim.</b> Electrons drive each other apart. Coils and four-pole magnets press them together again, and steering magnets aim them.</li>
+<li><b>Look.</b> A plate that glows where it is hit shows the size and place of the beam.</li>
+<li><b>Use.</b> Hit a target, make X-rays, or meet another beam.</li>
+</ol>
+<details><summary>The source in numbers, for experts</summary><p>In the project's settings, photons of 4.73 eV meet a work function of 3.5 eV, for about 6 picoseconds. What is left over, at most 1.23 eV, is the electron's own speed at the start. The field must pull them off at once, because 12.5 billion electrons push each other apart. <a href="https://en.wikipedia.org/wiki/Photoelectric_effect">Photoelectric effect</a>, <a href="https://en.wikipedia.org/wiki/Cathode-ray_tube">television tube</a>.</p></details>
+</section>
+
+<section id="straight-or-round">
+<h2>Straight or round</h2>
+<div class="pair">
+<figure><canvas id="straight" role="img" aria-label="A bunch passes many cavities in a row, each once"></canvas><figcaption><b>Straight.</b> Each chamber pushes once, so more energy needs more length. This beamline is straight.</figcaption></figure>
+<figure><canvas id="round" role="img" aria-label="A bunch circles through the same cavity again and again, and gives off light in the bends"></canvas><figcaption><b>Round.</b> The same few chambers push again on every turn: in the ring at CERN <a href="https://home.cern/science/engineering/accelerating-radiofrequency-cavities">more than 10 million times</a>. But magnets must bend the way, and electrons lose energy as light in every bend. Some rings are built for that light.</figcaption></figure>
+</div>
+</section>
+
+<section id="energy">
+<h2>From a battery to the largest machine</h2>
+<p>One <b>electronvolt</b>, eV, is what an electron gains from one volt. A battery of 1.5 volts gives it 1.5 eV. Each line to the right means ten times more.</p>
+<ol class="scale">
+<li class=""><span>A battery</span><i style="--at:1.4%"></i><span>1.5 eV</span></li>
+<li class=""><span>One photon of the laser flash here</span><i style="--at:5.2%"></i><span>4.7 eV</span></li>
+<li class=""><span>An old television tube</span><i style="--at:34.4%"></i><span>about 30,000 eV</span></li>
+<li class=""><span>A hospital's machine</span><i style="--at:56.9%"></i><span>4 to 25 MeV</span></li>
+<li class="here"><span><b>This beamline</b></span><i style="--at:58.8%"></i><span>45 MeV</span></li>
+<li class=""><span>Spallation Neutron Source</span><i style="--at:70.1%"></i><span>1.3 GeV</span></li>
+<li class=""><span>Advanced Photon Source</span><i style="--at:75.2%"></i><span>6 GeV</span></li>
+<li class=""><span>SuperKEKB, electrons</span><i style="--at:75.7%"></i><span>7 GeV</span></li>
+<li class=""><span>European XFEL</span><i style="--at:78.8%"></i><span>17.5 GeV</span></li>
+<li class=""><span>Large Hadron Collider</span><i style="--at:98.7%"></i><span>6,800 GeV</span></li>
+</ol>
+<p class="small">MeV is a million eV, GeV a thousand million. The value is for one particle.</p>
+</section>
+
+<section id="true-scale">
+<h2>At its true size</h2>
+<p>All 17.8 metres, beside a person, a car and a bus of 12 metres.</p>
+<canvas id="whole" role="img" aria-label="The beamline to scale, 17.8 metres long, above a bus of 12 metres, a car of 4.5 metres and a person"></canvas>
+<p class="walk"><b>Now walk along it.</b> The green line in the pipe is the beam at its true width.</p>
+<canvas id="near" role="img" aria-label="A piece of the beamline to scale with a person beside it, and a magnifying glass over the beam"></canvas>
+<div class="turn"><label for="walk">Where you stand</label><output id="walk-now" for="walk"></output><input type="range" id="walk" min="0" max="1779" value="60"></div>
+<p class="small">That thin line is why every other picture on this site draws the beam much wider: at its true width you could not see what a magnet does to it. Lengths and places are the machine's. Heights, the stand and the person are drawn. The beam is a stored run: SolM at 460 A, 2,000 pC.</p>
+</section>
+
+<section id="world">
+<h2>Others around the world</h2>
+<p>Choose one. The map shows where it is, the drawing below how large it is beside the others.</p>
+<div id="names" role="group" aria-label="Accelerators"></div>
+<div class="atlas"><canvas id="map" role="img" aria-label="A world map with the accelerators of the list"></canvas>
+<div id="about" aria-live="polite"></div></div>
+<canvas id="sizes" role="img" aria-label="The chosen accelerator and the smaller ones, drawn to one scale"></canvas>
+<p><b>What carries over is the principle, not the numbers.</b> The settings of this simulator are right for this one beamline. Another machine has other magnets, another energy and another beam.</p>
+<p class="small">Figures were read in December 2026 on the pages linked beside each machine. Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.</p>
+<noscript><p>The list of machines needs JavaScript.</p></noscript>
+</section>
+</main>
+{{footer}}
+<noscript><style>canvas, .turn, #names, .atlas { display: none !important; }</style></noscript>
+<script src="{{root}}runs.js"></script>
+<script src="{{root}}stage.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

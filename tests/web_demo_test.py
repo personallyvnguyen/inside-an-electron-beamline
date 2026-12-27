@@ -10,7 +10,8 @@ def test_export():
     r = d.join("runs").ensure(dir=True)
     with pkunit.pkexcept("no index.json"):
         export.export(r, d.join("sites"))
-    r.join("index.json").write("{}")
+    # two settings of zone 1, each with three of zone 2
+    r.join("index.json").write('{"elements": [], "positions": {}, "stats2": [[0, 0, 0], [0, 0, 0]]}')
     r.join("z1_0.bin").write("x")
     o, n = export.export(r, d.join("sites"))
     # the twin viewer's script and style as they are, its page with nothing taken out
@@ -24,8 +25,38 @@ def test_export():
         pkunit.pkok((s / "data" / "z1_0.bin").is_file(), "no runs in {}", s)
         pkunit.pkok((s / "LICENSE.txt").is_file(), "no license in {}", s)
         pkunit.pkre("noindex", (s / "index.html").read_text())
+    # the page on how it was made counts the settings
+    pkunit.pkre("6 settings", (n / "how-it-was-made" / "index.html").read_text())
     with pkunit.pkexcept("has not one"):
         export._old_page("<main>")
+
+
+def test_way():
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    h = {k: export.PAGES[k] for k in ("", "simulator", "notes")}
+    pkunit.pkre('notes/" aria-current=page>Notes<', export._way("notes", h))
+    # a group without a page is not in the head, and Start is the site's name
+    pkunit.pkeq(2, export._groups("", h).count("<a "))
+    pkunit.pkok("Results" not in export._way("", h), "an empty group is shown")
+    n = export._next("notes", h)
+    pkunit.pkre('simulator/"><span>Back', n)
+    pkunit.pkok('class="next"' not in n, "a page after the last: {}", n)
+    pkunit.pkeq("", export._next("simulator", h))
+    pkunit.pkeq(
+        [
+            ["Notes", "notes/", ""],
+            ["A & B", "notes/#x", "Notes"],
+            ["C", "notes/#y", "Notes"],
+        ],
+        export._headings(
+            "notes",
+            "Notes",
+            '<section id="x"><h2 id="x-h">A &amp; <b>B</b></h2><article id="y"><details><h3>C</h3>',
+        ),
+    )
 
 
 def test_pack():
@@ -86,3 +117,19 @@ def test_state_knobs():
     pkunit.pkeq(f["scales"][t] * -0.8000000000000002 + f["steering"][t], k[t])
     # every klystron is on
     pkunit.pkok(not [x for x in k if x.endswith("_P_actual")], "{}", k)
+
+
+def test_middles():
+    from awa_twin_apps import layout, twin
+    from awa_twin_apps.web_demo import export
+    from pykern import pkunit
+
+    e = layout.elements(twin.TWIN_DIR)
+    r = export.middles({"elements": e, "positions": {x["name"]: x["z_m"] for x in e}})
+    # the lattice's entrance and half the length; a screen, a cavity and a solenoid stay
+    pkunit.pkeq(13.592302, r["positions"]["DQ4"])
+    pkunit.pkeq(12.0142, r["positions"]["DT8"])
+    for n in ("YAG7", "L1", "SolM"):
+        pkunit.pkeq({x["name"]: x["z_m"] for x in e}[n], r["positions"][n])
+    # not twice
+    pkunit.pkeq(r, export.middles(r))

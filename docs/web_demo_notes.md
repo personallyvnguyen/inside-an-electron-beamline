@@ -202,9 +202,9 @@ Open: the same run twice on one computer, on a second computer, and with another
 
 That is from your own [comparison report](https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/reports/lattice/report.html), made at an earlier gun phase. RF-Track and Impact-T stay within 1 percent of each other up to YAG4.
 
-### Nothing on the site is computed in your browser yet.
+### Only the 3D page computes a beam in your browser.
 
-A small tracker that runs in the browser is being tried. If it comes, its results will be marked as its own and shown with their measured difference from RF-Track.
+Its colours and phase space come from a small tracker of our own, not from RF-Track, and it says so. Every other beam is a stored run of your twin.
 
 ## Ideas for your code
 
@@ -286,12 +286,12 @@ If you want it, it is yours.
 
 ### Everything is on one branch, `website`, which starts from your main.
 
-[See the branch](https://github.com/personallyvnguyen/awa-twin-apps/tree/website). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
+[See the branch](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
 
 **Get it**
 
 ```bash
-git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git fetch https://github.com/personallyvnguyen/inside-an-electron-beamline.git website
 git switch -c website FETCH_HEAD
 ```
 

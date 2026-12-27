@@ -17,6 +17,8 @@ Usage: awa-web-demo-export RUNS OUT
 from __future__ import annotations
 
 import argparse
+import html
+import json
 import pathlib
 import re
 import shutil
@@ -29,19 +31,55 @@ HEADERS = (
 )
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
-# The new site's pages {address: (its directory here, its name in the head)}. One whose directory is not there is left out
+# The new site's pages in reading order {address: (its directory here, its name, its group)}. One whose directory is not
+# there is left out everywhere: the sidebar, the head, next and back, the search
 PAGES = {
-    "": ("home", None),
-    "story": ("story", "Watch the story"),
-    "simulator": ("new", "Simulator"),
-    "story": ("story", "The film"),
-    "explore": ("explore", "In 3D"),
-    "learn": ("learn", "Learn"),
-    "how-it-works": ("how", "How it works"),
-    "results": ("results", "Best settings"),
-    "notes": ("notes", "Notes for the team"),
-    # linked from the foot only
-    "changes": ("changes", None),
+    "": ("home", "Front page", "Start"),
+    "story": ("story", "The film", "Start"),
+    "simulator": ("new", "Simulator", "Play"),
+    "explore": ("explore", "In 3D", "Play"),
+    "learn": ("learn", "Learn by playing", "Play"),
+    "accelerators": ("world", "What an accelerator is", "Understand"),
+    "parts": ("parts", "Piece by piece", "Understand"),
+    "how-it-computes": ("computes", "How it computes", "Understand"),
+    "argonne": ("argonne", "Argonne", "Understand"),
+    "words": ("words", "Words", "Understand"),
+    "results": ("results", "What is it for, and the best beam", "Results"),
+    "best-settings": ("best", "Best settings", "Results"),
+    "findings": ("findings", "Findings", "Results"),
+    "research": ("research", "Other research", "Results"),
+    "notes": ("notes", "Notes", "For the team"),
+    "changes": ("changes", "What changed", "For the team"),
+    "how-it-was-made": ("made", "How it was made", "For the team"),
+}
+# The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
+READING = (
+    "accelerators",
+    "parts",
+    "how-it-computes",
+    "argonne",
+    "words",
+    "results",
+    "best-settings",
+    "findings",
+    "research",
+    "notes",
+    "changes",
+    "how-it-was-made",
+)
+# The pages that fill the window: without next and back, which would make them longer
+WHOLE = ("story", "simulator", "explore")
+# What the sidebar links after a page
+OUTSIDE = {
+    "simulator": (
+        ("https://awa-twin-old.funplannrweb.workers.dev/", "Original viewer"),
+    ),
+    "how-it-was-made": (
+        (
+            "https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website",
+            "Code on GitHub",
+        ),
+    ),
 }
 # At the first address, while it has no page of its own: on to the simulator, with the settings in the address
 _FORWARD = """<!doctype html>
@@ -95,6 +133,8 @@ def export(runs, out) -> list:
     runs = pathlib.Path(runs)
     if not (runs / "index.json").is_file():
         raise ValueError(f"no index.json in {runs}: run awa-web-demo-runs first")
+    # runs stored before `middles()` was there are put right here
+    index = middles(json.loads((runs / "index.json").read_text()))
     res = []
     for n in SITES:
         d = pathlib.Path(out) / n
@@ -104,15 +144,37 @@ def export(runs, out) -> list:
                 shutil.copyfile(f, d / f.name)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
-            _pages(d)
+            _pages(d, index)
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
-        for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
+        (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
+        for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
         (d / "_headers").write_text(HEADERS)
         res.append(d)
     p = res[0] / "index.html"
     p.write_text(_old_page(p.read_text()))
     return res
+
+
+def middles(index: dict) -> dict:
+    """`index.json` with every element's `z_m`, and `positions`, at its middle. `layout.elements()` gives a cavity's, a
+    solenoid's and a screen's middle, but a corrector's and a quadrupole's entrance (the lattice's `elemedge`). An index
+    that has it done already, `z_is`, comes back as it is.
+    """
+    if index.get("z_is") == "middle":
+        return index
+    e = [
+        {**x, "z_m": round(x["z_m"] + x["width_m"] / 2, 6)}
+        if x["kind"] in ("corrector", "quadrupole")
+        else x
+        for x in index["elements"]
+    ]
+    return {
+        **index,
+        "z_is": "middle",
+        "elements": e,
+        "positions": {**index["positions"], **{x["name"]: x["z_m"] for x in e}},
+    }
 
 
 def main():
@@ -137,8 +199,8 @@ def _old_page(page: str) -> str:
     return page
 
 
-def _pages(out):
-    """The new site's `PAGES` and what they share, in `out`."""
+def _pages(out, index):
+    """The new site's `PAGES` and what they share, in `out`; `index` is the stored runs' index."""
     s = STATIC / "shared"
     for f in s.iterdir():
         if f.is_dir():
@@ -148,20 +210,20 @@ def _pages(out):
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
-    for k, (n, _) in here.items():
+    found, counts = [], _counts(here, index)
+    for k, (n, name, _) in here.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
-        a = [
-            f'    <a href="{root}{x}/"{" aria-current=page" if x == k else ""}>{t}</a>'
-            for x, (_, t) in here.items()
-            if t
-        ]
         p = (out / k / "index.html").read_text()
+        found += _headings(k, name, p)
         for x, t in (
             ("header", (s / "header.html").read_text()),
-            ("footer", (s / "footer.html").read_text()),
-            ("pages", "\n".join(a)),
+            ("footer", _next(k, here) + (s / "footer.html").read_text()),
+            ("groups", _groups(k, here)),
+            ("way", _way(k, here)),
+            ("beside", " data-beside open" if k in READING else ""),
             ("root", root),
+            *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
@@ -172,6 +234,102 @@ def _pages(out):
             flags=re.DOTALL,
         )
         (out / k / "index.html").write_text(p)
+    (out / "search.json").write_text(
+        json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
+    )
+
+
+def _counts(here: dict, index: dict) -> dict:
+    """What the page on how it was made says of the site, counted when it is written: {name: number in words}."""
+    f = [
+        x
+        for x in STATIC.rglob("*")
+        if x.suffix in (".py", ".js", ".css", ".html") and x.name != "three.js"
+    ]
+    return {
+        "pages": str(len(here)),
+        "lines": f"{sum(len(x.read_text().splitlines()) for x in f):,}",
+        "runs": str(sum(len(x) for x in index["stats2"])),
+    }
+
+
+def _groups(page: str, here: dict) -> str:
+    """The head's links: each group's first page, the group of `page` marked. Start is the site's name."""
+    first = {}
+    for k, (_, _, g) in here.items():
+        first.setdefault(g, k)
+    return "\n".join(
+        f'    <a href="{{{{root}}}}{k}/"{" aria-current=true" if g == here[page][2] else ""}>{g}</a>'
+        for g, k in first.items()
+        if g != "Start"
+    )
+
+
+def _headings(address: str, name: str, page: str) -> list:
+    """What the search finds in `page`: its name, and each heading with an address of its own (its own `id`, or its
+    section's or article's): [words, address, the page's name]."""
+    res = [[name, address + "/" if address else "", ""]]
+    at = None
+    for m in re.finditer(
+        r"<(section|article|h2|h3)\b([^>]*)>(?:(.*?)</h[23]>)?", page, re.DOTALL
+    ):
+        i = re.search(r'\bid="([^"]+)"', m[2])
+        if m[1] in ("section", "article"):
+            at = i and i[1]
+            # the first heading may have been taken with it
+            m = re.match(r".*<h[23][^>]*>(.*)", m[3] or "", re.DOTALL)
+            t = m and m[1]
+        else:
+            t, at = m[3], at or (i and i[1])
+        t = html.unescape(re.sub(r"<[^>]+>", "", t or "")).strip()
+        if t and at:
+            res.append([t, (address + "/" if address else "") + "#" + at, name])
+            at = None
+    return res
+
+
+def _next(page: str, here: dict) -> str:
+    """The way back and on at the end of `page`, in the order of `PAGES`."""
+    if page in WHOLE:
+        return ""
+    o = list(here)
+    i = o.index(page)
+    a = ""
+    for t, j in (("Back", i - 1), ("Next", i + 1)):
+        if 0 <= j < len(o):
+            u = o[j] + "/" if o[j] else ""
+            a += f'<a class="{t.lower()}" href="{{{{root}}}}{u}"><span>{t}</span> {here[o[j]][1]}</a>'
+    return f'<nav class="onward" aria-label="Next and back">{a}</nav>\n'
+
+
+def _terms(shared, page: bool) -> list:
+    """The words the search explains, of terms.json: [the term, its address (none without the page of words), the text]."""
+    f = shared / "terms.json"
+    if not f.is_file():
+        return []
+    return [
+        [
+            f"{v['term']}, {v['plain']}" if v.get("plain") else v["term"],
+            f"words/#{k}" if page else None,
+            v["text"],
+        ]
+        for k, v in json.loads(f.read_text()).items()
+    ]
+
+
+def _way(page: str, here: dict) -> str:
+    """The sidebar's pages by group; the page's own sections are added under it by way.js."""
+    res, now = [], None
+    for k, (_, name, g) in here.items():
+        if g != now:
+            res.append(("</ul>" if now else "") + f"<h2>{g}</h2><ul>")
+            now = g
+        u = k + "/" if k else ""
+        c = " aria-current=page" if k == page else ""
+        res.append(f'<li><a href="{{{{root}}}}{u}"{c}>{name}</a></li>')
+        for u, t in OUTSIDE.get(k, ()):
+            res.append(f'<li><a href="{u}">{t}</a></li>')
+    return "\n".join(res) + "</ul>"
 
 
 if __name__ == "__main__":

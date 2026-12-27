@@ -36,16 +36,6 @@ document.querySelector("main").addEventListener("click", async (e) => {
   }
 });
 
-// the part being read, in the list of parts
-const links = [...document.querySelectorAll(".parts a")], parts = links.map((a) => document.querySelector(a.hash));
-function current() {
-  let n = parts.findLastIndex((p) => p.getBoundingClientRect().top < innerHeight * 0.35);
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) n = parts.length - 1;
-  links.forEach((a, i) => (i === n ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-}
-addEventListener("scroll", current, { passive: true });
-addEventListener("resize", current);
 addEventListener("hashchange", openNamed);
 openNamed();
 label();
-current();

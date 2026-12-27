@@ -1,0 +1,93 @@
+# Inside an Electron Beamline
+
+A website, a fast simulation and some exploratory research about the electron beamline of the Argonne Wakefield
+Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
+
+**[Open the website](https://awa-twin-new.funplannrweb.workers.dev)** · [Turn the magnets](https://awa-twin-new.funplannrweb.workers.dev/simulator/) · [Watch the film](https://awa-twin-new.funplannrweb.workers.dev/story/) ·
+[Original viewer](https://awa-twin-old.funplannrweb.workers.dev) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
+
+A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
+make it a bit better, with Claude. Corrections are very welcome in the
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
+
+> **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
+> that we run the simulation in ways we did not find in the original, and write down what we see.
+
+## What is the original, and what is new here
+
+| | Original, by RadiaSoft | Added here |
+|---|---|---|
+| Purpose | A digital twin of the beamline for the people who run it | Explaining it to anyone, and trying new questions on it |
+| Simulation | RF-Track, run by [`twin.py`](../awa_twin_apps/twin.py) | Stored RF-Track runs, and [our own small tracker in Rust](../awa_twin_apps/web_demo/shared/live) that runs in a browser |
+| Viewer | [Twin viewer](../awa_twin_apps/twin_viewer), needs a server | [A website](../awa_twin_apps/web_demo) that needs none |
+| Written up in | [The original README](../README.md), [`reports/`](../reports) | [Notes for the team](../docs/web_demo_notes.md), [comparison with research](../docs/research.md) |
+
+## Where to start
+
+| You want to | Go to |
+|---|---|
+| understand what this machine is | [the front page](https://awa-twin-new.funplannrweb.workers.dev) or [the film](https://awa-twin-new.funplannrweb.workers.dev/story/) |
+| try settings | [the simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) |
+| see how far the numbers can be trusted | [How far to trust the numbers](../docs/web_demo_notes.md#how-far-to-trust-the-numbers) |
+| take something over into the original | [Branches](#branches) and [the notes](../docs/web_demo_notes.md#how-to-take-it-over) |
+| run the original programs | [the original README](../README.md) |
+
+## The pages and their code
+
+| Page | What it is | Code |
+|---|---|---|
+| [awa-twin-new.funplannrweb.workers.dev](https://awa-twin-new.funplannrweb.workers.dev/) | Front page: what the machine is for, step by step | [`home/`](../awa_twin_apps/web_demo/home) |
+| [/story/](https://awa-twin-new.funplannrweb.workers.dev/story/) | The film: one bunch of electrons from the laser to the last screen | [`story/`](../awa_twin_apps/web_demo/story) |
+| [/explore/](https://awa-twin-new.funplannrweb.workers.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
+| [/simulator/](https://awa-twin-new.funplannrweb.workers.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
+| [/learn/](https://awa-twin-new.funplannrweb.workers.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
+| [/parts/](https://awa-twin-new.funplannrweb.workers.dev/parts/) | How each part looks, how it is built and what its field does | [`parts/`](../awa_twin_apps/web_demo/parts) |
+| [/how-it-computes/](https://awa-twin-new.funplannrweb.workers.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
+| [/accelerators/](https://awa-twin-new.funplannrweb.workers.dev/accelerators/) | Accelerators from the beginning, and this one beside others in the world | [`world/`](../awa_twin_apps/web_demo/world) |
+| [/argonne/](https://awa-twin-new.funplannrweb.workers.dev/argonne/) | Argonne and its wakefield accelerator | [`argonne/`](../awa_twin_apps/web_demo/argonne) |
+| [/research/](https://awa-twin-new.funplannrweb.workers.dev/research/) | This work beside published research, with sources | [`research/`](../awa_twin_apps/web_demo/research) |
+| [/notes/](https://awa-twin-new.funplannrweb.workers.dev/notes/) | Notes and questions for the original project's team | [`notes/`](../awa_twin_apps/web_demo/notes) |
+| [/changes/](https://awa-twin-new.funplannrweb.workers.dev/changes/) | What was changed, technically, with links to the code | [`changes/`](../awa_twin_apps/web_demo/changes) |
+| [/how-it-was-made/](https://awa-twin-new.funplannrweb.workers.dev/how-it-was-made/) | How the film and the website were made | [`made/`](../awa_twin_apps/web_demo/made) |
+
+## Folders
+
+| Folder | Whose | What |
+|---|---|---|
+| [`awa_twin_apps/web_demo/`](../awa_twin_apps/web_demo) | new | the whole website, with its stored-run and export scripts |
+| [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | the tracker: Rust source and its WebAssembly build |
+| [`docs/`](../docs) | new | notes for the team, comparison with research |
+| the rest of [`awa_twin_apps/`](../awa_twin_apps), [`lattices/`](../lattices), [`notebooks/`](../notebooks), [`reports/`](../reports), [`utils/`](../utils), [`phoebus/`](../phoebus) | original | the twin, its viewers, fits, lattices and virtual accelerator |
+
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| [`website`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website) | everything described here; this is the one to read |
+| [`main`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/main) | RadiaSoft's `main` as we took it, without our changes, to compare against |
+| [`web-demo`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/web-demo) | an earlier state of the website, kept for its history |
+
+[Everything that differs from the original](https://github.com/personallyvnguyen/inside-an-electron-beamline/compare/main...website)
+
+## Known limits
+
+- The simulator page varies four knobs, at settings that were run ahead of time. More are being added.
+- Our tracker is an approximation of RF-Track, not a replacement. With one knob changed at a time (130 runs) the rms size
+  at YAG1 differs by 0.5 percent in the median, and the emittance by 3.5 percent; at YAG7 single cases differ by far
+  more. The runs it is compared with used 2,000 particles, so they are not a converged reference either.
+- We do not have AWA's measurements, so nothing here is compared with the real beam.
+
+## Run the website yourself
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[twin]'
+.venv/bin/awa-web-demo-runs RUNS             # runs the simulation, about 15 minutes on 20 threads
+.venv/bin/awa-web-demo-export RUNS SITES     # writes SITES/old and SITES/new
+python3 -m http.server -d SITES/new 8071     # then open http://127.0.0.1:8071
+```
+
+## Licence
+
+Apache 2.0, as the original: [LICENSE](../LICENSE). The original programs are RadiaSoft's work. Photographs and fonts
+keep their own licences, named beside them.
