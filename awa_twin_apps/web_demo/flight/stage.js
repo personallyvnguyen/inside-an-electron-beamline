@@ -1,7 +1,6 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. The visitor chooses
 // between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
-// viewer of the real one stands in the aisle, as the photographers did: the beam runs from right to left there, and the
-// line below with it.
+// viewer stands in the aisle in both, as the photographers did: the beam runs from right to left, and the line below with it.
 // the 3D is asked for when the stage is opened, so that the panels do not wait for it
 const DRAWS = () => import("../beam3d/beam3d.js");
 import { machineView, over, which } from "../machine-view.js";
@@ -50,7 +49,7 @@ export class Stage {
     progress?.(0);
     const real = this.real && ({ full: "full", light: "light" }[asked.get("detail")] || true);
     // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
-    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, progress, first: this.z || Number(asked.get("at")) || 0.4 });
+    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, aisle: true, progress, first: this.z || Number(asked.get("at")) || 0.4 });
     scene.on("turn", () => { this.free = true; this.moved(true); });
     scene.on("frame", (dt) => { if (scene === this.scene) this._follow(dt); });
     for (const [name, f] of this.heard) scene.on(name, f);
@@ -129,7 +128,7 @@ export class Stage {
     if (Math.abs(s.side - this.aside) > 1e-4) { s.side = mix(s.side, this.aside, smooth(0.18, dt)); s.dirty = true; }
     if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
     // behind the last screen there is only the wall: there the camera comes nearer and looks at the machine before it
-    const last = this.real && p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
+    const last = p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
     // a part that is longer than the free part of the window is seen from further away
     const narrow = innerWidth <= 860 ? 1.12 : Math.min(1.5, Math.max(1, (LONG[p.kind] || 0.5) / (2 * Math.tan(17 * Math.PI / 180) * to.d * this.free_w)));
     // near a part the camera rests on it, between parts it goes with the bunch
