@@ -1,18 +1,17 @@
-// The beamline's parts as shapes. Positions and lengths are the machine's (index.json); the shapes are drawn, with the
-// cavities' cells where the field maps have them. Axes: X along the beam [m], Y up, Z towards the viewer (minus the lab's
-// x). An angle round the beam goes from up (0) towards the viewer (90 degrees); the part towards the viewer is cut out.
+// The beamline's parts at their places, and the hall round them. Positions and lengths are the machine's (index.json). The
+// parts are the site's shared models (../models/: drawn by us after photographs and published designs); the pipe between
+// them, the tables and the hall are drawn here, after the photographs of 2012 and 2013 on /parts/. All in true proportion.
+// Axes: X along the beam [m], Y up, Z towards the viewer (minus the lab's x). An angle round the beam goes from up (0)
+// towards the viewer (90 degrees); the side towards the viewer is cut out.
 import * as T from "./three.js";
+import { piece } from "../models/models.js";
 
-const RAD = Math.PI / 180;
-export const BORE = 0.1, CUT = [18, 128], FLOOR = -1.22;
-const mix = (a, b, t) => a + (b - a) * t;
+const RAD = Math.PI / 180, MODELS = new URL("../models/", import.meta.url).href;
+export const BORE = 0.0254, CUT = [25, 140], FLOOR = -1.2, TABLE = -0.272, OUT = 0.062;
 const at = (x, r, a) => [x, r * Math.cos(a), r * Math.sin(a)];
 
 class Shape {
-  constructor() { this.p = []; this.n = []; this.i = []; this.d = []; this.away = [0, 0, 0]; }
-  // Where what is added from now on goes when the part is taken apart [m]
-  out(x = 0, y = 0, z = 0) { this._fill(); this.away = [x, y, z]; return this; }
-  _fill() { while (this.d.length < this.p.length) this.d.push(...this.away); }
+  constructor() { this.p = []; this.n = []; this.i = []; }
   quad(a, b, c, d, na, nb, nc, nd) {
     const k = this.p.length / 3;
     this.p.push(...a, ...b, ...c, ...d); this.n.push(...na, ...(nb || na), ...(nc || na), ...(nd || na));
@@ -65,205 +64,110 @@ class Shape {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(this.n), 3));
     g.setIndex(this.p.length / 3 > 65535 ? new T.BufferAttribute(new Uint32Array(this.i), 1) : new T.BufferAttribute(new Uint16Array(this.i), 1));
-    this._fill(); if (this.d.some((v) => v)) { g.morphAttributes.position = [new T.BufferAttribute(new Float32Array(this.d), 3)]; g.morphTargetsRelative = true; }
     const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m;
   }
 }
 
-const rect = (x0, x1, r0, r1, c = 0.004) => [[x0 + c, r0], [x1 - c, r0], [x1, r0 + c], [x1, r1 - c], [x1 - c, r1], [x0 + c, r1], [x0, r1 - c], [x0, r0 + c]];
+const rect = (x0, x1, r0, r1, c = 0.002) => [[x0 + c, r0], [x1 - c, r0], [x1, r0 + c], [x1, r1 - c], [x1 - c, r1], [x0 + c, r1], [x0, r1 - c], [x0, r0 + c]];
 const OPEN = [CUT[1], CUT[0] + 360];
+const kit = (...n) => Object.fromEntries(n.map((k) => [k, new Shape()]));
 
 export function materials() {
   const m = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide, ...more });
   return {
-    copper: m(0xc97a4c, 1, 0.34), cut: m(0xe09a68, 0.9, 0.42), steel: m(0x9da3a9, 1, 0.42), steelCut: m(0xaab0b6, 0.8, 0.5), inside: m(0x1b1f22, 0.7, 0.55), dark: m(0x34383d, 0.75, 0.5),
-    coil: m(0x9a4f28, 0.6, 0.5), blue: m(0x1d56c8, 0.05, 0.42), wire: m(0xb8683c, 0.75, 0.5), hole: m(0x120d0a, 0, 1), yellow: m(0xf0b41c, 0.05, 0.42), red: m(0xc93a2c, 0.1, 0.42),
-    crystal: m(0x8f958a, 0, 0.35, { transparent: true, opacity: 0.85, depthWrite: false }), frame: m(0x4b535b, 0.5, 0.55),
+    crystal: m(0x5a6156, 0, 0.6), steel: m(0xb4babf, 1, 0.34), steelCut: m(0xc2c7cb, 0.85, 0.45), inside: m(0x1b1f22, 0.7, 0.55), dark: m(0x202326, 0.3, 0.5), black: m(0x0c0d0e, 0, 0.55), aluminium: m(0xb9bdbf, 0.75, 0.5), groove: m(0x5d6265, 0.6, 0.6),
+    duct: m(0x8d9498, 0.5, 0.55), green: m(0x1f4a36, 0.1, 0.55), tray: m(0x9aa0a3, 0.7, 0.5), box: m(0x9ba2a4, 0.2, 0.6), cable: m(0x16181a, 0, 0.7), blueCable: m(0x1f4fa0, 0, 0.6), yellow: m(0xe3b722, 0.05, 0.5),
+    lamp: new T.MeshBasicMaterial({ color: new T.Color(2.2, 2.15, 2.0) }), white: m(0xe9e8e2, 0, 0.85),
   };
 }
 
-// One part of the machine as a group of its shapes, one for each material; `userData.pieces` are those that come off
 function group(name, shapes, M) {
   const g = new T.Group(); g.name = name;
   for (const [k, s] of Object.entries(shapes)) if (s.i.length) { const m = s.mesh(M[k]); m.name = k; g.add(m); }
   return g;
 }
-const send = (s, ...v) => { for (const k of Object.values(s)) k.out(...v); };
-const kit = (...n) => Object.fromEntries(n.map((k) => [k, new Shape()]));
 
 function flange(s, x, dir = 1) {
-  s.steel.turn(rect(x, x + 0.018 * dir, BORE + 0.004, 0.142, 0.002), ...OPEN, s.steelCut);
-  for (let a = OPEN[0] + 9; a < OPEN[1] - 4; a += 20) s.dark.rod(at(x - 0.006, 0.128, a * RAD), at(x + 0.026 * dir, 0.128, a * RAD), 0.0062, 6);
+  s.steel.turn(rect(x, x + 0.017 * dir, BORE + 0.001, 0.054, 0.0012), ...OPEN, s.steelCut);
+  for (let a = OPEN[0] + 9; a < OPEN[1] - 4; a += 30) s.dark.rod(at(x - 0.005, 0.045, a * RAD), at(x + 0.023 * dir, 0.045, a * RAD), 0.0032, 6);
+}
+// What stands on free stretches of the pipe on the photographs: a gate valve with its black drive, a bellows, a pump below
+function valve(s, x) {
+  s.steel.turn(rect(x - 0.02, x + 0.02, BORE + 0.001, 0.078), ...OPEN, s.steelCut); s.steel.box(x, 0.12, 0, 0.04, 0.12, 0.15); s.steel.rod([x, 0.18, 0], [x, 0.29, 0], 0.031, 28); s.black.rod([x, 0.29, 0], [x, 0.41, 0], 0.036, 28);
+  s.aluminium.box(x, (TABLE - 0.075) / 2, 0, 0.05, -TABLE - 0.075, 0.09);
+}
+function bellows(s, x0, x1) {
+  const n = Math.round((x1 - x0) / 0.007), l = []; for (let k = 0; k <= n; k++) l.push([x0 + (x1 - x0) * k / n, BORE + (k % 2 ? 0.0135 : 0.003)]); s.steel.turn([...l, [x1, BORE + 0.0012], [x0, BORE + 0.0012]], ...OPEN, s.steelCut, 40);
+}
+function pump(s, x) {
+  s.steel.rod([x, -0.02, 0], [x, -0.13, 0], 0.026, 24); s.steel.rod([x, -0.125, 0], [x, -0.142, 0], 0.052, 28); s.box.box(x, -0.206, 0, 0.17, 0.126, 0.2); s.dark.box(x, -0.206, 0.102, 0.12, 0.08, 0.006); s.cable.rod([x + 0.06, -0.2, -0.1], [x + 0.06, -0.24, -0.34], 0.006, 8);
+}
+// An aluminium profile along one axis, with its grooves
+function profile(s, x, y, z, w, h, d) {
+  s.aluminium.box(x, y, z, w, h, d); const e = 0.0008, g = 0.008;
+  if (w > h && w > d) for (const q of [-0.25, 0.25]) { s.groove.box(x, y + q * h, z + d / 2, w - 0.004, g, e); s.groove.box(x, y + q * h, z - d / 2, w - 0.004, g, e); }
+  else if (d > h && d > w) for (const q of [-0.25, 0.25]) { s.groove.box(x + w / 2, y + q * h, z, e, g, d - 0.004); s.groove.box(x + q * w, y + h / 2, z, g, e, d - 0.004); }
+  else for (const q of [-0.25, 0.25]) { s.groove.box(x + q * w, y, z + d / 2, g, h - 0.004, e); s.groove.box(x + w / 2, y, z + q * d, e, h - 0.004, g); }
 }
 
-// A cavity's inside: cells between the walls at `walls`, with rounded noses at the holes in them
-function cells(x0, x1, walls, r, closed) {
-  const w = 0.011, inner = [], o = 0.03;
-  if (closed) inner.push([walls[0], 0.0005], [walls[0], r - o]); else inner.push([x0, BORE], [walls[0] - 0.012, BORE], [walls[0] - 0.003, BORE + 0.003], [walls[0], BORE + 0.012], [walls[0], r - o]);
-  for (let i = 0; i < walls.length - 1; i++) {
-    const a = walls[i] + (i ? w : 0), b = walls[i + 1] - (i < walls.length - 2 ? w : 0);
-    for (let k = 1; k <= 5; k++) { const q = k / 5 * Math.PI / 2; inner.push([a + o * (1 - Math.cos(q)), r - o + o * Math.sin(q)]); }
-    for (let k = 0; k <= 5; k++) { const q = k / 5 * Math.PI / 2; inner.push([b - o * (1 - Math.sin(q)), r - o + o * Math.cos(q)]); }
-    if (i < walls.length - 2) for (let k = 0; k <= 8; k++) { const q = k / 8 * Math.PI; inner.push([walls[i + 1] - w * Math.cos(q), BORE + w - w * Math.sin(q)]); }
-  }
-  const e = walls[walls.length - 1];
-  inner.push([e, BORE + 0.012], [e + 0.003, BORE + 0.003], [e + 0.012, BORE], [x1, BORE]);
-  return inner;
-}
-
-function cavity(e, F, M, gun) {
-  const s = kit("copper", "cut", "steel", "steelCut", "dark"), z = gun ? 0 : e.z_m, x0 = gun ? 0 : z - e.width_m / 2, x1 = z + (gun ? e.width_m + 0.02 : e.width_m / 2);
-  const d = 0.1153, walls = gun ? [0, F.zeros[0], F.zeros[0] + 2 * 0.0605] : [z - 3.5 * d, ...F.zeros.map((q) => z + q), z + 3.5 * d], r = 0.172, out = 0.2;
-  const inner = cells(x0, x1, walls, r, gun);
-  const line = gun ? [...inner, [x1, 0.142], [walls[2] + 0.02, 0.142], [walls[2] + 0.02, out], [-0.03, out], [-0.03, 0.0005]]
-    : [...inner, [x1, 0.142], [x1 - 0.02, 0.142], [x1 - 0.02, 0.12], [walls[7] + 0.018, 0.12], [walls[7] + 0.018, out], [walls[0] - 0.018, out], [walls[0] - 0.018, 0.12], [x0 + 0.02, 0.12], [x0 + 0.02, 0.142], [x0, 0.142]];
-  if (gun) s.copper.turn(line, ...OPEN, s.cut, 44);
-  else {
-    // such a cavity is brazed together from its cells: so it is drawn, and so it comes apart
-    const w = 0.011, o = 0.03, bow = (x, y, a, b, e, f) => Array.from({ length: 7 }, (_, k) => { const q = mix(e, f, k / 6); return [x + a * Math.cos(q), y + b * Math.sin(q)]; }), H = Math.PI / 2;
-    for (let i = 0; i < 7; i++) {
-      const a = walls[i], b = walls[i + 1], L = i === 0, E = i === 6, x = (i - 3) * 0.075; s.copper.out(x); s.cut.out(x);
-      s.copper.turn([
-        ...(L ? [[a - 0.018, out], [a - 0.018, 0.12], [x0 + 0.02, 0.12], [x0 + 0.02, 0.142], [x0, 0.142], [x0, BORE], [a - 0.012, BORE], [a - 0.003, BORE + 0.003], [a, BORE + 0.012]] : [[a + 0.0004, out], ...bow(a + 0.0004, BORE + w, w, w, -H, 0)]),
-        ...bow(a + (L ? 0 : w) + o, r - o, o, o, Math.PI, H), ...bow(b - (E ? 0 : w) - o, r - o, o, o, H, 0),
-        ...(E ? [[b, BORE + 0.012], [b + 0.003, BORE + 0.003], [b + 0.012, BORE], [x1, BORE], [x1, 0.142], [x1 - 0.02, 0.142], [x1 - 0.02, 0.12], [b + 0.018, 0.12], [b + 0.018, out]] : [...bow(b - 0.0004, BORE + w, w, w, Math.PI, Math.PI + H), [b - 0.0004, out]]),
-      ], ...OPEN, s.cut, 44);
-    }
-    send(s);
-  }
-  // water pipes along the outside, and the guide the radio wave comes in by
-  if (!gun) {
-    s.steel.out(0, 0, -0.35); for (const a of [150, 185, 220, 255, 290, 325]) s.steel.rod(at(walls[0] - 0.01, out + 0.011, a * RAD), at(walls[7] + 0.01, out + 0.011, a * RAD), 0.0095, 10);
-    s.copper.out(0, 0.35); s.steel.out(0, 0.35); s.copper.box(z, 0.62, -0.1, 0.17, 0.9, 0.085); s.steel.box(z, 0.5, -0.1, 0.225, 0.03, 0.14); s.steel.box(z, 1.06, -0.1, 0.225, 0.03, 0.14);
-    s.copper.box(z, 1.12, -0.66, 0.17, 0.085, 1.2);
-  } else {
-    send(s, -0.4); s.dark.turn(rect(-0.075, -0.03, 0.0005, 0.15), 0, 360); s.steel.turn(rect(-0.002, 0.0012, 0.0004, 0.062, 0.0005), 0, 360, null, 48); s.steel.rod([-0.42, 0, 0], [-0.07, 0, 0], 0.022, 20);
-  }
-  return group(e.name, s, M);
-}
-
-function coil(s, x0, x1, r0, r1) {
-  const wall = 0.014, n = Math.max(3, Math.round((x1 - x0 - 2 * wall) / 0.031)), w = (x1 - x0 - 2 * wall) / n, back = r1 + 0.03;
-  s.dark.out(0, 0, -0.62); s.frame.out(0, 0, -0.62);
-  s.dark.turn([[x0, r0 - 0.008], [x0 + wall, r0 - 0.008], [x0 + wall, r1 + 0.006], [x1 - wall, r1 + 0.006], [x1 - wall, r0 - 0.008], [x1, r0 - 0.008], [x1, back], [x0, back]], ...OPEN, s.frame, 44);
-  for (let i = 0; i < n; i++) {
-    for (const k of [s.blue, s.wire, s.hole]) k.out((i - (n - 1) / 2) * 0.034);
-    const a = x0 + wall + i * w + 0.0022, b = a + w - 0.0044, rows = Math.floor((r1 - r0 - 0.006) / 0.0145), c = (b - a) / 2;
-    s.blue.turn(rect(a, b, r0, r1, 0.005), ...OPEN, s.blue, 44);
-    // the conductors in the cut: copper, with the hole the cooling water runs in
-    for (const [deg, side] of [[OPEN[0], -1], [OPEN[1], 1]]) for (let j = 0; j < rows; j++) for (const k of [0, 1]) {
-      const u = deg * RAD, x = a + 0.0008 + k * c, y = r0 + 0.004 + j * 0.0145, nn = [0, -Math.sin(u) * side, Math.cos(u) * side], lift = (q, h) => [q[0], q[1] + nn[1] * h, q[2] + nn[2] * h];
-      const sq = (shape, m, h) => shape.quad(lift(at(x + m, y + m, u), h), lift(at(x + c - 0.0016 - m, y + m, u), h), lift(at(x + c - 0.0016 - m, y + 0.0128 - m, u), h), lift(at(x + m, y + 0.0128 - m, u), h), nn);
-      sq(s.wire, 0.0008, 0.0009); sq(s.hole, 0.0043, 0.0014);
-    }
-  }
-}
-
-function solenoid(e, M) {
-  const s = kit("dark", "frame", "blue", "wire", "hole", "steel"), x0 = e.z_m - e.width_m / 2, x1 = e.z_m + e.width_m / 2;
-  if (e.name === "SolBF") { coil(s, -0.124, -0.006, 0.215, 0.33); coil(s, 0.006, 0.124, 0.215, 0.33); }
-  else if (e.name === "SolM") coil(s, x0 + 0.004, x1, 0.215, 0.36);
-  else coil(s, x0, x1, 0.122, 0.25);
-  const top = e.name === "SolM" ? 0.39 : e.name === "SolBF" ? 0.33 : 0.28, z = e.name === "SolBF" ? -0.065 : e.z_m;
-  for (const k of [-0.03, 0.03]) s.steel.rod([z + k, top - 0.03, -0.12], [z + k, top + 0.3, -0.16], 0.008);
-  return group(e.name, s, M);
-}
-
-function corrector(e, M) {
-  const s = kit("yellow", "dark", "steel", "steelCut"), w = Math.max(0.085, e.width_m) / 2, z = e.z_m;
-  // four flat loops of wire laid round the pipe: above and below for left and right, at the sides for up and down
-  for (const mid of [0, 180, 270]) for (let k = 0; k < 4; k++) {
-    s.yellow.out(0, Math.cos(mid * RAD) * (0.1 + k * 0.035), Math.sin(mid * RAD) * (0.1 + k * 0.035));
-    const h = (35 - k * 6.2) * RAD, l = w - k * 0.0085, r = 0.124 + (k % 2) * 0.004, c = mid * RAD, pts = [], q = 0.35;
-    for (const [sx, sa, first] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 0], [1, -1, 1]]) for (let j = 0; j <= 4; j++) {
-      const t = first ? 1 - j / 4 : j / 4, u = t * Math.PI / 2; void u;
-      pts.push(new T.Vector3(...at(z + sx * l * (1 - q * (1 - Math.cos(u)) * 1), r, c + sa * h * (1 - q * 0.6 * (1 - Math.sin(u))))));
-    }
-    s.yellow.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true, "centripetal"), 72, 0.0058, 7, true));
-  }
-  for (const d of [-1, 1]) s.dark.turn(rect(z + d * (w + 0.008) - 0.004, z + d * (w + 0.008) + 0.004, 0.108, 0.15, 0.002), ...OPEN, s.steelCut);
-  return group(e.name, s, M);
-}
-
-function quadrupole(e, M) {
-  const s = kit("red", "coil", "dark"), L = e.width_m, z = e.z_m, tip = 0.108, back = 0.262, put = (shape, a, len, to) => {
-    const g = new T.ExtrudeGeometry(shape, { depth: len, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 10 });
-    // the drawing's x across the pole, y outwards; the extrusion along the beam
-    g.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0, -Math.sin(a), Math.cos(a)), new T.Vector3(0, Math.cos(a), Math.sin(a)), new T.Vector3(1, 0, 0)).setPosition(z - len / 2, 0, 0)); to.add(g);
-  };
-  for (const deg of [135, 225, 315]) {
-    const go = [0, 0.2 * Math.cos(deg * RAD), 0.2 * Math.sin(deg * RAD)]; s.red.out(...go); s.coil.out(0, go[1] * 2.1, go[2] * 2.1);
-    const a = deg * RAD, p = new T.Shape(), n = 12, half = 0.052;
-    // the pole's face is a hyperbola, as in the real thing: that makes the push grow evenly from the middle
-    for (let k = 0; k <= n; k++) { const x = -half + 2 * half * k / n, y = Math.sqrt(tip * tip + x * x); k ? p.lineTo(x, y) : p.moveTo(x, y); }
-    p.lineTo(0.036, 0.15); p.lineTo(0.036, back + 0.01); p.lineTo(-0.036, back + 0.01); p.lineTo(-0.036, 0.15); p.closePath();
-    put(p, a, L, s.red);
-    for (let k = 0; k < 6; k++) {
-      const c = new T.Shape(), y0 = 0.158 + k * 0.0155, y1 = y0 + 0.0135, x0 = 0.041, x1 = 0.072 - (k < 2 ? 0.012 : 0);
-      for (const q of [-1, 1]) { const c2 = new T.Shape(); c2.moveTo(q * x0, y0); c2.lineTo(q * x1, y0); c2.lineTo(q * x1, y1); c2.lineTo(q * x0, y1); c2.closePath(); put(c2, a, L + 0.012, s.coil); }
-      c.moveTo(-x1, y0); c.lineTo(x1, y0); c.lineTo(x1, y1); c.lineTo(-x1, y1); c.closePath();
-      for (const q of [-1, 1]) { const g = new T.ExtrudeGeometry(c, { depth: 0.024, bevelEnabled: false }); g.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0, -Math.sin(a), Math.cos(a)), new T.Vector3(0, Math.cos(a), Math.sin(a)), new T.Vector3(1, 0, 0)).setPosition(z + q * (L / 2 + 0.018) - 0.012, 0, 0)); s.coil.add(g); }
-    }
-  }
-  // the iron round them, open towards the viewer
-  s.red.out(0, 0, -0.75);
-  const yoke = new T.Shape(), oct = (r, k) => [r / Math.cos(22.5 * RAD) * Math.cos((k * 45 + 22.5) * RAD), r / Math.cos(22.5 * RAD) * Math.sin((k * 45 + 22.5) * RAD)];
-  for (let k = 2; k <= 8; k++) { const p = oct(0.318, k); k > 2 ? yoke.lineTo(...p) : yoke.moveTo(...p); }
-  for (let k = 8; k >= 2; k--) yoke.lineTo(...oct(0.258, k));
-  yoke.closePath();
-  const g = new T.ExtrudeGeometry(yoke, { depth: L, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 });
-  g.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0)).setPosition(z - L / 2, 0, 0)); s.red.add(g);
-  return group(e.name, s, M);
-}
-
-function screen(e, M) {
-  const s = kit("steel", "steelCut", "dark", "inside"), z = e.z_m, plate = kit("steel", "crystal", "dark");
-  s.steel.turn(rect(z - 0.075, z + 0.075, 0.159, 0.166, 0.002), ...OPEN, s.steelCut); s.inside.turn(rect(z - 0.075, z + 0.075, 0.158, 0.159, 0.0002), ...OPEN, s.steelCut);
-  for (const d of [-1, 1]) s.steel.turn(rect(z + d * 0.079 - 0.006, z + d * 0.079 + 0.006, BORE + 0.004, 0.18, 0.002), ...OPEN, s.steelCut);
-  // the plate hangs on a rod; an air cylinder pushes it into the beam and pulls it out again
-  s.steel.rod([z, 0.44, 0], [z, 0.47, 0], 0.1, 32); s.dark.rod([z, 0.47, 0], [z, 0.74, 0], 0.034, 24); s.steel.rod([z, 0.74, 0], [z, 0.755, 0], 0.04, 24);
-  for (const d of [-1, 1]) s.steel.rod([z + d * 0.06, 0.16, -0.05], [z + d * 0.06, 0.45, -0.05], 0.008);
-  s.dark.box(z, -0.36, 0, 0.07, 0.13, 0.07); s.steel.rod([z, -0.3, 0], [z, -0.22, 0], 0.028, 24);
-  plate.steel.turn(rect(z - 0.006, z + 0.006, 0.0905, 0.099, 0.0015), 0, 360, null, 72); plate.crystal.turn(rect(z - 0.0012, z + 0.0012, 0.0004, 0.0905, 0.0003), 0, 360, null, 72);
-  for (const d of [0, 90, 180, 270]) for (let k = 0; k <= 5; k++) { const r = 0.016 * k, a = d * RAD, long = k ? 0.0045 : 0.007; if (k < 6) plate.dark.box(z + 0.0016, r * Math.cos(a), r * Math.sin(a), 0.0004, Math.abs(Math.sin(a)) > 0.5 ? long * 2 : 0.0011, Math.abs(Math.sin(a)) > 0.5 ? 0.0011 : long * 2); }
-  plate.steel.rod([z, 0.098, 0], [z, 0.47, 0], 0.007);
-  const g = group(e.name, s, M), p = group("plate", plate, M); g.add(p); g.userData.plate = p; return g;
-}
-
-export function machine(index, fields, M) {
-  const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.14;
-  // a part like an earlier one is that one's shapes again, at its own place: made once, and once in the graphics' memory
-  const like = new Map(), again = (e) => {
-    const k = e.kind === "solenoid" && /^Sol(BF|M)$/.test(e.name) || e.name === "Gun" ? e.name : `${e.kind} ${e.width_m}`, first = like.get(k);
-    if (!first) { const g = make(e); like.set(k, [g, e.z_m]); return g; }
-    // clone() would write out all that `userData` holds
-    const was = first[0].userData; first[0].userData = {}; const g = first[0].clone(); first[0].userData = was; g.name = e.name; g.position.x = e.z_m - first[1]; if (e.kind === "screen") g.userData.plate = g.getObjectByName("plate"); return g;
-  };
-  const make = (e) => (e.kind === "cavity" ? cavity(e, e.name === "Gun" ? fields.Gun : fields.L, M, e.name === "Gun") : e.kind === "solenoid" ? solenoid(e, M) : e.kind === "corrector" ? corrector(e, M) : e.kind === "quadrupole" ? quadrupole(e, M) : screen(e, M));
+export async function machine(index, M) {
+  const all = new T.Group(), parts = new Map(), end = Math.max(...index.elements.map((e) => e.z_m)) + 0.16;
+  const names = ["gun", "gun-solenoids", "cavity", "solenoid", "steering-magnet", "quadrupole", "screen"], got = await Promise.all(names.map((n) => piece(T, n, MODELS))), models = Object.fromEntries(names.map((n, i) => [n, got[i]])), taken = [], last = index.elements.filter((e) => e.kind === "screen").pop().name;
+  for (const m of got) m.traverse((o) => { if (!o.material) return; o.material.side = T.DoubleSide; if (o.material.name === "copper") { o.material.roughness = 0.52; o.material.color.setRGB(0.52, 0.24, 0.12); } });
+  // the glowing plate, with millimetres of the enlarged beam on it; the mirror behind it is left out, or it would hide the spot
+  const p = kit("steel", "crystal", "black"); p.crystal.turn(rect(-0.0005, 0.0005, 0.0003, 0.0238, 0.0001), 0, 360, null, 64); p.steel.turn(rect(-0.0018, 0.0018, 0.0238, 0.0262, 0.0005), 0, 360, null, 64); p.steel.rod([0, 0.026, 0], [0, 0.11, 0], 0.0028);
+  for (const a of [0, 90, 180, 270]) for (let k = 0; k <= 5; k++) { const [, y, z] = at(0, 0.004 * k, a * RAD), up = a % 180 === 0, n = k ? 0.0011 : 0.0019; p.black.box(0.0007, y, z, 0.0001, up ? 0.0003 : 2 * n, up ? 2 * n : 0.0003); }
+  const crystal = group("plate", p, M);
   for (const e of index.elements) {
-    const g = again(e); g.userData.element = e; parts.set(e.name, g); all.add(g);
+    const [name, long, x] = e.name === "Gun" ? ["gun", 1, e.z_m] : e.name === "SolBF" ? ["gun-solenoids", 1, 0] : e.name === "SolM" ? ["solenoid", 0.8, e.z_m] : e.kind === "cavity" ? ["cavity", 1, e.z_m] : e.kind === "solenoid" ? ["solenoid", 1, e.z_m]
+      : e.kind === "corrector" ? ["steering-magnet", Math.max(0.6, e.width_m / 0.0859), e.z_m] : e.kind === "quadrupole" ? ["quadrupole", e.width_m / 0.1684, e.z_m] : ["screen", 1, e.z_m];
+    const g = models[name].clone(true); g.name = e.name; g.position.x = x; g.scale.x = long; g.userData = { element: e };
+    for (const c of g.children) {
+      c.visible = c.userData.show !== "whole"; c.userData.at = [0, 0, 0];
+      // the sheet over the tanks is taken off, and of the magnets the pieces that stand between the viewer and the beam
+      if (["cover", "iron_front", "coil_front", "pole_top_front", "coil_top_front"].includes(c.name)) c.visible = false;
+      if (name === "quadrupole" && c.name === "frame_top") c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0.012)]; } });
+      if (c.name === "leads") c.visible = false;
+      // the last screen is looked at from behind: what of its housing stands behind the plate is cut off
+      if (e.name === last && ["cross", "shell_cut"].includes(c.name)) c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(-1, 0, 0), x + 0.003)]; } });
+      if (c.name === "plate") { c.clear(); for (const o of [...crystal.children]) c.add(o.clone()); g.userData.plate = c; }
+    }
+    parts.set(e.name, g); all.add(g); const half = { cavity: 0.47, screen: 0.1, solenoid: 0.12, quadrupole: 0.1 * long, corrector: 0.055 }[e.kind]; taken.push([e.name === "Gun" ? -0.2 : x - half, e.name === "Gun" ? 0.24 : x + half, e.kind]);
   }
-  // the pipe: wherever no cavity and no screen's box is
-  const s = kit("steel", "steelCut", "dark", "inside"), gaps = index.elements.filter((e) => e.kind === "cavity" || e.kind === "screen").map((e) => e.name === "Gun" ? [0, e.width_m + 0.02] : e.kind === "screen" ? [e.z_m - 0.085, e.z_m + 0.085] : [e.z_m - e.width_m / 2, e.z_m + e.width_m / 2]).sort((a, b) => a[0] - b[0]);
-  let x = 0;
-  const near = (q) => index.elements.some((e) => e.kind !== "cavity" && e.kind !== "screen" && Math.abs(e.z_m - q) < Math.max(e.width_m, 0.08) / 2 + 0.03);
-  for (const [a, b] of [...gaps, [end, end]]) {
-    if (a > x + 0.01) { s.steel.turn(rect(x, a, BORE + 0.001, BORE + 0.006, 0.0005), ...OPEN, s.steelCut, 44); s.inside.turn(rect(x, a, BORE, BORE + 0.001, 0.0002), ...OPEN, s.steelCut, 44); if (x > 0.3 && !near(x)) flange(s, x, 1); if (a < end && !near(a)) flange(s, a, -1); }
+  // the pipe, wherever no cavity, screen or gun has its own
+  const s = kit("steel", "steelCut", "dark", "inside", "black", "aluminium", "box", "cable"), own = index.elements.filter((e) => e.kind === "cavity" || e.kind === "screen").map((e) => e.name === "Gun" ? [0, 0.219] : [e.z_m - (e.kind === "screen" ? 0.093 : 0.464), e.z_m + (e.kind === "screen" ? 0.093 : 0.464)]).sort((a, b) => a[0] - b[0]);
+  const free = (q) => taken.every(([a, b, k]) => k === "cavity" || k === "screen" || q < a - 0.02 || q > b + 0.02); let x = 0;
+  for (const [a, b] of own) {
+    if (a > x + 0.01) { s.steel.turn(rect(x, a, BORE + 0.0004, BORE + 0.002, 0.0002), ...OPEN, s.steelCut, 44); s.inside.turn(rect(x, a, BORE, BORE + 0.0004, 0.0001), ...OPEN, s.steelCut, 44); if (x > 0.3 && free(x + 0.01)) flange(s, x, 1); if (a < end && free(a - 0.01)) flange(s, a, -1); }
     x = Math.max(x, b);
   }
-  for (const q of [12.65, 14.9, 15.5, 15.503]) flange(s, q, q === 15.503 ? -1 : 1);
+  taken.sort((a, b) => a[0] - b[0]); let edge = 0.24;
+  for (const [a, b] of [...taken, [end, end]]) {
+    const w = a - edge;
+    if (w > 0.2) { const m = edge + w / 2; if (w > 0.9) for (const q of [0.14, 0.42, 0.72]) { valve(s, edge + w * q); pump(s, edge + w * (q + 0.1)); bellows(s, edge + w * (q + 0.16), edge + w * (q + 0.16) + 0.09); flange(s, edge + w * (q + 0.16) - 0.017); flange(s, edge + w * (q + 0.16) + 0.09); } else if (w > 0.42) { valve(s, m - w * 0.22); pump(s, m + w * 0.02); bellows(s, m + w * 0.18, m + w * 0.18 + 0.08); } else bellows(s, m - 0.035, m + 0.035); }
+    edge = Math.max(edge, b);
+  }
   all.add(group("pipe", s, M));
-  // what it stands on
-  const f = kit("frame", "steel", "dark"), from = -0.5, to = end + 0.3;
-  for (const z of [-0.2, 0.2]) { f.frame.box((from + to) / 2, -0.66, z, to - from, 0.014, 0.09); f.frame.box((from + to) / 2, -0.76, z, to - from, 0.014, 0.09); f.frame.box((from + to) / 2, -0.71, z, to - from, 0.09, 0.012); }
-  for (let q = 0; q < to; q += 1.62) {
-    for (const z of [-0.2, 0.2]) { f.frame.box(q, -0.99, z, 0.075, 0.45, 0.075); f.steel.box(q, FLOOR + 0.006, z, 0.17, 0.012, 0.15); }
-    f.frame.box(q, -0.95, 0, 0.05, 0.05, 0.4);
+  // tables of aluminium profile, with cross-beams that end in black caps
+  const f = kit("aluminium", "groove", "black", "steel"), from = -0.55, to = end + 0.35, top = TABLE - 0.045, rail = top - 0.09;
+  for (let q = from + 0.15; q < to; q += 0.36) { profile(f, q, top, 0, 0.09, 0.09, 0.94); for (const z of [-1, 1]) f.black.box(q, top, z * 0.475, 0.092, 0.092, 0.012); }
+  for (let a = from; a < to - 0.1; a += 3.12) {
+    const b = Math.min(to, a + 3.1), m = (a + b) / 2, w = b - a; for (const z of [-0.36, 0.36]) { profile(f, m, rail, z, w, 0.09, 0.09); profile(f, m, -0.93, z, w - 0.1, 0.06, 0.06); for (const q of [a, b]) f.black.box(q, rail, z, 0.012, 0.092, 0.092); }
+    for (let k = 0; k < 4 && a + 0.05 + k * 1 < b; k++) { const q = Math.min(b - 0.05, a + 0.05 + k * 1); for (const z of [-0.36, 0.36]) { profile(f, q, (rail - 0.045 + FLOOR + 0.04) / 2, z, 0.09, rail - 0.045 - FLOOR - 0.04, 0.09); f.steel.rod([q, FLOOR, z], [q, FLOOR + 0.04, z], 0.028, 16); f.aluminium.box(q + 0.07, rail - 0.085, z, 0.05, 0.08, 0.05, 0); } profile(f, q, -0.93, 0, 0.06, 0.06, 0.64); }
   }
-  for (const e of index.elements) if (e.kind !== "screen") {
-    const low = { cavity: -0.2, quadrupole: -0.318, corrector: -0.15, solenoid: e.name === "SolM" ? -0.39 : e.name === "SolBF" ? -0.33 : -0.28 }[e.kind];
-    for (const d of e.kind === "cavity" && e.name !== "Gun" ? [-0.32, 0.32] : [0]) { f.steel.rod([e.z_m + d, low + 0.01, 0], [e.z_m + d, -0.65, 0], e.kind === "corrector" ? 0.011 : 0.024); f.frame.box(e.z_m + d, -0.648, 0, 0.09, 0.012, 0.42); if (e.kind === "cavity") f.frame.box(e.z_m + d, -0.21, -0.03, 0.05, 0.035, 0.26); }
+  for (const e of index.elements) if (e.kind !== "cavity") { const low = { quadrupole: -0.13, corrector: -0.075, screen: -0.16, solenoid: -0.15 }[e.kind]; f.aluminium.box(e.z_m, (low + TABLE) / 2, 0, 0.05, low - TABLE, 0.14); f.aluminium.box(e.z_m, TABLE + 0.007, 0, 0.09, 0.014, 0.24); }
+  all.add(group("tables", f, M));
+  // the hall
+  const h = kit("duct", "black", "green", "tray", "box", "cable", "blueCable", "yellow", "lamp", "white"), high = 1.32, r = kit("green", "tray", "lamp", "white", "cable", "blueCable", "duct");
+  for (const e of index.elements) if (e.kind === "cavity") {
+    const q = e.z_m; if (e.name === "Gun") continue;
+    h.duct.box(q, 0, -0.36, 0.17, 0.09, 0.14); h.duct.box(q, 0.12, -0.44, 0.17, 0.3, 0.09); h.black.box(q, 0.37, -0.44, 0.19, 0.2, 0.11); for (let k = 0; k < 7; k++) h.black.box(q, 0.285 + k * 0.028, -0.44, 0.205, 0.012, 0.125); h.duct.box(q, 0.92, -0.44, 0.17, 0.9, 0.09); h.duct.box(q, 0.48, -0.44, 0.225, 0.02, 0.14); h.duct.box(q, 0.27, -0.44, 0.225, 0.02, 0.14);
   }
-  all.add(group("stand", f, M));
-  return { all, parts, end };
+  for (const z of [-0.95, 0.55]) { for (const d of [-0.2, 0.2]) r.tray.box(8.9, 1.12, z + d, 20.5, 0.07, 0.012); for (let q = -1.3; q < 19; q += 0.3) r.tray.box(q, 1.095, z, 0.025, 0.015, 0.4); for (let k = 0; k < 6; k++) (k === 3 ? r.blueCable : r.cable).rod([-1.3, 1.118 + (k % 2) * 0.012, z - 0.13 + k * 0.05], [19.1, 1.118 + (k % 3) * 0.008, z - 0.13 + k * 0.05], 0.014, 6); }
+  for (let q = 0.6; q < 19; q += 2.7) { r.green.box(q, 1.21, -0.2, 0.1, 0.11, 3.6); r.lamp.box(q + 1.35, high - 0.03, 0.05, 1.2, 0.03, 0.5); }
+  for (const q of [1.9, 5.9, 9.9, 13.9, 17.4]) { h.box.box(q, 0.25, -1.62, 0.36, 0.5, 0.16); h.black.box(q + 0.05, 0.36, -1.535, 0.1, 0.06, 0.01); h.tray.rod([q, 0.5, -1.64], [q, 1.3, -1.64], 0.016, 10); h.box.box(q + 0.62, 0.1, -1.64, 0.2, 0.26, 0.12); h.yellow.box(q + 0.62, 0.1, -1.575, 0.05, 0.05, 0.02); }
+  for (const e of index.elements) if (e.kind === "solenoid" || e.kind === "quadrupole") { const q = e.z_m, y0 = e.kind === "solenoid" ? 0.14 : 0.1, pts = [[q, y0, -0.12], [q + 0.05, y0 + 0.22, -0.3], [q + 0.02, 0.8, -0.7], [q, 1.1, -0.9]].map((p) => new T.Vector3(...p)); for (const d of [0, 0.03]) h.cable.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => p.clone().add(new T.Vector3(d, 0, 0)))), 24, 0.0075, 6)); }
+  for (let q = 0.2; q < 19; q += 3.05) h.box.box(q, 0.05, -1.7, 0.012, 2.6, 0.012);
+  r.white.box(8.9, high + 0.02, 0, 60, 0.02, 9); const roof = group("roof", r, M), hall = group("hall", h, M); roof.traverse((o) => { o.castShadow = false; }); all.add(hall, roof);
+  return { all, parts, end, roof };
 }

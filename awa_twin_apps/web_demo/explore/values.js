@@ -41,7 +41,7 @@ export function values(s, page, hold) {
 
   // The camera in front of the drawing, and the bunch at a screen: only there all values are known
   function face() {
-    const a = at(); hold(true); s.screen(null); if (!a) { s.camera({ x: s.z, y: 0, z: 0, az: 24, el: 12, d: 0.6, fov: 34 }, 1.2); return; }
+    const a = at(); hold(true); s.screen(null); if (!a) { s.camera({ x: s.z, y: 0, z: 0, az: 24, el: 12, d: 0.3, fov: 34 }, 1.2); return; }
     const z = s.passed().z; s.view.x += z - s.z; if (s.fly) s.fly = null; s.at(z); const phone = s.cssw < 860; s.camera({ x: z, y: phone ? -0.018 : 0, z: 0, az: a.length > 2 ? 30 : 0, el: a.length > 2 ? 20 : 0, d: (phone ? 0.5 : 0.52) * (a.length > 2 ? 1.22 : 1), fov: 34 }, 1.2);
   }
 
