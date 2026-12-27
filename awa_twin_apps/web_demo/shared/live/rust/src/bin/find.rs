@@ -1,4 +1,4 @@
-//! find goal=spot|tube|emittance|fourth [starts=N] [most=N] [threads=N] [pipe=MM] [crowd=PART] [KNOB=LOW:HIGH ...] [KNOB=VALUE ...] [machine=FILE] [maps=FILE]
+//! find goal=spot|tube|emittance|fourth [lesson=FILE] [begin=FILE] [starts=N] [most=N] [threads=N] [pipe=MM] [crowd=PART] [KNOB=LOW:HIGH ...] [KNOB=VALUE ...] [machine=FILE] [maps=FILE]
 //!
 //! From many starts down the slopes of the quickest calculation. One line a start, the best first: cost, the goal's number, the
 //! free knobs' values. Of `starts` places only the best quarter goes down.
@@ -9,8 +9,9 @@ use fast_twin::{knobs, line};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn main() {
-    let (mut goal, mut starts, mut most, mut threads) = (Goal { what: What::Spot, pipe: 15.0, crowd: 0.3 }, 64, 80, 1);
+    let (mut goal, mut starts, mut most, mut threads) = (Goal { what: What::Spot, pipe: 15.0, crowd: 0.3, lesson: None }, 64, 80, 1);
     let mut from = 0;
+    let mut begin: Vec<Vec<f64>> = vec![];
     let (mut base, mut free) = (knobs::START.to_vec(), vec![]);
     for a in std::env::args().skip(1) {
         let (k, v) = a.split_once('=').expect("NAME=VALUE");
@@ -21,6 +22,9 @@ fn main() {
             "from" => from = f() as usize,
             "most" => most = f() as usize,
             "threads" => threads = f() as usize,
+            "lesson" => goal.lesson = Some(Lesson::read(&std::fs::read_to_string(v).unwrap())),
+            // a file of settings to go down from as well: the free knobs from 0 to 1, a line each
+            "begin" => begin = std::fs::read_to_string(v).unwrap().lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect::<Vec<Vec<f64>>>(),
             "crowd" => goal.crowd = f(),
             "pipe" => goal.pipe = f(),
             "machine" => line::use_machine(&std::fs::read_to_string(v).unwrap()).unwrap(),
@@ -62,8 +66,8 @@ fn main() {
         let c = cost(&settings(&base, &free, &x), &goal);
         (if c.is_finite() { c } else { 1e9 }, x, [0, 1])
     });
-    let r = each(starts.div_ceil(4), &|i| {
-        let (c, x, n) = down(&base, &free, &goal, &first[i].1, most);
+    let r = each(starts.div_ceil(4) + begin.len(), &|i| {
+        let (c, x, n) = down(&base, &free, &goal, if i < begin.len() { &begin[i] } else { &first[i - begin.len()].1 }, most);
         (if c.is_finite() { c } else { 1e9 }, x, n)
     });
     let n = r.iter().fold([0, starts], |a, b| [a[0] + b.2[0], a[1] + b.2[1]]);
