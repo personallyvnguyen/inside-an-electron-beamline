@@ -29,12 +29,14 @@
     <button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" fill="currentColor" d="M7 4v16l13-8z"/><path class="stop" fill="currentColor" d="M5 5h14v14H5z"/></svg><span></span></button>
     <button type="button" id="back">Step back</button>
     <button type="button" id="on">Step on</button>
-    <p id="place"><b></b><span></span></p>
+    <div id="speeds" role="group" aria-label="How fast it plays"></div>
+    <p id="rate"></p>
     <a id="to-why" href="#why">Why does the beam grow and shrink?</a>
     <div id="views" role="group" aria-label="What to look at">
       <button type="button" data-view="one">One setting</button>
       <button type="button" data-view="many">Compare in 3D</button>
     </div>
+    <p id="place"><b></b><b></b><span></span></p>
   </div>
 
   <section id="one" aria-label="The controls and the beam">

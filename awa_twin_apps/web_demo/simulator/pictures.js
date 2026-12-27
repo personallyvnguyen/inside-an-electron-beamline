@@ -4,8 +4,8 @@
 // {kind: [its name, what goes across, what goes up, one sentence]}, each value [key, sign, unit]
 export const KINDS = {
   shape: ["Shape", ["x", "x", "mm"], ["y", "y", "mm"], "What a screen here would show. The orange ring is one rms."],
-  x: ["Phase space x", ["x", "x", "mm"], ["xp", "x\u2032", "mrad"], "Each electron: how far left or right it is, and which way it is heading. A thin line is an orderly beam that a lens can focus."],
-  y: ["Phase space y", ["y", "y", "mm"], ["yp", "y\u2032", "mrad"], "Each electron: how high it is, and which way it is heading. A thin line is an orderly beam that a lens can focus."],
+  x: ["Phase space x", ["x", "x", "mm"], ["xp", "x\u2032", "mrad"], "Each electron: its place left or right, and where it is heading. A thin line is an orderly beam."],
+  y: ["Phase space y", ["y", "y", "mm"], ["yp", "y\u2032", "mrad"], "Each electron: its height, and where it is heading. A thin line is an orderly beam."],
   energy: ["Energy, time", ["dt", "t", "ps"], ["dk", "\u0394E", "keV"], "Early electrons are at the left. A slope means that early and late electrons differ in energy: a chirp."],
 };
 const STEPS = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 60], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), minus = (t) => String(t).replace("-", "\u2212");
@@ -33,8 +33,8 @@ export function small(canvas, at, half) {
 
 // The beam from above along the line: `lines` (Beam.line()), the one of `lit` filled, the others as outlines; `start` dashed.
 // `X(z)` gives the place of z metres [px], `half` the mm from the middle to the edge, `focus` [[z, width, color, on], ...]
-export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, end }) {
-  const c = fit(canvas); if (!c) return; const { g, W, H } = c, font = clamp(W / 100, 14, 19), h = H - font * 1.6, mid = h / 2, k = h / 2 / half;
+export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, end, clock }) {
+  const c = fit(canvas); if (!c) return; const { g, W, H } = c, font = clamp(W / 100, 14, 19), h = H - font * 2.9, mid = h / 2, k = h / 2 / half;
   g.clearRect(0, 0, W, H); g.fillStyle = "#050807"; g.fillRect(X(0), 0, X(end) - X(0), h);
   g.save(); g.beginPath(); g.rect(X(0), 0, X(end) - X(0), h); g.clip();
   // where a magnet squeezes: its color, over the whole height
@@ -45,5 +45,7 @@ export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, 
   g.lineWidth = 1.5; g.strokeStyle = "rgba(190,240,180,.55)"; lines.forEach((way, i) => { if (i !== lit) outline(way); }); if (start) { g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,255,255,.7)"; outline(start); g.setLineDash([]); }
   g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), Math.round(mid) + 0.5); g.lineTo(X(end), Math.round(mid) + 0.5); g.stroke(); g.restore();
   const ink = getComputedStyle(canvas).color; g.font = `${font}px Barlow, sans-serif`; g.fillStyle = ink; let last = -99;
-  for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, H - font * 0.35); }
+  for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, h + font * 1.15); }
+  // the same line in time
+  const total = clock.at(end), each = W < 600 ? 10 : 5; g.fillRect(X(0), h + font * 1.55, X(end) - X(0), 1); for (let ns = 0; ns < total; ns += each) { const x = X(clock.place(ns)), name = ns + each > total ? `${ns} ns` : String(ns); g.fillRect(Math.round(x), h + font * 1.55, 1, 5); g.fillText(name, Math.max(x, 8), H - 2); }
 }

@@ -5,6 +5,7 @@
 // macroparticle: that is at once, and near to what a run then gives.
 import { Data, Way, fromLive } from "../lab/data.js";
 import { behind, redo } from "../lab/carry.js";
+import { Clock } from "../clock.js";
 
 const COLUMNS = ["x", "y", "xp", "yp", "dt", "dk"], same = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a)), mix = (a, b, t) => a + (b - a) * t;
 const split = (v) => { const front = {}, back = {}; for (const [k, x] of Object.entries(v)) (behind(k) ? back : front)[k] = x; return [front, back]; };
@@ -35,11 +36,19 @@ export class Beams {
   _drop() { while (this.tracks.size > this.most) this.tracks.delete(this.tracks.keys().next().value); while (this.live.size > this.most) this.live.delete(this.live.keys().next().value); }
   // The settings whose macroparticles are wanted next, the first at first
   want(list) { this.wish = list.map((v) => { const [f] = split(v); return [this.key(f), f]; }).filter(([k], i, a) => a.findIndex((x) => x[0] === k) === i).slice(0, this.most); this._work(); }
-  hush() { if (this.job) { this.job.cancel(); this.job = null; } }
-  async _work() {
-    if (this.busy) return; this.busy = true;
-    try { for (;;) { const next = this.wish.find(([k]) => !this.tracks.has(k)); if (!next || this.wait?.()) break; const mod = await import("../live/live.js"); this.job = mod.run(next[1], { particles: 2000, planes: true }); const r = await this.job; this.tracks.delete(next[0]); this.tracks.set(next[0], fromLive(r)); this.took = r.seconds; for (const [k] of this.wish) if (this.tracks.has(k)) { const v = this.tracks.get(k); this.tracks.delete(k); this.tracks.set(k, v); } this._drop(); this.come?.(next[0]); } }
-    catch (e) { if (e.name !== "AbortError") { console.error(e); this.wish = []; } } this.job = null; this.busy = false;
+  hush() { for (const h of this.hands || []) if (h.job) { h.job.cancel(); h.job = null; } }
+  // Up to three trackers at the same time, each in a worker of its own: a module asked for by another address is another one
+  _work() {
+    const cores = navigator.hardwareConcurrency || 4; this.hands ||= Array.from({ length: cores >= 8 ? 3 : cores >= 6 ? 2 : 1 }, (_, i) => ({ i })); for (const h of this.hands) if (!h.busy) this._run(h);
+  }
+  async _run(h) {
+    h.busy = true;
+    try { for (;;) {
+      const next = this.wish.find(([k]) => !this.tracks.has(k) && !this.hands.some((o) => o.key === k)); if (!next || this.wait?.()) break;
+      h.key = next[0]; h.mod ||= await import(`../live/${"live.js"}?${h.i}`); h.job = h.mod.run(next[1], { particles: 2000, planes: true }); const r = await h.job; h.job = h.key = null; this.tracks.set(next[0], fromLive(r)); this.took = r.seconds;
+      // the wanted ones are the last to be forgotten
+      for (const [k] of [...this.wish].reverse()) if (this.tracks.has(k)) { const v = this.tracks.get(k); this.tracks.delete(k); this.tracks.set(k, v); } this._drop(); this.come?.(next[0]);
+    } } catch (e) { if (e.name !== "AbortError") { console.error(e); this.wish = []; } } h.job = h.key = null; h.busy = false;
   }
 }
 
@@ -54,12 +63,15 @@ export class Beam {
   }
   get ready() { return Boolean(this._dots()); }
   line() { return this.ways.length < 2 ? this.ways[0].line : this._line ||= Object.fromEntries(Object.keys(this.ways[0].line).map((k) => [k, this.ways[0].line[k].map((v, i) => mix(v, this.ways[1].line[k][i], this.t))])); }
+  get clock() { return this._clock ||= new Clock(this.line()); }
   numbers(z) { const [a, b] = this.ways, p = a.numbers(z); if (!b) return p; const q = b.numbers(z); return Object.fromEntries(Object.keys(p).map((k) => [k, mix(p[k], q[k], this.t)])); }
   // {x, y, xp, yp, dt, dk: of every macroparticle at `z`, NaN where it is lost; numbers: there}
   at(z) {
     if (this.last?.z === z && this.last.ready === this.ready) return this.last.at; const D = this._dots(), res = D ? this._full(D, z) : this._few(z); this.last = { z, at: res, ready: Boolean(D) }; return res;
   }
-  _few(z) { const q = this.ways[this.t > 0.5 ? 1 : 0].at(z), n = this.numbers(z), out = fitted(q.raw, n); out.numbers = n; return out; }
+  // Until then those of the stored run. The screens YAG5 and YAG7 hold other macroparticles than are carried there from
+  // YAG4: with them the picture would jump at each
+  _few(z) { const w = this.ways[this.t > 0.5 ? 1 : 0], early = this.early ||= Object.assign(Object.create(w), { stops: w.stops.filter((s) => s.name !== "YAG5" && s.name !== "YAG7") }), q = early.at(z), n = this.numbers(z), out = fitted(q.raw, n); out.numbers = n; return out; }
   _full(D, z) {
     const n = this.n, N = this.ways.map((w) => w.numbers(z)), parts = D.map((w) => { const r = w.at(z).raw; if (!r.id || r.x.length === n) return r; const o = {}; for (const c of COLUMNS) { const v = o[c] = new Float32Array(n).fill(NaN), s = r[c], id = r.id; for (let i = 0; i < id.length; i++) v[id[i]] = s[i]; } return o; }), [a, b] = parts.map((p, i) => fitted(p, N[i])); if (!b) { a.numbers = N[0]; return a; }
     const t = this.t, out = {}; for (const c of COLUMNS) { const p = a[c], q = b[c], o = out[c] = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = p[i] + (q[i] - p[i]) * t; }
