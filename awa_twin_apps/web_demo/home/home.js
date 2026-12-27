@@ -369,8 +369,8 @@ function door() {
 
 async function init() {
   hundred();
-  $("still").addEventListener("click", () => { moving = !moving; $("still").textContent = moving ? "Pause all motion" : "Let everything move"; again(); });
-  if (calm) $("still").textContent = "Let everything move";
+  $("still").addEventListener("click", () => { moving = !moving; $("still").textContent = moving ? "Pause all motion" : "Start the motion"; again(); });
+  if (calm) $("still").textContent = "Start the motion";
   document.addEventListener("mode", again);
   Runs.root = "./";
   d = await Runs.open();
