@@ -21,7 +21,8 @@ export function hand(g, x, y, k) {
 const NAMES = {
   "steering-magnet": [["iron bar", "iron_top", -0.02, 0.079, -0.03, -1], ["copper wire", "coil_front", 0.02, 0.03, 0.09, 1], ["beam pipe", null, 0.18, 0.02, 0.01, 1]],
   quadrupole: [["iron frame, in two halves", "frame_top", -0.05, 0.13, 0.06, -1], ["pole with a curved face", "pole_top_front", 0.084, 0.05, 0.05, 1], ["copper wire", "coil_bottom_front", 0.09, -0.06, 0.07, 1]],
-  solenoid: [["cooling water in and out", "water_and_current", -0.12, 0.24, -0.06, -1], ["iron shell", "shell_whole", -0.06, 0.19, 0.03, -1], ["bars for the current", "water_and_current", 0.15, 0.24, -0.02, 1], ["hollow copper, 144 turns", "coils_cut", 0.06, 0.1, 0.05, 1, "cut"]],
+  solenoid: [["cooling water", "fittings", -0.055, 0.2, -0.1, -1], ["iron drum", "shell_whole", -0.05, 0.13, 0.05, -1], ["beam pipe", null, 0.2, 0.02, 0.01, 1], ["hollow copper", "coils_cut", 0.03, 0.08, 0.04, 1, "cut"]],
+  "gun-solenoids": [["pushes back", "bucking_whole", -0.065, 0.26, 0.05, -1], ["the gun sits in here", null, 0.11, 0.05, -0.08, 1], ["focuses", "focusing_whole", 0.111, 0.05, 0.19, 1], ["aluminium cradle", "cradle", -0.08, -0.22, 0.2, -1]],
 };
 
 function names(stage, g, k) {
@@ -48,7 +49,7 @@ function stages() {
     const r = $("input", f); r?.addEventListener("input", () => { if (f.dataset.how === "cut") s.open(r.value > 50); else s.apart(r.value / 100); });
     for (const b of $$("[data-do]", f)) b.addEventListener("click", () => {
       const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
-      if (b.dataset.do === "apart") s.apart(on ? 1 : 0); else s.open(on);
+      if (b.dataset.do !== "apart") s.open(on); if (b.dataset.do !== "cut") s.apart(on ? 1 : 0);
       b.textContent = on ? b.dataset.on : b.dataset.off;
     });
   }
@@ -77,7 +78,7 @@ async function off() {
 const BR = 0.15046, KINDS = {
   steering: { path: (x, y, s, t) => [x - 0.3 * s / BR * 5.8 * t, y], field: (x, y, s) => [0, -3.49 * s], says: (s) => (s ? "The whole beam moves over. Its shape stays." : "No current: the beam goes straight on.") },
   quadrupole: { path: (x, y, s, t) => [x * (1 - 0.721 * s * t), y * (1 + 0.721 * s * t)], field: (x, y, s) => [-0.15046 * s * y, -0.15046 * s * x], says: (s) => (s ? `The middle stays. The beam gets ${s > 0 ? "narrow and tall" : "wide and flat"}.` : "No current: the beam goes straight on.") },
-  solenoid: { path: (x, y, s, t) => { const r = 1 - 0.85 * s * s * t, a = 1.56 * s * t; return [r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a))]; }, field: (x, y, s) => [0, 0, 324 * s], says: (s) => (s ? "It turns, and closes in from all sides." : "No current: the beam goes straight on.") },
+  solenoid: { path: (x, y, s, t) => { const r = 1 - 0.85 * s * s * t, a = 0.7 * s * t; return [r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a))]; }, field: (x, y, s) => [0, 0, 324 * s], says: (s) => (s ? "It turns, and closes in from all sides." : "No current: the beam goes straight on.") },
 };
 const HALF = 40, dots = []; { let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; while (dots.length < 130) { const a = Math.sqrt(-2 * Math.log(r())) * 3.6, b = r() * 6.2832; if (a < 11) dots.push([a * Math.cos(b), a * Math.sin(b)]); } }
 
@@ -154,14 +155,14 @@ function field(g, C, p, s, back) {
 
 // --- the shelf: everything at one scale, from a hand to the longest magnet of the LHC
 const SHELF = [
-  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.273, "solenoid"], ["person", 0.5, null], ["cavity", 0.923, 0.2, "copper"],
+  ["steering magnet", 0.086, "steering-magnet"], ["quadrupole", 0.168, "quadrupole"], ["solenoid", 0.2, "solenoid"], ["person", 0.5, null], ["cavity", 0.923, 0.2, "copper"],
   ["hospital linac's tube", 0.32, 0.05, "away"], ["light source's quadrupole", 0.484, 0.1, "away"], ["LHC dipole", 15, 0.3, "away"],
 ];
 async function shelf() {
   const c = $("#shelf canvas"), range = $("#back"); if (!c) return;
   const s = new Stage(c, "shelf", { az: 0, el: 7, size: 1 }, (st, g, k) => {
     const w = c.clientWidth, q = st.scale(); g.save(); g.scale(k, k); g.textAlign = "center"; const last = [-1e9, -1e9];
-    for (const [name, l, , , x] of SHELF) { const px = w / 2 + (x - st.cx) * q; if (px < 10 || px > w - 10) continue; const small = Math.max(name.length * 8.2, 96); const low = last.findIndex((e) => px - small / 2 > e); if (low < 0 || px - small / 2 < 0) continue; last[low] = px + small / 2 + 10; const y = c.clientHeight * 0.8 + 26 + low * 44; if (small > l * q + 120 && px > w - small / 2) continue; g.fillStyle = css("--ink"); g.font = "600 17px Barlow, sans-serif"; g.fillText(name, px, y); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.fillText(name === "person" ? "1.75 m tall" : l < 1 ? `${Math.round(l * 1000)} mm long` : `${l} m long`, px, y + 19); }
+    for (const [name, l, , , x] of SHELF) { const px = w / 2 + (x - st.cx) * q; if (px < 10 || px > w - 10) continue; const small = Math.max(name.length * 8.2, 96); const low = last.findIndex((e) => px - small / 2 > e); if (low < 0 || px - small / 2 < 0) continue; last[low] = px + small / 2 + 10; const y = c.clientHeight * 0.8 + 26 + low * 44; if (small > l * q + 120 && px > w - small / 2) continue; g.fillStyle = css("--ink"); g.font = "600 17px Barlow, sans-serif"; g.fillText(name, px, y); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.fillText(name === "person" ? "1.75 m tall" : name === "solenoid" ? "130 mm of field" : l < 1 ? `${Math.round(l * 1000)} mm long` : `${l} m long`, px, y + 19); }
     if (q > 260) { hand(g, w / 2 + (0.02 - st.cx) * q, c.clientHeight * 0.8, q); }
     g.restore();
   });
@@ -169,7 +170,7 @@ async function shelf() {
   const mat = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide, ...more });
   for (const it of SHELF) {
     const [name, l, m, look] = it, wide = Math.max(l, 0.3); x += wide / 2; it[4] = x; const h = new T.Group(); h.position.x = x; s.group.add(h);
-    if (typeof m === "string") { const p = await piece(T, m, "../models/"); p.position.y = { "steering-magnet": 0.085, quadrupole: 0.165, solenoid: 0.205 }[m]; p.rotation.y = 0.75; h.add(p); s.turn.push(p); }
+    if (typeof m === "string") { const p = await piece(T, m, "../models/"); p.position.y = { "steering-magnet": 0.085, quadrupole: 0.165, solenoid: 0.19 }[m]; p.rotation.y = 0.75; h.add(p); s.turn.push(p); }
     else if (name === "person") { const o = new T.Shape(), P = [[0.05, 0], [0.13, 0], [0.13, 0.05], [0.115, 0.45], [0.15, 0.9], [0.165, 1.12], [0.185, 1.38], [0.21, 1.15], [0.215, 0.8], [0.265, 0.8], [0.27, 1.15], [0.245, 1.4], [0.19, 1.47], [0.06, 1.5], [0.055, 1.56], [0.1, 1.62], [0.095, 1.72], [0.05, 1.75]]; [...P, ...P.map(([a, b]) => [-a, b]).reverse()].forEach(([a, b], i) => (i ? o.lineTo(a, b) : o.moveTo(a, b))); s.person = new T.Mesh(new T.ExtrudeGeometry(o, { depth: 0.02, bevelEnabled: false }), mat(0x8c8578, 0, 1)); h.add(s.person); }
     else { const p = new T.Mesh(new T.CylinderGeometry(m, m, l, 48), look === "away" ? mat(0x9aa0a5, 0, 0.9, { transparent: true, opacity: 0.45 }) : mat(0xd98d5f, 1, 0.35)); p.rotation.z = Math.PI / 2; p.position.y = m; p.castShadow = true; h.add(p); s.turn.push(h); }
     x += wide / 2 + (l > 1 ? 0.3 : 0.24);

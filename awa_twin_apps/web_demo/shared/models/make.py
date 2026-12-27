@@ -24,12 +24,16 @@ MATERIALS = {
     "copper": ((0.86, 0.42, 0.24), 1.0, 0.3),
     "wire": ((0.62, 0.23, 0.08), 0.75, 0.34),
     "epoxy": ((0.55, 0.42, 0.22), 0.0, 0.5),
-    "blue": ((0.035, 0.15, 0.6), 0.05, 0.4),
+    "blue": ((0.03, 0.17, 0.68), 0.05, 0.32),
+    "turquoise": ((0.012, 0.2, 0.36), 0.05, 0.36),
+    "aluminium": ((0.55, 0.56, 0.57), 0.9, 0.55),
     "red": ((0.55, 0.045, 0.03), 0.05, 0.4),
     "yellow": ((0.85, 0.42, 0.02), 0.05, 0.4),
     "dark": ((0.03, 0.033, 0.037), 0.1, 0.6),
     "hole": ((0.006, 0.006, 0.007), 0.0, 1.0),
     "rubber": ((0.02, 0.09, 0.22), 0.0, 0.55),
+    "hose_red": ((0.6, 0.02, 0.03), 0.0, 0.45),
+    "hose_green": ((0.02, 0.3, 0.16), 0.0, 0.45),
     "crystal": ((0.62, 0.7, 0.3), 0.0, 0.12),
     "glass": ((0.35, 0.42, 0.47), 0.1, 0.05),
     "ceramic": ((0.8, 0.78, 0.72), 0.0, 0.5),
@@ -430,152 +434,257 @@ def quadrupole(length, name):
     return nodes
 
 
-def solenoid(length, name, peak, current):
-    """Pancakes of hollow copper conductor with iron plates between them, in an iron shell. The number of turns follows
-    from the twin's field map: at least peak field * length / (mu0 * current)."""
-    turns = peak * length / MU0 / current
-    pancakes, pitch = 8, 0.0102
-    rows = max(3, round(turns / (2 * pancakes)))
-    r0, bore, end = 0.066, 0.058, 0.013
+def drum(length, turns):
+    """A linac solenoid as on the photographs: a smooth bright-blue drum, shorter than wide, bolts on its flat faces,
+    lifting eyes, sockets for current and water on its upper side. Inside, not to be seen there and so a guess: flat
+    coils of hollow square copper with iron between them, as many turns as the field map needs.
+    """
+    pancakes, pitch, r0 = 8, 0.0102, 0.054
+    rows = round(turns / (2 * pancakes))
     r1, half = r0 + rows * pitch, length / 2
-    step = (length - 2 * end) / pancakes
     nodes = {}
-    cut_from, cut_to = 25, 140
-    for show, (a, b) in (("whole", (0, 360)), ("cut", (cut_to, 360 + cut_from))):
+    for show, a, b in (("whole", 0, 360), ("cut", CUT[1], 360 + CUT[0])):
         shell, coils = Mesh(), Mesh()
-        steps = 72
-        for s in (-1, 1):
-            x0, x1 = sorted((s * half, s * (half - end)))
-            shell.lathe(
-                "blue",
-                [
-                    (x0, bore + 0.002),
-                    (x0 + 0.002, bore),
-                    (x1 - 0.002, bore),
-                    (x1, bore + 0.002),
-                    (x1, r1 + 0.026),
-                    (x1 - 0.002, r1 + 0.028),
-                    (x0 + 0.002, r1 + 0.028),
-                    (x0, r1 + 0.026),
-                ],
+        _disc(
+            shell,
+            coils,
+            "blue",
+            (-half, half),
+            (0.041, r1 + 0.022),
+            (r0, rows, pitch),
+            pancakes,
+            a,
+            b,
+        )
+        for deg in range(20, 380, 45):
+            if show == "whole" or not CUT[0] - 5 < deg % 360 < CUT[1] + 5:
+                p = diagonal(deg)(0, 0, r1 - 0.004)
+                for s in (-1, 1):
+                    bolt(shell, s * half, p[1], p[2], 0.0065, s, "steel")
+        nodes[f"shell_{show}"] = (shell, (0, 0, 0), show)
+        nodes[f"coils_{show}"] = (coils, (0, 0, 0), show)
+    m, top = Mesh(), r1 + 0.022
+    for x, deg in ((-half * 0.55, -28), (half * 0.55, -28)):
+        put = diagonal(deg)
+        m.rod("steel", put(x, 0, top - 0.004), put(x, 0, top + 0.016), 0.013, 20)
+        for q in (-1, 1):
+            m.rod(
+                "copper",
+                put(x, q * 0.006, top + 0.014),
+                put(x, q * 0.006, top + 0.022),
+                0.003,
+                8,
+            )
+        # two hoses each: red and green, as they are there
+        for q, k in ((-1, "hose_red"), (1, "hose_green")):
+            e = np.array(put(x, q * 0.006, top + 0.02))
+            m.tube(
+                k,
+                _curve(
+                    [
+                        e,
+                        e + (0, 0.05, -0.012),
+                        e + (q * 0.012, 0.11, -0.06),
+                        e + (q * 0.02, 0.12, -0.13),
+                    ]
+                ),
+                0.0055,
+                10,
+            )
+    for x in (-half * 0.5, half * 0.5):
+        put = diagonal(8)
+        ang = np.linspace(0, 2 * math.pi, 25)
+        m.tube(
+            "steel",
+            [
+                np.array(put(x, 0.012 * math.cos(u), top + 0.011 + 0.012 * math.sin(u)))
+                for u in ang
+            ],
+            0.0032,
+            8,
+            False,
+        )
+    for z in (-1, 1):
+        for x in (-half * 0.6, half * 0.6):
+            m.box("aluminium", (x, -top - 0.006, z * 0.06), (0.03, 0.05, 0.012))
+    m.box("aluminium", (0, -top - 0.036, 0), (length, 0.012, 0.18))
+    nodes["fittings"] = (m, (0, 0, 0))
+    return nodes
+
+
+def gun_pair(apart, turns):
+    """The two coils round the gun as on the photographs: two thick turquoise discs with a gap, a wide bore, a cradle of
+    grey aluminium. Their fields run against each other and are zero at the cathode, midway (SolBF's field map).
+    """
+    thick, bore, r0, pitch, pancakes = 0.092, 0.122, 0.142, 0.0125, 3
+    rows = round(turns / (2 * pancakes))
+    r1 = r0 + rows * pitch
+    out = r1 + 0.028
+    nodes = {}
+    for show, a, b in (("whole", 0, 360), ("cut", CUT[1], 360 + CUT[0])):
+        for name, s in (("bucking", -1), ("focusing", 1)):
+            shell, coils, x = Mesh(), Mesh(), s * apart / 2
+            _disc(
+                shell,
+                coils,
+                "turquoise",
+                (x - thick / 2, x + thick / 2),
+                (bore, out),
+                (r0, rows, pitch),
+                pancakes,
                 a,
                 b,
-                steps,
-                "iron",
             )
+            for ring, n in ((out - 0.02, 8), (r0 - 0.008, 8)):
+                for k in range(n):
+                    deg = 22.5 + k * 360 / n
+                    if show == "whole" or not CUT[0] - 5 < deg < CUT[1] + 5:
+                        p = diagonal(deg)(0, 0, ring)
+                        bolt(shell, x + s * thick / 2, p[1], p[2], 0.006, s, "dark")
+            nodes[f"{name}_{show}"] = (shell, (s * 0.07, 0, 0), show)
+            nodes[f"{name}_coil_{show}"] = (coils, (s * 0.07, 0, 0), show)
+    m = Mesh()
+    for s in (-1, 1):
+        # a plate cut out round the disc, standing at its outer face
+        x = s * (apart / 2 + thick / 2)
+        arc = [
+            ((out + 0.001) * math.sin(u), -(out + 0.001) * math.cos(u))
+            for u in np.linspace(-1.25, 1.25, 25)
+        ]
+        plate = [
+            *[(p, q) for p, q in arc],
+            (out * 1.04, -0.04),
+            (out * 1.04, -out - 0.05),
+            (-out * 1.04, -out - 0.05),
+            (-out * 1.04, -0.04),
+        ]
+        m.prism(
+            "aluminium",
+            plate,
+            lambda u, p, q: (u, q, p),
+            x - s * 0.03 - 0.006,
+            x - s * 0.03 + 0.006,
+            0.0008,
+        )
+        m.box("aluminium", (x, -out - 0.045, 0), (0.09, 0.012, 2.08 * out))
+    for z in (-1, 1):
+        for i in range(2):
+            e = np.array([(-1) ** i * apart / 2, out * 0.86, -out * 0.52 - 0.02 * z])
+            m.tube(
+                "hose_red" if z > 0 else "hose_green",
+                _curve(
+                    [
+                        e,
+                        e + (0, 0.06, -0.01),
+                        e + (0.01 * z, 0.16, -0.05),
+                        e + (0.015 * z, 0.2, -0.16),
+                    ]
+                ),
+                0.007,
+                10,
+            )
+    nodes["cradle"] = (m, (0, 0, 0))
+    return nodes
+
+
+CUT = (25, 140)
+
+
+def _disc(shell, coils, paint, xs, radii, winding, pancakes, a, b):
+    """An iron shell from `xs[0]` to `xs[1]` closed round `pancakes` flat coils of two layers, turned from `a` to `b`."""
+    (x0, x1), (bore, out), (r0, rows, pitch), end, steps = xs, radii, winding, 0.012, 80
+    r1 = r0 + rows * pitch
+    for s, x in ((1, x0), (-1, x1)):
+        p, q = sorted((x, x + s * end))
         shell.lathe(
-            "blue",
+            paint,
             [
-                (-half + end, r1 + 0.008),
-                (half - end, r1 + 0.008),
-                (half - end, r1 + 0.022),
-                (-half + end, r1 + 0.022),
+                (p, bore + 0.002),
+                (p + 0.002, bore),
+                (q - 0.002, bore),
+                (q, bore + 0.002),
+                (q, out - 0.003),
+                (q - 0.003, out),
+                (p + 0.003, out),
+                (p, out - 0.003),
             ],
             a,
             b,
             steps,
             "iron",
         )
-        shell.lathe(
-            "steel",
-            [
-                (-half + end, bore),
-                (half - end, bore),
-                (half - end, bore + 0.004),
-                (-half + end, bore + 0.004),
-            ],
-            a,
-            b,
-            steps,
-        )
-        for deg in range(0, 360, 30):
-            if show == "whole" or not cut_from - 6 < deg + 15 < cut_to + 6:
-                p = diagonal(deg + 15)(0, 0, r1 + 0.016)
-                bolt(shell, half, p[1], p[2], 0.0055)
-                bolt(shell, -half, p[1], p[2], 0.0055, -1)
-        for i in range(pancakes):
-            x = -half + end + i * step
-            if i:
-                coils.lathe(
-                    "iron",
-                    [
-                        (x - 0.002, r0 - 0.002),
-                        (x + 0.002, r0 - 0.002),
-                        (x + 0.002, r1 + 0.005),
-                        (x - 0.002, r1 + 0.005),
-                    ],
-                    a,
-                    b,
-                    steps,
-                )
-            c0, c1 = x + 0.0032, x + step - 0.0032
+    shell.lathe(
+        paint,
+        [
+            (x0 + end, r1 + 0.004),
+            (x1 - end, r1 + 0.004),
+            (x1 - end, out),
+            (x0 + end, out),
+        ],
+        a,
+        b,
+        steps,
+        "iron",
+    )
+    shell.lathe(
+        "steel",
+        [
+            (x0 + end, bore),
+            (x1 - end, bore),
+            (x1 - end, bore + 0.004),
+            (x0 + end, bore + 0.004),
+        ],
+        a,
+        b,
+        steps,
+    )
+    step = (x1 - x0 - 2 * end) / pancakes
+    for i in range(pancakes):
+        x = x0 + end + i * step
+        if i:
             coils.lathe(
-                "epoxy",
-                [(c0, r0), (c1, r0), (c1, r1 + 0.001), (c0, r1 + 0.001)],
+                "iron",
+                [
+                    (x - 0.0015, r0 - 0.002),
+                    (x + 0.0015, r0 - 0.002),
+                    (x + 0.0015, r1 + 0.003),
+                    (x - 0.0015, r1 + 0.003),
+                ],
                 a,
                 b,
                 steps,
             )
-            if show == "cut":
-                w = (c1 - c0) / 2
-                for deg, away in ((cut_from, 1), (cut_to, -1)):
-                    put, lift = diagonal(deg), 0.0006 * away
-                    way = np.array(put(0, away, 0))
-                    for j in range(rows):
-                        for h in (0, 1):
-                            xm, rm = c0 + (h + 0.5) * w, r0 + (j + 0.5) * pitch
-                            s = _rounded(w - 0.0011, pitch - 0.0011, 0.0016, 2)
-                            coils.flat(
-                                "copper",
-                                s,
-                                lambda p, q: put(xm + p, lift, rm + q),
-                                face=way,
-                            )
-                            o = [
-                                (0.0026 * math.cos(f), 0.0026 * math.sin(f))
-                                for f in np.arange(10) * math.pi / 5
-                            ]
-                            coils.flat(
-                                "hole",
-                                o,
-                                lambda p, q: put(xm + p, 1.6 * lift, rm + q),
-                                face=way,
-                            )
-        nodes[f"shell_{show}"] = (shell, (0, 0, 0), show)
-        nodes[f"coils_{show}"] = (coils, (0, 0, 0), show)
-    # water in and out of every pancake, the two copper bars for the current
-    w = Mesh()
-    top = r1 + 0.028
-    for s, z in ((-1, -0.05), (1, -0.085)):
-        w.tube(
-            "steel",
-            [(-half + 0.01, top + 0.052, z), (half - 0.01, top + 0.052, z)],
-            0.0095,
-            14,
+        c0, c1 = x + 0.0024, x + step - 0.0024
+        coils.lathe(
+            "epoxy",
+            [(c0, r0), (c1, r0), (c1, r1 + 0.001), (c0, r1 + 0.001)],
+            a,
+            b,
+            steps,
         )
-        for i in range(pancakes):
-            x = -half + end + (i + 0.5) * step + s * 0.005
-            y0 = math.sqrt((r1 + 0.02) ** 2 - z * z)
-            w.rod("copper", (x, y0 - 0.004, z), (x, y0 + 0.018, z), 0.0045, 10)
-            w.rod("rubber", (x, y0 + 0.012, z), (x, top + 0.045, z), 0.0062, 10)
-    for i in (0, 1):
-        x = half + 0.012
-        w.box(
-            "copper",
-            (x, top - 0.02 + 0.03, -0.03 + i * 0.034),
-            (0.006, 0.12, 0.022),
-            0.001,
-        )
-        w.rod(
-            "steel",
-            (x + 0.003, top + 0.055, -0.03 + i * 0.034),
-            (x + 0.012, top + 0.055, -0.03 + i * 0.034),
-            0.006,
-            6,
-        )
-    w.box("iron", (0, -r1 - 0.036, 0), (length * 0.9, 0.018, 0.2))
-    nodes["water_and_current"] = (w, (0, 0, 0))
-    return nodes
+        if b - a > 359:
+            continue
+        w = (c1 - c0) / 2
+        for deg, away in ((CUT[0], 1), (CUT[1], -1)):
+            put, lift = diagonal(deg), 0.0006 * away
+            way = np.array(put(0, away, 0))
+            for j in range(rows):
+                for h in (0, 1):
+                    xm, rm = c0 + (h + 0.5) * w, r0 + (j + 0.5) * pitch
+                    s = _rounded(w - 0.0011, pitch - 0.0011, 0.0016, 2)
+                    coils.flat(
+                        "copper", s, lambda p, q: put(xm + p, lift, rm + q), face=way
+                    )
+                    o = [
+                        (0.0026 * math.cos(f), 0.0026 * math.sin(f))
+                        for f in np.arange(10) * math.pi / 5
+                    ]
+                    coils.flat(
+                        "hole",
+                        o,
+                        lambda p, q: put(xm + p, 1.6 * lift, rm + q),
+                        face=way,
+                    )
 
 
 def pieces():
@@ -583,7 +692,8 @@ def pieces():
     return {
         "steering-magnet": lambda: steering(0.085852, "DT8"),
         "quadrupole": lambda: quadrupole(0.168402, "DQ4"),
-        "solenoid": lambda: solenoid(0.273333, "SolM", 0.28604, 440.0),
+        "solenoid": lambda: drum(0.2, 111),
+        "gun-solenoids": lambda: gun_pair(0.13, 48),
     }
 
 
