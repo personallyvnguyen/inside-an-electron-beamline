@@ -43,7 +43,7 @@ function cover(s) {
     plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = t > 0.005 ? 0 : 9; for (const o of outer) o.visible = t < 0.995; for (const o of inner) o.visible = t > 0.005; ghost.value = 2.2 * mix(1, 0.14, thin); if (things) things.visible = !s.bare && thin < 0.5; dark.value = s.mode === "dark" ? 1 : 0;
     if (was !== s.ghosted) for (const [o, m, c, far] of seen) { o.material = s.ghosted ? xray(m, far) : m; o.castShadow = s.ghosted ? false : c; } s.tube.material.uniforms.k.value = mix(0.5, 2.6, Math.max(thin, ray ? 0.4 : 0)); s.tube.material.uniforms.all.value = Math.max(thin, ray ? 0.5 : 0);
     // the lamps go down with the machine, so that the beam's own light is seen
-    s.lamps ??= s.tone; s.tone = { ...s.lamps, exposure: s.lamps.exposure * mix(1, 0.17, thin) }; s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
+    s.lamps ??= s.tone; s.key.shadow.intensity = 1 - thin; s.tone = { ...s.lamps, exposure: s.lamps.exposure * mix(1, 0.17, thin) }; s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
   };
   s.unveil(OPEN);
 }
