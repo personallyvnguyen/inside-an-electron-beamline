@@ -530,7 +530,7 @@ class Beam3D {
       vec3 film(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       void main() { vec3 c = (texture2D(t, at).rgb + texture2D(b, at).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
-        if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(0.985, 1.0, 0.965), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
+        if (photo > 0.5) { c = c * (1.0 + c * 0.055) / (1.0 + c * 0.72 + 0.055 * c * c); c = pow(clamp(c * vec3(1.045, 1.0, 1.03), 0.0, 1.0), vec3(1.0 / 2.2)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.52); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 70.0, 1.0); return; }
         c = film(c * 0.8); c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0); }`);
     this.sheet = new T.Mesh(new T.PlaneGeometry(2, 2), this.pEnd); this.sheet.frustumCulled = false; this.flat = new T.Scene(); this.flat.add(this.sheet); this.lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
