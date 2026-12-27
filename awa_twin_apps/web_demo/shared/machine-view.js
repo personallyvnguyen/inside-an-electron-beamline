@@ -1,5 +1,5 @@
 // The two ways of drawing the machine, the same switch on every page that has it in 3D: "Real machine" (rebuilt after
-// photographs, beam3d/hall.js) and "Simple drawing" (beam3d/parts.js). The visitor's choice is remembered for all pages.
+// photographs, beam3d/hall.js) and "Simple drawing" (beam3d/parts.js). Everybody gets the real one first, also a weak device.
 //
 //   import { machineView, over, which } from "../machine-view.js";
 //   const v = machineView(box, { first: "real", change: async (which) => ... });   // box: the picture; it needs a position of its own
@@ -15,9 +15,10 @@ const OLD = { photo: "real", drawn: "simple", real: "real", simple: "simple" };
 const WEAK = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2 || Boolean(navigator.connection?.saveData);
 document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("machine-view.css", import.meta.url).href }));
 
-const kept = () => { try { return OLD[localStorage.getItem(KEPT)]; } catch { return undefined; } };
+// a press on the picture's own buttons holds for this tab; the website's setting (localStorage, "machine-default") for all visits
+const kept = () => { try { return OLD[sessionStorage.getItem(KEPT)] || OLD[localStorage.getItem("machine-default")]; } catch { return undefined; } };
 const asked = () => OLD[new URLSearchParams(location.search).get("machine")];
-export const which = (first = "real") => asked() || kept() || (WEAK ? "simple" : first);
+export const which = (first = "real") => asked() || kept() || first;
 
 export function machineView(box, { first = "real", change, cut }) {
   const e = document.createElement("div"), row = document.createElement("div"), note = document.createElement("p");
@@ -32,7 +33,7 @@ export function machineView(box, { first = "real", change, cut }) {
   async function go(id, chosen) {
     if (busy || id === now) return;
     if (chosen) {
-      try { localStorage.setItem(KEPT, id); } catch { /* a browser that keeps nothing */ }
+      try { sessionStorage.setItem(KEPT, id); } catch { /* a browser that keeps nothing */ }
       const u = new URL(location.href);
       if (u.searchParams.has("machine")) { u.searchParams.delete("machine"); history.replaceState(history.state, "", u); }
     }
@@ -56,10 +57,10 @@ export function machineView(box, { first = "real", change, cut }) {
   for (const n of ["pointerdown", "dblclick", "wheel"]) e.addEventListener(n, (x) => x.stopPropagation(), { passive: true });
   box.append(e);
   mark();
-  say(now === "simple" && !asked() && !kept() && WEAK ? "This device shows the simple drawing, because the real machine needs more power." : "");
+  say(now === "real" && WEAK ? "The real machine loads slowly on this device. The simple drawing is quicker." : "");
   return {
     element: e, say, go, get now() { return now; }, opened(k) { if (slider) slider.value = k; },
-    async weak() { if (now !== "real" || busy || kept() === "real" || asked()) return; await go("simple"); say("The real machine was too slow on this device, so you see the simple drawing."); },
+    async weak() { if (now !== "real" || busy || kept() === "real" || asked()) return; say("The real machine moves slowly on this device. The simple drawing is quicker."); },
   };
 }
 

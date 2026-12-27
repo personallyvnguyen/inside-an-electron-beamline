@@ -110,9 +110,10 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 }
 .open #doors { left: 0; width: calc(var(--panel-w) - 16px); padding: 58px var(--side) 0; top: 0; background: var(--panel); }
 #edge { display: none; position: absolute; z-index: 7; left: calc(var(--left) - 7px); top: 50px; bottom: var(--bar); width: 14px; cursor: col-resize; touch-action: none; }
-#edge::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--slot); }
-#edge::after { content: ""; position: absolute; left: 4px; top: calc(50% - 24px); width: 6px; height: 48px; border-radius: 3px; background: var(--ink-2); }
-#edge:is(:hover, :focus-visible)::after { background: var(--ink); }
+#edge::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: var(--slot); }
+#edge::after { content: ""; position: absolute; left: 7px; top: calc(50% - 26px); width: 20px; height: 52px; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, transparent 7px, var(--ink-2) 7px 8.5px, transparent 8.5px 11.5px, var(--ink-2) 11.5px 13px, transparent 13px) no-repeat center / 100% 18px, var(--panel); }
+#edge:is(:hover, :focus-visible)::before { width: 3px; left: 6px; background: #a2ec68; } #edge:is(:hover, :focus-visible) { width: 28px; }
+#panel { scrollbar-width: none; } #panel::-webkit-scrollbar { display: none; }
 @media (min-width: 861px) { .open #edge { display: block; } }
 #corner { position: absolute; z-index: 4; right: calc(var(--right) + 20px); top: 56px; width: 100px; height: 100px; }
 #corner .sizes { right: 0; top: 0; }
