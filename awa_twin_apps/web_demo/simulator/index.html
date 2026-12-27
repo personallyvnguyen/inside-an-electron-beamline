@@ -54,7 +54,7 @@
       <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption>
         <div id="drawn"><button type="button" id="marking" data-term="look-marks" data-act>Marks</button><button type="button" id="zoom" aria-pressed="false">Zoom in</button></div>
         <canvas aria-label="The graph: drag it, zoom with + and -"></canvas></figure>
-      <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span></figcaption><div class="hole"></div></figure>
+      <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span><button type="button" data-large>Full screen</button></figcaption><div class="hole"></div><p class="says"></p></figure>
       <dl id="numbers"></dl>
       <div id="foot"><p id="say" data-words></p><details id="read"><summary>Explain this graph</summary></details><p id="source" role="status" data-words></p><button type="button" id="keep">Keep this setting to compare</button></div>
     </div>
@@ -62,6 +62,11 @@
 
   <section id="many" aria-label="Several settings at the same time">
     <div id="sets" role="group" aria-label="Which settings to compare"></div>
+    <div id="views3d" role="group" aria-label="How the 3D pictures are shown">
+      <button type="button" id="own" aria-pressed="false">Each in its own scale</button>
+      <button type="button" id="phase" aria-pressed="false" data-term="phase-space" data-act>Phase space in 3D</button>
+      <button type="button" id="large" data-large>Full screen</button>
+    </div>
     <div id="tiles"></div>
     <p id="scale" data-words></p>
   </section>
