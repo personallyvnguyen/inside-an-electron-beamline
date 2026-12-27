@@ -18,7 +18,7 @@ What only you can answer. The first four are ours, the others you have written d
 
 ### Which settings would you want to turn on a page like this?
 
-The simulator has stored runs of your twin for four of its 63 knobs: the bunch charge, SolM, DQ4 and DT8. They were picked because they moved the simulated beam most in a quick scan, not because an operator would reach for them first. On the page [Every setting, and the data](https://awa-twin-new.funplannrweb.workers.dev/data/) 62 of the 63 can be set to any value, and a small tracker of our own computes the beam in the browser. The 63rd, the first dipole of the EEX branch, only acts on EYG1, which the site does not show.
+The simulator has stored runs of your twin for four of its 63 knobs: the bunch charge, SolM, DQ4 and DT8. They were picked because they moved the simulated beam most in a quick scan, not because an operator would reach for them first. On the page [Every setting, and the data](https://pocketbeam.pages.dev/data/) 62 of the 63 can be set to any value, and a small tracker of our own computes the beam in the browser. The 63rd, the first dipole of the EEX branch, only acts on EYG1, which the site does not show.
 
 **Why it matters.** Every knob can be turned now, but a visitor cannot tell which of the 62 matter. A few well chosen ones at the front are worth more than a long table.
 
@@ -90,7 +90,7 @@ The twin uses 60 mm everywhere, on purpose wider than the machine, so that it ne
 
 ## What was built, and why
 
-The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) beside [your viewer](https://awa-twin-new.funplannrweb.workers.dev/original/). How each piece is made: [what changed](https://awa-twin-new.funplannrweb.workers.dev/changes/).
+The new [simulator](https://pocketbeam.pages.dev/simulator/) beside [your viewer](https://pocketbeam.pages.dev/original/). How each piece is made: [what changed](https://pocketbeam.pages.dev/changes/).
 
 ### The twin runs ahead of time, and the page shows the stored runs.
 
@@ -104,7 +104,7 @@ The new [simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) be
 
 ### Your viewer is online too, with its script and style unchanged.
 
-It is [the original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) with the stored runs behind it. Its measured side is empty and says why.
+It is [the original viewer](https://pocketbeam.pages.dev/original/) with the stored runs behind it. Its measured side is empty and says why.
 
 **Why.** So that the two can be compared, and because yours shows things the new page does not.
 

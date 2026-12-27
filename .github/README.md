@@ -3,15 +3,15 @@
 A website, a fast simulation and some exploratory research about the electron beamline of the Argonne Wakefield
 Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
 
-**[Open the website](https://awa-twin-new.funplannrweb.workers.dev)** · [Turn the magnets](https://awa-twin-new.funplannrweb.workers.dev/simulator/) · [Watch the film](https://awa-twin-new.funplannrweb.workers.dev/story/) ·
-[Original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
+**[Open the website](https://pocketbeam.pages.dev)** · [Turn the magnets](https://pocketbeam.pages.dev/simulator/) · [Watch the film](https://pocketbeam.pages.dev/story/) ·
+[Original viewer](https://pocketbeam.pages.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
-[![The front page: an open electron beamline with a bunch flying through it](../docs/pictures/front.jpg)](https://awa-twin-new.funplannrweb.workers.dev/)
+[![The front page: an open electron beamline with a bunch flying through it](../docs/pictures/front.jpg)](https://pocketbeam.pages.dev/)
 
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
 an AI, so take what is useful and check it before you rely on it. Corrections are very welcome in the
-[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues) or by mail to [vnnguyen@utexas.edu](mailto:vnnguyen@utexas.edu).
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues) or by mail to vnnguyen (at) utexas (dot) edu.
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
 > that we run the simulation in ways we did not find in the original, and write down what we see.
@@ -20,16 +20,16 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 <table>
 <tr>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/"><img src="../docs/pictures/simulator.jpg" alt="Turn the magnets"></a><br><b>Turn the magnets.</b> See the beam at every place of the line, sharp, in phase space and in 3D.</td>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/?compare=solenoid"><img src="../docs/pictures/compare3d.jpg" alt="Compare settings"></a><br><b>Compare settings.</b> Up to seven beams fly side by side.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/"><img src="../docs/pictures/simulator.jpg" alt="Turn the magnets"></a><br><b>Turn the magnets.</b> See the beam at every place of the line, sharp, in phase space and in 3D.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/simulator/?compare=solenoid"><img src="../docs/pictures/compare3d.jpg" alt="Compare settings"></a><br><b>Compare settings.</b> Up to seven beams fly side by side.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/explore/"><img src="../docs/pictures/explore.jpg" alt="Ride along with the beam"></a><br><b>Ride along with the beam.</b> Through the open machine, at any speed, with the forces on it.</td>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/wakefield/"><img src="../docs/pictures/wakefield.jpg" alt="Let a second bunch chase the first"></a><br><b>Let a second bunch chase the first.</b> What such a beam is made for.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/explore/"><img src="../docs/pictures/explore.jpg" alt="Ride along with the beam"></a><br><b>Ride along with the beam.</b> Through the open machine, at any speed, with the forces on it.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/wakefield/"><img src="../docs/pictures/wakefield.jpg" alt="Let a second bunch chase the first"></a><br><b>Let a second bunch chase the first.</b> What such a beam is made for.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/compare/"><img src="../docs/pictures/measurement.jpg" alt="Bring your own measurement"></a><br><b>Bring your own measurement.</b> It is compared in your browser and never uploaded.</td>
-<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/parts/"><img src="../docs/pictures/parts.jpg" alt="Take the machine apart"></a><br><b>Take the machine apart.</b> Each magnet and chamber, how it is built and what its field does.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/compare/"><img src="../docs/pictures/measurement.jpg" alt="Bring your own measurement"></a><br><b>Bring your own measurement.</b> It is compared in your browser and never uploaded.</td>
+<td width="50%"><a href="https://pocketbeam.pages.dev/parts/"><img src="../docs/pictures/parts.jpg" alt="Take the machine apart"></a><br><b>Take the machine apart.</b> Each magnet and chamber, how it is built and what its field does.</td>
 </tr>
 </table>
 
@@ -46,8 +46,8 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 | You want to | Go to |
 |---|---|
-| understand what this machine is | [the front page](https://awa-twin-new.funplannrweb.workers.dev) or [the film](https://awa-twin-new.funplannrweb.workers.dev/story/) |
-| try settings | [the simulator](https://awa-twin-new.funplannrweb.workers.dev/simulator/) |
+| understand what this machine is | [the front page](https://pocketbeam.pages.dev) or [the film](https://pocketbeam.pages.dev/story/) |
+| try settings | [the simulator](https://pocketbeam.pages.dev/simulator/) |
 | see how far the numbers can be trusted | [How far to trust the numbers](../docs/web_demo_notes.md#how-far-to-trust-the-numbers) |
 | take something over into the original | [Branches](#branches) and [the notes](../docs/web_demo_notes.md#how-to-take-it-over) |
 | run the original programs | [the original README](../README.md) |
@@ -56,21 +56,21 @@ an AI, so take what is useful and check it before you rely on it. Corrections ar
 
 | Page | What it is | Code |
 |---|---|---|
-| [awa-twin-new.funplannrweb.workers.dev](https://awa-twin-new.funplannrweb.workers.dev/) | Front page: what the machine is for, step by step | [`home/`](../awa_twin_apps/web_demo/home) |
-| [/story/](https://awa-twin-new.funplannrweb.workers.dev/story/) | The film: one bunch of electrons from the laser to the last screen | [`story/`](../awa_twin_apps/web_demo/story) |
-| [/explore/](https://awa-twin-new.funplannrweb.workers.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
-| [/simulator/](https://awa-twin-new.funplannrweb.workers.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
-| [/original/](https://awa-twin-new.funplannrweb.workers.dev/original/) | RadiaSoft's own viewer inside this website, on the stored runs, with the setting carried over from the simulator and back | [`original/`](../awa_twin_apps/web_demo/original) and [`old/`](../awa_twin_apps/web_demo/old) |
-| [/original/](https://awa-twin-new.funplannrweb.workers.dev/original/) | RadiaSoft's own viewer, unchanged, on stored runs | [`original/`](../awa_twin_apps/web_demo/original), [`old/`](../awa_twin_apps/web_demo/old) |
-| [/learn/](https://awa-twin-new.funplannrweb.workers.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
-| [/parts/](https://awa-twin-new.funplannrweb.workers.dev/parts/) | How each part looks, how it is built and what its field does | [`parts/`](../awa_twin_apps/web_demo/parts) |
-| [/how-it-computes/](https://awa-twin-new.funplannrweb.workers.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
-| [/accelerators/](https://awa-twin-new.funplannrweb.workers.dev/accelerators/) | Accelerators from the beginning, and this one beside others in the world | [`world/`](../awa_twin_apps/web_demo/world) |
-| [/argonne/](https://awa-twin-new.funplannrweb.workers.dev/argonne/) | Argonne and its wakefield accelerator | [`argonne/`](../awa_twin_apps/web_demo/argonne) |
-| [/research/](https://awa-twin-new.funplannrweb.workers.dev/research/) | This work beside published research, with sources | [`research/`](../awa_twin_apps/web_demo/research) |
-| [/notes/](https://awa-twin-new.funplannrweb.workers.dev/notes/) | Notes and questions for the original project's team | [`notes/`](../awa_twin_apps/web_demo/notes) |
-| [/changes/](https://awa-twin-new.funplannrweb.workers.dev/changes/) | What was changed, technically, with links to the code | [`changes/`](../awa_twin_apps/web_demo/changes) |
-| [/how-it-was-made/](https://awa-twin-new.funplannrweb.workers.dev/how-it-was-made/) | How the film and the website were made | [`made/`](../awa_twin_apps/web_demo/made) |
+| [pocketbeam.pages.dev](https://pocketbeam.pages.dev/) | Front page: what the machine is for, step by step | [`home/`](../awa_twin_apps/web_demo/home) |
+| [/story/](https://pocketbeam.pages.dev/story/) | The film: one bunch of electrons from the laser to the last screen | [`story/`](../awa_twin_apps/web_demo/story) |
+| [/explore/](https://pocketbeam.pages.dev/explore/) | The machine in 3D, to turn and open | [`explore/`](../awa_twin_apps/web_demo/explore) |
+| [/simulator/](https://pocketbeam.pages.dev/simulator/) | The simulator: turn a magnet and see the beam on every screen, with all the numbers | [`new/`](../awa_twin_apps/web_demo/new) |
+| [/original/](https://pocketbeam.pages.dev/original/) | RadiaSoft's own viewer inside this website, on the stored runs, with the setting carried over from the simulator and back | [`original/`](../awa_twin_apps/web_demo/original) and [`old/`](../awa_twin_apps/web_demo/old) |
+| [/original/](https://pocketbeam.pages.dev/original/) | RadiaSoft's own viewer, unchanged, on stored runs | [`original/`](../awa_twin_apps/web_demo/original), [`old/`](../awa_twin_apps/web_demo/old) |
+| [/learn/](https://pocketbeam.pages.dev/learn/) | A learning game and lessons: quadrupole, steering magnet, solenoid, emittance | [`learn/`](../awa_twin_apps/web_demo/learn) |
+| [/parts/](https://pocketbeam.pages.dev/parts/) | How each part looks, how it is built and what its field does | [`parts/`](../awa_twin_apps/web_demo/parts) |
+| [/how-it-computes/](https://pocketbeam.pages.dev/how-it-computes/) | The calculation, one step at a time | [`computes/`](../awa_twin_apps/web_demo/computes) |
+| [/accelerators/](https://pocketbeam.pages.dev/accelerators/) | Accelerators from the beginning, and this one beside others in the world | [`world/`](../awa_twin_apps/web_demo/world) |
+| [/argonne/](https://pocketbeam.pages.dev/argonne/) | Argonne and its wakefield accelerator | [`argonne/`](../awa_twin_apps/web_demo/argonne) |
+| [/research/](https://pocketbeam.pages.dev/research/) | This work beside published research, with sources | [`research/`](../awa_twin_apps/web_demo/research) |
+| [/notes/](https://pocketbeam.pages.dev/notes/) | Notes and questions for the original project's team | [`notes/`](../awa_twin_apps/web_demo/notes) |
+| [/changes/](https://pocketbeam.pages.dev/changes/) | What was changed, technically, with links to the code | [`changes/`](../awa_twin_apps/web_demo/changes) |
+| [/how-it-was-made/](https://pocketbeam.pages.dev/how-it-was-made/) | How the film and the website were made | [`made/`](../awa_twin_apps/web_demo/made) |
 
 ## Folders
 

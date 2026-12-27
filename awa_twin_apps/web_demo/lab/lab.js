@@ -59,13 +59,14 @@ function feed() { const b = page.beam, to = blend?.to || way, same = blend || b.
 function say(text) { told = text || ""; $("say").textContent = text || `${reading()} ${source}${page.beam?.live && page.how !== "waiting" ? "" : HOW[page.how] || ""}`; }
 
 // What is happening to the beam here, and why (../shared/happens.js); what the chosen picture says of it stands in say()
+let toldOf = 0; new ResizeObserver(() => { toldOf = $("happens").clientHeight; owed = true; }).observe($("happens"));
 let story, flown = null, spoken = 0, owed = true;
 function flight() { if (flown?.way !== way || flown.ready !== way.ready) { const v = page.beam.values, w = way; flown = { way, ready: way.ready, f: story.flight(w, (k) => v[k] ?? data.index.base[k]) }; } return flown.f; }
 const reading = () => { if (!story || !way?.ready || page.look === "own") return HELP[page.look]; return page.look === "shape" ? flight().shape(page.z) : flight().reads(page.z, page.look); };
 const text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 // The words change four times a second at most while something is dragged, once while the bunch flies, so that they can be read
 function explain(now) {
-  if (!owed || !way || !story || now - spoken < (page.flying ? 1000 : page.moving || blend || page.gliding ? 250 : 0) || !$("happens").clientHeight) return; spoken = now; owed = false; const t = flight().at(page.z), [title, words] = $("told").children; text(title, t.title); text(words, t.text); if (!told && !page.compare && !Terms.before) say(); if (!page.moving && !blend && !page.flying) marks();
+  if (!owed || !way || !story || now - spoken < (page.flying ? 1000 : page.moving || blend || page.gliding ? 250 : 0) || !toldOf) return; spoken = now; owed = false; const t = flight().at(page.z), [title, words] = $("told").children; text(title, t.title); text(words, t.text); if (!told && !page.compare && !Terms.before) say(); if (!page.moving && !blend && !page.flying) marks();
 }
 // The main changes of the whole flight, marked on the line; a way through them all
 function marks() {
@@ -89,7 +90,7 @@ function compare(yes) {
 const screenAt = (z) => way?.screenAt(z) || null;
 function go(z, by) {
   z = clamp(z, 0, data.end); if (by === "hand") for (const n of data.stops) if (Math.abs(data.where[n] - z) < 0.1) z = data.where[n];
-  const dz = z - page.z; if (dz && page.compare) compare(false); if (by) page.gliding = null; page.z = z; stale = true; if (s) { const on = screenAt(z); if (on !== s.inserted) s.screen(on); s.at(z); if (page.follow && !s.fly) { s.view.x += dz; s.dirty = true; } } if (by) later();
+  const dz = z - page.z; if (dz && page.compare) compare(false); if (by) page.gliding = null; if (by === "hand") page.pulled = performance.now(); page.z = z; stale = true; if (s) { const on = screenAt(z); if (on !== s.inserted) s.screen(on); s.at(z); if (page.follow && !s.fly) { s.view.x += dz; s.dirty = true; } } if (by) later();
 }
 function fly(yes) { page.flying = yes; $("play").classList.toggle("on", yes); $("play").setAttribute("aria-label", yes ? "Hold the bunch still" : "Let the bunch fly"); if (yes && page.z > data.end - 0.05) go(0); if (!yes) later(); }
 function whereabouts() {
@@ -101,23 +102,37 @@ function whereabouts() {
 // The large picture, the small ones, the numbers and the pictures at a part: all of one beam, in one frame
 function picture() {
   if (!way) return; const shown = blend ? new Mix(blend.from, blend.to, clamp((performance.now() - blend.t0) / blend.ms, 0, 1)) : way, own = !blend && canCompare() && screenAt(page.z), at = page.compare && own ? way.stored(own) : shown.at(page.z), n = shown.numbers(page.z), charge = Setting.get("charge_pC"), big = $("big").firstElementChild, W = big.clientWidth, H = big.clientHeight;
-  const easing = scales.aim(at), half = scales.now;
-  const v = view(at, page.look, page.own, half), paint = colouring(at, page.by, charge), plane = page.look === "x" || page.look === "y" ? page.look : null, t = plane && orderly(at, plane, n.energy_mev);  $("compare").hidden = !own;
+  if (document.activeElement !== $("z") || page.flying) $("z").value = page.z; const easing = scales.aim(at), half = scales.now;
+  const v = view(at, page.look, page.own, half), paint = colouring(at, page.by, charge), plane = page.look === "x" || page.look === "y" ? page.look : null, t = plane && orderly(at, plane, n.energy_mev);
   draw(big, v, { box: [48, 34, W - 62, H - 78], paint, spot: v.shape ? n : null, ring: t?.ring });
-  const [ax, ay] = v.keys; $("across").textContent = `${AXES[ax][0]}, ${AXES[ax][1]}`; $("upward").textContent = `${AXES[ay][0]}, ${AXES[ay][1]}`;
+  small = { at, half, paint, plane, t, n, left: 5 }; smalls(moving() ? 2 : 5); written = { v, t, plane, at, n, paint, own }; if (!moving()) write();
+  owed = true; if (page.part) around(shown); page.drawn = (page.drawn || 0) + 1; stale = Boolean(easing || blend); if (blend && performance.now() - blend.t0 >= blend.ms) { way = blend.to; blend = null; stale = true; }
+}
+const moving = () => page.moving || page.flying || page.gliding || blend || performance.now() - (page.pulled || 0) < 200;
+// The small pictures: while something moves two in each frame, in turns; then the ones that are left
+let small = null, next = 0;
+function smalls(most) {
+  const { at, half, paint, plane, t, n } = small, all = $("looks").children; for (; most && small.left; most--, small.left--) { const b = all[next = (next + 1) % all.length], k = b.dataset.look; if (b.firstChild.clientWidth) draw(b.firstChild, view(at, k, page.own, half), { small: true, paint, ring: k === "x" || k === "y" ? k === plane ? t.ring : orderly(at, k, n.energy_mev).ring : null }); }
+}
+// The words and numbers of the last picture: read by people, so ten times a second are enough
+let written = null, wrote = 0;
+function write() {
+  const { v, t, plane, at, n, paint, own } = written; written = null; wrote = performance.now(); $("compare").hidden = !own; const text = (e, x) => { if (e.textContent !== x) e.textContent = x; };
+  const [ax, ay] = v.keys; text($("across"), `${AXES[ax][0]}, ${AXES[ax][1]}`); text($("upward"), `${AXES[ay][0]}, ${AXES[ay][1]}`);
   $("caption").textContent = t ? `ε ${few(n[`emit_${plane}_um`] ?? t.emit_um)} mm mrad  β ${few(t.beta)} m  α ${few(t.alpha)}` : v.shape ? at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m` : ""; if (!v.shape && !t) $("caption").textContent = at.exact ? `Screen ${at.exact}` : `Beam at ${page.z.toFixed(2)} m`;
   if (page.how !== at.how) { page.how = at.how; if (!told && !Terms.before) say(); }
   for (const b of $("colours").querySelectorAll("[data-by]")) { const on = b.dataset.by === page.by, m = b.querySelector("small"); if (on && paint) m.textContent = `${paint.signed ? "\u00b1" : `${few(paint.range[0])} to `}${few(paint.range[1])} ${page.by === "density" ? "" : COLOURS[page.by][1].split(", ").pop()}`; else m.textContent = COLOURS[b.dataset.by][1]; }
   const q = [["rms x, width", n.rms_x_mm, "mm", "rms"], ["rms y, height", n.rms_y_mm, "mm", "rms"], ["centre x", n.x_mm, "mm", "centroid"], ["emittance εx", n.emit_x_um, "mm mrad", "emittance"], ["emittance εy", n.emit_y_um, "mm mrad", "emittance"], ["mean energy", n.energy_mev, "MeV", "energy"], ["length, rms", n.length_ps, "ps", "length"]];
   if ($("numbers").children.length !== q.length) $("numbers").replaceChildren(...q.map(([a, , u, term]) => el("div", {}, el("dt", {}, el("span", { "data-term": term, tabIndex: 0, textContent: a })), el("dd", {}, el("b"), ` ${u}`)))); q.forEach(([, x], i) => { $("numbers").children[i].querySelector("b").textContent = few(Math.abs(x) < 0.005 ? 0 : x); });
-  const ns = (blend?.to || way).clock.at(page.z).toFixed(1); $("place").firstChild.replaceChildren(`${page.z.toFixed(2)} m`, el("small", { textContent: `${ns} ns` })); $("place").lastChild.textContent = PHONE() ? `${ns} ns${screenAt(page.z) ? `, ${screenAt(page.z)}` : ""}` : `${whereabouts()}, ${few(n.energy_mev)} MeV`; if (document.activeElement !== $("z") || page.flying) $("z").value = page.z; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns} nanoseconds after the start, ${whereabouts()}`);
-  for (const b of $("looks").children) { if (!b.firstChild.clientWidth) continue; const k = b.dataset.look, w = view(at, k, page.own, half); draw(b.firstChild, w, { small: true, paint: paint, ring: k === "x" || k === "y" ? k === plane ? t.ring : orderly(at, k, n.energy_mev).ring : null }); }
-  owed = true; if (page.part) around(shown); page.drawn = (page.drawn || 0) + 1; stale = Boolean(easing || blend); if (blend && performance.now() - blend.t0 >= blend.ms) { way = blend.to; blend = null; stale = true; }
+  const ns = (blend?.to || way).clock.at(page.z).toFixed(1); $("place").firstChild.replaceChildren(`${page.z.toFixed(2)} m`, el("small", { textContent: `${ns} ns` })); $("place").lastChild.textContent = PHONE() ? `${ns} ns${screenAt(page.z) ? `, ${screenAt(page.z)}` : ""}` : `${whereabouts()}, ${few(n.energy_mev)} MeV`; $("z").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns} nanoseconds after the start, ${whereabouts()}`);
 }
+let slow = 0.016, odd = false;
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (page.flying) { const z = page.z + dt * 1.5; z >= data.end ? (go(data.end), page.pause = (page.pause || 0) + dt) : go(z); if (page.pause > 1.6) { page.pause = 0; go(0); } }
-  if (wanted) { const v = wanted, c0 = performance.now(); wanted = null; take({ ...redo(page.base, v, data.where, page.moving), values: v }, page.moving); page.cost.carry += performance.now() - c0; }
-  if (feeding && s && !(page.moving && page.beam.carried && now - fed < 80)) { feeding = false; fed = now; const c0 = performance.now(); feed(); page.cost.scene += performance.now() - c0; } if (stale) { const c0 = performance.now(); picture(); page.cost.pictures += performance.now() - c0; if (page.flat) drawing.draw(blend?.to || way, page.z, page.part); } if (page.part) lead(); explain(now);
+  // where a frame takes long: the new beam in one, its pictures in the next; the 3D scene goes on in each
+  slow += (dt - slow) * 0.1; const both = !(moving() && slow > 0.021), turn = both || (odd = !odd);
+  if (wanted && turn) { const v = wanted, c0 = performance.now(); wanted = null; take({ ...redo(page.base, v, data.where, page.moving), values: v }, page.moving); page.cost.carry += performance.now() - c0; }
+  if (feeding && s && !(page.moving && page.beam.carried && now - fed < (slow > 0.021 ? 160 : 80))) { feeding = false; fed = now; const c0 = performance.now(); feed(); page.cost.scene += performance.now() - c0; } if (stale && (both || !turn)) { const c0 = performance.now(); picture(); page.cost.pictures += performance.now() - c0; if (page.flat) drawing.draw(blend?.to || way, page.z, page.part); } else if (small?.left && !stale) smalls(2); if (written && (!moving() || performance.now() - wrote > 100)) write(); if (page.part) lead(); explain(now);
 }
 
 // --- the controls

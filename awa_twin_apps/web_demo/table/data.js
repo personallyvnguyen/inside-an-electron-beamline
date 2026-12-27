@@ -188,6 +188,7 @@ const SAVES = {
   json: () => { const rows = numbersTable(); return rows && ["setting.json", Files.json(page.beam, { numbers: rows.slice(1).map((r) => ({ quantity: r[0], unit: r[1], from: r.at(-1), at: Object.fromEntries(screens().map((s, i) => [s, r[i + 2]])) })) }), "application/json"]; },
   csv: () => ["setting.csv", Files.csv(), "text/csv"],
   yaml: () => ["state.yaml", Files.yaml(), "application/yaml"],
+  control: async () => { await Control.open(); return ["for-the-control-room.csv", Control.csv(Setting.values, location.href), "text/csv"]; },
   numbers: () => { const r = numbersTable(); return r && ["numbers.csv", Files.table(r), "text/csv"]; },
   particles: () => page.full && [`macroparticles-${page.screen}.csv`, Files.particles(page.full, page.screen), "text/csv"],
   card: async () => page.full && [`result-${page.screen}.png`, await new Promise((ok) => card().toBlob(ok, "image/png")), "image/png"],
@@ -212,6 +213,7 @@ function card() {
 }
 
 function files() {
+  $("to-control")?.addEventListener("click", (e) => { e.currentTarget.search = Setting.write(new URLSearchParams()).toString(); });
   const say = (...t) => $("files-say").replaceChildren(...t);
   for (const b of document.querySelectorAll("[data-save]")) b.addEventListener("click", async () => {
     const f = await SAVES[b.dataset.save]();

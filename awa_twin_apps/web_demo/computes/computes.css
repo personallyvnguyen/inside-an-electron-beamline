@@ -1,11 +1,11 @@
 /* How it computes: one column of short text between things that move */
 html { scroll-padding-top: 60px; }
-main { flex: 1; width: 100%; max-width: calc(800px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: 18px; line-height: 1.5; }
-h1 { font-size: 40px; line-height: 1.1; margin-bottom: 14px; }
-.first { font-size: 21px; line-height: 1.42; max-width: 36em; }
+main { flex: 1; width: 100%; max-width: calc(800px + 2 * var(--side)); margin: 0 auto; padding: 28px var(--side) 30px; font-size: var(--t3); line-height: 1.5; }
+h1 { font-size: var(--t6); line-height: 1.1; margin-bottom: 14px; }
+.first { font-size: var(--t4); line-height: 1.42; max-width: 36em; }
 section { margin-top: 54px; }
-h2 { font-size: 28px; line-height: 1.2; margin-bottom: 8px; }
-h3 { font-size: 18px; font-weight: 600; margin: 22px 0 4px; }
+h2 { font-size: var(--t5); line-height: 1.2; margin-bottom: 8px; }
+h3 { font-size: var(--t3); font-weight: 600; margin: 22px 0 4px; }
 p { max-width: 68ch; } p + p { margin-top: 10px; }
 canvas { display: block; width: 100%; }
 .bench { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 22px; margin: 16px 0 12px; }
@@ -18,24 +18,28 @@ canvas { display: block; width: 100%; }
 .keys .main { background: var(--ink); color: var(--room); font-weight: 600; min-width: 96px; } .keys .main:hover { background: var(--ink); } .keys button:disabled { opacity: .45; }
 .pace { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-.keys button { min-height: 40px; padding: 6px 14px; background: var(--raised); font-size: 17px; } .keys button:hover { background: var(--hover); }
+.keys button { min-height: 40px; padding: 6px 14px; background: var(--raised); font-size: var(--t3); } .keys button:hover { background: var(--hover); }
 .keys [aria-pressed="false"] { background: none; box-shadow: inset 0 0 0 1px var(--edge); }
 .keys input { flex: 1 1 160px; max-width: 320px; height: 32px; accent-color: var(--ink); }
-.small, .wait, figcaption { font-size: 16px; color: var(--ink-2); }
+.small, .wait, figcaption { font-size: var(--t2); color: var(--ink-2); }
 .wait { margin-top: 18px; padding-left: 14px; border-left: 4px solid var(--raised); }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: max-content; } details { margin-top: 14px; }
 details[open] { padding-left: 16px; border-left: 4px solid var(--raised); }
-.math { margin: 12px 0; font-size: 20px; line-height: 1.6; } .math, details i { font-family: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
+.math { margin: 12px 0; font-size: var(--t4); line-height: 1.6; } .math, details i { font-family: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 16px 0; max-width: 620px; } .pair canvas { aspect-ratio: 1; background: #060807; } figcaption { margin-top: 6px; }
 .wide { margin: 16px 0 0; } #field { height: 220px; background: #060807; }
 .bar { height: 14px; background: var(--raised); max-width: 620px; margin-bottom: 14px; } .bar i { display: block; height: 100%; width: 100%; background: var(--glow); }
-table { border-collapse: collapse; width: 100%; margin: 12px 0; line-height: 1.35; font-size: 17px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; line-height: 1.35; font-size: var(--t3); }
 th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; font-weight: 400; } thead th { font-weight: 600; } .ways tbody th { white-space: nowrap; } tbody tr { border-top: 1px solid var(--edge); }
 .nums { max-width: 620px; } .nums td { text-align: right; padding-right: 0; white-space: nowrap; }
 main ul { padding-left: 20px; } main ul li + li { margin-top: 5px; }
 @media (max-width: 700px) {
-  main { font-size: 17px; padding-top: 18px; } h1 { font-size: 32px; } h2 { font-size: 25px; } .first { font-size: 19px; }
-  .bench { grid-template-columns: 1fr; gap: 10px; } #stage { height: 300px; } #phases { grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 16px; } #phases li { padding: 5px 0 5px 10px; }
-  .pair { gap: 12px; } .math { font-size: 17px; }
+  main { font-size: var(--t3); padding-top: 18px; } h1 { font-size: var(--t5); } h2 { font-size: var(--t4); } .first { font-size: var(--t3); }
+  .bench { grid-template-columns: 1fr; gap: 10px; } #stage { height: 300px; } #phases { grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: var(--t2); } #phases li { padding: 5px 0 5px 10px; }
+  .pair { gap: 12px; } .math { font-size: var(--t3); }
   .ways thead { display: none; } .ways tr { display: block; padding: 10px 0; } .ways th, .ways td { display: block; padding: 0; } .ways th { font-weight: 600; } .ways td::before { content: attr(data-of) ": "; color: var(--ink-2); }
 }
+/* the four phases of a step, in the conclusion at the top */
+.four-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .four-steps svg { display: block; width: 100%; background: var(--vacuum); } .four-steps b { display: block; font-size: var(--t2); }
+.four-steps .e { fill: #a2ec68; } .four-steps .g { stroke: #6d665b; fill: none; } .four-steps .a { stroke: #f6f2ea; stroke-width: 2.5; fill: none; } .four-steps .m { stroke: #4a86ec; stroke-width: 6; }
+@media (max-width: 860px) { .four-steps { grid-template-columns: repeat(4, 1fr); gap: 6px; } .four-steps b { font-size: var(--t1); } }

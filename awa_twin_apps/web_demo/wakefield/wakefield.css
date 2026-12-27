@@ -35,3 +35,4 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22p
   section { padding-top: 44px; } #top, .lead, #settings, #now { grid-template-columns: minmax(0, 1fr); } #numbers, #plant-numbers { grid-template-columns: 1fr 1fr !important; } #cases { gap: 0 20px; }
   .move { gap: 0 12px; } .move output { text-align: right; } .fly input[type="range"] { flex: 1; min-width: 110px; width: auto; } #says { min-height: 7em; } #numbers dd, #plant-numbers dd { font-size: 1.45em; }
 }
+main > .answer { padding-top: 16px; margin-bottom: 0; } .answer + section { padding-top: 24px; }

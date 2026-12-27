@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>What others use, and what we tried</title>
+<meta name="description" content="Three ideas from other laboratories, tried on this simulated beam: centre the laser, rebuild a beam from pictures, take the beam into other programs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="tried.css">
+</head>
+<body>
+{{header}}
+<main>
+<section class="answer" id="answer" data-number="0.02 % apart">
+<h1>Which borrowed idea helped most?</h1>
+<p class="answer-say">Beam files that other programs can read.</p>
+<figure class="answer-picture"><figcaption>Three ideas we tried, and whether they helped</figcaption><ul class="answer-bars dots"><li><a href="#files">Standard beam files</a><b><span class="sure-dot is-sure">Yes, the most</span></b></li><li><a href="#centre">Centre the laser by itself</a><b><span class="sure-dot is-sure">Yes, but simply</span></b></li><li><a href="#rebuild">Rebuild the beam from pictures</a><b><span class="sure-dot is-again">Half</span></b></li></ul></figure>
+<ul class="answer-lines"><li>Another program read our file and got the same sizes within 0.02 percent.</li></ul>
+<p class="answer-sure is-sure"><b>Tried here.</b> Only on simulated electrons.</p>
+</section>
+<p>You can run each one yourself below.</p>
+
+<section id="centre">
+<h2>Centre the laser, as the laboratory does</h2>
+<p>A laser spot frees the electrons in the gun. If the spot is not in the middle of the first magnet, the beam moves sideways on the screen whenever the magnet's current changes. Here the magnet stands slightly crooked, as real ones do. <b>Drag the green spot a little until the three beams lie on top of each other.</b></p>
+<div class="two">
+<figure><canvas id="gun" tabindex="0" role="application" aria-label="The cathode with the laser spot; drag it, or use the arrow keys"></canvas><figcaption>The laser spot on the metal plate in the gun; the cross is its middle, the rings are 1 mm apart</figcaption></figure>
+<figure><canvas id="yag" role="img" aria-label="The screen YAG1 with the beam at three magnet currents"></canvas><figcaption>The first screen: the beam at <b class="c0">340</b>, <b class="c1">400</b> and <b class="c2">460</b> ampere</figcaption></figure>
+</div>
+<p id="walk" class="number" aria-live="polite">Computing the first three beams</p>
+<div class="keys"><button type="button" data-way="straight" class="main">Solve it with a straight line</button><button type="button" data-way="learned">Let a program learn it</button><button type="button" id="crooked">Take another crooked magnet</button></div>
+<p class="small" id="told">The straight line needs six pictures: two laser places, three currents each. The learning program chooses every picture itself.</p>
+<h3>What we found</h3>
+<table class="found"><thead><tr><th>Way to search</th><th>Pictures until the beam moves less than 0.10 mm</th></tr></thead><tbody>
+<tr><td>Straight line: two laser places, three currents</td><td>6</td></tr>
+<tr><td>Learning program, one picture at a time</td><td>9 to 10</td></tr>
+<tr><td>Learning program, three currents at every place</td><td>9 to 12</td></tr>
+<tr><td>One step to the side, look, keep what is better</td><td>more than 30</td></tr></tbody></table>
+<p>The simplest way won. The beam follows the laser in a straight line, so a program need not learn it from nothing. A real machine drifts and jumps, which this simulation does not; there the learning program may do better.</p>
+<details><summary>For experts</summary><p>Nine runs, three hidden faults of the solenoid SolM (up to 1 mm and 2.5 mrad), charge 100 pC, reading error 0.05 mm and laser jitter 0.02 mm rms, currents 340, 400 and 460 A. At each current the centroid is <i>a</i> + <i>mw</i> with the laser&rsquo;s place <i>w</i> and one complex number <i>m</i>; least squares then gives the place with the least walk. With 0.15 mm reading error: 7 to 10 pictures against 10 to 11. The learning program is a Gaussian process after Multipoint-BAX, in our own small version, not the laboratory&rsquo;s Xopt.</p></details>
+</section>
+
+<section id="rebuild">
+<h2>Rebuild the beam from pictures of it</h2>
+<p>A screen shows where electrons land, not where they are heading. But if two magnets are changed between pictures, each picture shows the same beam from another side, as in a hospital scanner. From twelve pictures a small network works out the whole beam. <b>Because this beam is simulated, we know the true one and can check.</b></p>
+<div class="keys"><button type="button" id="go" class="main">Take twelve pictures and rebuild</button><label for="uneven"><input type="checkbox" id="uneven" checked> Uneven laser spot, a harder beam</label></div>
+<p id="rebuild-say" class="small" aria-live="polite">The computer needs about half a minute.</p>
+<div id="shots" aria-hidden="true"></div>
+<div id="planes" hidden></div>
+<h3>What we found</h3>
+<p>The shape comes back well, even its bend. <b>The emittance does not:</b> a rebuilt beam can look right and still have the wrong emittance. For that number the plain first guess was better.</p>
+<table class="found"><thead><tr><th>Test beam, 1,000 pC, uneven laser</th><th>First guess, from sizes</th><th>Rebuilt</th></tr></thead><tbody>
+<tr><td>Light shared with pictures never shown to it (two halves of the true beam share 96 percent)</td><td>81&nbsp;percent</td><td>94&nbsp;percent</td></tr>
+<tr><td>Mean error of the emittance</td><td>2 percent</td><td>7 percent</td></tr></tbody></table>
+<details><summary>For experts</summary><p>Truth: 10,000 macroparticles of our own tracker at YAG4. Pictures: YAG5, 48 x 48 pixels, 1 percent noise, 12 of 36 pairs of DQ1 and DQ7 between -5 and 5 per square metre. First guess: the ten second moments by linear least squares. Rebuilding: a network of two layers of 40, trained 400 steps through the line&rsquo;s matrices, after <a href="https://arxiv.org/abs/2404.10853">Roussel and others</a>, written new. A round beam, narrow in phase space, is harder: emittance wrong by 20 to 25 percent both ways. With the magnets 2 percent off, one of two tries failed and the other gave emittances 26 and 39 percent wrong. The method leaves out the electrons&rsquo; own push behind YAG4. When the test pictures contained it, the errors at 1,000 pC grew from 7 to 10 percent rebuilt and from 2 to 6 percent for the first guess; 2,000 pC is not tested yet. Only the plane across the flight is rebuilt, not energy and time.</p></details>
+</section>
+
+<section id="files">
+<h2>Take the beam into another program</h2>
+<p>Researchers use many programs, and each has its own files. Two common formats exist: <a href="https://github.com/openPMD/openPMD-standard/blob/upcoming-2.0.0/EXT_BeamPhysics.md">openPMD</a> for a bunch and <a href="https://github.com/pals-project/pals">PALS</a> for the magnets. This page writes both.</p>
+<div class="keys"><button type="button" data-save="YAG4">Save the bunch at YAG4</button><button type="button" data-save="YAG7">Save the bunch at YAG7</button><button type="button" id="pals">Save the magnets behind YAG4</button><label class="file" for="open">Open a bunch file<input type="file" id="open" accept=".h5,.hdf5"></label></div>
+<p id="files-say" class="small" aria-live="polite">A file you open stays in this browser; nothing is sent anywhere.</p>
+<div id="opened" hidden></div>
+<h3>What we found</h3>
+<p>It works. The openPMD project&rsquo;s own Python tools read our bunch with the same sizes, and an emittance within 0.1 percent, and this page reads theirs. The program Cheetah then flew that bunch through our magnet file: beam sizes at YAG5 and YAG7 agree with ours to 0.02 percent.</p>
+<details><summary>For experts</summary><p>openPMD 2.0.0 with BeamPhysics, HDF5 with arrays in one piece; read by openpmd-beamphysics 0.18.0. PALS is still changing: checked with pals-schema 0.3.0, quadrupoles as Kn1 for the mean momentum at YAG4. Our translator to Cheetah 0.8.5 is a few lines and not part of the page. Steering, the gun and the cavities are not written yet. Compressed HDF5 files are refused with a reason.</p></details>
+</section>
+
+<section id="others">
+<h2>What else is there</h2>
+<p>We looked at about twenty programs and methods on 27 December 2026. These are the ones that matter for a page like this.</p>
+<table class="ways"><thead><tr><th>What</th><th>What it does</th><th>Here</th></tr></thead><tbody>
+<tr><th><a href="https://arxiv.org/abs/2404.10853">Beam from pictures</a></th><td data-of="Does">Rebuilds the whole beam from about 20 pictures; tried on Argonne's own line in 2024</td><td data-of="Here">Tried above, in our own small version</td></tr>
+<tr><th><a href="https://arxiv.org/abs/2607.06759">Beam from sizes</a></th><td data-of="Does">The same from widths and heights only, Argonne, 2026</td><td data-of="Here">Used above as the first guess</td></tr>
+<tr><th><a href="https://arxiv.org/abs/2209.04587">Multipoint-BAX</a></th><td data-of="Does">Chooses the pictures that tell most; <a href="https://indico.slac.stanford.edu/event/10526/contributions/15466/">used at Argonne</a> to centre the laser</td><td data-of="Here">Tried above; a straight line was faster in the simulation</td></tr>
+<tr><th><a href="https://arxiv.org/abs/2612.17314">Gradients without memory</a></th><td data-of="Does">Tells for 200 settings at once which way to turn, December 2026</td><td data-of="Here">Not tried yet; would suit the ten quadrupoles</td></tr>
+<tr><th><a href="https://github.com/astec-stfc/slipstream">Slipstream</a></th><td data-of="Does">A new free program for electron guns, October 2026</td><td data-of="Here">Not tried yet; could be a third judge of our numbers</td></tr>
+<tr><th><a href="https://arxiv.org/abs/2606.07250">LUME</a></th><td data-of="Does">One way to talk to every simulation; Argonne's virtual machine uses it</td><td data-of="Here">Not tried; nothing a visitor would see</td></tr>
+<tr><th><a href="https://github.com/desy-ml/cheetah">Cheetah</a></th><td data-of="Does">Very fast beam optics, now with the electrons' own push</td><td data-of="Here">Used to check our files</td></tr>
+</tbody></table>
+<p class="small">Large programs such as OPALX, WarpX, ImpactX, Bmad, Ocelot and Xsuite are alive and good, but we found none that runs in a browser.</p>
+</section>
+</main>
+{{footer}}
+<script type="module" src="tried.js"></script>
+</body>
+</html>

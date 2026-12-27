@@ -114,7 +114,8 @@ class Flight {
 
   // --- the cross section, and the graphs
 
-  _look(z) { const p = raw(this.beam.at(z)), x = pair(p.x, p.xp), y = pair(p.y, p.yp), n = this.beam.numbers(z); let r2 = 0, r4 = 0, near = 0, c = 0; for (let i = 0; i < p.x.length; i++) { const u = (p.x[i] - x.a) / x.sa, v = (p.y[i] - y.a) / y.sa, q = u * u + v * v; if (q !== q) continue; c++; r2 += q; r4 += q * q; if (q < 0.49) near++; } return { p, x, y, n, core: near / c, halo: r4 * c / (r2 * r2) }; }
+  _look(z) { const { beam } = this, had = this.looked; if (had && had.z === z && had.ready === beam.ready) return had.is; const is = this._looks(z); this.looked = { z, ready: beam.ready, is }; return is; }
+  _looks(z) { const p = raw(this.beam.at(z)), x = pair(p.x, p.xp), y = pair(p.y, p.yp), n = this.beam.numbers(z); let r2 = 0, r4 = 0, near = 0, c = 0; for (let i = 0; i < p.x.length; i++) { const u = (p.x[i] - x.a) / x.sa, v = (p.y[i] - y.a) / y.sa, q = u * u + v * v; if (q !== q) continue; c++; r2 += q; r4 += q * q; if (q < 0.49) near++; } return { p, x, y, n, core: near / c, halo: r4 * c / (r2 * r2) }; }
   shape(z) {
     const { n, core, halo } = this._look(z), f = n.rms_x_mm / n.rms_y_mm, shaped = this.parts.filter((q) => q.kind === "quadrupole" && q.from < z).map((q) => q.name), out = [];
     if (f > 1.08 || f < 1 / 1.08) out.push(`Here the beam is ${few(Math.max(f, 1 / f))} times ${f > 1 ? "wider than tall" : "taller than wide"}, ${shaped.length ? `because ${shaped.length > 1 ? `the quadrupoles ${shaped.slice(0, -1).join(", ")} and ${shaped.at(-1)} do` : `the quadrupole ${shaped[0]} does`} not treat both directions alike.` : "because the laser spot or the gun is not the same in both directions."}`);
