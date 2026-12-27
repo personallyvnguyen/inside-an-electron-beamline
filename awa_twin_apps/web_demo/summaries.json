@@ -172,17 +172,16 @@
     "sources": "This is the list of the papers and talks that the page compares with. Each entry says how much of it we read and what we took from it."
   },
   "results": {
-    "top": "In the simulation this machine can do much better with the parts it has. Nobody has tried that on the real one.",
-    "answer": "At 2,000 pC the narrowest tube that lets 95 of 100 electrons through shrinks from a radius of {{count-tube-now}} to {{count-tube-best}} mm. The four-pole magnets alone bring it to 0.59 mm.",
-    "what-we-found-and-whether-you-can-trust-it": "The narrower beam and the smaller spot at 2,000 pC are confirmed by a second program. Why a published study of this gun gets a finer beam than we do is still open.",
+    "top": "At 2,000 pC the narrowest tube that lets 95 of 100 electrons through shrinks from a radius of {{count-tube-now}} to {{count-tube-best}} mm. The four-pole magnets alone bring it to 0.59 mm.",
     "steps-part": "We stored 875 runs of the original, wrote a fast program, compared the two and searched about 37,000 settings. Trying the best ones on the machine is the step that is missing.",
     "choose": "Choose what you want from the beam and its charge, and see the best setting found beside today's. For a narrow tube at 2,000 pC the gain is {{count-tube-times}} times.",
     "cases-h": "The table lists the best setting for every charge and wish. A setting counts only if RF-Track has confirmed it and it loses at most 3 percent more electrons than today's.",
     "attack": "The gain of the four magnets survived finer computing, other random electrons and a narrower pipe. Its weak point is drift: with errors of 1 percent in the magnets the spot grows to 0.129 mm.",
     "try": "Sixteen settings are ready to try, each with what the simulation expects and what would prove it wrong. The simplest one switches on only four magnets.",
-    "why": "The main wish is to bring many electrons through a narrow tube without touching its wall. A tidy beam, a short bunch or a forgiving setting serve that wish or another experiment.",
-    "which-wishes-fight-each-other": "More electrons make the beam less orderly, a small spot is wide again soon after, and a short bunch has a larger emittance. No setting gives everything at once.",
-    "limits": "Everything is simulated, and the project itself writes that some real spots are two to three times larger than its twin's. Expect the real machine to reach less than this page says."
+    "limits": "Everything is simulated, and the project itself writes that some real spots are two to three times larger than its twin's. Expect the real machine to reach less than this page says.",
+    "fights-part": "More electrons make the beam less orderly, a small spot is wide again soon after, and a short bunch has a larger emittance. No setting gives everything at once.",
+    "found-part": "The narrower beam and the smaller spot at 2,000 pC are confirmed by a second program. Why a published study of this gun gets a finer beam than we do is still open.",
+    "look": "Every page of this website that reports something begins with its answer. This table puts them side by side, each with its number and how sure it is."
   },
   "system": {
     "top": "This page shows every piece that the other pages are made of. It is not in the menu.",
