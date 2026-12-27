@@ -1,75 +1,10 @@
 "use strict";
 
 // The front page's experiments. Each is a canvas that runs while it is in view and shows itself off until it is
-// touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`); what is called a
+// touched; then it does what the visitor does. A beam on a screen is a stored run's (`runs.js`), drawn with `stage.js`; what is called a
 // sketch is drawn from the plain law it shows.
 
-const $ = (id) => document.getElementById(id);
-const TAU = 2 * Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = (f) => f * f * (3 - 2 * f);
-const FLIGHT_S = 6.5, REST_S = 1.2, C = 299792458, GLOW = "#a2ec68";
-const num = (v, n = 0) => v.toFixed(n).replace("-", "\u2212");
-let d, moving = !calm;
-
-// --- the clock: one for the page. {el, draw(t, dt)}, drawn while in view; once more after a change when all stands still
-const acts = [];
-function act(el, draw) {
-  const a = { el, draw, seen: false, stale: true, t: 0 };
-  acts.push(a);
-  new IntersectionObserver((es) => { a.seen = es[es.length - 1].isIntersecting; }, { rootMargin: "80px" }).observe(el);
-  new ResizeObserver(() => { a.stale = true; a.resized = true; }).observe(el);
-  return a;
-}
-let last = 0;
-function tick(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  for (const a of acts) if (a.seen && (moving || a.stale)) { a.stale = false; if (moving) a.t += dt; a.draw(a.t, moving ? dt : 0, a); a.resized = false; }
-  requestAnimationFrame(tick);
-}
-const again = () => { for (const a of acts) { a.stale = true; a.resized = true; } };
-
-function size(canvas) {
-  const r = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
-  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  const c = canvas.getContext("2d");
-  c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = "round"; c.lineJoin = "round";
-  return { c, w, h };
-}
-function text(c, s, x, y, { px = 16, color = css("--ink"), align = "left", bold = false } = {}) { c.font = `${bold ? 600 : 400} ${px}px Barlow, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); }
-function path(c, pts, color, width = 2, dash = []) { c.strokeStyle = color; c.lineWidth = width; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
-function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-function arrow(c, x0, y0, x1, y1, color, width = 3) {
-  const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0), k = Math.min(9 + width, l * 0.6);
-  if (l < 3) return;
-  path(c, [[x0, y0], [x1, y1]], color, width); path(c, [[x1 - k * Math.cos(a - 0.5), y1 - k * Math.sin(a - 0.5)], [x1, y1], [x1 - k * Math.cos(a + 0.5), y1 - k * Math.sin(a + 0.5)]], color, width);
-}
-// an electron: a grain of light with its glow
-const sprite = (() => { const s = document.createElement("canvas"); s.width = s.height = 64; const c = s.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "#fbffe8"); g.addColorStop(0.16, "#c8fb95"); g.addColorStop(0.32, "rgba(120,225,70,.5)"); g.addColorStop(1, "rgba(60,180,40,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return s; })();
-const electron = (c, x, y, r) => c.drawImage(sprite, x - r * 3, y - r * 3, r * 6, r * 6);
-
-// --- the stored runs' pictures: a round window, `mm` from its middle to its edge
-const START = {}, windows = new Map();
-async function look(values, screen, mm = 9.5, px = 300) {
-  const at = Runs.find(values), k = `${at} ${screen} ${mm} ${px}`;
-  if (!windows.has(k)) windows.set(k, Runs.beam(at).then((b) => { const e = document.createElement("canvas"); e.width = e.height = px; const s = Runs.stats(at, screen); drawGlow(e, b.screens[screen], mm, [s[4] || 1, s[5] || 1]); return { picture: e, stats: s }; }));
-  return windows.get(k);
-}
-// the same, for a drawing that cannot wait: the last one until the asked one is there
-function shelf(a) { let shown = null, asked = ""; return (values, screen, mm) => { const k = JSON.stringify([values, screen, mm]); if (k !== asked) { asked = k; look(values, screen, mm).then((v) => { if (asked === k) { shown = v; a().stale = true; } }).catch(() => {}); } return shown; }; }
-function plate(c, spot, x, y, r, flash = 0) {
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = "#040605"; c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  if (spot) { if (flash) c.filter = `brightness(${1 + 0.5 * flash})`; c.drawImage(spot.picture, x - r, y - r, 2 * r, 2 * r); c.filter = "none"; }
-  c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.moveTo(x, y - 5); c.lineTo(x, y + 5); c.stroke();
-  c.restore(); c.strokeStyle = css("--steel"); c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-}
-
-// a control: it plays by itself until a hand is on it
-function control(id, say) {
-  const input = $(id), out = $(id.startsWith("turn-") ? `now-${id.slice(5)}` : `${id}-now`), k = { input, free: !calm, touch: () => {}, get v() { return Number(input.value); }, set(v) { v = Math.round(v); if (v !== k.v) { input.value = v; k.write(); } }, write() { out.textContent = say(k.v); input.setAttribute("aria-valuetext", out.textContent); } };
-  for (const e of ["pointerdown", "keydown", "input"]) input.addEventListener(e, (ev) => { if (ev.key === "Tab") return; k.free = false; k.write(); again(); k.touch(); });
-  k.write();
-  return k;
-}
+const FLIGHT_S = 6.5, REST_S = 1.2;
 
 // --- 1: the machine with its beam, and a bowling lane at the same scale
 
