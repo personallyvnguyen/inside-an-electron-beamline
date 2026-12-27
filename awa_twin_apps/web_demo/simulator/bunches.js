@@ -5,6 +5,7 @@
 //   b.set([element, ...]); b.draw([what Beam.at() gives, or null, ...], { half, ring, az, el, near });
 // `half` and `ring` may be lists, one for each bunch. `phase: { x, xp, dk }`: instead of the bunch its phase space, where
 // these three reach the edge of a cube [mm, mrad, keV]: x to the viewer's side, x′ up, the energy along.
+// `start`: for each bunch half the axes [mm; along, up, across] of an outline round the middle, or null.
 //
 // Axes: X along the beam, Y up, Z to the viewer; millimetres. Along the line a bunch is drawn LONGER times longer.
 
@@ -40,9 +41,12 @@ export class Bunches {
     for (const u of [-1, 1]) for (const v of [-1, 1]) p.push(-1, u, v, 1, u, v, u, -1, v, u, 1, v, u, v, -1, u, v, 1);
     // three axes through the middle: energy, x′, x
     p.push(-1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1);
+    // a ball, 2 across, as three circles: the outline of a bunch
+    c.ball = p.length / 3;
+    for (const [u, v] of [[0, 1], [1, 2], [0, 2]]) for (let i = 0; i < N; i++) for (const j of [i, i + 1]) { const q = [0, 0, 0]; q[u] = Math.cos(j / N * 2 * Math.PI); q[v] = Math.sin(j / N * 2 * Math.PI); p.push(...q); }
     g.bindVertexArray(c.vao); g.bindBuffer(g.ARRAY_BUFFER, c.buffer); g.bufferData(g.ARRAY_BUFFER, new Float32Array(p), g.STATIC_DRAW); const at = g.getAttribLocation(this.lines, "p"); g.enableVertexAttribArray(at); g.vertexAttribPointer(at, 3, g.FLOAT, false, 0, 0); g.bindVertexArray(null);
   }
-  draw(beams, { half: halves, ring: rings, az, el, near = 1, phase }) {
+  draw(beams, { half: halves, ring: rings, az, el, near = 1, phase, start }) {
     const g = this.g, canvas = this.canvas, box = canvas.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); if (!this.ok || !box.width) return;
     const W = Math.round(box.width * k), H = Math.round(box.height * k); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     g.disable(g.SCISSOR_TEST); g.clearColor(0.043, 0.063, 0.055, 1); g.viewport(0, 0, W, H); g.clear(g.COLOR_BUFFER_BIT); g.enable(g.SCISSOR_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); this._cage();
@@ -53,6 +57,12 @@ export class Bunches {
       const half = halves[i] ?? halves, ring = rings[i] ?? rings, m = camera(az, el, half / near, w, h, small);
       g.useProgram(this.lines); g.uniformMatrix4fv(this.v.m, false, grown(m, ring)); g.bindVertexArray(this.cage.vao);
       for (const [first, n, a] of [[0, this.cage.rings, 0.2], [this.cage.rings, this.cage.rings, 0.55], [2 * this.cage.rings, this.cage.rings, 0.2], [3 * this.cage.rings, this.cage.sides, 0.13], [3 * this.cage.rings + this.cage.sides, 2, 0.26]]) { g.uniform4f(this.v.ink, 0.78, 0.9, 0.84, a); g.drawArrays(g.LINES, first, n); }
+      if (start?.[i]) {
+        const size = start[i];
+        g.uniformMatrix4fv(this.v.m, false, m.map((v, j) => (j < 12 ? v * size[j >> 2] : v)));
+        g.uniform4f(this.v.ink, 1, 0.62, 0.25, 0.75);
+        g.drawArrays(g.LINES, this.cage.ball, 432);
+      }
       const q = o.numbers, n = o.x.length; if (!this.room || this.room.length < 3 * n) this.room = new Float32Array(3 * n); const P = this.room; let c = 0; for (let j = 0; j < n; j++) if (o.x[j] === o.x[j] && o.dt[j] === o.dt[j]) { P[c++] = -o.dt[j] * LIGHT_MM_PS * LONGER; P[c++] = o.y[j]; P[c++] = -o.x[j]; } const count = c / 3; if (!count) continue;
       // as bright as it is crowded, so that a wide thin bunch and a small dense one can both be seen
       const mm = small / 2 / (half / near), dot = clamp(small / 24, 9 * k, 30 * k) * clamp((600 / count) ** 0.28, 0.6, 1), long = (q.length_ps || 2) * LIGHT_MM_PS * LONGER, area = 12 * Math.max(q.rms_y_mm * mm, 1) * Math.max(Math.hypot(q.rms_x_mm * Math.cos(az * RAD), long * Math.sin(az * RAD)) * mm, 1) + 4 * dot * dot;
