@@ -9,6 +9,7 @@ pub mod find;
 mod four;
 pub mod knobs;
 pub mod line;
+pub mod many;
 pub mod sheet;
 pub mod space;
 pub mod track;

@@ -19,14 +19,60 @@ pub enum What {
     Fourth,
 }
 
+/// What a slower simulator taught about the quick one: the logarithm of their ratio, learned at settings that both computed
+/// (a Gaussian process's mean, and how unsure it is there)
+#[derive(Clone, Default)]
+pub struct Lesson {
+    /// {knob, low, high, how far it reaches as a part of the range}
+    pub knobs: Vec<(usize, f64, f64, f64)>,
+    pub mean: f64,
+    /// the settings, each 0 to 1, and their weights
+    pub at: Vec<Vec<f64>>,
+    pub weight: Vec<f64>,
+}
+
+impl Lesson {
+    /// Text: a line `knob NAME LOW HIGH REACH` for each, `mean X`, and `at WEIGHT X X ...` for each setting
+    pub fn read(text: &str) -> Self {
+        let mut l = Lesson::default();
+        for w in text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>()).filter(|w| !w.is_empty()) {
+            let v = |i: usize| w[i].parse::<f64>().expect("a number");
+            match w[0] {
+                "knob" => l.knobs.push((NAMES.iter().position(|n| *n == w[1]).expect("a knob"), v(2), v(3), v(4))),
+                "mean" => l.mean = v(1),
+                _ => {
+                    l.weight.push(v(1));
+                    l.at.push((2..w.len()).map(v).collect());
+                }
+            }
+        }
+        l
+    }
+
+    fn says<T: Num>(&self, k: &[T]) -> T {
+        let x: Vec<T> = self.knobs.iter().map(|(i, a, b, r)| (k[*i] - *a) * (1.0 / ((b - a) * r))).collect();
+        let mut s = T::of(self.mean);
+        for (p, w) in self.at.iter().zip(&self.weight) {
+            let mut d = T::of(0.0);
+            for ((x, p), n) in x.iter().zip(p).zip(&self.knobs) {
+                let e = *x - p / n.3;
+                d += e * e;
+            }
+            s += (d * -0.5).exp() * *w;
+        }
+        s
+    }
+}
+
 /// What is looked for, and within what
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Goal {
     pub what: What,
     /// the pipe's radius [mm]
     pub pipe: f64,
     /// the most of `crowding()`: up to 0.3 RF-Track and the tracker keep 98 percent of the electrons
     pub crowd: f64,
+    pub lesson: Option<Lesson>,
 }
 
 /// A knob that may be turned: which, and from where to where
@@ -77,6 +123,9 @@ pub fn cost<T: Num>(k: &[T], goal: &Goal) -> T {
     let over = crowding(k) * (1.0 / goal.crowd) - 1.0;
     if over.v() > 0.0 {
         c += over * over * 30.0 + over * 3.0;
+    }
+    if let Some(l) = &goal.lesson {
+        c += l.says(k);
     }
     c + (-a.at[3].kept + 1.0) * 10.0
 }

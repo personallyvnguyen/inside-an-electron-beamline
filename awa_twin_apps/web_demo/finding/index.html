@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>How rare is a good setting?</title>
+<meta name="description" content="Of all the ways to set this accelerator, how many give a small spot, and which settings lead there. Counted with the quick Pocketbeam.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="finding.css">
+</head>
+<body>
+{{header}}
+<main>
+<section class="answer" id="answer" data-number="10^120 combinations">
+<h1>How rare is a good setting?</h1>
+<p class="answer-say">Try settings at random, and <span data-odds="all 1"></span> gives a spot under 1 mm.</p>
+<p class="answer-sure is-open"><b>Counted by our own simulation.</b> <span data-odds-n></span> settings with the quick Pocketbeam, put right with <span data-odds-checked></span> runs of the slower one. Not checked on the machine.</p>
+</section>
+<section id="try" class="tries-part"><h2>Let this page try settings at random</h2>
+<div class="tries"><button type="button" class="btn main" data-stop="Stop trying">Start trying settings</button><p><b data-tries="tried">0</b>settings tried</p><p><b data-tries="kept">0</b>keep their electrons</p><p><b data-tries="best">none yet</b>smallest spot so far</p></div>
+<p>About 10<sup>120</sup> settings can be told apart. Trying them all would take 10<sup>109</sup> years, even at a third of a thousandth of a second each. This page uses the quick Pocketbeam alone, which shows the smallest spots somewhat too small.</p></section>
+<section id="how-many"><h2>Each step to a smaller spot makes good settings far rarer</h2>
+<figure class="odds" id="curve"></figure>
+<p id="odds-says">The line shows which share of all settings gives a spot smaller than the size below it; the band is its uncertainty. A setting counts if 97 percent of the electrons arrive. Dashed: all 61 settings at random, steering too. Solid: the beam is already in the middle of the pipe, and 33 settings are drawn.</p></section>
+<section id="which"><h2>Which settings lead to a small spot</h2>
+<p>Each row is one setting from its lowest to its highest value. The stronger the shade, the more often good settings lie there.</p>
+<div class="tabs" role="group" aria-label="Spot smaller than"></div>
+<ol class="leads" id="map"></ol>
+<p id="pairs"></p></section>
+<section id="ranges"><h2>What these numbers rest on</h2>
+<ul><li>Every setting is drawn evenly over its whole range, independently of the others. That is our choice; people at the machine do not turn knobs at random.</li><li>The ranges are those of the control system's logs, of this website, or our guess. Other ranges give other numbers.</li><li>The pipe is taken as 15 mm in radius all along. The machine's true one is not known to us.</li><li>The charge is 2,000 pC. <span data-odds-charge></span></li><li>Very small spots are too rare to meet by chance. For all settings we walked from good ones to better ones step by step. For the centred beam we cut the machine in two and joined the halves: 225 billion settings in seven minutes on one small computer.</li></ul></section>
+</main>
+{{footer}}
+<script type="module">
+import { curve, map, oneIn, called } from "./odds.js";
+import { tries } from "{{root}}tries.js";
+const data = await (await fetch("data.json")).json(), all = data.ways.all, say = (q, t) => document.querySelectorAll(q).forEach(e => { e.textContent = t; });
+document.querySelectorAll("[data-odds]").forEach(e => { const [w, s] = e.dataset.odds.split(" "); e.textContent = oneIn(data.ways[w].shares[s][0]); });
+say("[data-odds-n]", `${Math.round(Object.values(data.ways).reduce((a, w) => a + w.n, 0) / 1e6)} million`); say("[data-odds-checked]", Object.values(data.ways).reduce((a, w) => a + w.checked, 0).toLocaleString("en"));
+if (data.ways.charge) say("[data-odds-charge]", `With any charge from 100 to 3,000 pC, ${oneIn(data.ways.charge.shares[1][0])} gives a spot under 1 mm.`);
+tries(document.querySelector(".tries"), all.knobs);
+const box = document.getElementById("curve"), draw = () => curve(box, data); draw(); let w = box.clientWidth; new ResizeObserver(() => { if (Math.abs(box.clientWidth - w) > 40) { w = box.clientWidth; draw(); } }).observe(box);
+const tabs = document.querySelector("#which .tabs"), show = g => {
+  for (const b of tabs.children) b.setAttribute("aria-pressed", b.dataset.goal === g);
+  map(document.getElementById("map"), data, "all", g);
+  const p = all.leads[g].pairs[0], q = all.leads[g].pairs.find(x => !x[0].startsWith("DT"));
+  document.getElementById("pairs").textContent = `Some must fit together: ${called(p[1])} with ${called(p[0])}${q ? `, and ${called(q[1])} with ${called(q[0])}` : ""}.`;
+};
+for (const g of Object.keys(all.leads).sort((a, b) => b - a)) { const b = document.createElement("button"); b.type = "button"; b.dataset.goal = g; b.textContent = `Under ${g} mm`; b.onclick = () => show(g); tabs.append(b); }
+show(tabs.firstChild.dataset.goal);
+</script>
+</body>
+</html>

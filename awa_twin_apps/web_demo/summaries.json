@@ -123,6 +123,13 @@
     "xfel": "Rows of magnets shake electrons into X-rays; taken by Dirtsc.",
     "lhc": "The blue tubes are bending magnets; taken by Maximilien Brice."
   },
+  "finding-the-best": {
+    "top": ["10^120", "settings, and few of them are good"],
+    "try": "Your browser turns every knob at random and counts.",
+    "how-many": "Each step to a smaller spot makes good settings far rarer.",
+    "which": "Timing of the gun and the focusing coils decide most.",
+    "ranges": "Evenly drawn over the ranges we know; that is our choice."
+  },
   "real-beam": {
     "top": "Size is close. Our simulated spread may be half the paper's.",
     "scan": ["51", "settings: only the size fits"],

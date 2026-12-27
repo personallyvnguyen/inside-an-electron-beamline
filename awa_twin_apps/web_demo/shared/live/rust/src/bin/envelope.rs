@@ -87,6 +87,8 @@ fn main() {
             "repeat" => repeat = f() as usize,
             "after_yag4" => o.after_yag4 = f() != 0.0,
             "push" => o.push = f() != 0.0,
+            "pipe" => o.pipe = f(),
+            "stop" => o.stop = f(),
             "first" => o.first = f(),
             "growth" => o.growth = f(),
             "slopes" => by = v.split(',').map(|n| knobs::NAMES.iter().position(|x| *x == n).expect("a knob")).collect(),
