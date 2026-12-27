@@ -1,4 +1,4 @@
-import { open, possible } from "{{root}}real/real.js";
+import { open, possible } from "../real/real.js";
 const $ = (id) => document.getElementById(id), stage = $("stage"), canvas = $("scene"), split = $("split"), state = $("state"), PICTURES = { photo: ["data/photo.jpg", "Photograph, 2012"], old: ["data/old.jpg", "3D view until now"] };
 let s = null, size = 0, want = new URLSearchParams(location.search).get("detail") || "auto", took = 0;
 const weak = () => matchMedia("(pointer: coarse)").matches || innerWidth < 700 || (navigator.deviceMemory || 8) < 4;
