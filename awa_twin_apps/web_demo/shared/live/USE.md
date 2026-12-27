@@ -39,7 +39,7 @@ demo's start state. An unknown knob, no number or an impossible value rejects wi
 | `grid` | the space charge's grid: 1 for 16 x 16 x 32 (default), 2 for 32 x 32 x 64, about 3 times as slow; use 2 with 10000 or more particles for emittance |
 | `spaceChargeAfterYAG4` | `true`: the bunch's own field goes on to YAG7. The twin leaves it out, so the default is `false` |
 | `rough` | coarser steps throughout |
-| `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids, linacs and quads |
+| `misalignments` | `{SolM: {dx_mm, dy_mm, dz_mm, roll_mrad, pitch_mrad, yaw_mrad}, ...}`: the solenoids and linacs (`SolBF`, `SolM`, `L1`, ..., turned about the start of their maps), the four-pole magnets (`DQ1` to `DQ10`, about their middle) and the steering magnets (`DT1`, ..., `ET2`: only `roll_mrad` and `dz_mm` matter). Checked part by part against RF-Track |
 | `worker` | a number, 0 by default: runs in different workers go on side by side, such as a quick one and a full one. One bunch stays in one worker, because its own field needs all of it |
 | `planes` | true: every macroparticle at 96 places before YAG4 as well, as the result's `planes` (`z` [m], `all`: `PARTICLE`'s six for each of `n` at each place, NaN where it did not come) |
 | `machine` | `"gun-2016"`: the older gun and its matching solenoid. Its file is fetched when it is first asked for (9 kB packed). What `state` leaves out is then at that machine's own `start`; the notes for people are in `machines/machines.json`, which `machines()` gives. A machine file: `rust/src/line.rs`, `Machine::read()` |

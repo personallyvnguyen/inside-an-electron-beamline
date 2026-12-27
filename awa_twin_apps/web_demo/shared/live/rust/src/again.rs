@@ -33,6 +33,7 @@ struct Kept {
     fields: Vec<Field>,
     trims: Vec<Trim>,
     screens: Vec<Screen>,
+    lost: Vec<f64>,
     planes: Vec<Screen>,
     envelope: Vec<[f64; COLUMNS + 1]>,
     places: Vec<Place>,
@@ -110,6 +111,7 @@ impl Run {
         let p = o.places[i - 1].clone();
         self.is.fill(2);
         self.screens.clone_from(&o.screens);
+        self.lost.clone_from(&o.lost);
         // the planes it has come to; the others are empty
         let there = p.flock.z + p.flock.hi;
         for (j, (to, from)) in self.planes.iter_mut().zip(&o.planes).enumerate() {
@@ -120,6 +122,7 @@ impl Run {
         // what each has not come to yet is still open
         for (i, z) in p.flock.each() {
             self.is[i] = 1;
+            self.lost[i] = f64::NAN;
             for (s, at) in self.screens.iter_mut().zip(m.screens.iter().map(|s| s.1)) {
                 if z < at {
                     s.0[i] = [f64::NAN; 6];
@@ -193,6 +196,7 @@ impl Run {
             fields: self.fields.clone(),
             trims: self.trims.clone(),
             screens: std::mem::take(&mut self.screens),
+            lost: std::mem::take(&mut self.lost),
             planes: std::mem::take(&mut self.planes),
             envelope: std::mem::take(&mut self.envelope),
             places,

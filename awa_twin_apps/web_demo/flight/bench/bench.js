@@ -6,10 +6,11 @@ export const READY = true; // the switch "Workbench" opens this page; false: the
 import { SCREENS } from "./beam.js";
 import { Card } from "./card.js";
 import { Find } from "./find.js";
+import { QuadScan } from "./quad.js";
 import { Scan } from "./scan.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
-import { KINDS, Line } from "./line.js";
+import { FIRST_KIND, KINDS, Line } from "./line.js";
 import { begins, guns, menu, save, saves } from "./menus.js";
 import { Numbers } from "./numbers.js";
 import { Pictures, shapesOf } from "./pictures.js";
@@ -18,7 +19,8 @@ import { Spaces } from "./space.js";
 import { Table } from "./table.js";
 import { today } from "./today.js";
 import { told } from "./told.js";
-import { NUMBERS, make, nameOf, put, withUnit } from "./words.js";
+import { leftCathode } from "../../twiss.js";
+import { CHECKED, LARGE_SPOT, NUMBERS, brief, make, nameOf, placeIn, put, three, valueAt, withUnit } from "./words.js";
 import "../../cloud.js"; // Spot draws its dots with it
 
 const FRAME = `
@@ -32,13 +34,14 @@ const FRAME = `
   </aside>
   <section class="results" aria-label="Results">
     <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><span class="holds"><button type="button" class="gun">The gun of today</button></span><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
+    <p class="left" data-card="left" hidden><span></span><button type="button">Take a larger laser spot</button></p>
     <div class="six"></div>
     <div class="lower"><div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
-      <div class="tray scan" hidden></div><div class="tray search" hidden></div></div>
+      <div class="tray scan" hidden></div><div class="tray search" hidden></div><div class="tray quad" hidden></div></div>
     <div class="large" hidden></div>
   </section>
-  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="open-scan" aria-pressed="false">Scan</button><button type="button" class="open-search" aria-pressed="false">Find it for me</button><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
+  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="open-scan" aria-pressed="false">Scan</button><button type="button" class="open-quad" aria-pressed="false">Four-pole scan</button><button type="button" class="open-search" aria-pressed="false">Find it for me</button><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
   <div class="tabs sides" role="group" aria-label="Settings or results"><button type="button" data-side="settings" aria-pressed="true">Settings</button><button type="button" data-side="results" aria-pressed="false">Results</button></div>`;
 
 export function mount(box, shared) {
@@ -52,13 +55,16 @@ export function mount(box, shared) {
   let start = null; // today's beam: {stats, shape, line}
 
   const slider = $(".hand .slider"), card = new Card(wb, $(".settings"), (key) => told(key, { level: page.beam?.level, unsure: page.beam?.unsure, steer }));
-  slider.addEventListener("input", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), true));
-  slider.addEventListener("change", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), false));
+  slider.addEventListener("input", () => turn($(".hand").dataset.of, valueAt($(".hand").dataset.of, Number(slider.value)), true));
+  slider.addEventListener("change", () => turn($(".hand").dataset.of, valueAt($(".hand").dataset.of, Number(slider.value)), false));
+  $(".left button").addEventListener("click", () => turn("laser_sigma_mm", LARGE_SPOT, false));
 
   const gunOf = (id) => machine.guns.find((g) => g.id === (id || "today")) || machine.guns[0], gun = () => machine.gun.id;
 
   // --- the views
-  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { load(text); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
+  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true),
+    // one of the usual charges, with its laser spot; so many electrons push each other behind YAG4 too
+    charge: (set, name) => { if (!("laser_sigma_mm" in set)) delete Setting.values.laser_sigma_mm; many({ laser_sigma_mm: Setting.start("laser_sigma_mm"), ...set }, name, true, true); }, paste: (text) => { try { load(text); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
   const pictures = new Pictures($(".six"), { pick, large: (s) => { pick(s); large.show("beam"); } });
   const line = new Line($(".along"), { on: { part: (n) => { side("settings"); table.go({ Gun: "Gun_P_actual" }[n] || Object.keys(Runs.index.knobs).find((k) => k.startsWith(`${n}_`))); } }, ties: () => { const left = $(".along").getBoundingClientRect().left; return innerWidth < 861 ? [] : pictures.all.map((p) => { const r = p.figure.getBoundingClientRect(); return r.width ? r.left + r.width / 2 - left : undefined; }); } });
   const spaces = new Spaces($(".spaces"), { large: (i) => large.show(i) });
@@ -67,7 +73,7 @@ export function mount(box, shared) {
   const list = new RunList($(".list"), { go: back, over: paint, link, gun: gunOf });
   list.open();
   const kinds = $(".kinds");
-  KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
+  KINDS.forEach(([name], i) => { const b = make("button", { type: "button", textContent: name }); b.setAttribute("aria-pressed", String(i === FIRST_KIND)); b.addEventListener("click", () => { line.kind = i; for (const x of kinds.children) x.setAttribute("aria-pressed", String(x === b)); paint(); }); kinds.append(b); });
 
   // --- the engine
   const engine = new Engine();
@@ -106,9 +112,11 @@ export function mount(box, shared) {
     place: (v, name) => { page.own = true; many(only(v), name, false, false, gun(), true); page.own = false; },
     // the best one with all particles, and beside it with the electrons' push behind YAG4, which the search leaves out
     end: (v, name, push) => { page.own = true; many(only(v), `${name}, found`, false); page.own = false; if (push && !list.find(only(v), true, gun())) { owe(list.add({ values: only(v), push: true, gun: gun(), name: `${name}, with push after YAG4`, what: "The same setting" })); list.show(); } } });
-  function tray(name) { for (const [n, one] of [["scan", scan], ["search", find]]) { const box = $(`.tray.${n}`), open = n === name && box.hidden; box.hidden = !open; $(`.open-${n}`).setAttribute("aria-pressed", String(open)); if (open) { one.show(); one.draw(); side("results"); } } }
+  const quad = new QuadScan($(".tray.quad"), { engine, now, wrong, beam: () => page.beam, told: part(".open-quad", "Four-pole scan") });
+  function tray(name) { for (const [n, one] of [["scan", scan], ["search", find], ["quad", quad]]) { const box = $(`.tray.${n}`), open = n === name && box.hidden; box.hidden = !open; $(`.open-${n}`).setAttribute("aria-pressed", String(open)); if (open) { one.show(); one.draw(); side("results"); } } }
   $(".open-scan").addEventListener("click", () => tray("scan"));
   $(".open-search").addEventListener("click", () => tray("search"));
+  $(".open-quad").addEventListener("click", () => tray("quad"));
 
   // Several at once, in place of the present setting or, with `more`, added to it
   function many(set, what, push = page.push, more = false, by = gun(), hold = false) {
@@ -199,7 +207,12 @@ export function mount(box, shared) {
     const { beam } = page, e = $(".sure");
     if (!beam) return;
     [...e.querySelectorAll("i")].forEach((x, i) => { x.classList.toggle("on", !page.waiting && i < beam.level); x.style.setProperty("--part", !page.how?.moving && page.part && i === beam.level ? page.part : 0); });
-    put(e.querySelector("span"), page.waiting ? "Computing" : LEVELS[beam.level].name);
+    put(e.querySelector("span"), page.waiting ? "Computing" : Setting.get("charge_pC") > CHECKED ? "Not checked at this charge" : LEVELS[beam.level].name);
+    // how much of the charge came out of the metal at all, when it is not all of it
+    const part = leftCathode(beam.line, beam.line.lost), asked = Setting.get("charge_pC"), few = !page.waiting && !page.how?.moving ? part < 0.99 : !$(".left").hidden;
+    $(".left").hidden = !few;
+    if (few) put($(".left span"), `Only ${asked >= 1000 ? `${three(part * asked / 1000)} of ${brief(asked / 1000)} nC` : `${brief(Math.round(part * asked))} of ${brief(asked)} pC`} left the cathode.`);
+    $(".left button").hidden = Setting.get("laser_sigma_mm") >= LARGE_SPOT;
     wb.classList.toggle("waiting", Boolean(page.waiting));
   }
   const thumb = make("canvas", { width: 48, height: 48 });
@@ -216,10 +229,10 @@ export function mount(box, shared) {
   // --- words and buttons
   // The slider at the foot of the list is for the setting in hand; its place and size never change
   function tell(k) {
-    const n = k.replace(".steering", ""), [lo, hi] = Setting.range(n), e = $(".hand");
+    const n = k.replace(".steering", ""), e = $(".hand");
     if (e.dataset.of === n) return;
     e.dataset.of = e.dataset.card = n;
-    Object.assign(slider, { min: lo, max: hi, step: Setting.step(n) / 5 });
+    Object.assign(slider, { min: 0, max: 1, step: "any" });
     slider.setAttribute("aria-label", nameOf(n));
     put(e.querySelector("b"), nameOf(n));
     slide();
@@ -227,7 +240,8 @@ export function mount(box, shared) {
   function slide() {
     const n = $(".hand").dataset.of;
     if (!n) return;
-    slider.value = Setting.get(n);
+    slider.value = placeIn(n, Setting.get(n));
+    slider.setAttribute("aria-valuetext", withUnit(n, Setting.get(n)));
     put($(".hand output"), withUnit(n, Setting.get(n)));
   }
   // A kick's second part, added to it
@@ -257,7 +271,7 @@ export function mount(box, shared) {
   }
   menu($(".begin"), begins({ many: (set, what, push) => many(set, what, push, false, "today") }));
   menu($(".gun"), guns({ guns: () => machine.guns, gun, query: () => Setting.write(new URLSearchParams()), choose: (id) => { if (id === gun()) return; page.wished = performance.now(); machine.setGun(id); settle(); } }));
-  machine.on("gun", () => { const n = $(".hand").dataset.of; delete $(".hand").dataset.of; if (n) tell(n); });
+  machine.on("gun", () => { find.show(); const n = $(".hand").dataset.of; delete $(".hand").dataset.of; if (n) tell(n); });
   menu($(".save"), saves({
     load, link, says: () => (gun() === "today" ? "" : `# gun: ${gun()}\n# ${machine.gun.name}: ${machine.gun.short}\n`), screen: () => page.picked, csv: () => list.csv(),
     json: () => Files.json({ at: { stats: 1, many: true, state: Setting.state() } }, { gun: machine.gun.id, particles: page.beam.count, numbers: Object.fromEntries(SCREENS.map((s) => [s, Object.fromEntries(NUMBERS.map(([k]) => [k, page.beam.stats[s][k]]))])) }),
@@ -286,8 +300,8 @@ export function mount(box, shared) {
     if (large.open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); large.next(e.key === "ArrowLeft" ? -1 : 1); }
   };
   document.addEventListener("keydown", keys, true);
-  document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); });
-  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); scan.draw(); find.draw(); }).observe(wb);
+  document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); quad.draw(); });
+  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); scan.draw(); find.draw(); quad.draw(); }).observe(wb);
 
   // --- the beginning: today's beam is there at once, stored
   const begin = (async () => {

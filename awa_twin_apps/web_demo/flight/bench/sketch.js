@@ -11,13 +11,14 @@ export class Sketch {
     return this.last.get(k);
   }
 
-  // Only YAG4 of it, for a search: {particles, stats}
-  at4(from, values) {
+  // Only what a search needs ({stats: the screens, particles: those on YAG4 too}): {screens, stats}
+  part(from, values, { stats: names, particles }) {
     if (!this.quick) return null;
     const a = this.ask(from.values), b = this.quick(values);
     if (/outside|lost at the cathode/.test(b.unsure || "")) return null;
-    const one = change(a.screens.YAG4, b.screens.YAG4), n = from.stats.YAG4;
-    return { particles: one.particles(from.screens.YAG4, n), stats: one.numbers(n) };
+    const stats = {}, screens = {};
+    for (const s of names) { const one = change(a.screens[s], b.screens[s]), n = from.stats[s]; stats[s] = one.numbers(n); if (particles && s === "YAG4") screens[s] = one.particles(from.screens[s], n); }
+    return { screens, stats };
   }
 
   // `from`, a front, as it would be with `values`; null when the copy is not loaded or has not learned such values

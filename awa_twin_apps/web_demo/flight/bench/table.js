@@ -2,7 +2,7 @@
 // with the arrow keys (Shift ten, Alt a tenth), drags across the number to scrub it, or pastes a column.
 //
 //   new Table(box, { turn(key, value, moving), add({key: value}, what), back(key), tell(key), point(key | null) }); table.show()
-import { FIRST, GROUPS, NAMES, brief, make, nameOf, put, unitOf } from "./words.js";
+import { CHARGES, FIRST, GROUPS, NAMES, brief, make, nameOf, placeIn, put, stepOf, unitOf } from "./words.js";
 
 const PULL = 3; // pixels before a press on a number becomes a scrub
 const read = (text) => { const t = text.trim().replace(/\u2212/g, "-").replace(/^(-?\d+),(\d+)$/, "$1.$2"); return t === "" ? null : Number(t); };
@@ -31,7 +31,8 @@ export class Table {
   _row(k, group) {
     const [what, short] = NAMES[k], a = Setting.about(k), alone = group === "What matters most", z = a.part && Runs.index.positions[a.part];
     const equal = !alone && short && /magnets|cavities|coils/.test(group), axis = equal && k.match(/_strength_([xy])$/)?.[1], first = equal ? (/cavities/.test(group) ? `${short} ${what.replace("Cavity ", "")}` : axis ? `${a.part} ${axis === "x" ? "sideways" : "up, down"}` : short) : what, second = equal ? (z !== undefined && z !== null ? `at ${z.toFixed(1)} m` : "") : short;
-    const name = make("span", { className: "name" }, first, second && make("small", { textContent: second }));
+    const name = make("span", { className: "name" }, k === "charge_pC" ? "Charge" : first, second && make("small", { textContent: second }));
+    if (k === "charge_pC") name.append(make("span", { className: "usual" }, ...CHARGES.map(([label, set]) => { const b = make("button", { type: "button", textContent: label, title: set.laser_sigma_mm ? "With a laser spot of 9 mm in radius" : "With today's laser spot" }); b.addEventListener("click", (e) => { e.stopPropagation(); this.on.charge(set, label); }); return b; })));
     const value = make("input", { type: "text", inputMode: "decimal", autocomplete: "off", spellcheck: false, className: "value" }), mark = make("i", { className: "span" }, make("s")), was = make("button", { type: "button", className: "was", tabIndex: -1 });
     value.setAttribute("aria-label", `${nameOf(k)}${unitOf(k) ? `, ${unitOf(k)}` : ""}`);
     const row = make("div", { className: "set" }, name, make("span", { className: "cell" }, value, mark), make("span", { className: "unit", textContent: unitOf(k) }), was);
@@ -68,7 +69,7 @@ export class Table {
       const d = e.clientX - from.x;
       if (!from.moved && Math.abs(d) < PULL) return;
       if (!from.moved) { from.moved = true; document.activeElement?.blur?.(); field.closest(".set").classList.add("scrubbed"); this.on.tell(k); }
-      const fine = e.shiftKey || e.altKey ? 0.1 : 1, step = Setting.step(k) * fine, v = Setting.clean(Math.round((from.v + d / 2 * step) / step) * step);
+      const fine = e.shiftKey || e.altKey ? 0.1 : 1, step = stepOf(k) * fine, v = Setting.clean(Math.round((from.v + d / 2 * step) / step) * step);
       if (v !== Setting.get(k) && !Setting.refused(k, v)) this.on.turn(k, v, true);
     });
     const end = (e) => {
@@ -88,7 +89,7 @@ export class Table {
     const k = field.closest(".set").dataset.key, way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
     if (way) {
       e.preventDefault();
-      const step = Setting.step(k) * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1), v = read(field.value);
+      const step = stepOf(k) * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1), v = read(field.value);
       delete field.dataset.typed;
       this.on.turn(k, Setting.clean((Number.isFinite(v) && v !== null ? v : Setting.get(k)) + way * step), "steps");
       field.value = Setting.typed(Setting.get(k));
@@ -118,7 +119,7 @@ export class Table {
   // The groups that are open at first: as many as have room without scrolling
   begin() {
     this.lay();
-    for (const name of ["Focusing coils", "Electron gun", "Accelerating cavities", "Four-pole magnets", "Laser and charge"]) { this.open.add(name); this.lay(); if (this.box.scrollHeight > this.box.clientHeight + 1) { this.open.delete(name); this.lay(); } }
+    for (const name of ["Focusing coils", "Laser and charge", "Electron gun", "Accelerating cavities", "Four-pole magnets"]) { this.open.add(name); this.lay(); if (this.box.scrollHeight > this.box.clientHeight + 1) { this.open.delete(name); this.lay(); } }
   }
 
   // Which rows are there: open groups, or what is searched for, or only what is changed
@@ -157,7 +158,7 @@ export class Table {
     if (document.activeElement !== r.value) r.value.value = brief(v);
     else if (!r.value.dataset.typed) { const t = Setting.typed(Setting.get(k)); if (r.value.value !== t) r.value.value = t; }
     put(r.was, brief(Setting.start(k)));
-    const changed = this._changed(k), [lo, hi] = Setting.range(k), at = (x) => `${Math.max(0, Math.min(100, 100 * (x - lo) / (hi - lo)))}%`;
+    const changed = this._changed(k), at = (x) => `${100 * placeIn(k, x)}%`;
     r.row.classList.toggle("changed", changed);
     r.mark.style.setProperty("--at", at(v));
     r.mark.style.setProperty("--was", at(Setting.start(k)));

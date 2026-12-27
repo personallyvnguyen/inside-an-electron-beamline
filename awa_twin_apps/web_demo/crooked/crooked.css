@@ -1,0 +1,38 @@
+/* One screen without scrolling: the task, the wall of screens, the desk with the magnets, the foot. Green is the beam only. */
+body { max-width: none; height: 100dvh; overflow: hidden; } .foot, .onward { display: none; }
+#crooked { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: 8px; padding: 6px var(--side) 10px; }
+#crooked .top { display: flex; align-items: baseline; gap: 34px; } #crooked h1 { font-size: var(--t4); line-height: 1.2; }
+#tasks { display: flex; gap: 22px; list-style: none; padding: 0; color: var(--ink-2); } #tasks li { padding-bottom: 3px; border-bottom: 2px solid transparent; }
+#tasks li::before { content: counter(list-item) "  "; } #tasks li.now { color: var(--ink); font-weight: 600; border-color: var(--ink); } #tasks li.done::before { content: "\2713  "; }
+#which { margin-left: auto; color: var(--ink-2); }
+#say { max-width: none; font-size: var(--t3); min-height: 1.35em; line-height: 1.35; }
+#wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; max-width: calc(6 * 34vh); }
+#crooked figure { position: relative; min-width: 0; } #crooked canvas { display: block; }
+#wall canvas, #close canvas { width: 100%; aspect-ratio: 1; background: var(--vacuum); border-radius: 4px; } #wall figcaption { padding-top: 3px; line-height: 20px; }
+#desk { min-height: 0; display: flex; gap: 40px; } #close { flex: none; height: 100%; aspect-ratio: 1; } #close canvas { height: 100%; width: auto; } #close figcaption { position: absolute; left: 10px; top: 8px; color: #dfe6e0; }
+#close .bar { position: absolute; left: 10px; bottom: 8px; border-bottom: 2px solid #aebab2; color: #c5d0c8; line-height: 1; padding-bottom: 3px; white-space: nowrap; }
+#hands { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 28px; align-items: start; }
+.hand { flex: 1; min-width: 0; max-width: 250px; } .hand b { display: block; } .hand span { color: var(--ink-2); display: block; white-space: nowrap; }
+.pad { position: relative; display: block; width: min(100%, 28vh); aspect-ratio: 1; margin: 8px 0 6px; border-radius: 6px; background: linear-gradient(var(--slot), var(--slot)) center / 1px 100% no-repeat, linear-gradient(var(--slot), var(--slot)) center / 100% 1px no-repeat, var(--panel); cursor: grab; touch-action: none; } .pad:active { cursor: grabbing; }
+.pad i { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--corrector); box-shadow: 0 0 0 3px var(--room); }
+#crooked[data-task="2"] #hands { display: grid; grid-template-columns: 1fr; gap: 6px; align-content: center; max-width: 620px; }
+#crooked[data-task="2"] .hand { max-width: none; display: grid; grid-template-columns: 60px 1fr 74px; align-items: center; gap: 12px; } #crooked[data-task="2"] .hand span { text-align: right; }
+.hand input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--quadrupole); }
+#foot { display: flex; align-items: center; gap: 16px; min-height: 46px; } #result { margin-right: auto; font-size: var(--t3); font-weight: 600; line-height: 1.25; }
+#foot .btn { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--raised); white-space: nowrap; } #foot .btn.plain { background: none; padding: 0 8px; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; } #foot .btn.main { background: var(--ink); color: var(--room); font-weight: 600; } #foot .btn:disabled { opacity: .4; cursor: default; }
+#crooked .how { color: var(--ink-2); font-size: var(--t1); }
+#end { grid-row: 3 / 5; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; } #end canvas { width: 100%; height: 100%; min-height: 0; } #end > canvas { position: relative; }
+#end ul { list-style: none; padding: 0; } #end li { padding: 10px 0; border-top: 1px solid var(--slot); line-height: 1.35; } #end li b { display: block; font-size: var(--t4); line-height: 1.2; }
+#crooked[data-task="3"] :is(#wall, #desk) { display: none; }
+@media (max-width: 860px) {
+  #crooked { gap: 6px; padding-bottom: 8px; } #crooked .top { flex-wrap: wrap; gap: 2px 18px; } #crooked h1 { flex: 1; } #tasks { order: 3; width: 100%; gap: 20px; } #say { font-size: var(--t2); min-height: 2.7em; }
+  #wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; max-width: none; } #crooked:is([data-task="1"], [data-task="2"]) #wall figure:nth-child(-n + 3) { display: none; }
+  #desk { gap: 16px; } #hands { gap: 12px; } #crooked[data-task="0"] #hands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } #crooked[data-task="0"] .hand span { white-space: normal; font-size: var(--t1); line-height: 1.15; }
+  .pad { width: 100%; } #close { height: auto; align-self: start; } #close canvas { width: 100%; height: auto; }
+  /* centring: the close look and the magnet beside each other; focusing: the close look over the four sliders */
+  #crooked[data-task="1"] #desk > * { flex: 1 1 0; } #crooked[data-task="1"] .hand { display: flex; flex-direction: column; } #crooked[data-task="1"] .pad { order: -1; } #crooked[data-task="1"] .pad { margin-top: 0; }
+  #crooked[data-task="2"] #wall { display: none; } #crooked[data-task="2"] #desk { flex-direction: column; gap: 10px; } #crooked[data-task="2"] #close { width: min(100%, 30vh); align-self: center; } #crooked[data-task="2"] #hands { flex: none; gap: 0; width: 100%; max-width: none; } #crooked[data-task="2"] .hand { grid-template-columns: 40px 1fr 68px; }
+  #result { font-size: var(--t2); } #foot .btn { padding: 0 16px; } #end { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; } #end li { padding: 5px 0; } #end li b { font-size: var(--t3); }
+}
+/* a window too low for all of it scrolls after all */
+@media (max-width: 860px) and (max-height: 780px), (min-width: 861px) and (max-height: 640px) { body { height: auto; overflow: auto; } #desk { min-height: 190px; } #end { min-height: 420px; } #close { max-width: 100%; } }

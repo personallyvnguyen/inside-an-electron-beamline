@@ -1,40 +1,48 @@
-// The way "Analyse": no room, only what one reads and compares. Three curves along the line (size, emittance, energy), the
-// beam at one place in four pictures (spot, phase space x and y, energy against time) and its numbers in a table; one
-// pointer for all of them, the place of the page. Runs that are kept are drawn into the same graphs as broken lines, and
+// The way "Analyse": no room, only what one reads and compares. Four graphs along the line (emittance, energy, Twiss
+// parameters, size or loss), the beam at one place in four pictures (spot, phase space x and y, energy against time) and
+// its numbers in a table; one pointer for all of them, the place of the page. Runs that are kept are drawn into the same graphs as broken lines, and
 // in the pictures as the ellipse that holds two rms.
 //
 //   const a = mount(box, shared);   a.show(z);   // draws everything for the place z; ../flight.js calls it when stale
 import { sizes } from "../../size.js";
-import { NUMBERS, Plot, few } from "../doors/beam.js";
+import { lostAlong, lostAt, saidLost, twissAlong } from "../../twiss.js";
+import { Plot, few } from "../doors/beam.js";
 import { shown } from "../gauge.js";
 
+// Each graph: its views, [name, unit, [[column, what it is], ...], below zero too]; with several, one presses which
 const CURVES = [
-  ["size", "Size of the beam (rms)", "mm", [["rms_x_mm", "width"], ["rms_y_mm", "height"]]],
-  ["emittance", "Emittance (normalized, rms)", "mm mrad", [["emit_x_um", "x"], ["emit_y_um", "y"]]],
-  ["energy", "Energy", "MeV", [["energy_mev", ""]]],
+  ["emittance", [["Emittance", "mm mrad", [["emit_x_um", "x"], ["emit_y_um", "y"]]]]],
+  ["energy", [["Energy", "MeV", [["energy_mev", ""]]]]],
+  ["twiss", [["Twiss beta", "m", [["beta_x", "x"], ["beta_y", "y"]]], ["Alpha", "", [["alpha_x", "x"], ["alpha_y", "y"]], true], ["Gamma", "1/m", [["gamma_x", "x"], ["gamma_y", "y"]]]]],
+  ["size", [["Size, rms", "mm", [["rms_x_mm", "x"], ["rms_y_mm", "y"]]], ["Lost", "%", [["lost", ""]]]]],
 ];
+// The table: [name, unit, its columns, the second one after a stroke]
+const NUMBERS = [["Emittance", "mm mrad, x / y", "emit_x_um", "emit_y_um"], ["Energy", "MeV", "energy_mev"], ["Twiss alpha", "x / y", "alpha_x", "alpha_y"], ["Twiss beta", "m, x / y", "beta_x", "beta_y"], ["Twiss gamma", "1/m, x / y", "gamma_x", "gamma_y"], ["Lost", "%", "lost"], ["Size, rms", "mm, x / y", "rms_x_mm", "rms_y_mm"], ["Length, rms", "ps", "length_ps"], ["Spread, rms", "keV", "spread_kev"]];
 const PLOTS = [["shape", "Spot"], ["x", "Phase space x"], ["y", "Phase space y"], ["energy", "Energy and time"]];
 const DASHES = [[9, 5], [2, 4], [12, 4, 2, 4]], MOST = DASHES.length, STEPS = 360;
 const LEFT = 58, RIGHT = 14;
 const PLACES = { gun: "in the electron gun", Gun: "in the electron gun", solenoid: "in the focusing coil", cavity: "in the accelerating cavity", quadrupole: "at the four-pole magnet", corrector: "at the steering magnet", screen: "at the screen" };
 const make = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+const small = (v) => (Math.abs(v) < 0.1 && Math.abs(v) >= 5e-4 ? v.toFixed(3).replace("-", "\u2212") : few(v)); // gamma of a wide beam is a few thousandths
 const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((q) => q * e >= v * 0.999) * e; };
 
 export function mount(box, shared) { return new Analyse(box, shared); }
 
 class Analyse {
   constructor(box, shared) {
-    Object.assign(this, { box, shared, kept: [], lines: new WeakMap() });
+    Object.assign(this, { box, shared, kept: [], lines: new WeakMap(), whole: new WeakMap() });
     this.where = make("p", { className: "a-where" });
     this.keep = make("button", { type: "button", className: "btn main", textContent: "Keep this run to compare" });
     this.keep.addEventListener("click", () => this._keep());
-    this.curves = CURVES.map(([id, name, unit, keys]) => {
-      const canvas = make("canvas"), said = make("span"), fig = make("figure", { className: "a-curve" }, make("figcaption", {}, make("b", { textContent: name }), said), canvas);
-      canvas.setAttribute("aria-label", `${name} along the line`);
+    this.curves = CURVES.map(([id, views]) => {
+      const canvas = make("canvas"), said = make("span"), one = { canvas, said, view: views[0] };
+      const names = views.length < 2 ? [make("b", { textContent: views[0][0] })] : [make("div", { className: "tabs" }, ...views.map((v, i) => { const b = make("button", { type: "button", textContent: v[0] }); b.setAttribute("aria-pressed", String(!i)); b.addEventListener("click", () => { one.view = v; for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b)); this.show(this.z); }); return b; }))];
+      const fig = make("figure", { className: "a-curve" }, make("figcaption", {}, ...names, said), canvas);
+      canvas.setAttribute("aria-label", `${views.map((v) => v[0]).join(", ")} along the line`);
       sizes(fig, { name: id, changed: () => this.show(this.z) });
       this._hands(canvas);
-      return { canvas, said, unit, keys, fig };
+      return Object.assign(one, { fig });
     });
     this.plots = PLOTS.map(([kind, name]) => {
       const canvas = make("canvas"), fig = make("figure", { className: "a-plot" }, make("figcaption", {}, make("b", { textContent: name })), canvas);
@@ -43,7 +51,7 @@ class Analyse {
       return new Plot(canvas, kind);
     });
     this.table = make("tbody");
-    const head = make("tr", {}, make("th", { textContent: "Run" }), ...NUMBERS.map(([name, , unit]) => make("th", {}, name, make("small", { textContent: unit }))), make("th"));
+    const head = make("tr", {}, make("th", { textContent: "Run" }), ...NUMBERS.map(([name, unit]) => make("th", {}, name, make("small", { textContent: unit }))), make("th"));
     box.append(make("div", { className: "a-tools" }, this.where, this.keep), make("div", { className: "a-curves" }, ...this.curves.map((c) => c.fig)),
       make("div", { className: "a-plots" }, ...this.plots.map((p) => p.canvas.parentElement)), make("div", { className: "a-table" }, make("table", {}, make("thead", {}, head), this.table)));
   }
@@ -69,11 +77,27 @@ class Analyse {
     this.show(this.z);
   }
 
+  // A beam's numbers at a place, with its Twiss parameters and the electrons lost up to there [%]
+  _numbers(beam, z) {
+    let w = this.whole.get(beam);
+    if (!w) {
+      // a beam is first seen while it is the machine's, so the charge is that of the machine's setting
+      const m = this.shared.machine, line = beam.line();
+      this.whole.set(beam, w = { z: line.z, ...twissAlong(line), lost: lostAlong(line, m.values.charge_pC ?? m.start("charge_pC")) });
+    }
+    let a = 0, b = w.z.length - 1;
+    while (b - a > 1) { const i = (a + b) >> 1; if (w.z[i] <= z) a = i; else b = i; }
+    const t = Math.min(1, Math.max(0, (z - w.z[a]) / (w.z[b] - w.z[a] || 1))), at = (k) => w[k][a] + (w[k][b] - w[k][a]) * t, n = { ...beam.numbers(z), lost: 100 * at("lost") };
+    for (const u of ["x", "y"]) { const alpha = n[`alpha_${u}`] = at(`alpha_${u}`), beta = n[`beta_${u}`] = at(`beta_${u}`); n[`gamma_${u}`] = (1 + alpha * alpha) / beta; }
+    n.place = saidLost(lostAt(w.z, w.lost, z, this.shared.machine.elements));
+    return n;
+  }
+
   // The numbers at STEPS places along the line, once for each beam
   _line(beam) {
     if (!this.lines.has(beam)) {
       const { end } = this.shared.machine;
-      this.lines.set(beam, Array.from({ length: STEPS + 1 }, (_, i) => { const z = Math.max(0.005, i / STEPS * end); return { z, ...beam.numbers(z) }; }));
+      this.lines.set(beam, Array.from({ length: STEPS + 1 }, (_, i) => { const z = Math.max(0.005, i / STEPS * end); return { z, ...this._numbers(beam, z) }; }));
     }
     return this.lines.get(beam);
   }
@@ -93,7 +117,7 @@ class Analyse {
     this._table(runs, z);
   }
 
-  _curve({ canvas, said, unit, keys }, runs, z, { ink, soft, glow, slot }) {
+  _curve({ canvas, said, view: [, unit, keys, signed] }, runs, z, { ink, soft, glow, slot }) {
     const k = Math.min(2, devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight, p = canvas.getContext("2d"), { end, elements } = this.shared.machine;
     if (!W || !H) return;
     if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); }
@@ -102,16 +126,16 @@ class Analyse {
     const top = 14, low = 26, h = H - top - low, X = (v) => LEFT + v / end * (W - LEFT - RIGHT);
     let most = 0, peak = 0;
     // in the field of the first coils the emittance is many times higher for a moment: it leaves the graph there, and that is said
-    for (const r of runs) for (const q of this._line(r.beam)) for (const [key] of keys) { if (q[key] > peak) peak = q[key]; if (q.z > 1 && q[key] > most) most = q[key]; }
-    most = nice(peak > 3 * most ? 1.25 * most : peak);
-    const Y = (v) => top + (1 - v / most) * h;
+    for (const r of runs) for (const q of this._line(r.beam)) for (const [key] of keys) { const v = Math.abs(q[key]); if (v > peak) peak = v; if (q.z > 1 && v > most) most = v; }
+    most = nice(peak > 3 * most && keys[0][0] !== "lost" ? 1.25 * most : Math.max(peak, keys[0][0] === "lost" ? 1 : 0));
+    const Y = signed ? (v) => top + (1 - v / most) / 2 * h : (v) => top + (1 - v / most) * h;
     // the parts of the machine as quiet bands behind the curves
     p.fillStyle = slot; p.globalAlpha = 0.55;
     for (const e of elements) if (e.name !== "SolBF" && e.z_m <= end + 0.01 && e.kind !== "screen") p.fillRect(X(e.z_m - e.width_m / 2), top, Math.max(2, X(e.width_m) - LEFT), h);
     p.globalAlpha = 1;
     p.font = "15px Barlow, sans-serif"; p.fillStyle = soft; p.strokeStyle = slot; p.lineWidth = 1;
     p.textAlign = "right"; p.textBaseline = "middle";
-    p.beginPath(); for (const f of h > 90 ? [0, 0.5, 1] : [0, 1]) { p.moveTo(LEFT, Y(f * most)); p.lineTo(W - RIGHT, Y(f * most)); p.fillText(String(Number((f * most).toPrecision(3))), LEFT - 8, Y(f * most)); } p.stroke();
+    p.beginPath(); for (const f of signed ? [-1, 0, 1] : h > 90 ? [0, 0.5, 1] : [0, 1]) { p.moveTo(LEFT, Y(f * most)); p.lineTo(W - RIGHT, Y(f * most)); p.fillText(String(Number((f * most).toPrecision(3))), LEFT - 8, Y(f * most)); } p.stroke();
     p.textAlign = "center"; p.textBaseline = "alphabetic";
     for (let v = 0; v <= end; v += W < 520 ? 5 : 2) p.fillText(v ? String(v) : "0 m", X(v), H - 5);
     if (peak > most) { p.textAlign = "left"; p.fillText(`up to ${few(peak)} in the first metre`, X(1) + 6, top + 14); }
@@ -120,21 +144,21 @@ class Analyse {
       p.strokeStyle = r.now ? glow : ink; p.lineWidth = r.now ? 2.5 : 1.75; p.globalAlpha = i ? 0.5 : 1; p.setLineDash(r.dash);
       p.beginPath();
       let on = false;
-      for (const q of this._line(r.beam)) { if (!(q[key] >= 0)) { on = false; continue; } if (on) p.lineTo(X(q.z), Y(q[key])); else p.moveTo(X(q.z), Y(q[key])); on = true; }
+      for (const q of this._line(r.beam)) { if (q[key] !== q[key]) { on = false; continue; } if (on) p.lineTo(X(q.z), Y(q[key])); else p.moveTo(X(q.z), Y(q[key])); on = true; }
       p.stroke();
     }
     p.restore();
     p.strokeStyle = ink; p.lineWidth = 1.5;
     p.beginPath(); p.moveTo(X(z), top - 6); p.lineTo(X(z), top + h); p.stroke();
-    const n = runs[0].beam.numbers(z);
-    for (const [key] of keys) if (n[key] >= 0 && n[key] <= most) { p.fillStyle = glow; p.beginPath(); p.arc(X(z), Y(n[key]), 4.5, 0, 2 * Math.PI); p.fill(); }
-    put(said, `${keys.map(([key, name]) => `${name} ${few(n[key])}`.trim()).join(", ")} ${unit}`);
+    const n = this._numbers(runs[0].beam, z);
+    for (const [key] of keys) if (Math.abs(n[key]) <= most) { p.fillStyle = glow; p.beginPath(); p.arc(X(z), Y(n[key]), 4.5, 0, 2 * Math.PI); p.fill(); }
+    put(said, `${keys.map(([key, name]) => `${name} ${small(n[key])}`.trim()).join(", ")} ${unit}${n.place && keys[0][0] === "lost" ? `, ${n.place}` : ""}`);
   }
 
   _table(runs, z) {
     if (this.rows?.length !== runs.length || this.rows.some((r, i) => r.run !== (i ? runs[i] : 0))) {
       this.rows = runs.map((run, i) => {
-        const name = make("span"), cells = NUMBERS.map(([label, , unit]) => { const c = make("td"); c.dataset.name = `${label}, ${unit}:`; return c; }), tr = make("tr", { className: i ? "" : "now" }, make("th", {}, this._sample(run), name), ...cells, make("td"));
+        const name = make("span"), cells = NUMBERS.map(([label, unit]) => { const c = make("td"); c.dataset.name = `${label}${unit && `, ${unit}`}:`; return c; }), tr = make("tr", { className: i ? "" : "now" }, make("th", {}, this._sample(run), name), ...cells, make("td"));
         if (i) {
           const away = make("button", { type: "button", className: "btn plain", textContent: "Remove" });
           away.setAttribute("aria-label", `Remove the run ${run.name}`);
@@ -146,9 +170,9 @@ class Analyse {
       this.table.replaceChildren(...this.rows.map((r) => r.tr));
     }
     runs.forEach((run, i) => {
-      const n = run.beam.numbers(z), r = this.rows[i];
+      const n = this._numbers(run.beam, z), r = this.rows[i];
       put(r.name, i ? run.name : `${run.name} (the machine now)`);
-      NUMBERS.forEach(([, of], j) => put(r.cells[j], few(of(n))));
+      NUMBERS.forEach(([, , ...keys], j) => put(r.cells[j], keys.map((k) => small(n[k])).join(" / ") + (keys[0] === "lost" && n.place ? ` ${n.place}` : "")));
     });
   }
   // The line of a run as it is in the graphs

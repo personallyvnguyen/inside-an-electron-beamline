@@ -1,5 +1,5 @@
 // What the cards say: one line of at most nine words each, and what stands behind "More" (../../settings.json, ../../terms.json).
-import { brief, make, nameOf, unitOf, withUnit } from "./words.js";
+import { CHECKED, brief, make, nameOf, rangeOf, stepOf, unitOf, withUnit } from "./words.js";
 
 // [the picture of signs.js, the line], by the first pattern a setting's key fits
 const SETTINGS = [
@@ -28,11 +28,12 @@ const SETTINGS = [
 ];
 // The numbers and the controls: [name, picture, line, the word of terms.json behind "More" or its text]
 const OTHERS = {
-  rms_x_mm: ["Width, rms x", "wide", "How far electrons typically are from the middle.", "rms"], rms_y_mm: ["Height, rms y", "high", "How far electrons typically are from the middle.", "rms"],
-  x_mm: ["Off centre x", "side", "How far the beam's middle is off, sideways.", "centroid"], y_mm: ["Off centre y", "over", "How far the beam's middle is off, upwards.", "centroid"],
-  emit_x_um: ["Emittance x", "mess", "How disorderly the beam is. Smaller is better.", "emittance"], emit_y_um: ["Emittance y", "mess", "How disorderly the beam is. Smaller is better.", "emittance"],
+  rms_x_mm: ["Size, rms", "wide", "How far electrons typically are from the middle.", "rms"],
+  x_mm: ["Off centre", "side", "How far the beam's middle is off.", "centroid"],
+  emit_x_um: ["Emittance", "mess", "How disorderly the beam is. Smaller is better.", "emittance"],
+  alpha_x: ["Twiss alpha", "narrows", "Above 0 the beam narrows, below 0 it widens.", "twiss"], beta_x: ["Twiss beta", "wide", "How wide the beam is for its emittance.", "twiss"], gamma_x: ["Twiss gamma", "spray", "How far directions differ, for its emittance.", "Gamma belongs to alpha and beta: gamma = (1 + alpha\u00b2) / beta. The emittance times gamma is the spread of the electrons' directions, squared."],
   energy_mev: ["Energy", "forward", "The energy of an average electron.", "energy"], spread_kev: ["Energy spread", "unlike", "How much the electrons differ in energy.", "spread"],
-  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], arriving: ["Electrons arriving", "arrive", "How many electrons reach this screen.", ""],
+  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], lost: ["Lost", "arrive", "Electrons that do not reach this screen.", "The place is where half of them were gone. An electron counts as lost when it falls back to the cathode or is 60 mm from the middle, as in the digital twin. The real pipe is narrower and its size is not known to us, so more may be lost there."],
   push: ["Push after YAG4", "apart", "Electrons push there too. The twin ignores it.", "The digital twin leaves out the electrons' push behind YAG4, and so do the numbers here until you tick this. With it, every change of a magnet there is computed anew, which takes seconds."],
   fit: ["Fit each picture", "frame", "Gives every picture a scale of its own.", ""],
 };
@@ -43,6 +44,8 @@ fetch("../terms.json").then((r) => r.json()).then((d) => { terms = d; }).catch((
 
 // The card of a key; `level`: how exact the beam is that is shown; `steer(knob)`: the field of a kick's steering part
 export function told(key, { level, unsure, steer }) {
+  if (key === "sure" && Setting.get("charge_pC") > CHECKED) return { name: "Not checked here", sign: "steps", line: "Our tracker met RF-Track up to 3 nC only.", more: () => [make("p", { textContent: "Up to 3 nC this tracker was compared with RF-Track. Above that nobody has compared them yet, and electrons that bring the metal to its limit are the hardest part. Take the numbers as a first guess." })] };
+  if (key === "left") return { name: "What left the cathode", sign: "metal", line: "Too many on one spot hold each other back.", more: () => [make("p", { textContent: "The electrons that have left pull on the metal behind them until the gun's field is used up. Then no more come out. A larger laser spot shares them over more of the metal; more gun power helps too." })] };
   if (key === "sure") return { name: ["", "Estimate", "First computed answer", "Good answer", "Best answer"][level], sign: "steps", line: level === 1 ? (unsure ? "A trained model's guess, unsure here." : "A trained model's guess. The computed answer follows.") : "Computed in your browser. More particles, more exact.", more: () => [make("p", { textContent: EXACT })] };
   if (OTHERS[key]) {
     const [name, sign, line, more] = OTHERS[key], text = more.length > 20 ? more : terms[more]?.text;
@@ -50,9 +53,9 @@ export function told(key, { level, unsure, steer }) {
   }
   const rule = SETTINGS.find(([p]) => p.test(key));
   if (!rule || !Settings.list[key]) return null;
-  const a = Setting.about(key), unit = unitOf(key), [lo, hi] = Setting.range(key);
+  const a = Setting.about(key), unit = unitOf(key), [lo, hi] = rangeOf(key);
   return {
     name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(lo)} to ${withUnit(key, hi)}`,
-    more: () => [make("p", { textContent: Settings.list[key].plain }), make("p", { textContent: `One arrow key: ${brief(Setting.step(key))}${unit && ` ${unit}`}. With Shift ten times that.` }), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
+    more: () => [make("p", { textContent: Settings.list[key].plain }), make("p", { textContent: `One arrow key: ${brief(stepOf(key))}${unit && ` ${unit}`}. With Shift ten times that.` }), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
   };
 }
