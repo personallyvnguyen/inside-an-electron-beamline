@@ -62,7 +62,7 @@
       <div><b>62 settings</b><strong>Yours to set</strong><p>They allow about 10<sup>120</sup> <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/blob/website/docs/combinations.md">different combinations</a>, by our estimate: far too many to try</p></div></li>
   </ul>
 </section>
-<p id="scale-says">The machine is rebuilt to scale after <a data-needs="parts" href="parts/">photographs</a>; what no photograph shows, such as the way of each cable, is ours. The beam in the picture is computed, drawn 4 times wider and 30 times longer.</p>
+<p id="scale-says">We used <a data-needs="parts" href="parts/">photographs</a> to rebuild the machine to scale. We chose details the photographs do not show, such as the routes of the cables. The beam in the picture is computed, drawn 4 times wider and 30 times longer.</p>
 
 <!-- what there is, each as a moving picture of itself (doors.js, doors.css; the films: door-*). The results' number is that of results/data.json -->
 <section id="doors" aria-labelledby="doors-title">
@@ -97,16 +97,16 @@
   <h2 id="finds-title">More of what we found</h2>
   <figure class="tube"><p aria-hidden="true"><i style="--mm: 6.6"></i><i style="--mm: 4.9"></i><i style="--mm: 5.8"></i></p><figcaption><b>0.33, 0.24, 0.29 mm</b> is the radius of the narrowest tube we found with 1,000, 2,000 and 3,000 pC. With 1,000 pC only four magnets were changed. <em>RF-Track, simulated</em></figcaption></figure>
   <figure class="spot"><p aria-hidden="true"><i style="--mm: 1.7"></i><i style="--mm: 1.5"></i><i style="--mm: 1.7"></i></p><figcaption><b>0.08, 0.07, 0.09 mm</b> is the smallest spot we found, rms, with the same three charges. <em>RF-Track, simulated</em></figcaption></figure>
-  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.2"></i><i style="--mm: 7.5"></i></p><figcaption><b>3.6 % smaller</b> than RF-Track&rsquo;s were our program&rsquo;s spots in the middle one of 130 settings, 4.9 % at worst.</figcaption></figure>
+  <figure class="two"><p aria-hidden="true"><i style="--mm: 7.2"></i><i style="--mm: 7.5"></i></p><figcaption>Our program gave smaller spots at YAG7 than RF-Track. Across 130 settings, the median difference was <b>3.6 %</b>. The largest difference was 4.9 %.</figcaption></figure>
   <p class="go"><a class="main" href="simulator/?task=smallest">Make the spot smaller yourself</a><a data-needs="results" href="results/">All results, and how sure they are</a></p>
 </section>
 
 <!-- the counts: Wikipedia's, see the sources below; each photograph is as wide as its share -->
 <section id="why" aria-labelledby="why-title">
-  <div class="say"><h2 id="why-title">Why anybody builds such machines</h2><p>This one is a test track for a shorter kind. <a data-needs="accelerators" href="accelerators/">What an accelerator is</a></p></div>
-  <figure style="--n: 44">{{photo:hospital}}<figcaption><b>44</b> of 100 accelerators treat cancer</figcaption></figure>
-  <figure style="--n: 41">{{photo:wafer}}<figcaption><b>41</b> of 100 accelerators make computer chips</figcaption></figure>
-  <figure style="--n: 15">{{photo:robot}}<figcaption><b>15</b> of 100 serve industry and research</figcaption></figure>
+  <div class="say"><h2 id="why-title">Why anybody builds such machines</h2><p>This one is a test track for a shorter kind. The figures below come from an older count of about 30,000 accelerators. <a data-needs="accelerators" href="accelerators/">What an accelerator is</a></p></div>
+  <figure style="--n: 44">{{photo:hospital}}<figcaption><b>44</b> of 100 accelerators treated cancer</figcaption></figure>
+  <figure style="--n: 41">{{photo:wafer}}<figcaption><b>41</b> of 100 accelerators made computer chips</figcaption></figure>
+  <figure style="--n: 15">{{photo:robot}}<figcaption><b>14</b> of 100 served industry and research</figcaption></figure>
 </section>
 
 <!-- numbers and where they are from: index.json (the last screen's place, the knobs), shared/setting.js (which of them, the
@@ -129,7 +129,7 @@
     <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website">Code on GitHub</a>
     <a data-needs="parts" href="parts/">The machine piece by piece</a>
   </nav>
-  <details><summary>Where the numbers and photographs come from</summary><p>The four results at the top are computed, none is measured. Spot and tube: RF-Track with 10,000 macroparticles, 2,000 pC, the electrons' push on each other included to the end; the spot is the root of width times height, both rms; the tube is 30 cm long and stands where we assume it, 4.6 m behind screen YAG4. The spot needs the magnets DQ4 to DQ7, the tube the laser, the solenoids and the phases too. The second program, our own, gives 0.073 mm for the spot and 0.26 mm for the tube. Both start from the same description of the machine, so their agreement does not prove it. Time: 2,000 macroparticles in a browser on an Apple M5 Pro.</p><p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>.</p><p>{{by:hospital}}</p><p>{{by:wafer}}</p><p>{{by:robot}}</p></details>
+  <details><summary>Where the numbers and photographs come from</summary><p>The spot and tube sizes at the top come from simulations. Neither was measured. RF-Track computed the spot and tube sizes with 10,000 macroparticles at 2,000 pC. We included the electrons' push on each other all the way to the end. The spot size is the square root of the product of the rms width and rms height. We assumed the 30 cm tube stood 4.6 m behind screen YAG4. The spot needs only the magnets DQ4 to DQ7. For the tube we also changed the laser, the gun, the solenoids and the phases. The second program, our own, gives 0.073 mm for the spot and 0.26 mm for the tube. Both start from the same description of the machine, so their agreement does not prove it. Time: 2,000 macroparticles in a browser on an Apple M5 Pro.</p><p>The beam, the machine's parts and their places: <a href="https://github.com/radiasoft/awa-twin-apps">RadiaSoft's digital twin</a> of the <a href="https://www.anl.gov/awa">Argonne Wakefield Accelerator</a>, computed with RF-Track. What the laboratory's bunches are for: <a href="https://arxiv.org/abs/physics/0410013">a paper from the facility</a>. The 100 accelerators: <a href="https://en.wikipedia.org/wiki/Particle_accelerator">counted by use</a> when there were about 30,000 (44 percent for radiotherapy, 41 for ion implantation, 9 for industry, 4 for medical and other research at low energy, 1 above a billion electronvolts); by 2024 there were <a href="https://arxiv.org/abs/2407.10216">over 50,000</a>; <a href="https://www.radiologyinfo.org/en/info/linac">in hospitals</a>, <a href="https://en.wikipedia.org/wiki/Ion_implantation">for chips</a>.</p><p>{{by:hospital}}</p><p>{{by:wafer}}</p><p>{{by:robot}}</p></details>
 </section>
 </main>
 {{footer}}
