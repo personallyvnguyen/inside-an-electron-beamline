@@ -286,12 +286,12 @@ If you want it, it is yours.
 
 ### Everything is on one branch, `website`, which starts from your main.
 
-[See the branch](https://github.com/personallyvnguyen/awa-twin-apps/tree/website). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
+[See the branch](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website). It adds the directory `awa_twin_apps/web_demo/` with its tests and this text, a line in the README and its entries in pyproject.toml. None of your programs is changed.
 
 **Get it**
 
 ```bash
-git fetch https://github.com/personallyvnguyen/awa-twin-apps.git website
+git fetch https://github.com/personallyvnguyen/inside-an-electron-beamline.git website
 git switch -c website FETCH_HEAD
 ```
 

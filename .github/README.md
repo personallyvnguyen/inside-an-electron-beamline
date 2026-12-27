@@ -8,7 +8,7 @@ Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.co
 
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. Corrections are very welcome in the
-[issues](https://github.com/personallyvnguyen/awa-twin-apps/issues).
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
 > that we run the simulation in ways we did not find in the original, and write down what we see.
@@ -63,11 +63,11 @@ make it a bit better, with Claude. Corrections are very welcome in the
 
 | Branch | What it holds |
 |---|---|
-| [`website`](https://github.com/personallyvnguyen/awa-twin-apps/tree/website) | everything described here; this is the one to read |
-| [`main`](https://github.com/personallyvnguyen/awa-twin-apps/tree/main) | RadiaSoft's `main` as we took it, without our changes, to compare against |
-| [`web-demo`](https://github.com/personallyvnguyen/awa-twin-apps/tree/web-demo) | an earlier state of the website, kept for its history |
+| [`website`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/website) | everything described here; this is the one to read |
+| [`main`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/main) | RadiaSoft's `main` as we took it, without our changes, to compare against |
+| [`web-demo`](https://github.com/personallyvnguyen/inside-an-electron-beamline/tree/web-demo) | an earlier state of the website, kept for its history |
 
-[Everything that differs from the original](https://github.com/personallyvnguyen/awa-twin-apps/compare/main...website)
+[Everything that differs from the original](https://github.com/personallyvnguyen/inside-an-electron-beamline/compare/main...website)
 
 ## Known limits
 
