@@ -74,6 +74,8 @@ The beam on YAG5 is flatter than on YAG4, and your notes estimate a leftover of 
 
 **What would settle it.** A field reading at zero current, or a scan through zero from both sides.
 
+**Answered.** No. There is no field when the magnets are set to zero. So the flatter beam on YAG5 must have another cause.
+
 ### Your open question: which trims and quads are wired the other way round?
 
 Several trims move the beam in the plane their name does not say, and some signs come from fits: trims' [planes](https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L48-L56) and [signs](https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L117-L127), quads' [signs](https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L150-L156). ET2 and DQ8 to DQ10 have no data.

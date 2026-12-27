@@ -1,6 +1,51 @@
-# The narrowest beams found in simulation
+# The best settings and the narrowest beams found in simulation
 
 Simulated, not measured. We do not know whether the team of the machine knows these settings already.
+
+## Best settings at 1 nC and 50 nC
+
+The machine runs mostly at these two charges. We looked for the least emittance at the end of the line.
+
+| At YAG7, RF-Track / Pocketbeam | 1 nC, 6 ps | 50 nC, 6 ps | 1 nC, 12 ps | 50 nC, 12 ps |
+|---|---|---|---|---|
+| Emittance x, mm mrad | 1.45 / 1.51 | 22.3 / 18.6 | 0.97 / 1.03 | 19.6 / 17.0 |
+| Emittance y, mm mrad | 1.34 / 1.40 | 21.5 / 19.6 | 0.90 / 0.97 | 19.3 / 17.2 |
+| Energy, MeV | 62.2 / 62.2 | 61.5 / 61.6 | 62.2 / 62.2 | 61.9 / 61.9 |
+| Twiss alpha x | -3.17 / -3.43 | 0.56 / 0.73 | -1.47 / -1.56 | 2.41 / 1.28 |
+| Twiss alpha y | -10.1 / -9.24 | -0.24 / 0.40 | -4.27 / -4.13 | 1.26 / 0.60 |
+| Twiss beta x, m | 3.51 / 3.94 | 0.61 / 0.27 | 1.88 / 2.08 | 11.4 / 6.19 |
+| Twiss beta y, m | 38.8 / 35.2 | 2.74 / 1.54 | 17.1 / 16.6 | 10.7 / 5.60 |
+| Twiss gamma x, 1/m | 3.14 / 3.24 | 2.15 / 5.75 | 1.68 / 1.65 | 0.60 / 0.42 |
+| Twiss gamma y, 1/m | 2.66 / 2.46 | 0.39 / 0.75 | 1.13 / 1.09 | 0.24 / 0.24 |
+| Lost, percent | 0.07 / 0.00 | 0.64 / 0.00 | 0.15 / 0.00 | 0.59 / 0.00 |
+| Size x, rms, mm | 0.20 / 0.22 | 0.33 / 0.20 | 0.12 / 0.13 | 1.36 / 0.93 |
+| Size y, rms, mm | 0.65 / 0.63 | 0.69 / 0.50 | 0.36 / 0.36 | 1.31 / 0.89 |
+
+| Setting | 1 nC, 6 ps | 50 nC, 6 ps | 1 nC, 12 ps | 50 nC, 12 ps |
+|---|---|---|---|---|
+| SolM, A | 440.00 | 474.83 | 500.00 | 500.00 |
+| SolL1, A | 157.82 | 1.83 | 5.12 | 0.28 |
+| SolL2, A | 8.87 | 119.31 | 22.15 | 290.24 |
+| SolL4, A | 41.61 | 123.85 | 121.45 | 350.00 |
+| Laser spot, rms, mm | 0.50 | 3.75 | 0.50 | 3.50 |
+| Laser pulse, ps | 5.99 | 6.00 | 12.00 | 12.00 |
+| Gun phase, degrees | -12.13 | -22.96 | -2.38 | -16.37 |
+| L1 phase, degrees | 6.52 | -8.26 | 2.91 | -1.37 |
+| L2 phase, degrees | -11.16 | -6.90 | -17.10 | -6.04 |
+| DQ4 K1, 1/m² | -10.00 | -5.70 | -10.00 | 5.30 |
+| DQ5 K1, 1/m² | -7.09 | 1.59 | 1.40 | -8.82 |
+| DQ6 K1, 1/m² | 10.00 | 5.37 | 9.39 | -0.05 |
+| DQ7 K1, 1/m² | 3.50 | -0.73 | -1.27 | 4.08 |
+
+SolBF is 550 A and all six linac cavities are on; every other knob is as in `lattices/state_2026-11-19.yaml`. The numbers at YAG4 and all digits are in [best.json](../awa_twin_apps/web_demo/results/best.json); each setting is a file too: [1 nC, 6 ps](../awa_twin_apps/web_demo/results/best-1nC-6ps.yaml), [50 nC, 6 ps](../awa_twin_apps/web_demo/results/best-50nC-6ps.yaml), [1 nC, 12 ps](../awa_twin_apps/web_demo/results/best-1nC-12ps.yaml), [50 nC, 12 ps](../awa_twin_apps/web_demo/results/best-50nC-12ps.yaml).
+
+- **Try 1 nC with a 6 ps pulse first.** SolM is at 440 A there, the current its field map is made for. In the other three it is higher, where we only scaled the map.
+- **50 nC is not settled.** RF-Track's spot at YAG7 is about 45 percent larger than Pocketbeam's, and at another 50 nC setting a finer grid still raises RF-Track's emittance at YAG4 by 15 percent. The difference arises close to the cathode; the reason is still being checked. Wakefields are not in the model.
+- **All four assume** a straight machine, a round, even laser spot, and a pipe of 25 mm radius to YAG4 and 15 mm behind it. We do not know the real pipe.
+- **The energy with all cavities on** is 62.6 MeV at the crest in the model. We were told about 65 MeV.
+- **How they were found:** in sections, judged at YAG4 and then at YAG7. Judged at YAG1 alone, a 50 nC beam loses 39 to 60 percent of its electrons later ([the search](https://pocketbeam.pages.dev/finding-the-best/#sections)).
+
+## The narrow tube and the smallest spot
 
 With 2,000 pC, about 12 billion electrons in one bunch, 95 of 100 electrons pass a tube with a radius of 0.24 mm in RF-Track. That is the narrowest we found with the magnets DQ4 to DQ7, and it needs the laser, the gun, the solenoids and the phases changed as well. The four magnets alone reach 0.59 mm.
 

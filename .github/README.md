@@ -44,12 +44,13 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 
 | Done | Being worked on | To do |
 |---|---|---|
-| Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case |
+| Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case; Impact-T is done at two settings |
 | The smallest spot found on the last screen: about 0.02 mm at 2,000 pC, simulated; three programs give 0.015 to 0.019 mm; [how sure it is](https://pocketbeam.pages.dev/results/#limit) | Why the three programs differ close to the cathode | Find a small spot that is easier to hold |
 | 875 stored runs of RF-Track, about 55,000 runs of our own, all [public](../research/data/README.md) | How the results are spread over all settings: one in how many is good? | A check by the people who run the machine |
-| Best settings for five charges, computed with two programs | A search that needs few runs, and works for other machines too | Try the best settings on the real machine |
+| [Best settings at 1 nC and 50 nC](https://pocketbeam.pages.dev/results/), the charges the machine mostly runs at: about 1.4 mm mrad at 1 nC in two programs | 50 nC: the two programs do not agree yet | Try the 1 nC setting on the real machine |
+| The narrowest beams for five charges, computed with two programs | A search that needs few runs, and works for other machines too; [in sections, as at the machine](https://pocketbeam.pages.dev/finding-the-best/#sections) | Put wakefields into the model; put parts out of line and set the best settings again |
 | The machine in 3D, [as files](../research/3d/README.md) | What makes the real beam less orderly than the simulated one | Run the tracker's own tests again after the changes of today |
-| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 12.5 percent off at settings the fit had not seen; the real beam is less orderly, in RF-Track as in ours, at all 51 settings of the scan | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft](https://pocketbeam.pages.dev/report/) is not verified |
+| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 12.5 percent off at settings the fit had not seen; the real beam is less orderly, in RF-Track as in ours, at all 51 settings of the scan | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft 0.2](https://pocketbeam.pages.dev/report/) is not verified |
 
 ### The simulators, from quick to slow
 

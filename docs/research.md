@@ -17,7 +17,7 @@ Normalized, rms, whole bunch; two planes as their geometric mean. Ours: the smal
 | SwissFEL test injector, Switzerland | measured, other laboratories | 0.2 | 0.3 | Measured, whole bunch. |  [14] |
 | LCLS, California | measured, central 95 percent only | 0.25 | 0.85 | Measured, central 95 percent only, so the whole bunch is larger. |  [16] |
 | LCLS, California | measured, central 95 percent only | 1 | 1.2 | Measured, central 95 percent only. The whole bunch gave 1.5 and more. |  [15] |
-| This beamline, 2023 | measured here | 1 | 70.8 ± 14.4 | Measured on a beamline nobody had tuned: 54.8 and 91.4, here their geometric mean. |  [7] |
+| This beamline, 2023 | measured here | 1 | 70.8 ± 14.4 | Measured on a beamline its authors call un-optimized: 54.8 and 91.4, here their geometric mean. |  [7] |
 | This beamline, 2019 | measured here | 1 | 20.3 ± 2.1 | Measured on a beam made flat on purpose: 213.2 and 1.93, here their geometric mean. |  [6] |
 | This laboratory's gun, OPAL | simulated by the laboratory | 1 | 1.08 | Simulated by the laboratory: gun alone, small laser spot, three settings optimized. |  [2] |
 | This laboratory's gun, three codes | simulated by the laboratory | 1 | 1.16 | Simulated by the laboratory with OPAL, GPT and ASTRA: gun alone, small laser spot. |  [1] |

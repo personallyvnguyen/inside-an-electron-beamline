@@ -35,8 +35,12 @@ flowchart LR
 | Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
 | Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
-| With laser, gun, solenoids, phases and four magnets changed, the simulated spot at YAG7 is about 0.02 mm rms at 2 nC (RF-Track 0.0147, Impact-T 0.0181, Pocketbeam 0.0193 mm with 50,000 macroparticles) | [results.md](results.md), RF-Track, 10,000 macroparticles, 202 emission steps; with 50,000 it is 0.0147 mm | our program gives 0.0196 mm at the same setting; magnets off by 0.1 percent typically give 0.036 mm; not tried on the machine |
-| With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; not tried on the machine |
+| With laser, gun, solenoids, phases and four magnets changed, the simulated spot at YAG7 is about 0.02 mm rms at 2 nC (RF-Track 0.0147, Impact-T 0.0181, Pocketbeam 0.0193 mm with 50,000 macroparticles) | [results.md](results.md), three programs, the same start electrons | about 0.02 mm, not the third digit; magnets off by 0.1 percent typically give 0.036 mm; we have not tried it on the machine |
+| At 1 nC the best setting found gives an emittance of about 1.4 mm mrad at YAG7, at 62.2 MeV, with all six cavities on | [results.md](results.md): RF-Track 1.40, Pocketbeam 1.46 mm mrad, 10,000 macroparticles | two programs, a straight machine and an assumed pipe; not measured by us |
+| At 50 nC it is about 20 mm mrad, not settled | RF-Track 21.9, Pocketbeam 19.1 mm mrad, 6 ps pulse | open: RF-Track's spot is about 45 percent larger, and a finer grid still changes its result |
+| Without the electrons' push, Impact-T and RF-Track agree within 0.04 percent in size; with it RF-Track's beam is about 3 percent larger at the start settings | [the report](https://pocketbeam.pages.dev/report/#third), the same start electrons in three programs | the difference arises close to the cathode; the reason is still being checked |
+| Judging the first section by YAG1 alone misleads: 39 to 60 percent of a 50 nC beam are lost later | three searches with Pocketbeam ([the search](https://pocketbeam.pages.dev/finding-the-best/#sections)) | our program alone |
+| With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; we have not tried it on the machine |
 | The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
 
 ## What was tried and did not work
@@ -55,10 +59,14 @@ More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 1. **Does the real beam agree?** The project's notes say that measured spots are larger than the twin's. Beside [open measurements of 2021](https://pocketbeam.pages.dev/real-beam/), made with the older gun, our beam heights are 12.5 percent off at settings the fit had not seen, and the real beam's directions spread more than in either program.
 2. Why is our emittance about 10 percent lower than the published one at 1 nC? The same case in RF-Track with 50,000 or more macroparticles would tell whose fault it is.
 3. Is RF-Track's own emittance converged at its usual steps? Its answer sets how good any copy of it can be.
-4. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
-   ([hints.yaml](../awa_twin_apps/hints.yaml), and [our notes](web_demo_notes.md)).
-5. What does space charge after YAG4 change once a second code has checked it?
-6. The tracker's open findings in [REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md).
+4. **50 nC:** RF-Track with more macroparticles and finer grids until nothing changes, and a search with RF-Track itself.
+5. **Energy:** with all cavities on the model gives 62.6 MeV, and we were told about 65. An energy measured at YAG1 would tell whether the gun's field or the linacs' is too low.
+6. **Wakefields** are not in the model. They matter most at 50 nC.
+7. The pipe's true radii, and how the settings hold when parts are misaligned.
+8. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
+   ([hints.yaml](../awa_twin_apps/hints.yaml), and [our notes](web_demo_notes.md)). Answered since: no field is left when the magnets are set to zero.
+9. What does space charge after YAG4 change once a second code has checked it?
+10. The tracker's open findings in [REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md).
 
 More, with what each needs and where to start: [open questions](../research/notes/open-questions.md).
 
