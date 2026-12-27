@@ -49,6 +49,7 @@ PAGES = {
     "research": ("research", "Other research", "Results"),
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
+    "how-it-was-made": ("made", "How it was made", "For the team"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
@@ -62,6 +63,7 @@ READING = (
     "research",
     "notes",
     "changes",
+    "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
 WHOLE = ("story", "simulator", "explore")
@@ -70,7 +72,7 @@ OUTSIDE = {
     "simulator": (
         ("https://awa-twin-old.funplannrweb.workers.dev/", "Original viewer"),
     ),
-    "changes": (
+    "how-it-was-made": (
         (
             "https://github.com/personallyvnguyen/awa-twin-apps/tree/website",
             "Code on GitHub",
@@ -138,7 +140,7 @@ def export(runs, out) -> list:
                 shutil.copyfile(f, d / f.name)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
-            _pages(d)
+            _pages(d, json.loads((runs / "index.json").read_text()))
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
         for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
             shutil.copyfile(f, d / "data" / f.name)
@@ -171,8 +173,8 @@ def _old_page(page: str) -> str:
     return page
 
 
-def _pages(out):
-    """The new site's `PAGES` and what they share, in `out`."""
+def _pages(out, index):
+    """The new site's `PAGES` and what they share, in `out`; `index` is the stored runs' index."""
     s = STATIC / "shared"
     for f in s.iterdir():
         if f.is_dir():
@@ -182,7 +184,7 @@ def _pages(out):
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
-    found = []
+    found, counts = [], _counts(here, index)
     for k, (n, name, _) in here.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
@@ -195,6 +197,7 @@ def _pages(out):
             ("way", _way(k, here)),
             ("beside", " data-beside open" if k in READING else ""),
             ("root", root),
+            *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
@@ -208,6 +211,20 @@ def _pages(out):
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _counts(here: dict, index: dict) -> dict:
+    """What the page on how it was made says of the site, counted when it is written: {name: number in words}."""
+    f = [
+        x
+        for x in STATIC.rglob("*")
+        if x.suffix in (".py", ".js", ".css", ".html") and x.name != "three.js"
+    ]
+    return {
+        "pages": str(len(here)),
+        "lines": f"{sum(len(x.read_text().splitlines()) for x in f):,}",
+        "runs": str(sum(len(x) for x in index["stats2"])),
+    }
 
 
 def _groups(page: str, here: dict) -> str:
