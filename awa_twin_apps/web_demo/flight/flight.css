@@ -13,7 +13,13 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 @media (min-width: 861px) { #flight.open { --left: var(--panel-w); } }
 #stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; cursor: grab; }
 #stage canvas:active { cursor: grabbing; }
-.ready #stage canvas { opacity: 1; }
+.stands canvas { opacity: 1 !important; }
+/* until the machine is there: a picture of it, and how far it is */
+#stage { background: url(still-wide-dark.webp) center / cover; } [data-mode="light"] #stage { background-image: url(still-wide-light.webp); }
+@media (max-width: 860px) { #stage { background-image: url(still-phone-dark.webp); } [data-mode="light"] #stage { background-image: url(still-phone-light.webp); } }
+.stage-load { position: absolute; left: 0; right: 0; top: 50px; } .stage-load i { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: color-mix(in srgb, var(--panel) 60%, transparent); } .stage-load b { display: block; height: 100%; background: var(--ink); transition: width .3s; }
+.stage-load span { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: var(--panel); font-size: var(--t2); font-weight: 600; white-space: nowrap; }
+@media (max-width: 860px) { .stage-load span { top: 110px; } }
 
 /* two ways of working with one state: the workbench lies over the stage below the head */
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }

@@ -305,14 +305,16 @@ function next(way) {
 // The 3D machine: made when Watch is first shown, so that the workbench does not wait for it
 let made = null;
 const open3d = () => made ||= (async () => {
-  if (Stage.possible()) {
-    stage = await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark");
+  // no WebGL 2, or the files do not come: the picture of the stage stays, all else works
+  const made3d = Stage.possible() && await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark").catch((e) => { console.warn("the 3D machine:", e.message); return null; });
+  if (made3d) {
+    stage = made3d;
     window.flight.stage = stage;
     stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
     stage.moved = () => middle.show();
-  } else { $("flight").classList.add("flat"); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+  } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
 })();
 
 async function begin() {
@@ -324,6 +326,7 @@ async function begin() {
     location.replace(address("bench"));
     return;
   }
+  if (["show", "watch"].includes(query.get("way") || chosen()) || query.has("at")) Stage.ahead();
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -365,7 +368,6 @@ async function begin() {
   const into = ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
   const first = !READY ? "watch" : known(query.get("way")) || (into ? "watch" : known(chosen()) || "bench");
   page.still = query.has("at");
-  if (first !== "bench") await open3d();
   edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
   sizes($("flight"), { name: "simulator", put: $("corner") });
   new ResizeObserver(() => { stage?.layout(); page.stale = page.ended = true; }).observe($("flight"));

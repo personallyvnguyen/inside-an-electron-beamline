@@ -50,9 +50,9 @@ export function told(key, { level, unsure, steer }) {
   }
   const rule = SETTINGS.find(([p]) => p.test(key));
   if (!rule || !Settings.list[key]) return null;
-  const a = Setting.about(key), unit = unitOf(key);
+  const a = Setting.about(key), unit = unitOf(key), [lo, hi] = Setting.range(key);
   return {
-    name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(a.lo)} to ${withUnit(key, a.hi)}`,
+    name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(lo)} to ${withUnit(key, hi)}`,
     more: () => [make("p", { textContent: Settings.list[key].plain }), make("p", { textContent: `One arrow key: ${brief(Setting.step(key))}${unit && ` ${unit}`}. With Shift ten times that.` }), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
   };
 }
