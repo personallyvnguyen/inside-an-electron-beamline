@@ -78,7 +78,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
 #line svg { display: block; width: 100%; height: 100%; }
 #line::before, #passed { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--edge); }
-#passed { background: var(--glow); transform-origin: 0 0; height: 3px; }
+#passed { background: var(--glow); transform-origin: 0 0; height: 3px; } .turned #passed { transform-origin: 100% 0; }
 #line svg { position: relative; }
 #line rect { fill: color-mix(in srgb, var(--ink-2) 62%, var(--panel)); }
 #line rect.screen { fill: var(--ink-2); }
