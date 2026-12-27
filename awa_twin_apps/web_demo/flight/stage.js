@@ -10,6 +10,9 @@ const VIEWS = {
   Gun: { d: 1.35, az: 14, el: 10 }, solenoid: { d: 1.4, az: 12, el: 9 }, cavity: { d: 1.95, az: 10, el: 9 },
   quadrupole: { d: 1.05, az: 24, el: 12 }, corrector: { d: 0.95, az: 22, el: 12 }, screen: { d: 1.0, az: 26, el: 10 }, free: { d: 1.7, az: 18, el: 9 },
 };
+const LAST = { d: 0.78, az: 30, el: 8, x: -0.13 };
+// So many metres along the beam should be in the picture
+const LONG = { cavity: 1.2, solenoid: 0.7, Gun: 0.7 };
 // The ride: behind the bunch, and in the pipe with it
 const RIDES = { behind: { x: 0, az: -66, el: 9, d: 0.8, fov: 44 }, inside: { x: 0.12, az: -90, el: 0.5, d: 0.3, fov: 66 } };
 const smooth = (seconds, dt) => 1 - Math.exp(-dt / seconds);
@@ -33,12 +36,20 @@ export class Stage {
   on(name, f) { this.scene.on(name, f); return this; }
   theme(mode) { this.scene.theme(mode); }
 
-  // Where the beam stands in the picture: above the console, a little left of the middle
+  // The part of the window that is free for the machine: right of an open door (or left of it), under the head, above the console
+  _free() {
+    const box = this.scene.canvas.parentElement.getBoundingClientRect(), door = document.getElementById("panel").getBoundingClientRect();
+    const head = document.querySelector("body > .head")?.offsetHeight || 0, low = document.getElementById("console").getBoundingClientRect();
+    const open = door.width > 0 && door.width < box.width * 0.8, left = open && door.left + door.right < box.left + box.right;
+    return { w: box.width, h: box.height, open, from: open && left ? door.right - box.left : 0, to: open && !left ? door.left - box.left : box.width, top: head, low: low.height ? low.top - box.top : box.height };
+  }
+  // Where the beam stands in the picture: in the middle of the free part; without a door a little left, clear of the round window
   layout() {
-    const wide = innerWidth > 860, box = this.scene.canvas.parentElement, low = document.getElementById("console").offsetHeight;
-    this.scene.shift = 0.5 * low / box.clientHeight * (wide ? 0.95 : 1);
-    // with a door open the picture moves out from under it
-    this.scene.side = !wide ? 0 : document.getElementById("panel").hidden ? 0.07 : -0.09;
+    const f = this._free(), wide = innerWidth > 860;
+    this.free_w = (f.to - f.from) / f.h;
+    this.scene.shift = wide ? 0.5 - (f.top + f.low) / 2 / f.h : 0.5 * document.getElementById("console").offsetHeight / f.h;
+    this.aside = !wide ? 0 : f.open ? 0.5 - (f.from + f.to) / 2 / f.w : 0.07;
+    if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
   }
 
@@ -72,12 +83,16 @@ export class Stage {
   _follow(dt) {
     const s = this.scene, p = this.phase;
     if (!p) return;
+    if (Math.abs(s.side - this.aside) > 1e-4) { s.side = mix(s.side, this.aside, smooth(0.18, dt)); s.dirty = true; }
     if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
-    const to = VIEWS[p.kind], k = smooth(0.55, dt), narrow = innerWidth <= 860 ? 1.12 : 1;
+    // behind the last screen there is only the wall: there the camera comes nearer and looks at the machine before it
+    const last = REAL && p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
+    // a part that is longer than the free part of the window is seen from further away
+    const narrow = innerWidth <= 860 ? 1.12 : Math.min(1.5, Math.max(1, (LONG[p.kind] || 0.5) / (2 * Math.tan(17 * Math.PI / 180) * to.d * this.free_w)));
     // near a part the camera rests on it, between parts it goes with the bunch
     const x = p.kind === "free" ? this.z : mix(this.z, p.z, this.z > p.to + 0.25 ? 0 : 0.55);
     const v = s.view, was = v.x + v.d + v.az;
-    v.x = mix(v.x, x + 0.05, k);
+    v.x = mix(v.x, x + (to.x ?? 0.05), k);
     v.fov = mix(v.fov, 34, k);
     v.d = mix(v.d, to.d * narrow, k);
     v.az = mix(v.az, to.az, k * 0.6);

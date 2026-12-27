@@ -1,5 +1,7 @@
 // The transport bar, as in a film editor: play, the line with its parts, the speed. Nothing else.
 const COLOURS = { screen: "screen" };
+import { REAL } from "./stage.js";
+
 const HEIGHTS = { cavity: 14, solenoid: 24, quadrupole: 20, corrector: 10, screen: 28 };
 export const SPEEDS = [["Slow", 0.35], ["Normal", 1], ["Fast", 2.6]];
 
@@ -7,7 +9,7 @@ export class Bar {
   // `turned`: the beam in the picture runs from right to left, so the line does too
   // `on`: {play(), go(z), pick(name), speed(factor)}
   constructor(box, machine, on) {
-    Object.assign(this, { box, machine, on, end: machine.end, speed: 1, turned: Boolean(on.turned) });
+    Object.assign(this, { box, machine, on, end: machine.end, speed: 1, turned: on.turned ?? REAL });
     box.classList.toggle("turned", this.turned);
     box.innerHTML = `<button type="button" class="btn main round" id="play" aria-label="Fly the beam"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="go" d="M5 2.5v15l12.5-7.5z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
       <div id="line" tabindex="0" role="slider" aria-label="Place of the beam on the line, in metres" aria-valuemin="0" aria-valuemax="${this.end.toFixed(1)}"><svg preserveAspectRatio="none" viewBox="0 0 1000 44" aria-hidden="true"></svg><i id="passed"></i><i id="head"></i></div>
