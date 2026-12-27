@@ -1,4 +1,4 @@
-//! Pocketbeam, coarse (`../rust/src/envelope.rs`) as a small WebAssembly module of its own. `fast.js` beside it is how to call it.
+//! Pocketbeam, quick (`../rust/src/envelope.rs`) as a small WebAssembly module of its own. `fast.js` beside it is how to call it.
 #![allow(dead_code)]
 
 #[path = "../rust/src/bunch.rs"]

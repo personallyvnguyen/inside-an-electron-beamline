@@ -1,4 +1,4 @@
-// Pocketbeam, coarse: the whole beamline in under a millisecond, no worker needed.
+// Pocketbeam, quick: the whole beamline in under a millisecond, no worker needed.
 //   const fast = await load();
 //   const { screens, line } = fast({ SolM_current: 430 }, { places: 200, push: true });
 // What is not named stays at the start state. screens: YAG1, YAG2, YAG3, YAG4, YAG5, YAG7, each { kept, sx, sy, ex, ey, length, energy, spread };

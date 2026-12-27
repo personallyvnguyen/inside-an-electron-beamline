@@ -11,9 +11,9 @@ A value counts as different when the beam's size changes by 1 percent or its mid
 | upper (every screen; also emittance and spread to 5 percent, energy to 0.05 MeV) | 10^129 | 10^25 |
 | years to try all with RF-Track, 200 s each | 10^115 | 10^17 |
 | with Pocketbeam, 0.14 s each | 10^112 | 10^14 |
-| with Pocketbeam, coarse, 0.33 ms each | 10^109 | 10^11 |
+| with Pocketbeam, quick, 0.33 ms each | 10^109 | 10^11 |
 
-What that means: each further setting with 100 values makes the work 100 times longer. The ten settings alone would keep the coarse Pocketbeam busy for about 260 billion years, nearly 20 times the age of the universe. A faster program does not solve this; only leaving out bad regions does.
+What that means: each further setting with 100 values makes the work 100 times longer. The ten settings alone would keep the quick Pocketbeam busy for about 260 billion years, nearly 20 times the age of the universe. A faster program does not solve this; only leaving out bad regions does.
 
 The count is an estimate. Every setting was turned alone, so settings that work against each other are not seen. The ten are the first ten of the ranking in the study of all settings; steering and switched off accelerating sections are among them.
 

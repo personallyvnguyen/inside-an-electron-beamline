@@ -1,9 +1,9 @@
-// The same beam in all simulators (section "beside"): Pocketbeam, coarse, the emulator and Pocketbeam compute in the page as the
+// The same beam in all simulators (section "beside"): Pocketbeam, quick, the emulator and Pocketbeam compute in the page as the
 // slider moves; RF-Track's are stored runs (rftrack.json, made from the stored runs of the simulator).
 
 const $ = (id) => document.getElementById(id), root = new URL("../", import.meta.url);
 const KNOB = "SolM_current", LOW = 280, HIGH = 490, START = 399.20458984375, AT = "YAG4";
-const NAMES = { fast: "Pocketbeam, coarse", net: "Emulator", quick: "Pocketbeam, 2,000", fine: "Pocketbeam, 10,000", rf: "RF-Track" };
+const NAMES = { fast: "Pocketbeam, quick", net: "Emulator", quick: "Pocketbeam, coarse", fine: "Pocketbeam, fine", rf: "RF-Track" };
 const slider = $("amps"), rows = Object.fromEntries([...document.querySelectorAll("[data-sim]")].map((e) => [e.dataset.sim, e]));
 const now = {}, curve = { fast: [], net: [], quick: [], fine: [], rf: [] };
 let sims = {}, live = null, rf = null, what = "size", timer = 0, wide = 0;
@@ -41,7 +41,7 @@ function all() {
   if (near) wide = Math.max(2, 5.2 * near);
   for (const k of Object.keys(rows)) show(k);
   const i = rf ? nearest() : 0, exact = rf && Math.abs(rf[KNOB][i] - amps()) < 0.5;
-  $("sims-say").textContent = `Each picture is ${wide.toFixed(0)} mm wide. The coarse Pocketbeam and the emulator give sizes only, drawn as a disk.${exact || !rf ? "" : ` RF-Track shows its nearest stored run, at ${rf[KNOB][i].toFixed(0)} A.`}${now.net?.unsure ? " The emulator says of itself that it is unsure here." : ""}`;
+  $("sims-say").textContent = `Each picture is ${wide.toFixed(0)} mm wide. The quick Pocketbeam and the emulator give sizes only, drawn as a disk.${exact || !rf ? "" : ` RF-Track shows its nearest stored run, at ${rf[KNOB][i].toFixed(0)} A.`}${now.net?.unsure ? " The emulator says of itself that it is unsure here." : ""}`;
   draw();
 }
 

@@ -3,7 +3,7 @@ name = "fast_pocketbeam"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Pocketbeam, coarse for the browser: the beamline in under a millisecond, from ../rust/src/envelope.rs"
+description = "Pocketbeam, quick for the browser: the beamline in under a millisecond, from ../rust/src/envelope.rs"
 
 [lib]
 crate-type = ["cdylib"]
