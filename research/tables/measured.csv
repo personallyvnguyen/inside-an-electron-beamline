@@ -1,0 +1,9 @@
+settings,answer,quantity,off_rms_percent
+51 of the scan,"fit, nothing added",height,12.88
+51 of the scan,fit with an added emittance,height,9.487
+37 held back,"best of the fit, nothing added",height,12.65
+37 held back,"best of the fit, with an added emittance",height,12.48
+51 of the scan,"fit, nothing added",divergence,48.76
+51 of the scan,fit with an added emittance,divergence,19.64
+37 held back,"best of the fit, nothing added",divergence,50.08
+37 held back,"best of the fit, with an added emittance",divergence,20.21

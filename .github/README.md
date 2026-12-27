@@ -46,7 +46,7 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 |---|---|---|
 | Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case; Impact-T is done at two settings |
 | The smallest spot found on the last screen: about 0.02 mm at 2,000 pC, simulated; three programs give 0.015 to 0.019 mm; [how sure it is](https://pocketbeam.pages.dev/results/#limit) | Why the three programs differ close to the cathode | Find a small spot that is easier to hold |
-| 875 stored runs of RF-Track, about 55,000 runs of our own, all [public](../research/data/README.md) | How the results are spread over all settings: one in how many is good? | A check by the people who run the machine |
+| 875 stored runs of RF-Track, about 100,000 runs in all, [public as tables](../research/data/README.md) with [every final number](../research/data/values/values.csv) and [how rare a good setting is](../research/notes/findings.md#searching) | RF-Track beside the crooked machines and at 50 nC | A check by the people who run the machine |
 | [Best settings at 1 nC and 50 nC](https://pocketbeam.pages.dev/results/), the charges the machine mostly runs at: about 1.4 mm mrad at 1 nC in two programs | 50 nC: the two programs do not agree yet | Try the 1 nC setting on the real machine |
 | The narrowest beams for five charges, computed with two programs | A search that needs few runs, and works for other machines too; [in sections, as at the machine](https://pocketbeam.pages.dev/finding-the-best/#sections) | Put wakefields into the model |
 | [If laser and machine are not perfect](https://pocketbeam.pages.dev/not-perfect/): 20 other starting beams and 100 crooked machines, simulated; an uneven laser spot costs far more than parts that are 0.3 mm off | The same in RF-Track | Set the machine again for each starting beam; a picture of the real laser spot |
@@ -75,7 +75,7 @@ Ours ran in a browser on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ul
 </tr>
 </table>
 
-[Data: about 55,000 simulated runs](../research/data/README.md) · [Programs](../research/programs/README.md) · [Open questions](../research/notes/open-questions.md) ·
+[Data: about 100,000 simulated runs](../research/data/README.md) · [Settings to load](../research/settings/README.md) · [What we learned](../research/notes/learnings.md) · [The physics](../research/notes/physics.md) · [Programs](../research/programs/README.md) · [Open questions](../research/notes/open-questions.md) ·
 [Continue this work](../docs/CONTINUE.md) · [How to cite](../CITATION.cff)
 
 ## What is the original, and what is new here
@@ -125,7 +125,7 @@ Ours ran in a browser on a Mac mini (Apple M5 Pro), RF-Track on an Intel Core Ul
 |---|---|---|
 | [`awa_twin_apps/web_demo/`](../awa_twin_apps/web_demo) | new | the whole website, with its stored-run and export scripts |
 | [`awa_twin_apps/web_demo/shared/live/`](../awa_twin_apps/web_demo/shared/live) | new | Pocketbeam, the tracker: Rust source and its WebAssembly build |
-| [`research/`](../research) | new | data, 3D models, programs, findings, open questions |
+| [`research/`](../research) | new | data, settings to load, 3D models, programs, findings, learnings, open questions |
 | [`docs/`](../docs) | new | notes for the team, the report, best settings, comparison with research |
 | the rest of [`awa_twin_apps/`](../awa_twin_apps), [`lattices/`](../lattices), [`notebooks/`](../notebooks), [`reports/`](../reports), [`utils/`](../utils), [`phoebus/`](../phoebus) | original | the twin, its viewers, fits, lattices and virtual accelerator |
 

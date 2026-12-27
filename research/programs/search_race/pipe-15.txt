@@ -1,0 +1,2 @@
+# a pipe of 15 mm radius along the whole line; everything else as in the tracker
+pipe at 0 radius 15

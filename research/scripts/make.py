@@ -2,7 +2,7 @@
 
     pip install numpy matplotlib
     python3 research/scripts/make.py search      one of them
-    python3 research/scripts/make.py             all of them, under a minute
+    python3 research/scripts/make.py             all of them, about a minute
 
 Each writes figures/NAME.png and tables/NAME.csv beside the data. What a figure shows and what it does not prove stands in
 research/notes/findings.md.
@@ -260,7 +260,387 @@ def times():
     write("times", head, [[d[c][i] if d[c].dtype.kind == "U" else float(d[c][i]) for c in head] for i in range(n)])
 
 
-ALL = (search, knobs, shares, numerics, programs, emulator, source, solenoid, times)
+def sections():
+    """50 nC: a section made as good as possible for its own screen loses the beam later"""
+    d = load("sections/sections.csv")
+    ways = {
+        "after SolM alone: four magnets, least emittance at YAG7": "SolM alone to YAG1,\nthen on",
+        "after six knobs to YAG1: four magnets, least emittance at YAG7": "six knobs to YAG1,\nthen on",
+        "after gun to YAG4: four magnets, least emittance at YAG7": "gun to YAG4,\nthen four magnets",
+        "all 13 knobs at once, least emittance at YAG7": "all 13 knobs at once",
+    }
+    m = (d["limits"] == "free") & (d["charge_pC"] == 50000)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    rows = []
+    for y, (w, name) in enumerate(ways.items()):
+        for allowed, color, o in ((0, BLUE, -0.12), (0.01, ORANGE, 0.12)):
+            i = m & (d["section"] == w) & (d["loss_allowed"] == allowed)
+            e = np.sqrt(d["fine.YAG7.emit_x_mm_mrad"][i] * d["fine.YAG7.emit_y_mm_mrad"][i])
+            lost = 100 * d["fine.lost"][i]
+            for ax, v in zip(axes, (e, lost)):
+                ax.plot(v, np.full(len(v), y + o), "o", ms=8, color=color, mec="white", label=f"loss allowed: {100 * allowed:.0f} percent" if y == 0 else None)
+            rows += [[name.replace("\n", " "), allowed, int(s), float(a), float(b)] for s, a, b in zip(d["seed"][i], e, lost)]
+    axes[0].set_yticks(range(len(ways)), list(ways.values()))
+    axes[0].invert_yaxis()
+    axes[0].set(xlim=(0, None), xlabel="emittance at YAG7, mm mrad")
+    axes[1].set(xlim=(-2, None), xlabel="electrons lost, percent")
+    fig.suptitle("50 nC: judged by YAG1 alone, the beam is lost later (Pocketbeam, three repeats)", x=0.01, ha="left")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    write("sections", "way,loss_allowed,repeat,emittance_YAG7_mm_mrad,lost_percent".split(","), rows, fig)
+
+
+def beams():
+    """What an uneven laser spot costs, beside an even one of the same size"""
+    d = load("imperfect/starting_beams.csv.gz")
+    e = mean(d, "emit", "YAG7")
+    names = [n for n in dict.fromkeys(d["beam"]) if n != "evenly filled"]
+    rows = []
+    for q in (1000, 50000):
+        a = e[(d["charge_pC"] == q) & (d["beam"] == "evenly filled")].mean()
+        for n in names:
+            i = (d["charge_pC"] == q) & (d["beam"] == n)
+            rows.append([q, n, float(100 * (e[i].mean() / a - 1)), float(100 * e[i].std(ddof=1) / a), float(100 * (1 - d["YAG7.arriving"][i].mean()))])
+    by = {(r[0], r[1]): r for r in rows}
+    names.sort(key=lambda n: by[1000, n][2])
+    y = np.arange(len(names))
+    fig, ax = plt.subplots(figsize=(9, 7))
+    for q, color, o in ((1000, BLUE, 0.2), (50000, ORANGE, -0.2)):
+        v = [by[q, n] for n in names]
+        ax.barh(y + o, [r[2] for r in v], height=0.36, color=color, xerr=[r[3] for r in v], error_kw={"ecolor": QUIET, "lw": 1}, label=f"{q // 1000} nC")
+        for k, r in enumerate(v):
+            if r[4] > 1:
+                ax.text(max(r[2] + r[3], 0) + 8, k + o, f"{r[4]:.0f} percent lost", va="center", fontsize=8, color=QUIET)
+    ax.set_yticks(y, names)
+    ax.grid(False, axis="y")
+    ax.set(xlabel="change of the emittance at YAG7 against an even spot, percent (line: spread of 12 draws)")
+    ax.set_title("An uneven laser spot costs much emittance (Pocketbeam)")
+    ax.legend(frameon=False, loc="lower right")
+    write("beams", "charge_pC,beam,emittance_change_percent,spread_percent,lost_percent".split(","), rows, fig)
+
+
+def crooked():
+    """100 random crooked machines, before and after mending"""
+    d = load("imperfect/mending.csv.gz")
+    e = mean(d, "emit", "YAG7")
+    steps = ("nothing done", "at the end", "centred", "focused")
+    rows = []
+    for q in (1000, 50000):
+        for off in (0.1, 0.3, 1):
+            m = (d["charge_pC"] == q) & (d["off_rms_mm"] == off) & (d["laser_spot_may_move"] == 0)
+            z = np.flatnonzero(m & (d["machine"] == 0) & (d["step"] == "focused"))[0]
+            for s in steps:
+                i = m & (d["machine"] > 0) & (d["step"] == s)
+                good = np.nan_to_num(d["YAG7.arriving"][i]) / d["YAG7.arriving"][z] > 0.99
+                g = 100 * (e[i][good] / e[z] - 1)
+                rows.append([q, off, s, int(i.sum()), int(good.sum()), *map(float, np.percentile(g, [50, 10, 90])), float(np.median(d["shots"][i]))])
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9))
+    for q, color, o in ((1000, BLUE, -0.12), (50000, ORANGE, 0.12)):
+        r = [x for x in rows if x[0] == q and x[1] == 1]
+        axes[0].plot([x[4] for x in r], np.arange(4) + o, "o", ms=9, color=color, mec="white", label=f"{q // 1000} nC")
+        for k, x in enumerate(r):
+            axes[0].text(x[4] - 3, k + o, str(x[4]), ha="right", va="center", fontsize=9, color=INK)
+        r = [x for x in rows if x[0] == q and x[2] == "focused"]
+        x = np.arange(3) + o
+        axes[1].vlines(x, [v[6] for v in r], [v[7] for v in r], color=color, lw=2)
+        axes[1].plot(x, [v[5] for v in r], "o", ms=9, color=color, mec="white", label=f"{q // 1000} nC")
+    axes[0].set_yticks(range(4), [f"{s}\n({x[8]:.0f} shots)" for s, x in zip(steps, [x for x in rows if x[0] == 1000 and x[1] == 1])])
+    axes[0].invert_yaxis()
+    axes[0].set(xlim=(0, 108), xlabel="machines of 100 that bring 99 percent of the beam", title="Every part off by 1 mm rms")
+    axes[1].set_xticks(range(3), ["0.1", "0.3", "1"])
+    axes[1].set(xlabel="every part off by, mm rms", ylabel="emittance over a straight line's, percent", title="After mending (line: 80 of 100)")
+    axes[1].legend(frameon=False, loc="upper left")
+    fig.tight_layout()
+    head = "charge_pC,off_rms_mm,step,machines,bring_99_percent,emittance_change_percent,of_100_10_below,of_100_90_below,shots"
+    write("crooked", head.split(","), rows, fig)
+
+
+def quadscan():
+    """A scan of one four-pole magnet, fitted with and without the push between electrons"""
+    d = load("imperfect/quadrupole_fits.csv")
+    m = (d["errors"] == "all") & (d["plane"] == "x")
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    rows, ticks = [], []
+    for x, (q, g) in enumerate(((100, "DQ4"), (100, "DQ7"), (1000, "DQ4"), (1000, "DQ7"), (50000, "DQ4"))):
+        ticks.append(f"{q / 1000:g} nC\n{g}")
+        for f, color, o in (("textbook, without the push", ORANGE, -0.12), ("with the push between electrons", BLUE, 0.12)):
+            i = np.flatnonzero(m & (d["charge_pC"] == q) & (d["magnet"] == g) & (d["fit"] == f))[0]
+            none = d["without_answer"][i] / d["fits"][i]
+            v, s = float(d["emittance_over_true"][i]), float(d["scatter"][i])
+            rows.append([q, g, f, v, s, float(d["own_error_bar"][i]), int(d["without_answer"][i]), int(d["fits"][i])])
+            if none < 0.5:
+                ax.vlines(x + o, v - s, v + s, color=color, lw=2)
+                ax.plot(x + o, v, "o", ms=9, color=color, mec="white", label=f if x == 2 else None)
+            else:
+                ax.text(x + o, 0.62, "no beam\nfound", ha="center", fontsize=9, color=color)
+    ax.axhline(1, color="#898781", lw=1)
+    ax.set_xticks(range(5), ticks)
+    ax.set(ylim=(0, 1.6), ylabel="emittance found over the true one")
+    ax.set_title("A four-pole scan works at 1 nC and fails at 50 nC (line: scatter of 60 scans)")
+    ax.legend(frameon=False, loc="upper left")
+    head = "charge_pC,magnet,fit,emittance_over_true,scatter,own_error_bar,scans_without_answer,scans"
+    write("quadscan", head.split(","), rows, fig)
+
+
+def smallest():
+    """The smallest spots found on the last screen, program by program"""
+    a, b, c = load("smallest_spot/rftrack.csv"), load("smallest_spot/floors.csv"), load("three_programs/runs.csv")
+    rows = []
+    for q in (100, 500, 2000):
+        i = (a["charge_pC"] == q) & (a["counts"] == 1)
+        n = a["macroparticles"][i].max()
+        rows.append(["RF-Track", q, int(n), float(a["spot_mm"][i & (a["macroparticles"] == n)].min())])
+    for q in (100, 500, 1000, 3000):
+        i = b["charge_pC"] == q
+        rows.append(["Pocketbeam", q, 10000, float(b["found_spot_mm"][i].min())])
+    for p, n in (("Impact-T 3.1.5", "Impact-T"), ("Pocketbeam", "Pocketbeam")):
+        i = (c["program"] == p) & (c["setting"] == "small spot") & (c["screen"] == "YAG7") & (c["macroparticles"] == 50000) & (c["grid"] == "32x32x64")
+        i &= np.char.startswith(c["case"], "push on")
+        rows.append([n, 2000, 50000, float(c["size_both_planes_mm"][i][0])])
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    for n, color, mk in (("RF-Track", ORANGE, "o"), ("Pocketbeam", BLUE, "o"), ("Impact-T", INK, "D")):
+        r = sorted(x[1:] for x in rows if x[0] == n)
+        ax.plot([x[0] for x in r], [x[2] for x in r], mk + "-", lw=1, ms=9, color=color, mec="white", label=n)
+    ax.set(xscale="log", yscale="log", xlabel="charge, pC", ylabel="rms size at YAG7, both planes, mm")
+    ax.set_xticks([100, 500, 1000, 2000, 3000], ["100", "500", "1,000", "2,000", "3,000"])
+    ax.set_yticks([0.005, 0.01, 0.02, 0.03], ["0.005", "0.01", "0.02", "0.03"])
+    ax.minorticks_off()
+    ax.set_title("The smallest spots found. Simulated, and hard to hold")
+    ax.legend(frameon=False)
+    write("smallest", "program,charge_pC,macroparticles,size_mm".split(","), rows, fig)
+
+
+def tolerance():
+    """What small errors do to the smallest spots"""
+    d = load("smallest_spot/tolerance.csv")
+    kinds = (("nothing", 0, "spot_mm", "as set"), ("the four magnets", 0.1, "spot_mm", "four magnets off by 0.1 percent"), ("the four magnets", 1, "spot_mm", "four magnets off by 1 percent"),
+             ("everything", 1, "spot_magnets_set_again_mm", "everything off by 1 percent,\nfour magnets set again"))
+    rows = []
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    for s in dict.fromkeys(d["setting"]):
+        for y, (m, e, c, name) in enumerate(kinds):
+            v = d[c][(d["setting"] == s) & (d["moved"] == m) & (d["error_percent"] == e)]
+            rows.append([s, name.replace("\n", " "), len(v), float(np.median(v)), float(np.quantile(v, 0.9))])
+            if s == "m2000-2":
+                ax.plot(v, np.full(len(v), y), "o", ms=7, color=BLUE, alpha=0.45, mec="none")
+                ax.plot(np.median(v), y, "|", ms=22, mew=3, color=INK)
+    ax.set_yticks(range(4), [k[3] for k in kinds])
+    ax.invert_yaxis()
+    ax.set(xscale="log", xlabel="rms size at YAG7, mm (line: the middle one)")
+    ax.set_xticks([0.02, 0.05, 0.1, 0.2, 0.5, 1], ["0.02", "0.05", "0.1", "0.2", "0.5", "1"])
+    ax.minorticks_off()
+    ax.set_title("The smallest spot at 2,000 pC: 24 draws of errors (Pocketbeam)")
+    write("tolerance", "setting,error,draws,size_mm_middle,size_mm_90_of_100_below".split(","), rows, fig)
+
+
+def distribution():
+    """One setting in how many reaches a size?"""
+    d = load("distribution/shares.csv")
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    rows = []
+    for w, color, x0 in (("beam centred, 33 settings", BLUE, 0.05), ("all 61 settings", ORANGE, 0.1)):
+        m = (d["way"] == w) & np.char.startswith(d["goal"], "spot under") & (d["share"] > 0)
+        x = np.array([float(g.split()[2]) for g in d["goal"][m]])
+        i = np.flatnonzero(m)[(x <= 2) & (x >= x0)]
+        x = x[(x <= 2) & (x >= x0)]
+        ax.fill_between(x, d["one_in_low"][i], d["one_in_high"][i], color=color, alpha=0.2, lw=0)
+        ax.plot(x, d["one_in"][i], "o-", lw=2, ms=6, color=color, mec="white", label=w + (", steering too" if "61" in w else ""))
+        rows += [[w, float(a), *(float(d[c][j]) for c in ("one_in", "one_in_low", "one_in_high"))] for a, j in zip(x, i)]
+    ax.set(xscale="log", yscale="log", xlabel="rms size at YAG7 under, mm", ylabel="one setting in so many")
+    ax.set_xticks([0.05, 0.1, 0.2, 0.5, 1, 2], ["0.05", "0.1", "0.2", "0.5", "1", "2"])
+    ax.minorticks_off()
+    ax.set_title("Small spots are rare: settings drawn evenly, 2,000 pC (Pocketbeam)")
+    ax.legend(frameon=False)
+    write("distribution", "way,size_under_mm,one_in,one_in_low,one_in_high".split(","), rows, fig)
+
+
+def race():
+    """Eight searches on one problem"""
+    d = load("search_race/xopt_race_runs.csv.gz")
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    rows, ends = [], []
+    strong = {"our ladder": BLUE, "Xopt, Bayesian, expected improvement": ORANGE, "Xopt, Nelder-Mead": INK}
+    for w in dict.fromkeys(d["method"]):
+        c = []
+        for s in (1, 2, 3):
+            i = (d["method"] == w) & (d["seed"] == s)
+            c.append(np.where(np.isfinite(d["best_so_far"][i]), d["best_so_far"][i], np.inf)[np.argsort(d["run"][i])])
+        n = min(map(len, c))
+        v = np.median([x[:n] for x in c], 0)
+        ok = np.isfinite(v)
+        ax.plot(np.arange(1, n + 1)[ok], v[ok], color=strong.get(w, "#b5b3aa"), lw=2.5 if w in strong else 1.3, zorder=3 if w in strong else 2)
+        ends.append([n, float(v[-1]), w])
+        rows += [[w, k, *(float(x[k - 1]) for x in c)] for k in (16, 40, 120, 240, 470) if k <= n]
+    ends.sort(key=lambda e: e[1])
+    y = 0
+    for n, v, w in ends:
+        y = max(v, y + 0.06)
+        ax.annotate(w, (n, v), (560, y), fontsize=9, color=strong.get(w, QUIET), va="center", arrowprops={"arrowstyle": "-", "color": "#c3c2b7", "lw": 0.6}, annotation_clip=False)
+    ax.set(xscale="log", xlim=(8, 520), ylim=(1.1, 2.7), xlabel="runs of the tracker", ylabel="least emittance at YAG4 so far, mm mrad")
+    ax.set_xticks([10, 20, 50, 100, 200, 500], ["10", "20", "50", "100", "200", "500"])
+    ax.minorticks_off()
+    ax.set_title("1 nC, eight knobs, no electron lost: the middle one of three repeats")
+    write("race", "method,runs,repeat_1,repeat_2,repeat_3".split(","), rows, fig)
+
+
+def rules():
+    """The current of SolM that makes the beam smallest, against the charge"""
+    d = load("rules/solenoid_scans.csv.gz")
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    rows = []
+    for s, color in (("YAG4", BLUE), ("YAG1", ORANGE)):
+        q, best = [], []
+        for k in np.unique(d["scan"][d["group"] == "charge alone"]):
+            i = (d["group"] == "charge alone") & (d["scan"] == k)
+            x, v = d["set.SolM_current"][i], np.log(mean(d, "rms", s)[i])
+            j = int(np.argmin(v))
+            if 0 < j < len(v) - 1:
+                a, b, _ = np.polyfit(x[j - 1 : j + 2] - x[j], v[j - 1 : j + 2], 2)
+                q.append(d["set.charge_pC"][i][0])
+                best.append(x[j] - b / 2 / a)
+        rows += [[s, float(a), float(b)] for a, b in zip(q, best)]
+        ax.plot(q, best, "o-", lw=2, ms=7, color=color, mec="white", label=f"smallest at {s}")
+    ax.set(xscale="log", xlabel="charge, pC", ylabel="best current of SolM, A")
+    ax.set_xticks([100, 250, 500, 1000, 2000, 3500], ["100", "250", "500", "1,000", "2,000", "3,500"])
+    ax.minorticks_off()
+    ax.set_title("From 500 pC on, twice the charge asks for about 24 A more (Pocketbeam)")
+    ax.legend(frameon=False)
+    write("rules", "screen,charge_pC,best_SolM_A".split(","), rows, fig)
+
+
+def three():
+    """RF-Track and Pocketbeam beside Impact-T, without and with the push between electrons"""
+    d = load("three_programs/runs.csv")
+    size = np.sqrt(d["rms_x_mm"] * d["rms_y_mm"])
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    rows = []
+    for ax, push, t in ((axes[0], "no push", "without the push between electrons"), (axes[1], "push on", "with it")):
+        case = d["case"] == f"{push}, start setting, 10,000 particles, 32x32x64"
+        for p, name, color in (("RF-Track 2.7.3", "RF-Track", ORANGE), ("Pocketbeam", "Pocketbeam", BLUE)):
+            v = [float(100 * (size[case & (d["program"] == p) & (d["screen"] == s)][0] / size[case & (d["program"] == "Impact-T 3.1.5") & (d["screen"] == s)][0] - 1)) for s in SCREENS]
+            ax.plot(range(6), v, "o-", lw=2, ms=8, color=color, mec="white", label=name)
+            rows += [[push, name, s, x] for s, x in zip(SCREENS, v)]
+        ax.axhline(0, color="#898781", lw=1)
+        ax.set_xticks(range(6), SCREENS)
+        ax.set_title(t)
+    axes[0].set(ylabel="rms size against Impact-T's, percent")
+    axes[0].legend(frameon=False)
+    fig.suptitle("Three programs, the same electrons, start setting, 2,000 pC", x=0.01, ha="left")
+    fig.tight_layout()
+    write("three", "push,program,screen,size_against_impact_t_percent".split(","), rows, fig)
+
+
+def pairs():
+    """131 settings in RF-Track and in Pocketbeam"""
+    d = load("two_programs/pairs.csv.gz")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    ref = {n: i for i, n in enumerate(d["setting"]) if d["program"][i] == "RF-Track 2.7.3"}
+    rows = []
+    for n, color in ((2000, ORANGE), (10000, BLUE)):
+        i = np.flatnonzero((d["program"] == "Pocketbeam") & (d["macroparticles"] == n) & [s in ref for s in d["setting"]])
+        j = np.array([ref[s] for s in d["setting"][i]])
+        v = [100 * (mean(d, w, "YAG7")[i] / mean(d, w, "YAG7")[j] - 1) for w in ("rms", "emit")]
+        for ax, x in zip(axes, v):
+            u = np.sort(np.abs(x[np.isfinite(x)]))
+            ax.plot(np.arange(1, len(u) + 1) / len(u) * 100, u, color=color, lw=2.5, label=f"{n:,} macroparticles in Pocketbeam")
+        rows += [[d["setting"][a], n, float(x), float(y)] for a, x, y in zip(i, *v)]
+    axes[0].set(ylim=(0, None), title="rms size at YAG7", ylabel="difference to RF-Track, percent")
+    axes[1].set(ylim=(0, None), title="emittance at YAG7")
+    for ax in axes:
+        ax.set(xlim=(0, 100), xlabel="percent of the settings below")
+    axes[1].legend(frameon=False, loc="upper left")
+    fig.suptitle("131 settings, one knob moved at a time; RF-Track with 10,000 macroparticles", x=0.01, ha="left")
+    fig.tight_layout()
+    write("pairs", "setting,macroparticles,size_YAG7_percent,emittance_YAG7_percent".split(","), rows, fig)
+
+
+def numerics50():
+    """Particles, grid and steps at 1 nC and 50 nC"""
+    d = load("sections/numerics.csv")
+    ways = [(2000, "16x16x32"), (10000, "16x16x32"), (10000, "32x32x64"), (50000, "32x32x64"), (50000, "64x64x128"), (100000, "64x64x128")]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    rows = []
+    for ax, c in zip(axes, ("1 nC", "50 nC")):
+        for s, color in (("YAG1", "#84b9f3"), ("YAG4", "#257de0"), ("YAG7", "#0e3d7e")):
+            e = mean(d, "emit", s)
+            v = [float(e[(d["program"] == "Pocketbeam") & (d["case"] == c) & (d["steps"] == "usual") & (d["macroparticles"] == n) & (d["grid"] == g)][0]) for n, g in ways]
+            ax.plot(range(len(ways)), [100 * (x / v[-1] - 1) for x in v], "o-", lw=2, ms=7, color=color, mec="white", label=s)
+            rows += [[c, s, n, g, x, 100 * (x / v[-1] - 1)] for (n, g), x in zip(ways, v)]
+        ax.axhline(0, color="#898781", lw=1)
+        ax.set_xticks(range(len(ways)), [f"{n:,}\n{g}" for n, g in ways], fontsize=8)
+        ax.set_title(c)
+    axes[0].set(ylabel="emittance against the finest run, percent")
+    axes[0].legend(frameon=False)
+    fig.suptitle("Few particles and a coarse grid mislead: upward at 1 nC, mostly downward at 50 nC (Pocketbeam)", x=0.01, ha="left")
+    fig.tight_layout()
+    write("numerics50", "case,screen,macroparticles,grid,emittance_mm_mrad,against_finest_percent".split(","), rows, fig)
+
+
+def measured():
+    """The simulated beam beside open measurements of 2021"""
+    d = load("measured_2021/how_far_from_the_measurement.csv")
+    ways = (("51 of the scan", "fit, nothing added", "51 settings, fitted"), ("51 of the scan", "fit with an added emittance", "51 settings, fitted\nwith an added emittance"),
+            ("37 held back", "best of the fit, nothing added", "37 settings not seen"), ("37 held back", "best of the fit, with an added emittance", "37 settings not seen,\nwith an added emittance"))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    rows = []
+    for q, color, o in (("height", BLUE, -0.12), ("divergence", ORANGE, 0.12)):
+        v = [float(100 * d["off_rms"][(d["settings"] == s) & (d["answer"] == a) & (d["quantity"] == q)][0]) for s, a, _ in ways]
+        ax.plot(v, np.arange(4) + o, "o", ms=9, color=color, mec="white", label={"height": "height of the beam", "divergence": "spread of directions"}[q])
+        rows += [[s, a, q, x] for (s, a, _), x in zip(ways, v)]
+    ax.set_yticks(range(4), [w[2] for w in ways])
+    ax.invert_yaxis()
+    ax.set(xlim=(0, None), xlabel="difference to the measurement, rms, percent")
+    ax.set_title("The real beam's directions spread more than ours")
+    ax.legend(frameon=False)
+    write("measured", "settings,answer,quantity,off_rms_percent".split(","), rows, fig)
+
+
+def improve():
+    """What changes of the machine would bring, each with its own best settings"""
+    d = load("improve/rftrack_runs.csv")
+    e = mean(d, "emit", "YAG4")
+    ways = (("newwide", "the machine as it is"), ("gun120wide", "a gun of 120 MV/m"), ("copperwide", "a cathode as cool as copper"), ("pulse20wide", "a flash of up to 20 ps"))
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    rows = []
+    for q, color, o in ((1000, BLUE, -0.2), (2000, ORANGE, 0.2)):
+        i = [np.flatnonzero((d["case"] == f"{c}_{q}") & (d["emission_steps"] == 300))[0] for c, _ in ways]
+        ax.barh(np.arange(4) + o, e[i], height=0.36, color=color, label=f"{q // 1000} nC")
+        for k, j in enumerate(i):
+            ax.text(e[j], k + o, f" {e[j]:.2f}", va="center", fontsize=9, color=INK)
+            rows.append([ways[k][1], q, float(e[j]), float(d["YAG4.length_ps"][j]), float(d["YAG4.arriving"][j])])
+    ax.set_yticks(range(4), [w[1] for w in ways])
+    ax.invert_yaxis()
+    ax.grid(False, axis="y")
+    ax.set(xlim=(0, 2.6), xlabel="emittance at YAG4, mm mrad")
+    ax.set_title("Laser, gun and solenoids searched each time (RF-Track, one run each)")
+    ax.legend(frameon=False, loc="center right")
+    write("improve", "change,charge_pC,emittance_YAG4_mm_mrad,length_ps,arriving".split(","), rows, fig)
+
+
+def emulator_tests():
+    """What twice the training runs bring"""
+    d = load("emulator_tests.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+    rows = []
+    for ax, q in zip(axes, ("size", "emittance")):
+        for n, color, o in ((3276, ORANGE, -0.13), (7014, BLUE, 0.13)):
+            i = [np.flatnonzero((d["training_runs"] == n) & (d["quantity"] == q) & (d["screen"] == s))[0] for s in SCREENS]
+            y = np.arange(6) + o
+            ax.hlines(y, d["half_within"][i], d["of_100_90_within"][i], color=color, lw=2)
+            ax.plot(d["half_within"][i], y, "o", ms=8, color=color, mec="white", label=f"learned from {n:,} runs")
+            ax.plot(d["of_100_90_within"][i], y, "|", ms=12, mew=2, color=color)
+            rows += [[q, s, n, float(d["half_within"][j]), float(d["of_100_90_within"][j])] for s, j in zip(SCREENS, i)]
+        ax.set_yticks(range(6), SCREENS)
+        ax.invert_yaxis()
+        ax.set(xlim=(0, None), xlabel="error, percent (dot: half below; bar: 90 of 100)", title=q)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False)
+    fig.suptitle("The trained model on runs it had not seen", x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    write("emulator_tests", "quantity,screen,training_runs,half_below_percent,90_of_100_below_percent".split(","), rows, fig)
+
+
+ALL = (search, knobs, shares, numerics, programs, emulator, source, solenoid, times, sections, beams, crooked, quadscan, smallest, tolerance)
+ALL += (distribution, race, rules, three, pairs, numerics50, measured, improve, emulator_tests)
 
 if __name__ == "__main__":
     known = {f.__name__: f for f in ALL}

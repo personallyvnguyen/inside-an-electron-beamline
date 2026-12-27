@@ -1,0 +1,19 @@
+way,size_under_mm,one_in,one_in_low,one_in_high
+"beam centred, 33 settings",2,8.451,7.743,9.16
+"beam centred, 33 settings",1,46.88,41.71,51.99
+"beam centred, 33 settings",0.7,139.8,125.9,155.3
+"beam centred, 33 settings",0.5,412.8,352.6,487
+"beam centred, 33 settings",0.3,3364,2520,4472
+"beam centred, 33 settings",0.2,2.745e+04,2.147e+04,3.615e+04
+"beam centred, 33 settings",0.15,1.505e+05,1.045e+05,2.322e+05
+"beam centred, 33 settings",0.1,2.893e+06,1.76e+06,5.015e+06
+"beam centred, 33 settings",0.07,1.788e+07,1.145e+07,3.167e+07
+"beam centred, 33 settings",0.05,3.015e+08,1.688e+08,6.964e+08
+all 61 settings,2,408.4,354.4,475.1
+all 61 settings,1,1892,1444,2394
+all 61 settings,0.7,4963,2961,7852
+all 61 settings,0.5,2.652e+04,2.163e+04,3.318e+04
+all 61 settings,0.3,2.335e+05,1.628e+05,3.179e+05
+all 61 settings,0.2,6.173e+06,4.3e+06,9.169e+06
+all 61 settings,0.15,2.878e+07,1.834e+07,5.052e+07
+all 61 settings,0.1,2.608e+09,1.05e+09,7.058e+09

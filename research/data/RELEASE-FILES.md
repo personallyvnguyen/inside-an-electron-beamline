@@ -1,6 +1,6 @@
 # Files too large for the repository
 
-They belong to the release `data-2026-12-27` of this repository, under *Releases*. Check a file with `shasum -a 256 FILE`.
+They belong to the release `data-2026-12-27` of this repository, under *Releases*. The tables of the twelve studies of 27 December are all small enough to be here. Check a file with `shasum -a 256 FILE`.
 
 | File | MB | What | sha256 |
 |---|---|---|---|

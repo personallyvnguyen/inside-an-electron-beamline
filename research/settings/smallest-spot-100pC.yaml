@@ -1,0 +1,22 @@
+# Smallest spot on YAG7 we found at 100 pC. Simulated, not measured.
+# A pipe of 15 mm radius is assumed everywhere. The magnets must be right to 0.1 percent and better: off by that much the spot is about twice as wide or more.
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  charge_pC: 100.0
+  laser_sigma_mm: 0.3
+  laser_length_ps: 2.9504
+  SolBF_current: 515.77
+  Gun_phid: -22.0865
+  SolM_current: 353.414
+  L1_phid: 4.0806
+  SolL1_current: 350
+  L2_phid: -19.2654
+  SolL2_current: 32.41
+  SolL4_current: 104.202
+  DQ4_K1: 3.00367
+  DQ5_K1: -7.71912
+  DQ6_K1: 8.08422
+  DQ7_K1: -3.50129
+  pipe_front_mm: 15
+  pipe_back_mm: 15

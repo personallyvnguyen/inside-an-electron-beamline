@@ -34,7 +34,7 @@ flowchart LR
 | 2,000 macroparticles are a quick look only | at small spots they overstate emittance by 30 to 40 percent in our tracker | good; use 10,000 or more, and a 32 x 32 x 64 grid, for any emittance |
 | Our tracker gives about 10 percent less emittance than published for the laboratory's older gun at 1 nC | 1.04 and 0.96 mm mrad against 1.16 and 1.08 ([research.md](research.md)), 50,000 macroparticles | fields rebuilt from a figure of the paper; one degree of gun phase changes the emittance by about 5 percent |
 | The twin leaves out space charge after YAG4 | read in the code; a switch in our tracker puts it in | at 2 nC and strong focusing it changes sizes at the last screens noticeably |
-| Few of the 63 knobs decide most, and mostly together with others | [finding 1](../research/notes/findings.md#1-few-of-the-63-knobs-decide-most) | likely |
+| Few of the 63 knobs decide most, and mostly together with others | [findings, rules](../research/notes/findings.md#rules-that-hold-beyond-one-setting) | likely |
 | With laser, gun, solenoids, phases and four magnets changed, the simulated spot at YAG7 is about 0.02 mm rms at 2 nC (RF-Track 0.0147, Impact-T 0.0181, Pocketbeam 0.0193 mm with 50,000 macroparticles) | [results.md](results.md), three programs, the same start electrons | about 0.02 mm, not the third digit; magnets off by 0.1 percent typically give 0.036 mm; we have not tried it on the machine |
 | At 1 nC the best setting found gives an emittance of about 1.4 mm mrad at YAG7, at 62.2 MeV, with all six cavities on | [results.md](results.md): RF-Track 1.40, Pocketbeam 1.46 mm mrad, 10,000 macroparticles | two programs, a straight machine and an assumed pipe; not measured by us |
 | At 50 nC it is about 20 mm mrad, not settled | RF-Track 21.9, Pocketbeam 19.1 mm mrad, 6 ps pulse | open: RF-Track's spot is about 45 percent larger, and a finer grid still changes its result |
@@ -42,8 +42,10 @@ flowchart LR
 | Judging the first section by YAG1 alone misleads: 39 to 60 percent of a 50 nC beam are lost later | three searches with Pocketbeam ([the search](https://pocketbeam.pages.dev/finding-the-best/#sections)) | our program alone |
 | An uneven laser spot costs far more than parts that are 0.3 mm off: +70 against +0.6 percent emittance at 1 nC, +104 against +7 at 50 nC (spot 20 percent uneven) | [the page](https://pocketbeam.pages.dev/not-perfect/): 12 draws of each starting beam, 100 random machines | our program alone, no wakefields; RF-Track agrees within 2 to 8 percent for four starting beams at 1 nC |
 | An uneven laser spot could explain the 23 mm mrad that are missing beside the beam of 2021 | it adds 7 to 26 mm mrad in our simulation of that day | a possible cause, not shown; the heights then fit less well |
-| With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [finding 2](../research/notes/findings.md#2-the-narrowest-beams-a-search-found), RF-Track with 300 emission steps | two programs agree within 2 percent; we have not tried it on the machine |
-| The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [finding 6](../research/notes/findings.md#6-a-small-trained-model-finds-the-important-knobs-not-yet-the-numbers) | good for ranking, not for a number |
+| With only four magnets changed, the simulated spot at YAG7 is 0.074 mm rms at 2 nC | [findings, small spots](../research/notes/findings.md#small-spots-and-narrow-tubes), RF-Track with 300 emission steps | two programs agree within 2 percent; we have not tried it on the machine |
+| The emulator is within 7 percent for the size at YAG4 in half of 1,672 unseen runs, 24 percent in 90 of 100 | [findings, the trained model](../research/notes/findings.md#the-trained-model) | good for ranking, not for a number |
+
+All of it, 42 findings by topic, each with its number and its table: [findings](../research/notes/findings.md). How we worked, and ten mistakes with how each was found: [learnings](../research/notes/learnings.md). What rules this beam: [physics](../research/notes/physics.md).
 
 ## What was tried and did not work
 
@@ -78,9 +80,11 @@ More, with what each needs and where to start: [open questions](../research/note
 
 | What | Where |
 |---|---|
-| About 55,000 runs as tables: settings, sizes, emittances at every screen | [research/data](../research/data/README.md) |
+| About 100,000 runs as tables: settings, sizes, emittances at every screen, study by study | [research/data](../research/data/README.md) |
+| All final numbers, each with unit, program, numerics, error and table | [values.csv](../research/data/values/values.csv) |
+| The best settings as files to load | [research/settings](../research/settings/README.md) |
 | Each figure and table again with one command | [make.py](../research/scripts/make.py) |
-| The programs behind them: search, sampling, emulator, RF-Track | [research/programs](../research/programs/README.md) |
+| The programs behind them, a folder for each study: searches, sections, crooked machines, emulator, RF-Track, Impact-T | [research/programs](../research/programs/README.md) |
 | The machine and its pieces in 3D, how to open and rebuild them | [research/3d](../research/3d/README.md) |
 | Which numerics an RF-Track run needs | [the recipe](../research/notes/reference-recipe.md) |
 

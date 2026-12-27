@@ -1,0 +1,10 @@
+# Narrowest tube of 0.3 m that 95 of 100 electrons pass, 1,000 pC. Simulated, not measured.
+# The tube stands 4.6 m behind YAG4: an assumed place.
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  charge_pC: 1000.0
+  DQ4_K1: 5.197
+  DQ5_K1: -7.7524
+  DQ6_K1: -0.9432
+  DQ7_K1: 4.4889

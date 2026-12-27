@@ -1,0 +1,24 @@
+# Least emittance we found at 50 nC: with a finer grid RF-Track gives 29.8. Simulated, not measured.
+# All six linac cavities on, SolBF 550 A, a straight machine, an even laser spot; pipe 25 mm to YAG4 and 15 mm behind it (assumed).
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  SolBF_current: 550
+  L4_P_actual: 1
+  L6_P_actual: 1
+  charge_pC: 50000.0
+  SolM_current: 500
+  laser_sigma_mm: 3.5
+  laser_length_ps: 12
+  Gun_phid: -16.37336
+  L1_phid: -1.37496
+  SolL1_current: 0.27988
+  L2_phid: -6.04033
+  SolL2_current: 290.2383
+  SolL4_current: 350
+  DQ4_K1: 5.29572
+  DQ5_K1: -8.82351
+  DQ6_K1: -0.04818
+  DQ7_K1: 4.08285
+  pipe_front_mm: 25
+  pipe_back_mm: 15

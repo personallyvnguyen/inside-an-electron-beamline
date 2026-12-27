@@ -1,0 +1,10 @@
+program,charge_pC,macroparticles,size_mm
+RF-Track,100,10000,0.004401
+RF-Track,500,10000,0.008705
+RF-Track,2000,50000,0.01465
+Pocketbeam,100,10000,0.004341
+Pocketbeam,500,10000,0.009036
+Pocketbeam,1000,10000,0.01313
+Pocketbeam,3000,10000,0.02588
+Impact-T,2000,50000,0.01809
+Pocketbeam,2000,50000,0.01927

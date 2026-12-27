@@ -1,0 +1,384 @@
+way,quantity,bin_from,bin_to,settings,drawn
+all 61 settings,"spot at YAG7, mm",0.141254,0.158489,1,10000000
+all 61 settings,"spot at YAG7, mm",0.158489,0.177828,1,10000000
+all 61 settings,"spot at YAG7, mm",0.177828,0.199526,5,10000000
+all 61 settings,"spot at YAG7, mm",0.199526,0.223872,9,10000000
+all 61 settings,"spot at YAG7, mm",0.223872,0.251189,14,10000000
+all 61 settings,"spot at YAG7, mm",0.251189,0.281838,19,10000000
+all 61 settings,"spot at YAG7, mm",0.281838,0.316228,39,10000000
+all 61 settings,"spot at YAG7, mm",0.316228,0.354813,59,10000000
+all 61 settings,"spot at YAG7, mm",0.354813,0.398107,88,10000000
+all 61 settings,"spot at YAG7, mm",0.398107,0.446684,129,10000000
+all 61 settings,"spot at YAG7, mm",0.446684,0.501187,218,10000000
+all 61 settings,"spot at YAG7, mm",0.501187,0.562341,266,10000000
+all 61 settings,"spot at YAG7, mm",0.562341,0.630957,365,10000000
+all 61 settings,"spot at YAG7, mm",0.630957,0.707946,520,10000000
+all 61 settings,"spot at YAG7, mm",0.707946,0.794328,729,10000000
+all 61 settings,"spot at YAG7, mm",0.794328,0.891251,974,10000000
+all 61 settings,"spot at YAG7, mm",0.891251,1,1187,10000000
+all 61 settings,"spot at YAG7, mm",1,1.12202,1340,10000000
+all 61 settings,"spot at YAG7, mm",1.12202,1.25893,1501,10000000
+all 61 settings,"spot at YAG7, mm",1.25893,1.41254,1714,10000000
+all 61 settings,"spot at YAG7, mm",1.41254,1.58489,1858,10000000
+all 61 settings,"spot at YAG7, mm",1.58489,1.77828,2081,10000000
+all 61 settings,"spot at YAG7, mm",1.77828,1.99526,2025,10000000
+all 61 settings,"spot at YAG7, mm",1.99526,2.23872,1956,10000000
+all 61 settings,"spot at YAG7, mm",2.23872,2.51189,1899,10000000
+all 61 settings,"spot at YAG7, mm",2.51189,2.81838,1787,10000000
+all 61 settings,"spot at YAG7, mm",2.81838,3.16228,1535,10000000
+all 61 settings,"spot at YAG7, mm",3.16228,3.54813,1259,10000000
+all 61 settings,"spot at YAG7, mm",3.54813,3.98107,854,10000000
+all 61 settings,"spot at YAG7, mm",3.98107,4.46684,479,10000000
+all 61 settings,"spot at YAG7, mm",4.46684,5.01187,170,10000000
+all 61 settings,"spot at YAG7, mm",5.01187,5.62341,20,10000000
+all 61 settings,"spot at YAG7, mm",5.62341,6.30957,1,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.141254,0.158489,1,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.158489,0.177828,1,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.177828,0.199526,1,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.199526,0.223872,2,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.223872,0.251189,4,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.251189,0.281838,10,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.281838,0.316228,21,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.316228,0.354813,35,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.354813,0.398107,55,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.398107,0.446684,70,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.446684,0.501187,125,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.501187,0.562341,164,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.562341,0.630957,253,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.630957,0.707946,415,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.707946,0.794328,492,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.794328,0.891251,633,10000000
+all 61 settings,"tube radius for 95 percent, mm",0.891251,1,875,10000000
+all 61 settings,"tube radius for 95 percent, mm",1,1.12202,1044,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.12202,1.25893,1217,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.25893,1.41254,1370,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.41254,1.58489,1633,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.58489,1.77828,1718,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.77828,1.99526,1781,10000000
+all 61 settings,"tube radius for 95 percent, mm",1.99526,2.23872,1892,10000000
+all 61 settings,"tube radius for 95 percent, mm",2.23872,2.51189,1949,10000000
+all 61 settings,"tube radius for 95 percent, mm",2.51189,2.81838,1926,10000000
+all 61 settings,"tube radius for 95 percent, mm",2.81838,3.16228,1902,10000000
+all 61 settings,"tube radius for 95 percent, mm",3.16228,3.54813,1721,10000000
+all 61 settings,"tube radius for 95 percent, mm",3.54813,3.98107,1482,10000000
+all 61 settings,"tube radius for 95 percent, mm",3.98107,4.46684,1083,10000000
+all 61 settings,"tube radius for 95 percent, mm",4.46684,5.01187,718,10000000
+all 61 settings,"tube radius for 95 percent, mm",5.01187,5.62341,351,10000000
+all 61 settings,"tube radius for 95 percent, mm",5.62341,6.30957,136,10000000
+all 61 settings,"tube radius for 95 percent, mm",6.30957,7.07946,22,10000000
+all 61 settings,"emittance at YAG4, mm mrad",1.25893,1.41254,2,10000000
+all 61 settings,"emittance at YAG4, mm mrad",1.41254,1.58489,14,10000000
+all 61 settings,"emittance at YAG4, mm mrad",1.58489,1.77828,61,10000000
+all 61 settings,"emittance at YAG4, mm mrad",1.77828,1.99526,210,10000000
+all 61 settings,"emittance at YAG4, mm mrad",1.99526,2.23872,431,10000000
+all 61 settings,"emittance at YAG4, mm mrad",2.23872,2.51189,809,10000000
+all 61 settings,"emittance at YAG4, mm mrad",2.51189,2.81838,1144,10000000
+all 61 settings,"emittance at YAG4, mm mrad",2.81838,3.16228,1698,10000000
+all 61 settings,"emittance at YAG4, mm mrad",3.16228,3.54813,2105,10000000
+all 61 settings,"emittance at YAG4, mm mrad",3.54813,3.98107,2407,10000000
+all 61 settings,"emittance at YAG4, mm mrad",3.98107,4.46684,2474,10000000
+all 61 settings,"emittance at YAG4, mm mrad",4.46684,5.01187,2293,10000000
+all 61 settings,"emittance at YAG4, mm mrad",5.01187,5.62341,1986,10000000
+all 61 settings,"emittance at YAG4, mm mrad",5.62341,6.30957,1659,10000000
+all 61 settings,"emittance at YAG4, mm mrad",6.30957,7.07946,1454,10000000
+all 61 settings,"emittance at YAG4, mm mrad",7.07946,7.94328,1212,10000000
+all 61 settings,"emittance at YAG4, mm mrad",7.94328,8.91251,1088,10000000
+all 61 settings,"emittance at YAG4, mm mrad",8.91251,10,953,10000000
+all 61 settings,"emittance at YAG4, mm mrad",10,11.2202,781,10000000
+all 61 settings,"emittance at YAG4, mm mrad",11.2202,12.5893,690,10000000
+all 61 settings,"emittance at YAG4, mm mrad",12.5893,14.1254,529,10000000
+all 61 settings,"emittance at YAG4, mm mrad",14.1254,15.8489,378,10000000
+all 61 settings,"emittance at YAG4, mm mrad",15.8489,17.7828,270,10000000
+all 61 settings,"emittance at YAG4, mm mrad",17.7828,19.9526,183,10000000
+all 61 settings,"emittance at YAG4, mm mrad",19.9526,22.3872,112,10000000
+all 61 settings,"emittance at YAG4, mm mrad",22.3872,25.1189,70,10000000
+all 61 settings,"emittance at YAG4, mm mrad",25.1189,28.1838,41,10000000
+all 61 settings,"emittance at YAG4, mm mrad",28.1838,31.6228,25,10000000
+all 61 settings,"emittance at YAG4, mm mrad",31.6228,35.4813,10,10000000
+all 61 settings,"emittance at YAG4, mm mrad",35.4813,39.8107,8,10000000
+all 61 settings,"emittance at YAG4, mm mrad",39.8107,44.6684,2,10000000
+all 61 settings,"emittance at YAG4, mm mrad",44.6684,50.1187,1,10000000
+all 61 settings,"emittance at YAG4, mm mrad",50.1187,56.2341,2,10000000
+all 61 settings,part of the electrons that arrives,0,0.05,7907478,10000000
+all 61 settings,part of the electrons that arrives,0.05,0.1,556964,10000000
+all 61 settings,part of the electrons that arrives,0.1,0.15,397921,10000000
+all 61 settings,part of the electrons that arrives,0.15,0.2,273135,10000000
+all 61 settings,part of the electrons that arrives,0.2,0.25,185898,10000000
+all 61 settings,part of the electrons that arrives,0.25,0.3,133337,10000000
+all 61 settings,part of the electrons that arrives,0.3,0.35,99841,10000000
+all 61 settings,part of the electrons that arrives,0.35,0.4,76570,10000000
+all 61 settings,part of the electrons that arrives,0.4,0.45,60533,10000000
+all 61 settings,part of the electrons that arrives,0.45,0.5,48496,10000000
+all 61 settings,part of the electrons that arrives,0.5,0.55,40058,10000000
+all 61 settings,part of the electrons that arrives,0.55,0.6,33797,10000000
+all 61 settings,part of the electrons that arrives,0.6,0.65,28775,10000000
+all 61 settings,part of the electrons that arrives,0.65,0.7,25115,10000000
+all 61 settings,part of the electrons that arrives,0.7,0.75,22286,10000000
+all 61 settings,part of the electrons that arrives,0.75,0.8,19950,10000000
+all 61 settings,part of the electrons that arrives,0.8,0.85,18656,10000000
+all 61 settings,part of the electrons that arrives,0.85,0.9,18307,10000000
+all 61 settings,part of the electrons that arrives,0.9,0.95,18944,10000000
+all 61 settings,part of the electrons that arrives,0.95,1,33939,10000000
+all 61 settings,part of the electrons that arrives,1,1,0,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.0562341,0.0630957,3,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.0630957,0.0707946,2,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.0707946,0.0794328,4,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.0794328,0.0891251,6,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.0891251,0.1,24,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.1,0.112202,37,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.112202,0.125893,58,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.125893,0.141254,106,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.141254,0.158489,169,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.158489,0.177828,308,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.177828,0.199526,469,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.199526,0.223872,747,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.223872,0.251189,1127,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.251189,0.281838,1740,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.281838,0.316228,2582,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.316228,0.354813,3914,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.354813,0.398107,5561,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.398107,0.446684,7789,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.446684,0.501187,11203,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.501187,0.562341,15325,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.562341,0.630957,21468,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.630957,0.707946,28992,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.707946,0.794328,39085,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.794328,0.891251,52058,10000000
+"beam centred, 33 settings","spot at YAG7, mm",0.891251,1,66665,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1,1.12202,83821,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.12202,1.25893,102844,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.25893,1.41254,123379,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.41254,1.58489,144002,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.58489,1.77828,164837,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.77828,1.99526,184309,10000000
+"beam centred, 33 settings","spot at YAG7, mm",1.99526,2.23872,204775,10000000
+"beam centred, 33 settings","spot at YAG7, mm",2.23872,2.51189,223042,10000000
+"beam centred, 33 settings","spot at YAG7, mm",2.51189,2.81838,240933,10000000
+"beam centred, 33 settings","spot at YAG7, mm",2.81838,3.16228,257386,10000000
+"beam centred, 33 settings","spot at YAG7, mm",3.16228,3.54813,272052,10000000
+"beam centred, 33 settings","spot at YAG7, mm",3.54813,3.98107,284481,10000000
+"beam centred, 33 settings","spot at YAG7, mm",3.98107,4.46684,291656,10000000
+"beam centred, 33 settings","spot at YAG7, mm",4.46684,5.01187,291415,10000000
+"beam centred, 33 settings","spot at YAG7, mm",5.01187,5.62341,233990,10000000
+"beam centred, 33 settings","spot at YAG7, mm",5.62341,6.30957,1990,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.0891251,0.1,1,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.112202,0.125893,2,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.125893,0.141254,8,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.141254,0.158489,24,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.158489,0.177828,72,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.177828,0.199526,155,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.199526,0.223872,290,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.223872,0.251189,616,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.251189,0.281838,1075,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.281838,0.316228,1772,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.316228,0.354813,2960,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.354813,0.398107,4500,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.398107,0.446684,6774,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.446684,0.501187,9769,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.501187,0.562341,14162,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.562341,0.630957,19985,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.630957,0.707946,27402,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.707946,0.794328,37052,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.794328,0.891251,48316,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",0.891251,1,61267,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1,1.12202,76911,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.12202,1.25893,92693,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.25893,1.41254,109319,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.41254,1.58489,126284,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.58489,1.77828,143791,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.77828,1.99526,161246,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",1.99526,2.23872,180836,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",2.23872,2.51189,199410,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",2.51189,2.81838,219490,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",2.81838,3.16228,240169,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",3.16228,3.54813,259645,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",3.54813,3.98107,275331,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",3.98107,4.46684,277163,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",4.46684,5.01187,260746,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",5.01187,5.62341,220245,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",5.62341,6.30957,164327,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",6.30957,7.07946,96587,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",7.07946,7.94328,23953,10000000
+"beam centred, 33 settings","tube radius for 95 percent, mm",7.94328,8.91251,6,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",0.891251,1,3,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1,1.12202,25,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.12202,1.25893,709,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.25893,1.41254,4979,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.41254,1.58489,15720,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.58489,1.77828,32057,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.77828,1.99526,54358,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",1.99526,2.23872,82388,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",2.23872,2.51189,118165,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",2.51189,2.81838,160272,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",2.81838,3.16228,204687,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",3.16228,3.54813,241352,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",3.54813,3.98107,256784,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",3.98107,4.46684,255246,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",4.46684,5.01187,248155,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",5.01187,5.62341,242938,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",5.62341,6.30957,236915,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",6.30957,7.07946,225352,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",7.07946,7.94328,208265,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",7.94328,8.91251,187843,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",8.91251,10,162547,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",10,11.2202,132307,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",11.2202,12.5893,97701,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",12.5893,14.1254,67754,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",14.1254,15.8489,45220,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",15.8489,17.7828,30556,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",17.7828,19.9526,20699,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",19.9526,22.3872,13492,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",22.3872,25.1189,8664,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",25.1189,28.1838,4882,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",28.1838,31.6228,2524,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",31.6228,35.4813,1189,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",35.4813,39.8107,458,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",39.8107,44.6684,122,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",44.6684,50.1187,25,10000000
+"beam centred, 33 settings","emittance at YAG4, mm mrad",50.1187,56.2341,1,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0,0.05,204479,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.05,0.1,328707,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.1,0.15,321086,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.15,0.2,300776,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.2,0.25,284058,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.25,0.3,271196,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.3,0.35,261388,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.35,0.4,255536,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.4,0.45,252772,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.45,0.5,252583,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.5,0.55,256972,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.55,0.6,265507,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.6,0.65,280081,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.65,0.7,302204,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.7,0.75,331922,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.75,0.8,371863,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.8,0.85,429909,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.85,0.9,524881,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.9,0.95,718367,10000000
+"beam centred, 33 settings",part of the electrons that arrives,0.95,1,3785713,10000000
+"beam centred, 33 settings",part of the electrons that arrives,1,1,0,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.1,0.112202,1,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.112202,0.125893,5,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.125893,0.141254,1,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.141254,0.158489,9,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.158489,0.177828,12,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.177828,0.199526,22,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.199526,0.223872,26,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.223872,0.251189,47,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.251189,0.281838,61,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.281838,0.316228,113,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.316228,0.354813,163,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.354813,0.398107,239,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.398107,0.446684,340,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.446684,0.501187,457,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.501187,0.562341,565,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.562341,0.630957,843,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.630957,0.707946,1110,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.707946,0.794328,1365,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.794328,0.891251,1650,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",0.891251,1,1909,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1,1.12202,2252,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.12202,1.25893,2487,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.25893,1.41254,2785,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.41254,1.58489,2866,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.58489,1.77828,3021,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.77828,1.99526,3039,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",1.99526,2.23872,2883,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",2.23872,2.51189,2732,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",2.51189,2.81838,2538,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",2.81838,3.16228,2226,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",3.16228,3.54813,1774,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",3.54813,3.98107,1141,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",3.98107,4.46684,639,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",4.46684,5.01187,260,10000000
+"all 62 settings, 100 to 3,000 pC","spot at YAG7, mm",5.01187,5.62341,32,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.141254,0.158489,1,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.177828,0.199526,3,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.199526,0.223872,13,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.223872,0.251189,17,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.251189,0.281838,32,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.281838,0.316228,42,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.316228,0.354813,92,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.354813,0.398107,126,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.398107,0.446684,202,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.446684,0.501187,296,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.501187,0.562341,434,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.562341,0.630957,582,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.630957,0.707946,709,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.707946,0.794328,971,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.794328,0.891251,1282,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",0.891251,1,1472,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1,1.12202,1738,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.12202,1.25893,2017,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.25893,1.41254,2255,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.41254,1.58489,2471,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.58489,1.77828,2756,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.77828,1.99526,2772,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",1.99526,2.23872,2955,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",2.23872,2.51189,3037,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",2.51189,2.81838,2935,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",2.81838,3.16228,2837,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",3.16228,3.54813,2468,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",3.54813,3.98107,2038,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",3.98107,4.46684,1502,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",4.46684,5.01187,924,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",5.01187,5.62341,459,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",5.62341,6.30957,150,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",6.30957,7.07946,24,10000000
+"all 62 settings, 100 to 3,000 pC","tube radius for 95 percent, mm",7.07946,7.94328,1,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1,1.12202,11,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.12202,1.25893,73,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.25893,1.41254,195,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.41254,1.58489,444,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.58489,1.77828,870,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.77828,1.99526,1348,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",1.99526,2.23872,1753,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",2.23872,2.51189,2395,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",2.51189,2.81838,2877,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",2.81838,3.16228,3301,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",3.16228,3.54813,3644,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",3.54813,3.98107,3715,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",3.98107,4.46684,3545,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",4.46684,5.01187,3246,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",5.01187,5.62341,2595,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",5.62341,6.30957,2180,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",6.30957,7.07946,1782,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",7.07946,7.94328,1416,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",7.94328,8.91251,1107,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",8.91251,10,881,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",10,11.2202,638,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",11.2202,12.5893,488,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",12.5893,14.1254,357,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",14.1254,15.8489,296,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",15.8489,17.7828,173,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",17.7828,19.9526,103,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",19.9526,22.3872,88,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",22.3872,25.1189,32,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",25.1189,28.1838,25,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",28.1838,31.6228,22,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",31.6228,35.4813,6,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",35.4813,39.8107,3,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",39.8107,44.6684,2,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",44.6684,50.1187,1,10000000
+"all 62 settings, 100 to 3,000 pC","emittance at YAG4, mm mrad",63.0957,70.7946,1,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0,0.05,8071063,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.05,0.1,490738,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.1,0.15,348184,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.15,0.2,241995,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.2,0.25,167107,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.25,0.3,121347,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.3,0.35,92184,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.35,0.4,71729,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.4,0.45,56815,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.45,0.5,46754,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.5,0.55,39306,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.55,0.6,33620,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.6,0.65,29744,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.65,0.7,26380,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.7,0.75,24139,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.75,0.8,22194,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.8,0.85,21200,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.85,0.9,21207,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.9,0.95,23367,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,0.95,1,50927,10000000
+"all 62 settings, 100 to 3,000 pC",part of the electrons that arrives,1,1,0,10000000

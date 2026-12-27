@@ -1,0 +1,209 @@
+--- a/src/capi.rs
++++ b/src/capi.rs
+@@ -10,10 +10,14 @@
+ const SCREENS: usize = crate::line::SCREENS.len();
+ 
+ fn steps(rough: i32) -> Steps {
+-    if rough != 0 {
+-        Steps::ROUGH
+-    } else {
+-        Steps::FINE
++    match rough {
++        0 => Steps::FINE,
++        // every step and interval half as long, a control
++        2 => {
++            let f = Steps::FINE;
++            Steps { first: f.first / 2.0, largest: f.largest / 2.0, growth: f.growth / 2.0, long: f.long / 2.0, turn: f.turn / 2.0, solve: f.solve / 2.0, solve_most: f.solve_most / 2.0, ..f }
++        }
++        _ => Steps::ROUGH,
+     }
+ }
+ 
+@@ -284,4 +288,53 @@
+             });
+         }
+     });
++}
++
++/// Ends once all are past `z` [mm]
++/// # Safety
++/// `r` is `ft_new()`'s
++#[no_mangle]
++pub unsafe extern "C" fn ft_stop(r: *mut Run, z: f64) {
++    (*r).stop = z;
++}
++
++/// Each macroparticle at a screen as it is: x y [mm] ux uy uz [m c] t [mm/c], NaN if it did not arrive
++/// # Safety
++/// `out` has 6 n numbers
++#[no_mangle]
++pub unsafe extern "C" fn ft_raw(r: *const Run, screen: usize, out: *mut f64) {
++    let s = &(&(*r).screens)[screen].0;
++    for (o, v) in std::slice::from_raw_parts_mut(out, 6 * s.len()).chunks_exact_mut(6).zip(s) {
++        o.copy_from_slice(v);
++    }
++}
++
++/// YAG4 to YAG7 again with the ten magnets `k1`, `kicks` pushes on the way
++/// # Safety
++/// `r` is a finished run, `k1` has 10 numbers
++#[no_mangle]
++pub unsafe extern "C" fn ft_again(r: *mut Run, k1: *const f64, grid: usize, kicks: usize) {
++    let g = grid.clamp(1, 4).next_power_of_two();
++    (*r).again(std::slice::from_raw_parts(k1, 10), crate::space::Size(16 * g, 16 * g, 32 * g), kicks);
++}
++
++/// Another beam at YAG4, rows x y [mm] ux uy uz t [mm/c]
++/// # Safety
++/// `r` is a finished run of n macroparticles, `p` has 6 n numbers
++#[no_mangle]
++pub unsafe extern "C" fn ft_load(r: *mut Run, p: *const f64) {
++    let r = &mut *r;
++    let s = &mut r.screens[3].0;
++    let p = std::slice::from_raw_parts(p, 6 * s.len());
++    for (v, q) in s.iter_mut().zip(p.chunks_exact(6)) {
++        v.copy_from_slice(q);
++    }
++}
++
++/// The pipe's radius to YAG4 and behind it [mm] for every run of this process from now on; 0, 0: as the machine file says
++#[no_mangle]
++pub extern "C" fn ft_pipe(one: f64, two: f64) {
++    for (p, v) in crate::line::PIPE.iter().zip([one, two]) {
++        p.store(v.to_bits(), std::sync::atomic::Ordering::Relaxed);
++    }
+ }
+--- a/src/flock.rs
++++ b/src/flock.rs
+@@ -141,6 +141,16 @@
+         true
+     }
+ 
++    /// A bunch stored far down the line has no cathode: its places are from the flying point at once (from the cathode they are
++    /// rounded to 0.0002 mm a step)
++    pub(super) fn far(&mut self) {
++        if self.n > 0 && self.s.iter().all(|s| s.least() > 500.0) {
++            self.out = self.n;
++            self.ends();
++            self.grown(0.0);
++        }
++    }
++
+     /// Which macroparticle and where [mm], one after another
+     pub(super) fn each(&self) -> impl Iterator<Item = (usize, f64)> + '_ {
+         self.id.iter().enumerate().map(|(i, &id)| (id as usize, self.z + self.s[i / 4].get()[i % 4] as f64))
+@@ -415,7 +425,9 @@
+             self.watch = screens.chain((0..self.planes.len()).map(|i| next(plane(i)))).fold(f64::MAX, f64::min);
+         }
+         let there = machine().zone2();
+-        if f.n == 0 || f.out == f.n && f.z + f.lo >= there || self.time > there + 1000.0 {
++        if self.stop > 0.0 && f.n > 0 && f.out == f.n && f.z + f.lo > self.stop {
++            self.done = true;
++        } else if f.n == 0 || f.out == f.n && f.z + f.lo >= there || self.time > there + 1000.0 {
+             self.zone2();
+             self.done = true;
+         }
+--- a/src/line.rs
++++ b/src/line.rs
+@@ -306,6 +306,10 @@
+     /// The pipe's radius at `z` [mm]
+     #[inline]
+     pub fn radius(&self, z: f64) -> f64 {
++        let own = f64::from_bits(PIPE[(z >= self.zone2()) as usize].load(std::sync::atomic::Ordering::Relaxed));
++        if own > 0.0 {
++            return own;
++        }
+         self.pipe.iter().rev().find(|p| p.0 <= z).map_or(APERTURE, |p| p.1)
+     }
+ 
+@@ -314,6 +318,9 @@
+         self.screens[3].1
+     }
+ }
++
++/// The pipe's radius to YAG4 and behind it [mm] for all runs from now on (`capi::ft_pipe`); 0: the machine file's
++pub static PIPE: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
+ 
+ static MACHINE: OnceLock<Machine> = OnceLock::new();
+ static OTHER_MACHINE: AtomicBool = AtomicBool::new(false);
+--- a/src/track.rs
++++ b/src/track.rs
+@@ -155,6 +155,10 @@
+     two: Vec<[f64; COLUMNS + 1]>,
+     next: f64,
+     pub done: bool,
++    /// a run may end once all are past this place [mm]; 0: never
++    pub stop: f64,
++    /// pushes of the own field on the way from YAG4 to the last screen
++    pub kicks: usize,
+     pub count: usize,
+ }
+ 
+@@ -331,6 +335,8 @@
+             two: vec![],
+             next: 0.0,
+             done: n == 0,
++            stop: 0.0,
++            kicks: 128,
+             count: 0,
+             p,
+         };
+@@ -431,7 +437,9 @@
+         self.count += 1;
+         let s = self.steps;
+         if self.count == 1 && s.long > 0.0 && s.direct == 0.0 {
+-            self.flock = Some(flock::Flock::from(self));
++            let mut f = flock::Flock::from(self);
++            f.far();
++            self.flock = Some(f);
+         }
+         let grown = self.flock.as_ref().is_some_and(|f| !f.young);
+         let largest = if grown { self.limit() } else { s.largest };
+@@ -769,6 +777,29 @@
+         }
+     }
+ 
++    /// Zone 2 once more with other four-pole magnets, from the beam at YAG4; `kicks` pushes of the own field on the way, 0: none
++    pub fn again(&mut self, k1: &[f64], size: Size, kicks: usize) {
++        for (i, k) in [DQ1_K1, DQ2_K1, DQ3_K1, DQ4_K1, DQ5_K1, DQ6_K1, DQ7_K1, DQ8_K1, DQ9_K1, DQ10_K1].into_iter().enumerate() {
++            self.k[k] = k1[i];
++        }
++        self.steps.grid = size;
++        self.grid = Grid::new(size);
++        self.steps.after_yag4 = kicks > 0;
++        self.kicks = kicks.max(1);
++        for s in 4..6 {
++            self.screens[s].0.fill([f64::NAN; 6]);
++        }
++        for l in self.lost.iter_mut().filter(|l| **l > machine().zone2()) {
++            *l = f64::NAN;
++        }
++        self.two.clear();
++        // the own field's grid works on `p`, which has the run's own length
++        for a in self.own.iter_mut().chain(&mut self.before) {
++            a.resize(self.is.len(), 0.0);
++        }
++        self.zone2();
++    }
++
+     /// Zone 2 from the last screen of zone 1: straight flight, steering and four-pole magnets, no own field, as the twin
+     fn zone2(&mut self) {
+         let mut a: Vec<(usize, [f64; 6])> =
+@@ -780,7 +811,7 @@
+         }
+         let mut stops: Vec<(f64, usize)> = vec![(machine().screens[4].1 - machine().zone2(), 4), (machine().screens[5].1 - machine().zone2(), 5), (machine().side.entrance, 8)];
+         let end = stops[1].0;
+-        stops.extend((0..=128).map(|i| (end * i as f64 / 128.0, 9)));
++        stops.extend((0..=self.kicks).map(|i| (end * i as f64 / self.kicks as f64, 9)));
+         stops.sort_by(|a, b| a.0.total_cmp(&b.0));
+         let mut z = 0.0;
+         let off = self.off.clone();
+@@ -817,7 +848,7 @@
+                 });
+             }
+             if what == 9 && self.steps.space_charge && self.steps.after_yag4 && z < end - 1.0 {
+-                self.push_at_one_place(&mut a, if z == 0.0 { 0.5 } else { 1.0 } * end / 128.0);
++                self.push_at_one_place(&mut a, if z == 0.0 { 0.5 } else { 1.0 } * end / self.kicks as f64);
+             }
+             if what == 8 {
+                 for (i, v) in &a {

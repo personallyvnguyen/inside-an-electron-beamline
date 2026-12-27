@@ -1,0 +1,25 @@
+settings,answer,quantity,off_rms,off_mean,correlation,off_rms_best_single_answer
+51 of the scan,fit with an added emittance,height,0.0948655,-0.00238359,0.985307,0.0447511
+51 of the scan,fit with an added emittance,divergence,0.196445,-0.0370065,0.192348,0.190955
+51 of the scan,fit with an added emittance,slope,0.0182558,-0.012071,0.943487,0.0157397
+51 of the scan,"fit, nothing added",height,0.128803,-0.00213371,0.986295,0.0468606
+51 of the scan,"fit, nothing added",divergence,0.487631,-0.460357,0.720865,0.554186
+51 of the scan,"fit, nothing added",slope,0.024134,-0.0182794,0.945467,0.0151397
+37 held back,"guess of the website, with an added emittance",height,0.263336,-0.185583,0.932262,
+37 held back,"guess of the website, with an added emittance",divergence,0.532648,-0.523333,0.0424611,
+37 held back,"guess of the website, with an added emittance",slope,0.0202198,-0.00040349,0.925435,
+37 held back,"best of the fit, with an added emittance",height,0.124798,0.0180589,0.909872,
+37 held back,"best of the fit, with an added emittance",divergence,0.202055,0.0395049,-0.229862,
+37 held back,"best of the fit, with an added emittance",slope,0.023224,-0.0110503,0.9116,
+37 held back,"30 draws of the fit, with an added emittance",height,0.161613,0.0324181,0.907787,
+37 held back,"30 draws of the fit, with an added emittance",divergence,0.224707,0.0293215,-0.203498,
+37 held back,"30 draws of the fit, with an added emittance",slope,0.0273923,-0.0105639,0.922794,
+37 held back,"guess of the website, nothing added",height,0.263336,-0.185583,0.932262,
+37 held back,"guess of the website, nothing added",divergence,0.532648,-0.523333,0.0424611,
+37 held back,"guess of the website, nothing added",slope,0.0202198,-0.00040349,0.925435,
+37 held back,"best of the fit, nothing added",height,0.126513,0.0215449,0.906359,
+37 held back,"best of the fit, nothing added",divergence,0.500825,-0.495718,0.425168,
+37 held back,"best of the fit, nothing added",slope,0.0230581,-0.0159687,0.939635,
+37 held back,"30 draws of the fit, nothing added",height,0.257899,-0.00437079,0.919,
+37 held back,"30 draws of the fit, nothing added",divergence,0.424165,-0.401782,0.364319,
+37 held back,"30 draws of the fit, nothing added",slope,0.0267867,-0.0104356,0.944299,

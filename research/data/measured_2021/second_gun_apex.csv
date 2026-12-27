@@ -1,0 +1,7 @@
+case,quantity,other,pocketbeam,other_is
+without a beam's push,"Energy behind the gun, MeV (the paper expected 0.750 and measured 0.745, give or take 0.041)",0.75,0.738,"paper (FEL2012, WEOAI01), expected"
+"100 pC, solenoid at 100 A, both on the finer grid of 64 x 64 x 128","rms beam size at 0.55 m, mm",3.56,3.55,RF-Track 2.7.3
+"100 pC, solenoid at 100 A, both on the finer grid of 64 x 64 x 128","Emittance at 0.55 m, mm mrad",1.11,1.12,RF-Track 2.7.3
+"300 pC, near the most that the metal plate can give, both on the finer grid","Charge that arrives, pC",265,273,RF-Track 2.7.3
+"300 pC, near the most that the metal plate can give, both on the finer grid","rms beam size at 0.55 m, mm",6.21,5.98,RF-Track 2.7.3
+"300 pC, near the most that the metal plate can give, both on the finer grid","Emittance at 0.55 m, mm mrad",6.18,5.27,RF-Track 2.7.3

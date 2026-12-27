@@ -1,0 +1,33 @@
+setting,error,draws,size_mm_middle,size_mm_90_of_100_below
+a1000-1,as set,1,0.01314,0.01314
+a1000-1,four magnets off by 0.1 percent,24,0.0392,0.08978
+a1000-1,four magnets off by 1 percent,24,0.3653,0.8903
+a1000-1,"everything off by 1 percent, four magnets set again",24,0.01409,0.3825
+a100-1,as set,1,0.004387,0.004387
+a100-1,four magnets off by 0.1 percent,24,0.04007,0.1046
+a100-1,four magnets off by 1 percent,24,0.3977,1.05
+a100-1,"everything off by 1 percent, four magnets set again",24,0.004492,0.004843
+a2000-1,as set,1,0.01992,0.01992
+a2000-1,four magnets off by 0.1 percent,24,0.04657,0.1149
+a2000-1,four magnets off by 1 percent,24,0.4239,1.133
+a2000-1,"everything off by 1 percent, four magnets set again",24,0.02095,0.02348
+a3000-1,as set,1,0.02624,0.02624
+a3000-1,four magnets off by 0.1 percent,24,0.05007,0.1217
+a3000-1,four magnets off by 1 percent,24,0.4246,1.188
+a3000-1,"everything off by 1 percent, four magnets set again",24,0.0279,0.02962
+a500-1,as set,1,0.00907,0.00907
+a500-1,four magnets off by 0.1 percent,24,0.0384,0.08531
+a500-1,four magnets off by 1 percent,24,0.3726,0.8447
+a500-1,"everything off by 1 percent, four magnets set again",24,0.009517,0.01008
+b1000-1,as set,1,0.01314,0.01314
+b1000-1,four magnets off by 0.1 percent,24,0.0392,0.08978
+b1000-1,four magnets off by 1 percent,24,0.3653,0.8903
+b1000-1,"everything off by 1 percent, four magnets set again",24,0.01409,0.3825
+m2000-1,as set,1,0.01673,0.01673
+m2000-1,four magnets off by 0.1 percent,24,0.03374,0.06833
+m2000-1,four magnets off by 1 percent,24,0.2841,0.6621
+m2000-1,"everything off by 1 percent, four magnets set again",24,0.01835,0.02226
+m2000-2,as set,1,0.01878,0.01878
+m2000-2,four magnets off by 0.1 percent,24,0.03611,0.07228
+m2000-2,four magnets off by 1 percent,24,0.3074,0.6956
+m2000-2,"everything off by 1 percent, four magnets set again",24,0.02021,0.0211

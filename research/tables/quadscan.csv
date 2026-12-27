@@ -1,0 +1,11 @@
+charge_pC,magnet,fit,emittance_over_true,scatter,own_error_bar,scans_without_answer,scans
+100,DQ4,"textbook, without the push",1.028,0.2076,0.23,0,60
+100,DQ4,with the push between electrons,1.041,0.1936,0.2065,0,60
+100,DQ7,"textbook, without the push",0.9862,0.2392,0.2255,1,60
+100,DQ7,with the push between electrons,1.021,0.2083,0.1968,0,60
+1000,DQ4,"textbook, without the push",1.01,0.04209,0.01331,0,60
+1000,DQ4,with the push between electrons,0.9815,0.04168,0.0128,0,60
+1000,DQ7,"textbook, without the push",1.037,0.04364,0.01329,0,60
+1000,DQ7,with the push between electrons,0.9641,0.04357,0.01138,0,60
+50000,DQ4,"textbook, without the push",0.488,0.2162,47.7,60,60
+50000,DQ4,with the push between electrons,0.09741,0.1505,684.3,0,60

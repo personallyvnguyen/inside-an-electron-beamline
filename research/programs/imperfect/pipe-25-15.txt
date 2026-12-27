@@ -1,0 +1,3 @@
+# the pipe assumed for 1 nC and 50 nC: 25 mm radius to YAG4, 15 mm behind it
+pipe at 0 radius 25
+pipe at 11372.85 radius 15

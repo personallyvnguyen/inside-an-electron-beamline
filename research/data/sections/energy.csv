@@ -1,0 +1,18 @@
+program,field_scale,scaled,YAG1.energy_mev,YAG2.energy_mev,YAG3.energy_mev,YAG4.energy_mev
+Pocketbeam,1,all,17.6622,35.6205,53.5826,62.5639
+Pocketbeam,1.01,all,17.84,35.9781,54.1197,63.1907
+Pocketbeam,1.02,all,18.0178,36.3353,54.6563,63.8171
+Pocketbeam,1.03,all,18.1955,36.6922,55.1923,64.4427
+Pocketbeam,1.04,all,18.3731,37.0488,55.7278,65.0676
+Pocketbeam,1.05,all,18.5506,37.4051,56.2627,65.6918
+Pocketbeam,1.06,all,18.7279,37.7612,56.7973,66.3157
+Pocketbeam,1.07,all,18.9052,38.117,57.3314,66.9389
+Pocketbeam,1,linacs,17.6622,35.6205,53.5826,62.5639
+Pocketbeam,1.01,linacs,17.7519,35.8898,54.0316,63.1026
+Pocketbeam,1.02,linacs,17.8416,36.1592,54.4805,63.6413
+Pocketbeam,1.03,linacs,17.9314,36.4285,54.9295,64.18
+Pocketbeam,1.04,linacs,18.0211,36.6979,55.3784,64.7187
+Pocketbeam,1.05,linacs,18.1108,36.9672,55.8273,65.2575
+Pocketbeam,1.06,linacs,18.2006,37.2365,56.2762,65.7961
+Pocketbeam,1.07,linacs,18.2903,37.5059,56.7251,66.3348
+RF-Track 2.7.3,1,all,17.6602,35.6187,53.5816,62.5634

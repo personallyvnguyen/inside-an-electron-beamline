@@ -1,0 +1,24 @@
+# Least emittance we found at 1 nC: long laser pulse; SolM above its map's 440 A. Simulated, not measured.
+# All six linac cavities on, SolBF 550 A, a straight machine, an even laser spot; pipe 25 mm to YAG4 and 15 mm behind it (assumed).
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  SolBF_current: 550
+  L4_P_actual: 1
+  L6_P_actual: 1
+  charge_pC: 1000.0
+  SolM_current: 500
+  laser_sigma_mm: 0.5
+  laser_length_ps: 12
+  Gun_phid: -2.37666
+  L1_phid: 2.91179
+  SolL1_current: 5.11932
+  L2_phid: -17.10052
+  SolL2_current: 22.14943
+  SolL4_current: 121.4523
+  DQ4_K1: -10
+  DQ5_K1: 1.40213
+  DQ6_K1: 9.38781
+  DQ7_K1: -1.26574
+  pipe_front_mm: 25
+  pipe_back_mm: 15

@@ -1,0 +1,9 @@
+change,charge_pC,emittance_YAG4_mm_mrad,length_ps,arriving
+the machine as it is,1000,1.212,3.202,0.9986
+a gun of 120 MV/m,1000,1.227,2.476,0.9956
+a cathode as cool as copper,1000,1.107,3.203,0.9982
+a flash of up to 20 ps,1000,1.054,4.778,0.9981
+the machine as it is,2000,1.965,3.542,0.9985
+a gun of 120 MV/m,2000,1.968,2.704,0.9982
+a cathode as cool as copper,2000,1.836,3.542,0.9978
+a flash of up to 20 ps,2000,1.692,4.703,0.9986

@@ -1,0 +1,36 @@
+method,runs,repeat_1,repeat_2,repeat_3
+"Xopt, Bayesian, expected improvement",16,2.59,3.201,1.536
+"Xopt, Bayesian, expected improvement",40,1.612,1.935,1.525
+"Xopt, Bayesian, expected improvement",120,1.504,1.373,1.306
+"Xopt, Bayesian, emittance against energy",16,2.59,3.201,1.536
+"Xopt, Bayesian, emittance against energy",40,1.736,1.824,1.536
+"Xopt, Bayesian, emittance against energy",120,1.524,1.779,1.458
+"Xopt, Nelder-Mead",16,3.136,2.911,2.911
+"Xopt, Nelder-Mead",40,2.483,2.172,2.171
+"Xopt, Nelder-Mead",120,1.699,1.253,1.316
+"Xopt, Nelder-Mead",240,1.22,1.214,1.257
+"Xopt, Nelder-Mead",470,1.2,1.209,1.246
+our ladder,16,1.464,1.292,1.29
+our ladder,40,1.284,1.288,1.289
+our ladder,120,1.233,1.281,1.205
+our ladder,240,1.233,1.202,1.202
+our ladder,470,1.201,1.199,1.193
+CMA-ES,16,2.644,2.518,1.855
+CMA-ES,40,2.233,1.677,1.509
+CMA-ES,120,1.793,1.438,1.448
+CMA-ES,240,1.449,1.366,1.259
+"Xopt, CNSGA",16,2.59,3.201,1.536
+"Xopt, CNSGA",40,2.512,3.201,1.536
+"Xopt, CNSGA",120,2.345,2.988,1.527
+"Xopt, CNSGA",240,1.897,2.625,1.481
+"Xopt, CNSGA",470,1.756,1.961,1.441
+"Xopt, CNSGA, emittance against energy",16,2.59,3.201,1.536
+"Xopt, CNSGA, emittance against energy",40,2.59,2.697,1.536
+"Xopt, CNSGA, emittance against energy",120,1.802,1.874,1.536
+"Xopt, CNSGA, emittance against energy",240,1.65,1.662,1.536
+"Xopt, CNSGA, emittance against energy",470,1.441,1.589,1.498
+random,16,2.59,3.201,1.536
+random,40,1.897,3.067,1.536
+random,120,1.894,2.183,1.536
+random,240,1.894,1.811,1.536
+random,470,1.695,1.811,1.457

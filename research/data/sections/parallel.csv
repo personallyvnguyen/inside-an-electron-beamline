@@ -1,0 +1,14 @@
+computer,way,runs,workers,seconds,seconds_a_run,runs_a_minute,waiting
+Linux machine 1,one process,120,1,14.08,0.114,511.6,0.027
+Linux machine 1,process pool,240,2,16.33,0.131,882.1,0.039
+Linux machine 1,Dask,240,2,14.84,0.111,971.5,0.1
+Linux machine 1,libEnsemble,240,2,14.29,0.116,1012.7,0.024
+Linux machine 1,"process pool, EI in batches",100,2,225.06,0.117,26.7,0.974
+Linux machine 1,"Dask, EI in batches",100,2,237.22,0.132,25.3,0.972
+Linux machine 2,one process,200,1,26.22,0.128,457.7,0.02
+Linux machine 2,process pool,600,3,28.69,0.138,1255.2,0.034
+Linux machine 2,Dask,600,3,27.53,0.124,1308.4,0.098
+Linux machine 2,libEnsemble,600,3,26.97,0.132,1338.9,0.016
+Linux machine 2,"process pool, EI in batches",100,3,159.75,0.16,37.6,0.967
+Linux machine 2,"Dask, EI in batches",100,3,172.18,0.167,34.9,0.968
+Linux machine 2,"libEnsemble, EI in batches",100,3,225.26,0.164,27.3,0.975

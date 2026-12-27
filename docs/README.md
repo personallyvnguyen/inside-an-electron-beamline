@@ -16,7 +16,9 @@ New here? Read [the overview](../.github/README.md) first. Want to go on with th
 | [The tracker: USE.md](../awa_twin_apps/web_demo/shared/live/USE.md) | How to run our small tracker from a web page, and what it leaves out | published |
 | [The tracker: REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md) | Faults that reviews found in the tracker, repaired and still open | published |
 | [The website: README](../awa_twin_apps/web_demo/README.md) | How the pages are made and which runs they show | published |
-| [Findings](../research/notes/findings.md) | What we found, how sure it is, and the command that makes each figure again | published |
+| [Findings](../research/notes/findings.md) | What we found, by topic, each with its number, how sure it is, the table and the page | published |
+| [Learnings](../research/notes/learnings.md), [physics](../research/notes/physics.md) | How we worked and what went wrong; what rules this beam, after a textbook | published |
+| [Settings](../research/settings/README.md) | The best settings as files to load, with what each program says | simulated, not measured |
 | [Tried and dropped](../research/notes/tried-and-dropped.md), [open questions](../research/notes/open-questions.md), [how it was made](../research/notes/how-it-was-made.md) | What not to repeat, what to do next | published |
 | [The narrowest beams found](results.md) | What to set for a small beam, for five charges | computed with two programs, not measured |
 | [The report](report/README.md) | Method, checks and results as a paper | draft |

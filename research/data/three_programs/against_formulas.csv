@@ -1,0 +1,28 @@
+piece,quantity,largest_difference,rms_of_the_beam
+drift 2 m,x mm,3.56071e-12,1.97965
+drift 2 m,y mm,3.33689e-12,2.09845
+drift 2 m,px MeV/c,2.77556e-17,0.0281792
+drift 2 m,py MeV/c,2.77556e-17,0.0299782
+drift 2 m,K MeV,2.84217e-14,0.293781
+"four-pole magnet, step 3.0 ps",x mm,0.000103804,1.71571
+"four-pole magnet, step 3.0 ps",y mm,0.000177726,5.76583
+"four-pole magnet, step 3.0 ps",px MeV/c,1.58938e-06,0.116757
+"four-pole magnet, step 3.0 ps",py MeV/c,1.06625e-06,0.142219
+"four-pole magnet, step 3.0 ps",K MeV,2.06057e-13,0.293781
+"four-pole magnet, step 1.5 ps",x mm,0.000131333,1.71571
+"four-pole magnet, step 1.5 ps",y mm,0.000197502,5.76583
+"four-pole magnet, step 1.5 ps",px MeV/c,1.55204e-07,0.116757
+"four-pole magnet, step 1.5 ps",py MeV/c,1.92858e-07,0.142219
+"four-pole magnet, step 1.5 ps",K MeV,3.05533e-13,0.293781
+"solenoid field 0.1 T over 1 m, step 1.0 ps",x mm,0.000188268,2.00073
+"solenoid field 0.1 T over 1 m, step 1.0 ps",y mm,0.000210727,2.03717
+"solenoid field 0.1 T over 1 m, step 1.0 ps",px MeV/c,7.90186e-06,0.0299751
+"solenoid field 0.1 T over 1 m, step 1.0 ps",py MeV/c,9.25924e-06,0.0281824
+"solenoid field 0.1 T over 1 m, step 1.0 ps",K MeV,2.84217e-14,0.293781
+"solenoid field 0.1 T over 1 m, step 0.5 ps",x mm,8.13635e-05,2.00073
+"solenoid field 0.1 T over 1 m, step 0.5 ps",y mm,8.04974e-05,2.03717
+"solenoid field 0.1 T over 1 m, step 0.5 ps",px MeV/c,3.21242e-06,0.0299751
+"solenoid field 0.1 T over 1 m, step 0.5 ps",py MeV/c,3.37772e-06,0.0281824
+"solenoid field 0.1 T over 1 m, step 0.5 ps",K MeV,2.84217e-14,0.293781
+"cavity field 20 MV/m over 0.4 m, step 1.0 ps",K MeV,0.00319497,0.295291
+"cavity field 20 MV/m over 0.4 m, step 0.25 ps",K MeV,0.000809882,0.295291

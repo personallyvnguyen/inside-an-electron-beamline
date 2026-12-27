@@ -1,0 +1,22 @@
+# The 1 nC setting of the study of uneven laser spots and crooked machines. Simulated, not measured.
+# All six linac cavities on.
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  SolBF_current: 550
+  L4_P_actual: 1
+  L6_P_actual: 1
+  charge_pC: 1000.0
+  laser_sigma_mm: 0.500459
+  laser_length_ps: 11.9942
+  Gun_phid: -2.2833
+  SolM_current: 479.886
+  SolL1_current: 54.5189
+  SolL2_current: 0
+  SolL4_current: 18.8862
+  DQ4_K1: -0.611858
+  DQ5_K1: 1.31164
+  DQ6_K1: -1.1095
+  DQ7_K1: 0.495063
+  pipe_front_mm: 25
+  pipe_back_mm: 15

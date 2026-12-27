@@ -1,0 +1,25 @@
+push,program,screen,size_against_impact_t_percent
+no push,RF-Track,YAG1,-0.03276
+no push,RF-Track,YAG2,-0.07466
+no push,RF-Track,YAG3,0.06083
+no push,RF-Track,YAG4,0.02472
+no push,RF-Track,YAG5,0.003068
+no push,RF-Track,YAG7,0.0009683
+no push,Pocketbeam,YAG1,-0.69
+no push,Pocketbeam,YAG2,-2.173
+no push,Pocketbeam,YAG3,2.489
+no push,Pocketbeam,YAG4,1.299
+no push,Pocketbeam,YAG5,0.553
+no push,Pocketbeam,YAG7,0.4839
+push on,RF-Track,YAG1,3.008
+push on,RF-Track,YAG2,3.186
+push on,RF-Track,YAG3,3.195
+push on,RF-Track,YAG4,3.167
+push on,RF-Track,YAG5,2.994
+push on,RF-Track,YAG7,2.93
+push on,Pocketbeam,YAG1,0.2906
+push on,Pocketbeam,YAG2,0.4394
+push on,Pocketbeam,YAG3,0.5417
+push on,Pocketbeam,YAG4,0.5916
+push on,Pocketbeam,YAG5,0.7039
+push on,Pocketbeam,YAG7,0.7252
