@@ -53,7 +53,7 @@ export async function open(canvas, options = {}) {
   const rest = pace(options.quiet); await rest(true);
   const index = middles(options.index), M = materials(), small = Math.min(screen.width, screen.height) < 600 || (navigator.deviceMemory || 8) < 4;
   // `real`: the machine and its bunker with light computed ahead of time (hall.js); "light" or a weak device takes the smaller files
-  const shapes = options.real ? import("./hall.js").then((h) => h.baked(index, { light: options.real === "light" || (options.real !== "full" && small), first: options.first })) : machine(index, M, rest);
+  const shapes = options.real ? import("./hall.js").then((h) => h.baked(index, { light: options.real === "light" || (options.real !== "full" && small), first: options.first, progress: options.progress })) : machine(index, M, rest);
   const [fields, m] = await Promise.all([fetch(new URL("fields.json", HERE)).then((r) => r.json()), shapes]);
   await rest(); const s = new Beam3D(canvas, index, fields, options, M, m, rest, r || draws()); await s._make(rest); return s;
 }
@@ -572,7 +572,7 @@ class Beam3D {
   render(seconds = 0) {
     if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
     const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
-    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0)); }
+    if (this.baked) { const m = this.machine, u = m.shared, k = (this.mode === "dark" ? 0.42 : 1) * (0.2 + 0.8 * p); u.tint.value.setRGB(k, k, k * (this.mode === "dark" ? 1.06 : 1)); u.bunch.value.copy(this.halo.position); u.glow.value = this.halo.visible ? this.light * clamp(this.opened * 2 - 0.4, 0, 1) * 0.22 * (this.wide / WIDER) ** 2 * (1 - this.points.material.uniforms.m.value) : 0; m.near(this.view.x + (this.turned.x || 0), this.h / (2 * (this.focus || 2) * Math.tan(this.view.fov * RAD / 2))); }
     this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.baked && (this.machine.only || this.machine.veiled)) this.scene.background.setRGB(0.012, 0.018, 0.022); else if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
