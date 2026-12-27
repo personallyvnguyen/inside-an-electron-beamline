@@ -132,5 +132,5 @@ const Spot = (() => {
     return `${size} because it has been about this size since ${p[k].z.toFixed(1)} m: its electrons fly nearly side by side${off(p[k].z).length ? "" : ", and no magnet on the way squeezes them"}.`;
   }
 
-  return { INSIDE, draw, fit, why };
+  return { INSIDE, EDGE, draw, fit, why };
 })();

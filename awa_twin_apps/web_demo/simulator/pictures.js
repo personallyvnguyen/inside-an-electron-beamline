@@ -29,11 +29,16 @@ const LOOKS = [["dots", "Dots"], ["camera", "Camera"], ["density", "Density"]]; 
     const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.dataset.term = `look-${k}`; b.dataset.act = ""; b.setAttribute("aria-pressed", String(k === look));
     b.addEventListener("click", () => { look = k; for (const c of box.children) c.setAttribute("aria-pressed", String(c === b)); if (globalThis.sim) globalThis.sim.stale = true; }); box.append(b);
   }
-  document.getElementById("zoom")?.before(box);
+  document.getElementById("drawn")?.prepend(box);
 }
-export function spot(canvas, at, kind, half) {
-  const [, across, up] = KINDS[kind], a = at[across[0]], b = at[up[0]], shape = kind === "shape", x = [], y = []; for (let i = 0; i < a.length; i++) if (a[i] === a[i] && b[i] === b[i]) { x.push(a[i]); y.push(b[i]); }
-  Spot.draw(canvas, { x, y, how: look, mid: [0, 0], half: shape ? [half, half] : [hold(across[0], a), hold(up[0], b)], same: shape, labels: [`${across[1]}, ${across[2]}`, `${up[1]}, ${up[2]}`], ellipse: true });
+// `pan`: the graph's hold (../pan.js), `over`: what is drawn on top (../marks.js)
+export function spot(canvas, at, kind, half, pan, over) {
+  const [, across, up] = KINDS[kind], a = at[across[0]], b = at[up[0]], shape = kind === "shape", x = [], y = [];
+  for (let i = 0; i < a.length; i++) if (a[i] === a[i] && b[i] === b[i]) { x.push(a[i]); y.push(b[i]); }
+  const labels = [across, up].map(([, name, unit]) => `${name}, ${unit}`);
+  const reach = shape ? [half, half] : [hold(across[0], a), hold(up[0], b)];
+  const seen = Spot.draw(canvas, { x, y, how: look, ...pan.view([0, 0], reach), same: shape, labels, ellipse: true, over });
+  if (seen) pan.drawn(seen, x, y, labels);
 }
 // The same without axes, for the corner of a phone
 export function small(canvas, at, half) {
