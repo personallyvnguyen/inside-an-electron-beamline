@@ -46,7 +46,7 @@ k('meter', 'Yellow hand meter', 'Our addition, to make the table look used.', 'o
 # the room
 k('wall', 'Concrete wall', 'Stops the X-rays that fast electrons make in metal.', 'photo', 'bunker-inside-2012.jpg', 'shielding', '', .6, .9, 1, [(x, .62, 1.14) for x in (-.3, 2.35, 4.45, 7.0, 9.4, 10.1, 13.4, 15.0, 18.6)])
 k('pier', 'Concrete pillar', 'Stands out from the wall, as on the photograph of 2013.', 'photo', 'drive-line-2013.jpg', 'shielding', '', .5, .5, 1, [(-.95, .6, .86), (12.35, .6, .83), (17.25, .6, .83)])
-k('floor', 'Concrete floor, painted grey', 'The floor of the bunker, 1.2 metres below the beam.', 'photo', 'bunker-inside-2012.jpg', 'shielding', '', .5, .9, 1, [(x, -1.2, -1.15) for x in r(-.5, 18.5, .95)], 'up')
+k('floor', 'Concrete floor, painted grey', 'The floor of the bunker, about 1.2 metres below the beam.', 'photo', 'bunker-inside-2012.jpg', 'shielding', '', .5, .9, 1, [(x, -1.2, -1.15) for x in r(-.5, 18.5, .95)], 'up')
 k('lamp', 'Ceiling lamp', 'Rows of long lamps, as on the photograph of 2012.', 'photo', 'bunker-inside-2012.jpg', '', '', .5, .7, 1, [(x, 1.18, -.95) for x in r(-4.78, 19.5, 1.55)], 'down')
 k('ceiling', 'Steel beams under the ceiling', 'Black beams that carry the roof of the bunker.', 'photo', 'bunker-inside-2012.jpg', 'shielding', '', .42, .5, 1, [(x, 1.27, -.55) for x in r(-3.4, 19, 2.44)], 'down')
 k('duct', 'Silver air duct', 'Probably brings fresh air. Photographs of 2017 show it.', 'photo', '', '', '', .5, .5, 1, [(x, 1.13, .47) for x in r(-1, 19, 1.4)], 'down')

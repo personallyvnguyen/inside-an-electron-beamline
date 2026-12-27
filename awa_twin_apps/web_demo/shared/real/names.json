@@ -1302,7 +1302,7 @@
  },
  "floor": {
   "name": "Concrete floor, painted grey",
-  "say": "The floor of the bunker, 1.2 metres below the beam.",
+  "say": "The floor of the bunker, about 1.2 metres below the beam.",
   "sure": "photo",
   "pic": "bunker-inside-2012.jpg",
   "more": "shielding",

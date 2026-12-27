@@ -6,8 +6,9 @@
 //   n.show(true);  n.on                                            // all names, or none
 //   n.words(element)                                               // {title, text} for a part of the machine
 //   n.open(element), n.close()                                     // its card, without flying there
+//   n.end()                                                        // before the scene goes
 //
-// `fly(camera)` takes the camera to a thing (default: scene.camera); `free()` may give what covers the box, as elements;
+// `fly(camera, element)` takes the camera to a thing, or to a part of the machine (default: scene.camera); `free()` may give what covers the box, as elements;
 // `onopen(element or null)` tells which part of the machine a card is for.
 //
 // What the things are called, and how sure we are, stands in names.json: `sure` is photo, paper, probably or ours. A name that is
@@ -86,7 +87,7 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
       for (const [dx, dy, cost, kept] of [...tried, ...WAYS, ...WAYS.map(([a, b, c]) => [a, -b, c + 90])]) {
         if (cost >= least) break; const y = kept ? t.p[1] + dy : t.p[1] + (s > 0 ? dy : -dy), q = { x: t.p[0] + dx - w / 2, y: y - h / 2, w, h };
         if (q.x < 6 || q.y < 6 || q.x + w > W - 6 || q.y + h > H - 6 || covered.some((o) => hits(q, o, 6)) || put.some((o) => hits(q, o.r, 5) || inside(o.p, q))) continue;
-        const a = foot(q, t.p); if (put.some((o) => crosses(t.p, a, o.p, o.foot) || through(t.p, a, o.r) || through(o.p, o.foot, q))) continue;
+        const a = foot(q, t.p); if (covered.some((o) => through(t.p, a, o)) || put.some((o) => crosses(t.p, a, o.p, o.foot) || through(t.p, a, o.r) || through(o.p, o.foot, q))) continue;
         // not over another thing's own place, if there is another way
         const c = cost + 26 * near.filter((o) => o.k.rank > 0.6 && o.p[0] > q.x && o.p[0] < q.x + w && o.p[1] > q.y && o.p[1] < q.y + h).length; if (c < least) { least = c; r = q; r.off = [dx, y - t.p[1]]; }
       }
@@ -113,7 +114,7 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
   const words = (e) => { const id = OWN[e.name] || e.kind, k = kinds[id]; return { title: title(k, e), text: k.say }; };
   const title = (k, e) => { const t = terms[k.term]?.term, name = e && !["Gun", "SolBF"].includes(e.name) ? `${k.name} ${e.name}` : k.name; return t && !name.toLowerCase().includes(t.toLowerCase()) ? `${name} (${t})` : name; };
   function open(t) {
-    chosen?.b?.setAttribute("aria-pressed", "false"); chosen = t; t.b ||= button(t); t.b.setAttribute("aria-pressed", "true"); const k = t.k, h = make("h2", { textContent: title(k, t.element) }), text = make("div", {}, h, make("p", { textContent: k.say })), row = make("div", { className: "more" });
+    chosen?.b?.setAttribute("aria-pressed", "false"); chosen = t; layer.dispatchEvent(new CustomEvent("names", { bubbles: true, detail: t.text })); t.b ||= button(t); t.b.setAttribute("aria-pressed", "true"); const k = t.k, h = make("h2", { textContent: title(k, t.element) }), text = make("div", {}, h, make("p", { textContent: k.say })), row = make("div", { className: "more" });
     if (k.more) { const a = make("a", { href: `${root}parts/#${k.more}`, textContent: "More about it" }); row.append(a); }
     row.append(make("button", { type: "button", textContent: "Close", onclick: () => { close(); scene.canvas.focus({ preventScroll: true }); } })); text.append(row);
     const photo = k.pic.endsWith(".jpg"), pic = k.pic ? [make("img", { src: `${root}parts/pictures/${k.pic}${photo ? "" : ".webp"}`, alt: photo ? "A photograph that shows it" : "Our model of it", className: photo ? "photo" : "" })] : [];
@@ -125,10 +126,10 @@ export async function names(scene, box, { root = "../", fly = (to) => scene.came
     const [x, y, z] = t.element ? [t.at[0], 0.02, 0] : t.at, big = t.element ? Math.max(0.45, t.element.width_m) : t.k.size, to = [eye.x - x, eye.y - y, eye.z - z], long = Math.hypot(...to) || 1;
     let el = clamp(Math.asin(to[1] / long) / RAD, -25, 38), turn = Math.atan2(to[0], to[2]) / RAD; if (t.k.back) { turn = clamp(turn, -35, 35); el = 14; } else { const off = ((turn - 180) % 360 + 540) % 360 - 180; turn = 180 + clamp(off, -50, 50); }
     const out = Math.abs(Math.cos(turn * RAD) * Math.cos(el * RAD)), d = Math.max(clamp(big * 1.7 + 0.5, 0.8, 2.1), t.k.back ? 2.3 : z > 0.2 ? (z + 0.62) / out : 0);
-    fly({ x, y, z, az: 180 - turn, el, d, fov: clamp(2 * Math.atan((big * 0.8 + 0.22) / d) / RAD, 24, 46) }); open(t);
+    fly({ x, y, z, az: 180 - turn, el, d, fov: clamp(2 * Math.atan((big * 0.8 + 0.22) / d) / RAD, 24, 46) }, t.element); open(t);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !card.hidden) close(); });
   scene.on("frame", watch);
-  const api = { get on() { return on; }, show(yes) { on = Boolean(yes); layer.hidden = !on; seen = ""; if (!on) for (const t of things) { t.b?.remove(); t.was = false; t.off = null; } stale = true; scene.dirty = true; return api; }, words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, press: (id) => { const t = things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
+  const api = { get on() { return on; }, show(yes) { on = Boolean(yes); layer.hidden = !on; seen = ""; if (!on) for (const t of things) { t.b?.remove(); t.was = false; t.off = null; } stale = true; scene.dirty = true; return api; }, words, close, open: (e) => { const t = things.find((q) => q.element === e); if (t) open(t); }, again() { seen = ""; stale = true; }, press: (id) => { const t = things.find((q) => q.id === id || q.element?.name === id); if (t) press(t); }, end() { on = false; layer.remove(); card.remove(); far.dispose(); }, get shown() { return things.filter((t) => t.is).map((t) => t.text); } };
   return api;
 }
