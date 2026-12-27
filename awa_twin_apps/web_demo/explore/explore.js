@@ -63,9 +63,20 @@ function choose(p, fly = true) {
 }
 function hold(yes) { yes ? s.pause() : s.play(1.4); $("play").classList.toggle("on", !yes); $("play").setAttribute("aria-label", yes ? "Let the bunch fly" : "Hold the bunch still"); }
 function show() {
-  more.draw();
+  more.draw(); ruler();
   const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
   $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>`;
+}
+
+// How large the bunch is, once in words and as two rulers beside it: across the beam and along the flight
+const fine = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].find((k) => k * p <= v) * p; }, short = (v) => String(Number(v.toPrecision(2)));
+function ruler() {
+  const e = $("ruler"), on = s.close() && s.born && s.points.material.uniforms.m.value < 0.01, q = on && s.numbers(); e.style.visibility = on ? "" : "hidden"; $("size").hidden = !on; if (!on) return;
+  const long = (s.span[1] - s.span[0]) * 0.59, high = 4 * q.rms_y_mm, W = s.wide / 1000, L = s.long / 1000, a = fine(high * 0.5), b = fine(long * 0.6), y = q.y_mm * W, z = -q.x_mm * W, x0 = s.z - long / 2 * L, below = y - high * 0.62 * W, side = s.z + long / 2 * L + (high * 0.12 + q.rms_x_mm * 1.1) * W;
+  $("size").textContent = `${$("real").checked ? "This is its real shape" : "In truth it is"}: ${short(4 * q.rms_x_mm)} mm wide, ${short(high)} mm high, ${short(long)} mm long (nearly all electrons)`;
+  const p = [[x0, below, z], [x0 + b * L, below, z], [side, y - a / 2 * W, z], [side, y + a / 2 * W, z]].map((v) => s.project(...v)); if (p.some((v) => !v)) return;
+  const line = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, n = [-(v[1] - u[1]) / l * 6, (v[0] - u[0]) / l * 6]; return `M${u[0] - n[0]} ${u[1] - n[1]}L${u[0] + n[0]} ${u[1] + n[1]}M${u[0]} ${u[1]}L${v[0]} ${v[1]}M${v[0] - n[0]} ${v[1] - n[1]}L${v[0] + n[0]} ${v[1] + n[1]}`; }, d = line(p[0], p[1]) + line(p[2], p[3]);
+  e.innerHTML = `<path class="under" d="${d}"/><path d="${d}"/><text x="${(p[0][0] + p[1][0]) / 2}" y="${(p[0][1] + p[1][1]) / 2 + 27}" text-anchor="middle">${short(b)} mm along the flight</text><text ${p[2][0] + 118 > s.cssw ? `x="${s.cssw - 12}" y="${Math.max(p[2][1], p[3][1]) + 27}" text-anchor="end"` : `x="${Math.max(p[2][0], p[3][0]) + 13}" y="${(p[2][1] + p[3][1]) / 2 + 6}"`}>${short(a)} mm across</text>`;
 }
 
 function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
@@ -74,16 +85,16 @@ async function begin() {
   if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
   const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
   for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode }), Runs.beam(Runs.find(page.values))]);
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true }), Runs.beam(Runs.find(page.values))]);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of Runs.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.width_m) / end * 100}%`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
   more = values(s, page, hold);
   s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   $("play").addEventListener("click", () => { if (!s.flying) more.back(); hold(s.flying); }); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.16 : 0.48, fov: 34 }); });
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
   const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
-  $("real").addEventListener("change", () => { s.real($("real").checked); if ($("real").checked) $("see").click(); });
+  $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
   const first = Runs.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 15, d: 4.4, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
