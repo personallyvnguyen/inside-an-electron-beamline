@@ -1,8 +1,8 @@
 "use strict";
 
 // The menu under a group's name in the head: all its pages with one line each, taken from the list of all pages (#way).
-// Pointing at a name opens it, a press or Enter keeps it open; Esc, a press elsewhere or leaving closes it. Without this
-// script the name leads to the group's first page.
+// Pointing at a name opens it, the down arrow opens it for the keys; Esc, a press elsewhere or leaving closes it. A press
+// on the name goes straight to the group's first page, where the row under the head has the others.
 (() => {
   const nav = document.querySelector(".head nav"), list = document.querySelectorAll("#way nav > h2");
   if (!nav || !list.length) return;
@@ -36,7 +36,6 @@
     a.setAttribute("aria-haspopup", "true"); a.setAttribute("aria-expanded", "false");
     a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clearTimeout(wait); wait = setTimeout(() => open(a), now ? 40 : 110); } });
     a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
-    a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (now === a && kept) close(); else { open(a); kept = true; } });
     a.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); open(a); kept = true; box.querySelector("a")?.focus(); } });
   }
   box.addEventListener("pointerenter", () => clearTimeout(wait));
