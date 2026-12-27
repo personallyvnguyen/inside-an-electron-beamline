@@ -43,8 +43,10 @@ export function guns(on) {
   };
 }
 
+export function save(name, text, type = "text/csv") { const a = make("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+
 export function saves(on) {
-  const file = (name, text, type) => { const a = make("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  const file = save;
   return (close) => {
     const field = make("textarea", { rows: 3, spellcheck: false, placeholder: "Paste a link, a table, JSON or a YAML state" }), said = make("p", { className: "said" }), pick = make("input", { type: "file", accept: ".json,.csv,.tsv,.txt,.yaml,.yml", hidden: true });
     field.setAttribute("aria-label", "A setting to load");

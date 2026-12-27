@@ -12,6 +12,7 @@
 //   engine.show = (beam, how) => {};      // a beam came: {level, count, screens, stats, line, seconds}; how: {ms since the wish}
 //   engine.wait = () => {};               // nothing can be shown until the first run is through
 //   engine.ask(values, { moving, push, gun }); // values: Setting.state(); gun: its id. A beam is never shown for another gun
+//   await engine.front(wish, level, worker, signal)  // one run by itself; engine.whole(front, wish): its beam
 //   engine.fill = [{ values, push, gun, done }] // earlier settings that still wait for step 3; computed when nothing else is
 import { behindYag4, fromRun, keyOf } from "./beam.js";
 import { Sketch } from "./sketch.js";
@@ -45,11 +46,13 @@ export class Engine {
     for (const name of this.known.keys()) { if (this.known.size <= KEPT) break; if (this.known.get(name) !== this.anchor && name !== "[]") this.known.delete(name); }
   }
 
-  ask(values, { moving = false, push = false, gun = "today" } = {}) {
+  ask(values, { moving = false, push = false, gun = "today", hold = false } = {}) {
     const turn = ++this.turn, began = performance.now(), want = { values, push, gun, moving, turn, began };
     this.want = want;
     const front = this.known.get(keyOf(want));
     if (front) this._give(front, want); else if (!this._estimate(want)) { this.shown = null; if (!moving) this.wait(); }
+    // a step of a search: shown as it is, nothing more is computed
+    if (hold && front) { this._stop(); this.work(null); return; }
     if (front && front.level >= (moving ? 2 : this.most)) { if (!moving) { this._stop(); this._filling(); } this.work(null); return; }
     if (moving) this._quick(want); else this._well(want, front ? front.level : 1);
   }
@@ -153,10 +156,9 @@ export class Engine {
 
   whole(front, { values, push }) { const b = push && front.push ? front.whole : behindYag4(front, values, false); b.level = front.level; return b; }
 
-  // One run by itself in a worker of its own, for a search or a scan: its beam at `level`
-  async alone({ values, push, gun = "today" }, level, worker) {
+  // A front by itself in a worker of its own, for a search or a scan
+  async front({ values, push, gun = "today" }, level, worker, signal) {
     const known = this.known.get(keyOf({ values, push, gun }));
-    const front = known?.level >= level ? known : this._right(fromRun(await this.live.run(values, { ...RUNS[level], worker, machine: gun, spaceChargeAfterYAG4: push }), { values, push, gun, level, count: RUNS[level].particles }));
-    return this.whole(front, { values, push });
+    return known?.level >= level ? known : this._right(fromRun(await this.live.run(values, { ...RUNS[level], worker, signal, machine: gun, spaceChargeAfterYAG4: push }), { values, push, gun, level, count: RUNS[level].particles }));
   }
 }
