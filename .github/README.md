@@ -3,6 +3,9 @@
 A website, a fast simulation and some exploratory research about the electron beamline of the Argonne Wakefield
 Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.com/radiasoft/awa-twin-apps).
 
+**The goal:** send as many electrons as possible through a very narrow tube. There one bunch can push the next one, which
+may make accelerators much shorter; that is what Argonne tests with this machine. We search for the settings in a simulation.
+
 **[Open the website](https://pocketbeam.pages.dev)** · [Turn the magnets](https://pocketbeam.pages.dev/simulator/) · [Watch the film](https://pocketbeam.pages.dev/story/) ·
 [Original viewer](https://pocketbeam.pages.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
