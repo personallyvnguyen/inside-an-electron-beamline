@@ -104,6 +104,30 @@ def test_fixed():
     pkunit.pkeq(len(m), len([f for f in d.visit("*.v-*")]))
 
 
+def test_packed():
+    import gzip
+    import json
+    import pathlib
+
+    from pykern import pkunit
+
+    from awa_twin_apps.web_demo import export
+
+    d = pkunit.empty_work_dir()
+    f = d.join("data").ensure(dir=True)
+    f.join("index.json").write(
+        json.dumps({"points": {"z1": 2, "z2": 1}, "envelope": ["a"]})
+    )
+    f.join("z1_0.bin").write(b"abcdABCD" b"1234", mode="wb")
+    f.join("z2_0_0.bin").write(b"abcd" b"1234", mode="wb")
+    export._packed(pathlib.Path(d))
+    p = d.join(json.loads(f.join("index.json").read())["packed"])
+    pkunit.pkeq(
+        b"aAbBcCdD1324", gzip.decompress(p.join("z1_0.pack").read(mode="rb"))
+    )
+    pkunit.pkeq(b"abcd1324", gzip.decompress(p.join("z2_0_0.pack").read(mode="rb")))
+
+
 def test_pack():
     import numpy
     from pykern import pkunit

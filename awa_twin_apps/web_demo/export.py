@@ -17,6 +17,7 @@ Usage: awa-web-demo-export RUNS OUT
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import html
 import json
@@ -28,13 +29,13 @@ import shutil
 from awa_twin_apps import twin_viewer
 
 # Cloudflare's and Netlify's file of response headers: no search engine; the old site's runs are kept by the browser for
-# an hour, and what has its content's hash in its name (`_fixed()`) for good
+# an hour, and what has its content's hash in its name (`_fixed()`, `_packed()`) for good
 HEADERS = {
     "old": "/*\n  X-Robots-Tag: noindex\n/data/*\n  Cache-Control: public, max-age=3600\n",
     "new": "/*\n  X-Robots-Tag: noindex\n"
     + "".join(
         f"{p}\n  Cache-Control: public, max-age=31536000, immutable\n"
-        for p in ("/*.v-:hash",)
+        for p in ("/*.v-:hash", "/packed/*")
     ),
 }
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
@@ -157,6 +158,7 @@ def export(runs, out) -> list:
             shutil.copyfile(f, d / "data" / f.name)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
+    _packed(res[1])
     _fixed(res[1])
     p = res[0] / "index.html"
     p.write_text(_old_page(p.read_text()))
@@ -346,6 +348,31 @@ def _within(out, page, text: str) -> str:
         lambda _: f"<script>\n{(out / 'theme.js').read_text().strip()}\n</script>",
         text,
     )
+
+
+def _packed(out):
+    """The runs of the new site in `out` once more, smaller, in `packed/<hash of all of them>/`, and their place in the
+    index: a file's bytes sorted by their place in a number, which are alike, then compressed (`Runs._unpack()`). The
+    plain ones stay for a browser that cannot unpack them."""
+    p = out / "data" / "index.json"
+    d = json.loads(p.read_text())
+    if "points" not in d:
+        return
+    raw = {f.stem: f.read_bytes() for f in sorted((out / "data").glob("*.bin"))}
+    h = hashlib.sha256(b"1")
+    for k, b in raw.items():
+        h.update(k.encode() + b)
+    d["packed"] = f"packed/{h.hexdigest()[:12]}/"
+    # those of an earlier export
+    shutil.rmtree(out / "packed", ignore_errors=True)
+    (out / d["packed"]).mkdir(parents=True)
+    for k, b in raw.items():
+        n = 4 * len(d["envelope"]) * d["points"]["z2" if re.search("^z2|_z2$", k) else "z1"]
+        s = [b[i:n:4] for i in range(4)] + [b[n + i :: 2] for i in range(2)]
+        (out / d["packed"] / f"{k}.pack").write_bytes(
+            gzip.compress(b"".join(s), 9, mtime=0)
+        )
+    p.write_text(json.dumps(d, separators=(",", ":")))
 
 
 def _groups(page: str, here: dict) -> str:

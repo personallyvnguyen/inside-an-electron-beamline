@@ -807,8 +807,10 @@ function build() {
   for (const [i, k] of axisKnobs().entries()) {
     const a = knob(k), xs = Runs.axes()[k], input = el("input", { type: "range", id: `dial-${k}`, min: 0, max: xs.length - 1, step: 1 }), g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     g.id = `curve-${k}`; g.setAttribute("aria-hidden", "true");
-    input.addEventListener("input", () => { page.values[k] = xs[Number(input.value)]; sync(); go(); });
+    input.addEventListener("input", () => { page.values[k] = xs[Number(input.value)]; sync(); go(); Runs.near(k, page.values); });
     for (const t of ["focus", "pointerdown"]) input.addEventListener(t, () => tellKnob(k));
+    // a hand on its way to it: the next results are fetched before they are asked for
+    for (const t of ["focus", "pointerenter"]) input.addEventListener(t, () => Runs.near(k, page.values));
     input.addEventListener("pointermove", (ev) => { if (ev.pointerType === "mouse" || ev.buttons) aim(k, ev); });
     for (const t of ["pointerleave", "pointerup", "pointercancel"]) input.addEventListener(t, (ev) => { if (t !== "pointerup" || ev.pointerType !== "mouse") aim(k, null); });
     const box = el("div", { className: "dial" }, drawing(k), el("label", { htmlFor: input.id }, (WORDS[k] || [a.meaning])[0], TERM[k] ? Terms.mark(TERM[k][0], a.term) : el("span", { textContent: a.term })), el("output", { id: `out-${k}`, htmlFor: input.id }), el("p", { textContent: (WORDS[k] || ["", d.knobs[k][2]])[1] }), el("div", { className: "pull" }, g, el("div", { className: "track" }), input));

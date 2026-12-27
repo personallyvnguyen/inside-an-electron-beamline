@@ -50,16 +50,34 @@ const Runs = {
     return { z1: a.envelope, z2: b.envelope, screens: { ...a.screens, ...b.screens } };
   },
 
+  // Fetches the runs one step of the knob `k` away from `values`, which are likely to be asked for next
+  near(k, values) {
+    if (navigator.connection?.saveData) return;
+    const xs = this.axes()[k], i = xs.indexOf(values[k]);
+    for (const v of [xs[i + 1], xs[i - 1]]) { const at = v !== undefined && this.find({ ...values, [k]: v }); if (at) this.beam(at).catch(() => {}); }
+  },
+
   _file(name) {
     if (!this._files.has(name)) {
-      const p = fetch(`${this.root}data/${name}.bin`).then(async (r) => {
+      const zone = name.startsWith("z2") || name.endsWith("_z2") ? "z2" : "z1", small = this.index.packed && "DecompressionStream" in globalThis;
+      const p = fetch(`${this.root}${small ? `${this.index.packed}${name}.pack` : `data/${name}.bin`}`).then(async (r) => {
         if (!r.ok) throw new Error(`a stored run did not load (${r.status})`);
-        return this._decode(await r.arrayBuffer(), name.startsWith("z2") || name.endsWith("_z2") ? "z2" : "z1");
+        return this._decode(small ? await this._unpack(r, zone) : await r.arrayBuffer(), zone);
       });
       p.catch(() => this._files.delete(name));
       this._files.set(name, p);
     }
     return this._files.get(name);
+  },
+
+  // The file as `runs.py` wrote it, from its smaller form (`export.py`'s `_packed()`): the first bytes of all the
+  // envelope's numbers, then the second ones..., the same of the macroparticles', and all that compressed
+  async _unpack(r, zone) {
+    const a = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), o = new Uint8Array(a.length);
+    const m = this.index.points[zone] * this.index.envelope.length, n = (a.length - 4 * m) / 2;
+    for (let k = 0; k < 4; k++) for (let i = 0; i < m; i++) o[4 * i + k] = a[k * m + i];
+    for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) o[4 * m + 2 * i + k] = a[4 * m + k * n + i];
+    return o.buffer;
   },
 
   _decode(buffer, zone) {
