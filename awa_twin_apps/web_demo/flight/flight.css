@@ -24,7 +24,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 /* two ways of working with one state: the workbench lies over the stage below the head */
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }
 [data-way="bench"] :is(#stage, #doors, #panel, #corner, #console, #here, #bar, #simulated, #task) { visibility: hidden; }
-@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; margin: 0; } #ways button { min-height: 38px; padding: 0 12px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
+@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; margin: 0; } #ways button { min-height: 38px; padding: 0 9px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
 .expanded #ways { display: none; }
 
 /* --- the console */
@@ -194,6 +194,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .gun-notes table { width: 100%; border-collapse: collapse; margin-top: 6px; } .gun-notes :is(td, th) { padding: 5px 0; border-top: 1px solid var(--slot); text-align: right; font-weight: 400; } .gun-notes td:first-child { text-align: left; } .gun-notes :is(td, th) + * { padding-left: 14px; }
 .door-presets .btn { white-space: normal; } .tiles.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
 #gun-choice { scroll-margin-top: 150px; }
+.tile-line { display: block; height: 2px; margin: -4px 0 4px; background: var(--ink-2); transform-origin: 0 0; }
 
 /* --- the console below the stage, with the panel open beside it: less room, so the small spot goes and the round window shrinks */
 @media (min-width: 861px) and (max-width: 1899px) { .open { --eye: 280px !important; } .open #end { display: none; } .open #console { grid-template-columns: minmax(180px, 260px) minmax(220px, 1fr); gap: 0 24px; padding-right: calc(var(--eye) + 44px); } }
@@ -226,3 +227,31 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   #flight #panel { padding-top: 104px; } #flight.expanded #panel { padding-top: 62px; } #compare .tile-large + .door-says + .btn + section > h3:first-child, #compare section:empty + section > h3:first-child { margin-top: 0; }
   #facts { grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 }
+
+/* --- the way "Show": the picture over the whole window, one sentence, the beam in a round inset, the line at the foot */
+#say { display: none; max-width: none; }
+#flight[data-way="show"] { --right: 0px !important; --low: calc(0px - var(--bar)); --eye: clamp(170px, 27vh, 320px) !important; }
+[data-way="show"] :is(#console, #edge) { display: none !important; }
+@media (min-width: 861px) { [data-way="show"].open #edge { display: block !important; } }
+[data-way="show"]::after { content: ""; position: absolute; left: var(--left); right: 0; bottom: 0; height: min(320px, 46vh); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--room) 62%, transparent) 46%, var(--room)); }
+[data-way="show"] :is(#bar, #here, #say, #simulated) { z-index: 3; }
+[data-way="show"] #bar { background: none; left: var(--left); }
+.machine-view { transition: left .2s, opacity .5s !important; }
+[data-way="show"] #say { display: block; position: absolute; left: calc(var(--left) + var(--side)); right: calc(var(--eye) + 70px); bottom: calc(var(--bar) + 26px); pointer-events: none; }
+#say span { display: block; margin-bottom: 6px; font-size: var(--t3); color: var(--ink-2); }
+#say b { display: block; max-width: 24em; font-size: clamp(28px, 2.9vw, 58px); line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+#flight[data-way="show"] #here { right: 28px; bottom: calc(var(--bar) + 38px); box-shadow: none; background: none; }
+#flight[data-way="show"] #here figcaption { top: 100%; left: 50%; right: auto; width: max-content; transform: translateX(-50%); padding: 0; background: none; color: var(--ink-2); font-size: var(--t2); }
+#flight[data-way="show"] #here b { color: var(--ink); }
+[data-way="show"] #panel { bottom: 0; z-index: 5; }
+body > .head, #doors, #ways, #corner, .machine-view { transition: opacity .5s; }
+.rests :is(body > .head, #doors, #ways, #corner, .machine-view) { opacity: 0; pointer-events: none; }
+.rests #flight { cursor: none; } .rests #stage canvas { cursor: none; }
+@media (max-width: 860px) {
+  #flight[data-way="show"] { --eye: 150px !important; }
+  [data-way="show"] #say { right: var(--side); bottom: calc(var(--bar) + 16px); } #say b { font-size: 25px; min-height: 3.36em; }
+  #flight[data-way="show"] #here { right: 12px; bottom: calc(var(--bar) + 178px); }
+  [data-way="show"].open :is(#say, #here, .machine-view) { display: none; }
+}
+/* too low for the machine's buttons above the sentence: beside the doors */
+@media (min-width: 861px) and (max-height: 560px) { [data-way="show"] .machine-view { display: flex; align-items: center; left: 340px; top: 56px; bottom: auto; } [data-way="show"].expanded .machine-view { top: 12px; } [data-way="show"].open .machine-view { display: none; } }

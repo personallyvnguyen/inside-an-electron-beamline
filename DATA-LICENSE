@@ -1,0 +1,12 @@
+Data, figures, tables and pictures in research/ are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Name as the source: "Inside an Electron Beamline (personallyvnguyen, 2026),
+https://github.com/personallyvnguyen/inside-an-electron-beamline". Say if you changed something.
+
+The data were computed with RadiaSoft's awa-twin-apps (Apache 2.0), RF-Track by A. Latina, CERN
+(its own licence; not part of this repository) and our own tracker.
+
+Everything else in this repository, all programs included, is under the Apache License 2.0: see LICENSE.
+The surface scans listed in research/3d/textures.csv are CC0 1.0 by ambientCG and Poly Haven.

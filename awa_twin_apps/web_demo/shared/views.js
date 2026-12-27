@@ -6,10 +6,11 @@
 //                                                                         // when the page shows that view by itself
 // A new view is a line in VIEWS; `off` keeps it from the visitors until its page is there.
 const VIEWS = [
-  { id: "room", name: "The room in 3D", page: "room/", place: "z" },
+  { id: "room", name: "3D room", page: "room/", place: "z" },
+  { id: "show", name: "Show", page: "simulator/", place: "at", more: { way: "show" } },
   { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
   { id: "bench", name: "Workbench", page: "simulator/", place: "", more: { way: "bench" } },
-  { id: "side", name: "Side by side", page: "simulator-before/", place: "z", more: { compare: "solenoid", full: "1" }, off: true },
+  { id: "side", name: "Side by side", page: "side-by-side/", place: "z", more: { compare: "solenoid" } },
 ];
 const KEPT = "simulator-view", ROOT = new URL(".", import.meta.url);
 
