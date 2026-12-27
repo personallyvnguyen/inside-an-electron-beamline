@@ -1,0 +1,8 @@
+{"about": "Copied by hand from the work log of the comparison (exact/STATE.md, 27 December 2026, 01:55 and 02:02), not recomputed by make_numbers.py. Where the largest difference comes from: SolM 440 A, 2 nC, at YAG4, x plane; one step at a time; Pocketbeam with 50,000 macroparticles, 32x32x64",
+ "steps": [
+  ["RF-Track, 2,000 macroparticles, $16\\times16\\times32$ (the reference of the 155 runs)", 4.262, 1.446],
+  ["RF-Track, 50,000, $32\\times32\\times64$, fixed steps", 3.616, 1.484],
+  ["Pocketbeam, made as like RF-Track as we could, with its start electrons", 3.649, 1.486],
+  ["A difference still being examined", 3.481, 1.456],
+  ["Pocketbeam's solenoid fields to the next order", 3.451, 1.427],
+  ["Pocketbeam's own start electrons", 3.325, 1.467]]}

@@ -261,7 +261,7 @@ class Beam3D {
 
   _hands() {
     const c = this.canvas, held = new Map(); let gap = 0, mid = null, sliding = false;
-    c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return;
+    c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return; // the page has its own (home/hold.js, lab/)
     const start = () => { this.fly = null; this.emit("turn"); };
     c.addEventListener("contextmenu", (e) => e.preventDefault());
     c.addEventListener("pointerdown", (e) => { if (e.button === 1) e.preventDefault(); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; sliding = e.button > 0 || e.shiftKey; c.setPointerCapture(e.pointerId); this.moved = 0; });

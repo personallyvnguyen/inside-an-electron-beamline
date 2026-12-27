@@ -183,6 +183,13 @@ def figure(name: str) -> str:
     )
 
 
+def there(view: str) -> str:
+    """The still of a view of the 3D scene, taken once by a browser (there-VIEW-light.webp and -dark.webp)."""
+    if not (OUT / f"there-{view}-dark.webp").exists():
+        return ""
+    return "".join(f'<img class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="">' for m in ("light", "dark"))
+
+
 def _still(name: str) -> tuple:
     """`name`-light.svg and -dark.svg from the PDF's figure; their size."""
     subprocess.run(["pdftocairo", "-svg", HERE / f"figures/{name}.pdf", OUT / f"{name}-light.svg"], check=True)
@@ -208,22 +215,24 @@ def _csv(name: str, head: list, body):
 def data():
     """figures.json, what the figures one can use are drawn from, and the CSV of each."""
     runs = [
-        dict(id=i, case=i.split(".")[0], n=r["n"], grid=r["grid"], volume=r["volume"], at={y: [N.Z(i, y), N.E(i, y)] for y in ("YAG1", "YAG4")})
+        dict(id=i, case=i.split(".")[0], n=r["n"], grid=r["grid"], volume=r["volume"], push=r["space_charge"], at={y: [N.Z(i, y), N.E(i, y)] for y in ("YAG1", "YAG4")})
         for i, r in N.R.items()
     ]
     _csv("settling", ["run", "macroparticles", "grid", "settings that differ from the usual", "rms size YAG1 mm", "emittance YAG1 mm mrad", "rms size YAG4 mm", "emittance YAG4 mm mrad"],
          [[r["id"], r["n"], "x".join(map(str, r["grid"])), json.dumps(r["volume"]), *r["at"]["YAG1"], *r["at"]["YAG4"]] for r in runs])
     ball = [[n, abs(N.fo[f"uniform ball's field, grid {n}x{n}x{2 * n} [1/mm2]"][2])] for n in (8, 16, 32, 64)]
     _csv("ball", ["grid nodes across the bunch", "error of the field, percent"], ball)
+    start = {k: v.get("start") for k, v in json.loads((OUT.parent / "shared/settings.json").read_text())["settings"].items()}
+    changed = lambda knobs: {k: v for k, v in knobs.items() if start.get(k) is None or abs(v - start[k]) > 1e-3 * max(1, abs(start[k]))}
     both = []
     for r in N.co:
         o = {}
         for y, v in r["at"].items():
             a, b = v["rf"], v["pb"]
             o[y] = [[(p[c + "x"] * p[c + "y"]) ** 0.5 for p in (a, b)] for c in ("s", "e")]
-        both.append(dict(id=r["id"], kind=r["kind"], at=o))
-    _csv("comparison", ["setting", "kind", "screen", "rms size RF-Track mm", "rms size Pocketbeam mm", "emittance RF-Track mm mrad", "emittance Pocketbeam mm mrad"],
-         [[r["id"], r["kind"], y, *o[0], *o[1]] for r in both for y, o in r["at"].items()])
+        both.append(dict(id=r["id"], kind=r["kind"], knobs=changed(r["knobs"]), at=o))
+    _csv("comparison", ["setting", "kind", "knobs that differ from the start settings", "screen", "rms size RF-Track mm", "rms size Pocketbeam mm", "emittance RF-Track mm mrad", "emittance Pocketbeam mm mrad"],
+         [[r["id"], r["kind"], json.dumps(r["knobs"]), y, *o[0], *o[1]] for r in both for y, o in r["at"].items()])
     spots = N.D("four_magnets_electrons")["at"]
     _csv("spot", ["setting", "x at YAG7 mm", "y at YAG7 mm"], [[k, *p] for k, v in spots.items() for p in v])
     _csv("errors", ["error of each magnet, rms", "run", "spot at YAG7 mm"], [[k, i, v] for k, x in N.rnd.items() for i, v in enumerate(x)])
@@ -237,9 +246,8 @@ def data():
     _short = lambda x: float(f"{x:.5g}") if isinstance(x, float) else [_short(y) for y in x] if isinstance(x, (list, tuple)) else {k: _short(v) for k, v in x.items()} if isinstance(x, dict) else x
     (OUT / "figures.json").write_text(json.dumps(_short(dict(
         settling=runs, tolerance=[[l, N.E(i, "YAG1")] for l, i in N.ns], pocketbeam=N.e(6, "YAG1"), ball=ball, comparison=both,
-        errors=N.rnd, exact=N.sp(N.U["spot4" + N.G]), phase=phase, knobs=[{k: r[k] for k in own} for r in knobs], magnets=N.K,
+        errors=N.rnd, exact=N.sp(N.U["spot4" + N.G]), phase=phase, candidates=[-21.2, 1.5], knobs=[{k: r[k] for k in own} for r in knobs], magnets=N.K, strict={k: N.sp(N.S[k + N.G]) for k in N.K},
     )), separators=(",", ":")))
-    (OUT / "electrons.json").write_text(json.dumps({k: [[round(1000 * c) / 1000 for c in p] for p in v] for k, v in spots.items()}, separators=(",", ":")))
 
 
 def main():
@@ -253,7 +261,7 @@ def main():
         "settings": str(len(N.co)), **{a: str(sum(r["kind"] == b for r in N.co)) for a, b in (("one-knob", "knob"), ("many-knobs", "off"))},
         "pdf-size": f"{(HERE / 'report.pdf').stat().st_size / 1e6:.1f} MB",
     }
-    does = {"n": lambda k: words(N.M[k]), "table": table, "figure": figure, "cite": cite, "page": lambda k: LABELS[k][1]}
+    does = {"n": lambda k: words(N.M[k]), "table": table, "figure": figure, "cite": cite, "there": there, "page": lambda k: LABELS[k][1]}
     page = re.sub(r"\[\[(\w+):([\w:]+)\]\]", lambda m: does[m[1]](m[2]), page)
     page = re.sub(r"\[\[([\w-]+)\]\]", lambda m: lists[m[1]], page)
     (OUT / "index.html").write_text(page)

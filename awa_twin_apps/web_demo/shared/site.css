@@ -114,3 +114,10 @@ html { scroll-padding-top: 58px; }
 @media (min-width: 861px) {
   body > .head { padding-left: 28px; padding-right: 28px; }
 }
+
+/* The bar uses the whole window on every page. Pages with a stage (the simulator, the 3D pages, the front page) do too; a
+   page that is read stands as one column in the middle, with lines short enough to follow. */
+html body { max-width: none; }
+html body > main > p,
+html body > main li,
+html body .short p { max-width: 70ch; }

@@ -12,32 +12,34 @@ const Hero = { it: null, asked: false, film: $("reel") };
 
 function hero() {
   const c = navigator.connection, phone = Math.min(screen.width, screen.height) < 600;
-  if (c?.saveData) moving = false; label();
-  if (/2g/.test(c?.effectiveType) || (phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4))) { Hero.asked = true; return; }
-  if (moving) soon();
+  if (c?.saveData) moving = false; label(); Hold.want = enter; if (Hold.turned || Hold.on) return enter();
+  // on a weak telephone or a very slow line only when the picture is pressed
+  if (!/2g/.test(c?.effectiveType) && !(phone && (navigator.deviceMemory < 4 || navigator.hardwareConcurrency <= 4)) && moving) soon();
 }
-// The film is enough, and costs a machine far less than the scene, until somebody wants to turn it: the scene is made when the
-// pointer comes over the picture, once the film is wholly here, or at once when the picture is pressed
+// The film is enough until somebody wants to turn it. The scene is made, in pieces, when the pointer moves on the page or the
+// visitor has been still for 2 s, once the film is wholly here; at once when the picture is taken hold of (hold.js)
 function soon() {
   if (Hero.waits) return; Hero.waits = true;
-  const v = Hero.film, F = $("film"), whole = () => document.readyState === "complete" && (v.readyState > 3 || v.networkState === 3); let watch = 0;
-  const go = () => { if (Hero.asked || !moving) return; clearInterval(watch); F.removeEventListener("pointermove", come); $("hall").removeEventListener("pointerdown", go); enter(); };
-  const come = (e) => { if (e.pointerType !== "touch" && !watch) { watch = setInterval(() => { if (whole()) go(); }, 200); setTimeout(go, 15000); } };
-  F.addEventListener("pointermove", come); $("hall").addEventListener("pointerdown", go);
-  // where the film does not run (refused, or a telephone that saves its battery), the scene is what moves
-  const alone = () => setTimeout(() => { if (v.paused || v.networkState === 3) go(); }, 1500); if (document.readyState === "complete") alone(); else addEventListener("load", alone, { once: true });
+  const v = Hero.film, EV = ["scroll", "keydown", "pointerdown", "wheel"], begun = performance.now(); let last = begun, over = false;
+  const still = () => { last = performance.now(); }, come = (e) => { if (e.pointerType !== "touch") over = true; };
+  for (const n of EV) addEventListener(n, still, { passive: true }); addEventListener("pointermove", come, { passive: true });
+  const watch = setInterval(() => {
+    const now = performance.now(), here = scrollY < innerHeight / 2 && !document.hidden;
+    if (!Hero.asked && !(moving && here && document.readyState === "complete" && (over || now - last > 2000) && (v.readyState > 3 || v.paused || v.networkState === 3 || now - begun > 15000))) return;
+    clearInterval(watch); for (const n of EV) removeEventListener(n, still); removeEventListener("pointermove", come); enter();
+  }, 200);
 }
 async function enter() {
   if (Hero.asked) return; Hero.asked = true;
   try {
     const { hero } = await import("./hero.js"); await new Promise((ok) => setTimeout(ok, 20));
-    const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", leave).on("turn", () => $("film").classList.add("turned")).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
-    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live");
+    const it = Hero.it = await hero($("hall"), Runs), v = Hero.film; it.scene.on("lost", leave).on("weak", () => { if (!Hold.on && !Hold.turned) leave(); }).on("frame", () => { const w = it.scene.turned; $("film").classList.toggle("aside", Math.abs(w.az) + Math.abs(w.el) > 12); });
+    it.seek(v.currentTime || 0); it.go(moving); $("film").classList.add("live"); Hold.begin(it);
     // while one fades into the other both show the same moment
     if (!v.paused) it.follow(() => v.currentTime); setTimeout(() => { it.follow(null); if (Hero.it) v.pause(); }, 900);
   } catch (e) { console.warn("the 3D picture:", e.message); leave(); }
 }
-function leave() { const it = Hero.it, v = Hero.film; if (it) { it.go(false); if (v.currentSrc) v.currentTime = it.t; } Hero.it = null; $("film").classList.remove("live"); if (moving) v.play().catch(() => {}); setTimeout(() => it?.scene.stop(), 900); }
+function leave() { const it = Hero.it, v = Hero.film; if (it) { it.go(false); if (v.currentSrc) v.currentTime = it.t; } Hero.it = null; Hold.end(); $("film").classList.remove("live"); $("hands").classList.add("flat"); if (moving) v.play().catch(() => {}); setTimeout(() => it?.scene.stop(), 900); }
 function motion() {
   const v = Hero.film; if (Hero.it) Hero.it.go(moving); else if (!moving) v.pause(); else { (v.currentSrc ? v.play() : reel()).catch(() => {}); if (!Hero.asked) soon(); }
 }
