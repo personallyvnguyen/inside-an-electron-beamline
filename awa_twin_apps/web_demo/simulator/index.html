@@ -51,7 +51,9 @@
     </div>
     <div id="mixer" role="group" aria-label="All settings"></div>
     <div id="beam">
-      <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption><canvas role="img"></canvas><button type="button" id="zoom" aria-pressed="false">Zoom in</button></figure>
+      <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption>
+        <div id="drawn"><button type="button" id="marking" data-term="look-marks" data-act>Marks</button><button type="button" id="zoom" aria-pressed="false">Zoom in</button></div>
+        <canvas aria-label="The graph: drag it, zoom with + and -"></canvas></figure>
       <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span></figcaption><div class="hole"></div></figure>
       <dl id="numbers"></dl>
       <div id="foot"><p id="say" data-words></p><details id="read"><summary>Explain this graph</summary></details><p id="source" role="status" data-words></p><button type="button" id="keep">Keep this setting to compare</button></div>
