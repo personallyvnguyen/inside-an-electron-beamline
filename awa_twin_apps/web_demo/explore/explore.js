@@ -16,7 +16,7 @@ const WORDS = {
 // The part each control belongs to, its name and unit, and how strong its value looks (0 to 1)
 const KNOBS = {
   SolM_current: ["SolM", "Current in the coil", (v) => [`${Math.round(v)}`, "A"], (v) => v / 490], charge_pC: ["Gun", "Electrons in the bunch", (v) => [`${(v * 6.2415e-3).toFixed(1)}`, "billion"], (v) => 0.4 + v / 5000],
-  Gun_phid: ["Gun", "Moment of the start", (v) => [`${v}`, "° of the wave"], () => 1], DT8_strength_x: ["DT8", "Push to the side", (v) => [v.toFixed(2), "T·mm"], (v) => Math.abs(v) / 0.3], DQ4_K1: ["DQ4", "Strength", (v) => [v.toFixed(1), "1/m²"], (v) => Math.abs(v)],
+  Gun_phid: ["Gun", "Moment of the start", (v) => [`${v}`, "° of the wave"], () => 1], DT8_strength_x: ["DT8", "Push to the side", (v) => [v.toFixed(2), "T·mm"], (v) => v / 0.3], DQ4_K1: ["DQ4", "Strength", (v) => [v.toFixed(1), "1/m²"], (v) => v],
 };
 const page = { values: {}, part: null, apart: false, field: true };
 let s, more;
@@ -32,10 +32,14 @@ const knobs = (name) => Object.entries(KNOBS).filter(([k, v]) => v[0] === name &
 function strength(name) { const k = knobs(name).find(([k]) => k !== "Gun_phid"); return k ? k[1][3](page.values[k[0]]) : { L1: 1, L2: 1, L3: 1, L5: 1, SolBF: 0.7 }[name] ?? 0; }
 function lines() { s.field(null); const p = page.part; if (p && page.field && !(page.apart && p.kind === "cavity")) { const k = strength(p.name); s.field(p.name, k); s.field(`${p.name} current`, k); } }
 
+// The bunch's rms length [mm] for each charge, from the runs that have it (at the start phase); the others lie between
+const LONG = [[100, 0.471], [500, 0.499], [1000, 0.532], [2000, 0.594], [3000, 0.651]];
+function long(pc) { let i = 1; while (i < LONG.length - 1 && LONG[i][0] < pc) i++; const [a, b] = [LONG[i - 1], LONG[i]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (pc - a[0]) / (b[0] - a[0]))); }
+
 let asked = 0;
 async function change(name, value) {
   page.values[name] = value; page.live = null; const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
-  try { const b = await Runs.beam(Runs.find(page.values)); if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
+  try { const b = { ...await Runs.beam(Runs.find(page.values)), length_mm: long(page.values.charge_pC) }; if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
 }
 
 function card() {
@@ -49,6 +53,7 @@ function card() {
     i.addEventListener("input", () => { const [v2] = say(xs[i.value]); b.textContent = v2; i.setAttribute("aria-valuetext", `${v2} ${u}`); change(k, xs[i.value]); });
     c.append(el("label", { className: "strength" }, el("span", {}, label, el("span", { style: "display:inline" }, b, ` ${u}`)), i));
   }
+  if (p.kind === "solenoid") c.append(el("p", { className: "calm", textContent: "Its size and what is inside are not public: it is drawn after photographs and after its field." }));
   if (["DT8", "DQ4"].includes(p.name)) c.append(el("p", { className: "calm", textContent: "At 0 it does nothing. Turn it up, then follow the bunch further along the line." }));
   if (!mine.length && p.kind !== "screen") c.append(el("p", { className: "calm", textContent: off ? "It is off, or very weak, in all stored runs." : "Its strength is the same in all stored runs." }));
   const acts = el("div", { className: "acts" }), toggle = (label, on, f) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); f(v); }); acts.append(b); };
@@ -63,9 +68,20 @@ function choose(p, fly = true) {
 }
 function hold(yes) { yes ? s.pause() : s.play(1.4); $("play").classList.toggle("on", !yes); $("play").setAttribute("aria-label", yes ? "Let the bunch fly" : "Hold the bunch still"); }
 function show() {
-  more.draw();
+  more.draw(); ruler();
   const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
-  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>`;
+  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
+}
+
+// How large the bunch is, once in words and as two rulers beside it: across the beam and along the flight
+const fine = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].find((k) => k * p <= v) * p; }, short = (v) => String(Number(v.toPrecision(2)));
+function ruler() {
+  const e = $("ruler"), on = s.close(5) && s.born && s.points.material.uniforms.m.value < 0.01, q = on && s.numbers(); e.style.visibility = on ? "" : "hidden"; $("size").hidden = !on; if (!on) return;
+  const long = (s.span[1] - s.span[0]) * s.length_mm, high = 4 * q.rms_y_mm, W = s.wide / 1000, L = s.long / 1000, a = fine(high * 0.5), b = fine(long * 0.6), y = q.y_mm * W, z = -q.x_mm * W, x0 = s.z - long / 2 * L, below = y - high * 0.62 * W, side = s.z + long / 2 * L + (high * 0.12 + q.rms_x_mm * 1.1) * W;
+  $("size").textContent = `${$("real").checked ? "This is its real shape" : "In truth it is"}: ${short(4 * q.rms_x_mm)} mm wide, ${short(high)} mm high, ${short(long)} mm long (nearly all electrons)${$("real").checked ? ". The pipe round it is drawn 25 mm in radius; the simulation lets through what is within 15 mm" : ""}`;
+  const p = [[x0, below, z], [x0 + b * L, below, z], [side, y - a / 2 * W, z], [side, y + a / 2 * W, z]].map((v) => s.project(...v)); if (p.some((v) => !v)) return;
+  const line = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, n = [-(v[1] - u[1]) / l * 6, (v[0] - u[0]) / l * 6]; return `M${u[0] - n[0]} ${u[1] - n[1]}L${u[0] + n[0]} ${u[1] + n[1]}M${u[0]} ${u[1]}L${v[0]} ${v[1]}M${v[0] - n[0]} ${v[1] - n[1]}L${v[0] + n[0]} ${v[1] + n[1]}`; }, d = line(p[0], p[1]) + line(p[2], p[3]);
+  e.innerHTML = `<path class="under" d="${d}"/><path d="${d}"/><text x="${(p[0][0] + p[1][0]) / 2}" y="${(p[0][1] + p[1][1]) / 2 + 27}" text-anchor="middle">${short(b)} mm along the flight</text><text ${p[2][0] + 118 > s.cssw ? `x="${s.cssw - 12}" y="${Math.max(p[2][1], p[3][1]) + 27}" text-anchor="end"` : `x="${Math.max(p[2][0], p[3][0]) + 13}" y="${(p[2][1] + p[3][1]) / 2 + 6}"`}>${short(a)} mm across</text>`;
 }
 
 function fail(why) { $("stage").append(el("div", { id: "failed" }, el("p", { textContent: why }), el("p", {}, el("a", { href: "../simulator/", textContent: "The simulator shows the same runs in two dimensions" })))); }
@@ -74,19 +90,19 @@ async function begin() {
   if (!possible()) return fail("This browser cannot draw in 3D (it has no WebGL 2).");
   const q = new URLSearchParams(location.search); await Runs.open(); const axes = Runs.axes(); page.values = Runs.start();
   for (const [k, xs] of Object.entries(axes)) if (q.has(k) && xs.includes(Number(q.get(k)))) page.values[k] = Number(q.get(k));
-  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode }), Runs.beam(Runs.find(page.values))]);
+  const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
-  const end = 17.79; for (const e of Runs.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.width_m) / end * 100}%`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
+  const end = 17.79; for (const e of s.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.name === "SolBF" ? 0.09 : e.width_m) / end * 100}%${e.name === "SolBF" ? ";margin-left:-6px" : ""}`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
   more = values(s, page, hold);
   s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   $("play").addEventListener("click", () => { if (!s.flying) more.back(); hold(s.flying); }); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.1 : 0.26, fov: 34 }); });
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
   const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
-  $("real").addEventListener("change", () => { s.real($("real").checked); if ($("real").checked) $("see").click(); });
+  $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
-  const first = Runs.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 9, d: 2.9, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  const first = s.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 9, d: 2.9, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
   if (q.has("z")) s.at(Number(q.get("z"))); s.start(); page.ready = true; window.page3d = page;
 }
 begin().catch((e) => { console.error(e); fail(`The stored results did not load. ${e.message}`); });

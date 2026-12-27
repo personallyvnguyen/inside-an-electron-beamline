@@ -36,6 +36,7 @@ MATERIALS = {
     "hose_green": ((0.02, 0.3, 0.16), 0.0, 0.45),
     "crystal": ((0.62, 0.7, 0.3), 0.0, 0.12),
     "glass": ((0.35, 0.42, 0.47), 0.1, 0.05),
+    "beam": ((0.36, 0.85, 0.14), 0.0, 0.5),
     "ceramic": ((0.8, 0.78, 0.72), 0.0, 0.5),
 }
 MU0 = 4e-7 * math.pi
@@ -1116,6 +1117,112 @@ def _disc(shell, coils, paint, xs, radii, winding, pancakes, a, b):
                     )
 
 
+def _cutaway(shells, axis="y"):
+    """`shells` [(material, outline)] turned about the beam twice, whole and with a window, both stood up along `axis`."""
+    whole, cut = Mesh(), Mesh()
+    for m, o in shells:
+        whole.lathe(m, o, steps=72)
+        cut.lathe(m, o, 160, 405, 72)
+    return _stand(whole, axis), _stand(cut, axis)
+
+
+def klystron():
+    """A klystron as in the textbooks (Carter, arXiv 1112.3209, Fig. 17): gun below, five cavities in a coil, collector on
+    top, the wave taken off at the side. Sizes guessed."""
+    ring = lambda x0, x1, r0, r1: [(x0, r0), (x1, r0), (x1, r1), (x0, r1)]
+    nodes = {}
+    low = Mesh().lathe("dark", ring(-0.92, -0.6, 0.0002, 0.25), steps=72)
+    low.lathe("steel", ring(-0.6, -0.57, 0.0002, 0.28), steps=72)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        bolt(low, -0.57, 0.265 * math.cos(a), 0.265 * math.sin(a), 0.008, 1, "dark")
+    nodes["tank"] = (_stand(low, "y"), (0, 0, 0))
+    gun = [("ceramic", ring(-0.57, -0.4, 0.1, 0.115)), ("steel", ring(-0.4, -0.385, 0.03, 0.13))]
+    w, c = _cutaway(gun)
+    nodes["gun_whole"], nodes["gun_cut"] = (w, (0, 0, 0), "whole"), (c, (0, 0, 0), "cut")
+    e = Mesh().lathe("steel", ring(-0.57, -0.49, 0.0002, 0.05), steps=40)
+    e.lathe("yellow", [(-0.49, 0.0002), (-0.478, 0.0002), (-0.47, 0.05), (-0.49, 0.05)], steps=40)
+    nodes["emitter"] = (_stand(e, "y"), (0, 0, 0), "cut")
+    # the tube: a wall that widens to a cavity five times
+    at = [-0.3, -0.16, 0.0, 0.16, 0.3]
+    wall = [(-0.385, 0.018)]
+    for x in at:
+        wall += [(x - 0.03, 0.018), (x - 0.03, 0.075), (x + 0.03, 0.075), (x + 0.03, 0.018)]
+    wall += [(0.4, 0.018), (0.4, 0.098), (-0.385, 0.098)]
+    w, c = _cutaway([("copper", wall)])
+    nodes["tube_whole"], nodes["tube_cut"] = (w, (0, 0, 0), "whole"), (c, (0, 0, 0), "cut")
+    coils = [("blue", ring(-0.37 + i * 0.13, -0.26 + i * 0.13, 0.125, 0.22)) for i in range(5)]
+    w, c = _cutaway(coils)
+    nodes["coil_whole"], nodes["coil_cut"] = (w, (0, 0, 0), "whole"), (c, (0, 0, 0), "cut")
+    beam = Mesh().lathe("beam", ring(-0.47, -0.2, 0.0002, 0.011), steps=20)
+    for i, x in enumerate((-0.13, -0.04, 0.05, 0.14, 0.23, 0.32)):
+        l = 0.034 - 0.004 * i
+        beam.lathe("beam", ring(x - l, x + l, 0.0002, 0.011), steps=20)
+    nodes["beam"] = (_stand(beam, "y"), (0, 0, 0), "cut")
+    top = [("copper", [(0.42, 0.03), (0.5, 0.09), (0.86, 0.09), (0.86, 0.0002), (0.9, 0.0002), (0.9, 0.12), (0.48, 0.12), (0.42, 0.06)])]
+    w, c = _cutaway(top)
+    nodes["collector_whole"], nodes["collector_cut"] = (w, (0, 0, 0), "whole"), (c, (0, 0, 0), "cut")
+    f = Mesh().lathe("steel", ring(0.4, 0.42, 0.018, 0.2), steps=64)
+    for k in range(7):
+        f.lathe("steel", ring(0.52 + k * 0.052, 0.526 + k * 0.052, 0.12, 0.15), 160, 405, 56)
+    nodes["fins"] = (_stand(f, "y"), (0, 0, 0))
+    out = Mesh().box("aluminium", (0.34, 0.3, -0.02), (0.34, 0.1, 0.18), 0.004)
+    out.box("steel", (0.52, 0.3, -0.02), (0.02, 0.16, 0.24), 0.003)
+    out.tube("hose_red", _curve([(-0.02, 0.86, -0.12), (-0.1, 0.8, -0.2), (-0.3, 0.3, -0.26), (-0.34, -0.5, -0.24), (-0.36, -0.9, -0.24)]), 0.014, 10)
+    out.tube("hose_green", _curve([(-0.02, 0.56, -0.13), (-0.1, 0.5, -0.2), (-0.24, 0.1, -0.27), (-0.28, -0.5, -0.25), (-0.3, -0.9, -0.25)]), 0.014, 10)
+    nodes["wave_out"] = (out, (0, 0, 0))
+    return nodes
+
+
+def pump():
+    """A piece of pipe with a sputter ion pump under it (Baglin, arXiv 2601.11361): a flat steel box between two magnets,
+    in it a comb of short tubes between titanium plates. Sizes guessed."""
+    ring = lambda x0, x1, r0, r1: [(x0, r0), (x1, r0), (x1, r1), (x0, r1)]
+    nodes = {}
+    pipe = Mesh().lathe("steel", ring(-0.24, 0.24, 0.0235, 0.0254), steps=48)
+    for s in (-1, 1):
+        x = s * 0.2
+        pipe.lathe("steel", ring(x - 0.011, x + 0.011, 0.0254, 0.05), steps=56)
+        for k in range(8):
+            a = 2 * math.pi * (k + 0.5) / 8
+            bolt(pipe, x + 0.011, 0.04 * math.cos(a), 0.04 * math.sin(a), 0.0042, 1, "dark")
+    neck = Mesh().lathe("steel", ring(-0.135, -0.02, 0.028, 0.031), steps=48)
+    neck.lathe("steel", ring(-0.092, -0.07, 0.031, 0.056), steps=56)
+    nodes["pipe"] = (_join(pipe, _stand(neck, "y")), (0, 0, 0))
+    box = Mesh().box("steel", (0, -0.235, 0), (0.25, 0.2, 0.09), 0.004)
+    nodes["box_whole"] = (box, (0, 0, 0), "whole")
+    b = Mesh().box("steel", (0, -0.235, -0.043), (0.25, 0.2, 0.004), 0.001)
+    b.box("steel", (0, -0.333, 0), (0.25, 0.004, 0.09), 0.001).box("steel", (0, -0.137, 0), (0.25, 0.004, 0.09), 0.001)
+    for s in (-1, 1):
+        b.box("steel", (s * 0.123, -0.235, 0), (0.004, 0.2, 0.09), 0.001)
+    nodes["box_cut"] = (b, (0, 0, 0), "cut")
+    comb = Mesh()
+    for i in range(7):
+        for j in range(5):
+            o = Mesh().lathe("steel", ring(-0.014, 0.014, 0.0138, 0.0152), steps=24)
+            _join(comb, _stand(o, "z", (-0.093 + i * 0.031, -0.297 + j * 0.031, 0)))
+    nodes["comb"] = (comb, (0, 0, 0.05), "cut")
+    plate = lambda z: Mesh().box("iron", (0, -0.235, z), (0.22, 0.165, 0.003), 0.0006)
+    nodes["plate_back"] = (plate(-0.028), (0, 0, 0), "cut")
+    nodes["plate_front"] = (plate(0.028), (0, 0, 0.13), "cut")
+    for n, s in (("magnet_back", -1), ("magnet_front", 1)):
+        m = Mesh().box("dark", (0, -0.235, s * 0.066), (0.23, 0.18, 0.034), 0.003)
+        m.box("turquoise", (0, -0.235, s * 0.089), (0.27, 0.225, 0.01), 0.002)
+        nodes[n] = (m, (0, 0, s * (0.22 if s > 0 else 0.06)))
+    cable = Mesh().lathe("ceramic", ring(0.125, 0.16, 0.0002, 0.014), steps=28)
+    k = Mesh()
+    for m, ts in cable.t.items():
+        for x in ts:
+            k.tri(m, x + np.array([0, -0.2, 0]))
+    k.tube("hose_red", _curve([(0.16, -0.2, 0), (0.2, -0.2, 0), (0.23, -0.25, 0.01), (0.24, -0.35, 0.02)]), 0.006, 10)
+    nodes["cable"] = (k, (0, 0, 0))
+    # the origin in the middle of it all, not in the pipe
+    for mesh, *_ in nodes.values():
+        for m, ts in mesh.t.items():
+            mesh.t[m] = [x + np.array([0, 0.13, 0]) for x in ts]
+    return nodes
+
+
 def pieces():
     """{file: nodes}"""
     return {
@@ -1126,6 +1233,8 @@ def pieces():
         "gun": lambda: gun(0.20917),
         "screen": screen,
         "gun-solenoids": lambda: gun_pair(0.13, 48),
+        "pump": pump,
+        "klystron": klystron,
     }
 
 

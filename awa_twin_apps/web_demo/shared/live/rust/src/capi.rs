@@ -56,6 +56,17 @@ pub unsafe extern "C" fn ft_new(k: *const f64, n: usize, rough: i32) -> *mut Run
     Box::into_raw(Box::new(Run::new(k, n, steps(rough))))
 }
 
+/// The own field's grid (16 by 16 by 32 times `grid`: 1, 2 or 4) and whether it goes on after YAG4 (the twin's does not);
+/// before the first step
+///
+/// # Safety
+/// `r` is `ft_new()`'s
+#[no_mangle]
+pub unsafe extern "C" fn ft_own_field(r: *mut Run, grid: usize, after_yag4: i32) {
+    let g = grid.clamp(1, 4).next_power_of_two();
+    (*r).own_field_with(crate::space::Size(16 * g, 16 * g, 32 * g), after_yag4 != 0);
+}
+
 /// Moves an element [mm] and turns it [mrad]: 1 to 6 are L1 to L6, 7 to 11 SolBF, SolM, SolL1, SolL2, SolL4, 101 to 110 DQ1 to
 /// DQ10 (their turns about x and y have next to no effect and are left out). 0 if there is none
 ///

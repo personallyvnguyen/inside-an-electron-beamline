@@ -127,7 +127,9 @@ export async function machine(index, M) {
       // the sheet over the tanks is taken off, and of the magnets the pieces that stand between the viewer and the beam
       if (["cover", "iron_front", "coil_front", "pole_top_front", "coil_top_front"].includes(c.name)) c.visible = false;
       if (name === "quadrupole" && c.name === "frame_top") c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0.012)]; } });
-if (c.name === "leads") c.visible = false;
+      if (c.name === "leads") c.visible = false;
+      // the last screen is looked at from behind: what of its housing stands behind the plate is cut off
+      if (e.name === last && ["cross", "shell_cut"].includes(c.name)) c.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.clippingPlanes = [new T.Plane(new T.Vector3(-1, 0, 0), x + 0.003)]; } });
       if (c.name === "plate") { c.clear(); for (const o of [...crystal.children]) c.add(o.clone()); g.userData.plate = c; }
     }
     parts.set(e.name, g); all.add(g); const half = { cavity: 0.47, screen: 0.1, solenoid: 0.12, quadrupole: 0.1 * long, corrector: 0.055 }[e.kind]; taken.push([e.name === "Gun" ? -0.2 : x - half, e.name === "Gun" ? 0.24 : x + half, e.kind]);
