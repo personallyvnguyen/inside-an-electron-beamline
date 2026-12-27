@@ -99,6 +99,7 @@ const Way = {
   start() {
     this.lay();
     this.machine();
+    Direction.buttons(document.getElementById("beam-set")); // the beam's direction on all pages (direction.js)
     this.carry();
     this.sections();
     this.wide.addEventListener("change", () => this.lay());

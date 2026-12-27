@@ -105,8 +105,8 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 #find::placeholder { color: var(--ink-2); opacity: 1; }
 #way-close { min-height: 40px; }
 html[data-machine="real"] .for-simple, html[data-machine="simple"] .for-real { display: none; }
-#machine-set { margin: 12px 0 2px; } #machine-set b { display: block; margin-bottom: 4px; font-size: var(--t2); line-height: 22px; font-weight: 600; color: var(--ink-2); } #machine-set div { display: flex; width: fit-content; border: 1px solid var(--edge); }
-#machine-set button { min-height: 38px; padding: 0 13px; white-space: nowrap; } #machine-set button:hover { text-decoration: underline; text-underline-offset: 3px; } #machine-set button[aria-pressed="true"] { background: var(--ink); color: var(--room); text-decoration: none; } #machine-set p { margin-top: 6px; font-size: var(--t2); line-height: 20px; color: var(--ink-2); } #machine-set p[hidden] { display: none; }
+:is(#machine-set, #beam-set) { margin: 12px 0 2px; } :is(#machine-set, #beam-set) b { display: block; margin-bottom: 4px; font-size: var(--t2); line-height: 22px; font-weight: 600; color: var(--ink-2); } :is(#machine-set, #beam-set) div { display: flex; width: fit-content; border: 1px solid var(--edge); }
+:is(#machine-set, #beam-set) button { min-height: 38px; padding: 0 13px; white-space: nowrap; } :is(#machine-set, #beam-set) button:hover { text-decoration: underline; text-underline-offset: 3px; } :is(#machine-set, #beam-set) button[aria-pressed="true"] { background: var(--ink); color: var(--room); text-decoration: none; } #machine-set p { margin-top: 6px; font-size: var(--t2); line-height: 20px; color: var(--ink-2); } #machine-set p[hidden] { display: none; }
 #way h2 { margin: 20px 0 3px; font-size: var(--t2); line-height: 22px; color: var(--ink-2); }
 #way h3 { margin: 8px 0 1px; font-size: var(--t2); line-height: 22px; font-weight: 400; color: var(--ink-2); }
 #way ul { list-style: none; padding: 0; }
@@ -167,3 +167,11 @@ html body .short p { max-width: 70ch; }
 .offs .size { --is: var(--is-size); } .offs .emit { --is: var(--is-emit); } .offs .real .size { --is: var(--quadrupole); } .offs .key { max-width: none; font-size: 16px; color: var(--ink-2); } .offs .key > span { margin-right: 16px; color: var(--ink); } .offs .key > span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--is); }
 .offs .notes { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); } .offs .notes li { max-width: none; margin: 0; }
 @media (max-width: 760px) { .offs ol li { grid-template-columns: 72px 1fr auto; gap: 4px 14px; padding: 10px 0; } .offs svg { width: 72px; height: 72px; } .far-off { grid-column: 1 / -1; grid-row: 2; padding: 8px 0; } .offs-head { grid-template-columns: 1fr; } .offs-head > :not(.axis) { display: none; } }
+/* the beam's direction on all pictures of the machine (direction.js): what is written with the gun on the left is turned round, its words are not */
+html[data-beam="rtl"] svg[data-along] { transform: scaleX(-1); }
+html[data-beam="rtl"] svg[data-along] :is(text, .keep):not(.keep *) { scale: -1 1; transform-box: fill-box; transform-origin: center; }
+html[data-beam="rtl"] [data-along]:not(svg) { direction: rtl; } html[data-beam="rtl"] [data-along]:not(svg, table) > *, html[data-beam="rtl"] table[data-along] :is(th, td, caption) { direction: ltr; }
+html[data-beam="rtl"] [data-flies="ltr"], html[data-beam="ltr"] [data-flies="rtl"] { scale: -1 1; }
+/* a still that is a box's background, taken with the beam to the right: the same once more over it, turned */
+[data-ground="ltr"] { isolation: isolate; } html[data-beam="rtl"] [data-ground="ltr"]:not(#film)::before, html[data-beam="rtl"] #film::after { content: ""; position: absolute; inset: 0; z-index: -1; background: inherit; scale: -1 1; pointer-events: none; }
+html[data-beam="rtl"] .for-ltr, html[data-beam="ltr"] .for-rtl { display: none !important; }

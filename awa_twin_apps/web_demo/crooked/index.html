@@ -9,6 +9,7 @@
 <meta name="description" content="Every part of this beamline is a little off, and nobody knows how much. Bring the beam to the last screen, centre it in a magnet and focus it, as an operator does. Simulated.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="crooked.css">
@@ -18,8 +19,8 @@
 <main id="crooked" data-task="0">
   <div class="top"><h1>A crooked machine</h1><ol id="tasks" aria-label="The three tasks"><li>Steer</li><li>Centre</li><li>Focus</li></ol><p id="which"></p></div>
   <p id="say" role="status">Every part is a little off. Nobody knows how much.</p>
-  <div id="wall"></div>
-  <div id="desk"><figure id="close" hidden><canvas role="img" aria-label="The last screen from nearby"></canvas><span class="bar"></span><figcaption></figcaption></figure><div id="hands"></div></div>
+  <div id="wall" data-along></div>
+  <div id="desk"><figure id="close" hidden><canvas role="img" aria-label="The last screen from nearby"></canvas><span class="bar"></span><figcaption></figcaption></figure><div id="hands" data-along></div></div>
   <section id="end" hidden><canvas role="img" aria-label="Where the parts really were, and the way of your beam"></canvas><div><ul></ul></div></section>
   <div id="foot"><p id="result" role="status"></p><button type="button" class="btn plain" id="help">Show me</button><button type="button" class="btn main" id="next" disabled>Next</button></div>
   <p class="how">1 nC, simulated. The faults are drawn by lot; their size is our assumption.</p>
