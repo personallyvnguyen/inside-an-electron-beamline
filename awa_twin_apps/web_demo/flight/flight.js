@@ -62,6 +62,7 @@ function show(way) {
   $("bench").hidden = way !== "bench";
   $("analyse").hidden = way !== "analyse";
   ways?.mark(way);
+  stage?.call();
   if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else if (way === "analyse") { bench?.hide(); stage?.scene.stop(); analyse ||= analysis($("analyse"), shared); page.stale = true; } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
   remember();

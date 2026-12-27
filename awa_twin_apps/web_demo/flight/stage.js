@@ -86,12 +86,14 @@ export class Stage {
     this.view.element.querySelector("label").after(this.name);
     box.style.setProperty("--card-left", "calc(var(--mv-left) + 0px)");
     box.style.setProperty("--card-bottom", "calc(var(--mv-bottom) + 146px)");
-    this.on("press", (part, at) => { if (at && this.real && this.naming.now !== "off") this.names?.touch(...at); });
+    this.on("press", (part, at) => { if (at && this.real && this.called !== "off") this.names?.touch(...at); });
     this.call();
   }
+  // none in "Show", which is only to be looked at
+  get called() { return !this.naming || document.getElementById("flight").dataset.way === "show" ? "off" : this.naming.now; }
   async call() {
     if (!this.real) return;
-    const mode = this.naming.now, scene = this.scene, fly = (to, part) => {
+    const mode = this.called, scene = this.scene, fly = (to, part) => {
       if (part) { this.held = false; scene.emit("press", part); return; }
       this.held = this.free = true; this.moved(true); scene.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; scene.camera(to, 1.4);
     };
@@ -100,7 +102,7 @@ export class Stage {
       if (scene !== this.scene || this.names) return n.end();
       this.names = n;
     }
-    if (this.names && this.names.now !== this.naming.now) this.names.mode(this.naming.now);
+    if (this.names && this.names.now !== this.called) this.names.mode(this.called);
   }
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }
