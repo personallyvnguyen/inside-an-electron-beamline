@@ -1,7 +1,7 @@
 # The beamline in 3D: how to call it
 
-`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB
-compressed, our own files 20 kB, field lines 10 kB). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
+`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB,
+our own files 35 kB, field lines 10 kB, the models of ../models/ 1.3 MB, compressed). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
 
 ## The film, in any element (the front page)
 
@@ -42,14 +42,36 @@ if (possible()) {
 | `camera(name or view, seconds)` | `machine`, `gun`, `bunch`, `along`, `screen`, any element's name, or `{x, y, z, az, el, d, fov}` |
 | `play(metres a second)`, `pause()` | the bunch flies down the line, again and again |
 | `screen(name or null)`, `field(name or null, strength)` | the screen in the beam; a part's field lines (`"SolM current"`: the coil's current) |
-| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; the bunch in its real proportions (the machine keeps its drawn width) |
-| `turn(az, el)`, `nearer(factor)`, `settle(1)` | as by hand; `settle` gives the camera back |
+| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; the bunch in its real proportions, as the machine has them |
+| `turn(az, el)`, `nearer(factor)`, `slide(dx, dy)`, `settle(1)` | as by hand: turned by degrees, nearer, the picture moved by so many CSS px (also while a film plays or a flight goes on); `settle` gives the camera back |
+| `cut(0 to 1)`, `opened` | the machine from closed (0) to cut open (1, as it is loaded), for one handle; closed, it hides the bunch. `opened` is where it stands |
 | `change(beam, ms)`, `apart(name, 1 or 0)` | as `show`, gliding over; a part taken apart |
 | `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
+| `play(speed)`, `pause()` with the camera flying along | better `ride.js`, below |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
 
-Say once on your page: "Positions are the machine's; the shapes are drawn, the solenoids as long as their fields reach, and the hole of the pipe about 6 times too wide. The beam is drawn 8 times wider and the
-bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
+## The ride along with the bunch (/explore/, and any page with the scene)
+
+```js
+import { controls, graph, ride, teller } from "../beam3d/ride.js"; // and beam3d/ride.css, after site.css
+const r = ride(s, { strength: (name) => 1, before() {}, calm: false }); // `s` from open(), after its first show()
+controls(document.getElementById("ride"), r);   // buttons: play, stop, steps, view, speed, slowing; { play: false } without the first
+teller(document.getElementById("now"), r);      // one sentence at each part, and the numbers before and after it
+graph(document.getElementById("graph"), r, s);  // how wide and high the bunch is along the line, with a mark; give it a height
+r.look("side").play();
+```
+
+`strength(name)`: 0 where a part is off in this run (it is then not slowed down for, and the sentence says so). `before()` is
+called before it plays or takes the camera: put away what is in the way. `calm`: reduced motion, the camera jumps.
+All that the buttons do can be called: `play()`, `stop()`, `step(metres)`, `go(z)`, `look("side", "behind", "inside", "still")`,
+`faster(metres a second)`, `slowing(true or false)`; `on(f)` tells of each change, `r.said` has the sentence and the numbers,
+`slower(speed)` says how many times slower than in reality. A drag turns the view while it follows. `s.camera(...)` from
+elsewhere ends the following. If no screen is in the beam, `play()` puts the last one in, and the bunch ends there.
+
+By hand: one finger or the left button turns, two fingers, the right or middle button, or Shift and drag move, the wheel or a pinch comes nearer.
+
+Say once on your page: "Positions, lengths and proportions are the machine's as far as they are known; the outsides are drawn by us after photographs of 2012 and 2013 (a link to /parts/), cut open. The beam is drawn 4 times
+wider and the bunch 30 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
 
 For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
 

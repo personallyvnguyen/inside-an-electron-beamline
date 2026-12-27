@@ -35,6 +35,8 @@ const jobs = new Map();
  *
  * `options`: particles; rough (coarser steps); preview (a rough answer first, to onProgress); points {z1, z2}, the envelope's;
  * grid (1: 16 x 16 x 32 nodes for the space charge, 2: twice as fine); spaceChargeAfterYAG4 (the twin leaves it out);
+ * planes: every macroparticle at 96 places of zone 1 as well, as the result's `planes` {z [m], all: 6 columns of PARTICLE for each
+ * of n macroparticles at each place, NaN where it did not come, n};
  * misalignments {element: {dx_mm, ...}}; worker, a number: runs in different workers go on side by side; signal, an AbortSignal. `onProgress({progress, preview})`: 0 to 1, and once the rough
  * answer. Returns a promise of the result with a `cancel()`; cancelled, it rejects with an AbortError. */
 export function run(state, options = {}, onProgress = () => {}) {
@@ -53,6 +55,7 @@ export function run(state, options = {}, onProgress = () => {}) {
       particles: Math.min(20000, Math.max(50, Math.round(options.particles || usual()))),
       rough: !!options.rough,
       preview: !!options.preview,
+      planes: !!options.planes,
       grid: options.grid || 1,
       after: !!options.spaceChargeAfterYAG4,
       points: { z1: 160, z2: 90, ...options.points },
@@ -137,6 +140,7 @@ function shaped(r, job, seconds) {
     PARTICLE.forEach((k, a) => { c[k] = Float32Array.from(id, (j) => p[6 * j + a]); });
     res.screens[s] = { ...c, x: c.x_mm, y: c.y_mm };
   });
+  if (r.planes) res.planes = r.planes;
   return res;
 }
 

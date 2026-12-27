@@ -100,7 +100,7 @@ const Spot = (() => {
   }
 
   function axes(c, o, X, Y, mid, half, w, h) {
-    const color = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), F = EDGE.top + h;
+    const color = (n) => getComputedStyle(c.canvas.isConnected ? c.canvas : document.documentElement).getPropertyValue(n).trim(), F = EDGE.top + h;
     c.font = "16px Barlow, sans-serif"; c.fillStyle = color("--ink-2"); c.strokeStyle = color("--edge"); c.lineWidth = 1; c.strokeRect(EDGE.left + 0.5, EDGE.top + 0.5, w - 1, h - 1);
     const [qx, qy] = o.same ? [nice(2 * half[0] / (w / 40)), nice(2 * half[0] / (w / 40))] : [nice(2 * half[0] / (w / 42)), nice(2 * half[1] / (h / 32))], text = (v, q) => (Math.abs(v) < q / 1e6 ? "0" : v.toFixed(Math.max(0, -Math.floor(Math.log10(q) + 1e-9))).replace("-", "\u2212"));
     c.beginPath(); c.textAlign = "center";

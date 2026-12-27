@@ -67,9 +67,10 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("new", "Simulator", "Play"),
+    "simulator": ("simulator", "Simulator", "Play"),
     "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
+    "lab": ("lab", "The laboratory", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
     "original": ("original", "Original viewer", "Play"),
     "accelerators": ("world", "What an accelerator is", "Understand"),
@@ -101,7 +102,17 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "data", "explore", "original")
+WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
+# The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
+OWN_PLACE = ("simulator", "data", "original", "lab", "words")
+# The page of words: terms.json's groups, in this order
+WORDS = {
+    "units": "Units",
+    "beam": "The beam",
+    "machine": "The machine",
+    "computing": "Computing and code",
+    "names": "Laboratories and programs",
+}
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -186,6 +197,10 @@ def export(runs, out) -> list:
         (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
         for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
+        # the runs in the packed format with all six values of a macroparticle (`runs.py`), beside the first ones
+        packed = runs.with_name(runs.name + "2")
+        if n == "new" and (packed / "index.json").is_file():
+            shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS[n])
         res.append(d)
     _packed(res[1])
@@ -272,6 +287,7 @@ def _pages(out, index):
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
             ("beside", " data-beside open" if k in READING else ""),
+            ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),
         ):
@@ -283,6 +299,12 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
+        if k not in OWN_PLACE:
+            p = p.replace(
+                "</body>",
+                f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
+                1,
+            )
         (out / k / "index.html").write_text(p)
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
@@ -364,6 +386,7 @@ def _ahead(out, page, needs: set, text: str) -> str:
     def at(f):
         return os.path.relpath(f, page.parent)
 
+    page_is_lab = 'id="lab"' in text
     a = [
         f'<link rel="modulepreload" href="{at(f)}">'
         for f in sorted(needs)
@@ -372,7 +395,8 @@ def _ahead(out, page, needs: set, text: str) -> str:
     a += [
         f'<link rel="preload" href="{at(out / f)}" as="fetch" crossorigin>'
         for f in _AT_ONCE
-        if out / f in needs
+        # the laboratory reads the packed runs' index instead (`data2/`)
+        if out / f in needs and not (page_is_lab and "data" in str(f))
     ]
     i = json.loads((out / "data" / "index.json").read_text())
     m = re.search(r"\{\{run:?([^}]*)\}\}", text)
@@ -545,6 +569,28 @@ def _terms(shared, page: bool) -> list:
         ]
         for k, v in json.loads(f.read_text()).items()
     ]
+
+
+def _words(shared, here: dict) -> str:
+    """The lists of the page of words: terms.json by `WORDS`, each word at an address of its own."""
+    t = json.loads((shared / "terms.json").read_text())
+    res = ""
+    for g, name in WORDS.items():
+        res += f'<section id="{g}"><h2>{name}</h2>\n<dl>\n'
+        for k, v in sorted(
+            (x for x in t.items() if x[1].get("group") == g),
+            key=lambda x: x[1]["term"].lower(),
+        ):
+            d = f'<span class="drawing">{v["drawing"]}</span>' if v["drawing"] else ""
+            a = (
+                f' <a href="{{{{root}}}}learn/#deeper-{v["lesson"]}">Open the lesson about it</a>'
+                if v["lesson"] and "learn" in here
+                else ""
+            )
+            e = [html.escape(v[x]) for x in ("term", "plain", "text")]
+            res += f'<div id="{k}">{d}<dt>{e[0]}<span>{e[1]}</span></dt><dd>{e[2]}{a}</dd></div>\n'
+        res += "</dl></section>\n"
+    return res
 
 
 def _way(page: str, here: dict) -> str:

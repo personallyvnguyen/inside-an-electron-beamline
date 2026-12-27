@@ -125,15 +125,45 @@ pub unsafe extern "C" fn ft_envelope(r: *const Run, two: i32, n: usize, out: *mu
 /// `r` is `ft_new()`'s of n macroparticles, `out` has 6 n numbers
 #[no_mangle]
 pub unsafe extern "C" fn ft_particles(r: *const Run, screen: usize, out: *mut f64) {
-    let (r, m) = (&*r, (*r).stats(screen)[9]);
-    let s = &r.screens[screen].0;
+    rows(&(&(*r).screens)[screen].0, out);
+}
+
+unsafe fn rows(s: &[[f64; 6]], out: *mut f64) {
     let o = std::slice::from_raw_parts_mut(out, 6 * s.len());
     let there: Vec<_> = s.iter().filter(|v| v[0].is_finite()).collect();
-    let t = there.iter().map(|v| v[5]).sum::<f64>() / there.len().max(1) as f64;
+    let n = there.len().max(1) as f64;
+    let energy = |v: &[f64; 6]| ((1.0 + v[2] * v[2] + v[3] * v[3] + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
+    let t = there.iter().map(|v| v[5]).sum::<f64>() / n;
+    let m = there.iter().map(|v| energy(v)).sum::<f64>() / n;
     for (o, v) in o.chunks_exact_mut(6).zip(s) {
-        let e = ((1.0 + v[2] * v[2] + v[3] * v[3] + v[4] * v[4]).sqrt() - 1.0) * MASS_MEV;
+        let e = energy(v);
         o.copy_from_slice(&[v[0], v[1], v[2] / v[4] * 1e3, v[3] / v[4] * 1e3, (v[5] - t) / C_MM_PS, (e - m) * 1e3]);
     }
+}
+
+/// Keeps every macroparticle at each plane of zone 1 too (`ft_plane`); before the first step. How many planes
+///
+/// # Safety
+/// `r` is `ft_new()`'s
+#[no_mangle]
+pub unsafe extern "C" fn ft_keep_planes(r: *mut Run) -> usize {
+    (*r).keep_planes();
+    crate::track::PLANES
+}
+
+/// Plane `i`'s place [mm]
+#[no_mangle]
+pub extern "C" fn ft_plane_at(i: usize) -> f64 {
+    crate::track::plane(i)
+}
+
+/// As `ft_particles`, at plane `i`
+///
+/// # Safety
+/// `r` is `ft_new()`'s of n macroparticles after `ft_keep_planes()`, `out` has 6 n numbers
+#[no_mangle]
+pub unsafe extern "C" fn ft_plane(r: *const Run, i: usize, out: *mut f64) {
+    rows(&(&(*r).planes)[i].0, out);
 }
 
 /// # Safety

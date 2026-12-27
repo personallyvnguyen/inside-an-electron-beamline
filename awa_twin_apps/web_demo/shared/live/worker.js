@@ -41,6 +41,7 @@ async function track(job, n, rough, from, to) {
   wasm.ft_release(k, all.length);
   try {
     wasm.ft_own_field(r, rough ? 1 : job.grid, job.after ? 1 : 0);
+    if (job.planes) wasm.ft_keep_planes(r);
     for (const [e, v] of job.moved) wasm.ft_misalign(r, e, ...v);
     for (let f = 0, told = 0, steps = 20; f < 1;) {
       const t = performance.now();
@@ -75,6 +76,11 @@ function take(r, job, n) {
       wasm.ft_particles(r, i, p);
       res.particles.push(Float32Array.from(numbers(p, 6 * n)));
     }
+    if (job.planes) {
+      const m = 96, at = new Float32Array(m), all = new Float32Array(m * 6 * n);
+      for (let i = 0; i < m; i++) { at[i] = wasm.ft_plane_at(i) / 1000; wasm.ft_plane(r, i, p); all.set(numbers(p, 6 * n), i * 6 * n); }
+      res.planes = { z: at, all, n };
+    }
     return res;
   } finally {
     wasm.ft_release(p, size);
@@ -92,11 +98,11 @@ async function next() {
       if (job.preview) {
         const r = await track(job, Math.min(500, job.particles), true, 0, first);
         if (!r) throw null;
-        postMessage({ id: job.id, progress: first, preview: r, seconds: (performance.now() - t) / 1000 });
+        postMessage({ id: job.id, progress: first, preview: r, seconds: (performance.now() - t) / 1000 }, r.planes ? [r.planes.all.buffer] : []);
       }
       const r = await track(job, job.particles, job.rough, first, 1);
       if (!r) throw null;
-      postMessage({ id: job.id, result: r, seconds: (performance.now() - t) / 1000 });
+      postMessage({ id: job.id, result: r, seconds: (performance.now() - t) / 1000 }, r.planes ? [r.planes.all.buffer] : []);
     } catch (e) {
       postMessage(e === null ? { id: job.id, cancelled: true } : { id: job.id, error: String(e.message || e) });
     }

@@ -17,6 +17,12 @@
 {{header}}
 <div class="page">
 <div class="intro"><h1>Notes for the team</h1>
+<div class="short"><p>We built this website on RadiaSoft's simulation of a real beamline, and wrote down what its makers should know.</p>
+<ul><li><b>What do we ask them?</b><span>Ten questions. One of them: does the beam really carry 1.8 times the charge its meter shows?</span><span>Only they can answer</span></li>
+<li><b>Are enough particles computed?</b><span>For the size, yes: five times as many change it by 0.1 percent. The emittance moves by 5.</span><span>One comparison</span></li>
+<li><b>Does it match the real machine?</b><span>Positions to about 0.74 mm. Sizes are less certain.</span><span>Their numbers</span></li>
+<li><b>What could be better?</b><span>Seven ideas. The first: after one crash no later run succeeds.</span><span>Tried with a stand-in</span></li></ul>
+<p>Still open: whether the same run gives the same result twice.</p></div>
 <p>For the people who made <a href="https://github.com/radiasoft/awa-twin-apps">awa-twin-apps</a>, from someone outside who built a website on it. This is unofficial and may be wrong in places; you know the machine and the code, we have only read and run them.</p><p>Everything here was read or tried at your commit <a href="https://github.com/radiasoft/awa-twin-apps/tree/093de36eb3c9bacb2ad2639d16c392b6b25a55be">093de36</a>. None of it uses AWA's measurements, which we do not have. Simulated is not measured.</p>
 </div>
 <nav class="parts" aria-label="Parts of this page"><ol><li><a href="#questions">Questions for you</a> <span>10</span></li><li><a href="#built">What was built, and why</a> <span>5</span></li><li><a href="#numbers">How far to trust the numbers</a> <span>6</span></li><li><a href="#ideas">Ideas for your code</a> <span>7</span></li><li><a href="#take-over">How to take it over</a> <span>5</span></li></ol><button type="button" id="all" hidden>Open all details</button></nav>
@@ -77,7 +83,7 @@
 </section>
 <section id="built" aria-labelledby="built-h">
 <h2 id="built-h">What was built, and why</h2>
-<p class="lead">The new <a href="{{root}}simulator/">simulator</a> beside <a href="https://awa-twin-old.funplannrweb.workers.dev">your viewer</a>. How each piece is made: <a href="{{root}}changes/">what changed</a>.</p>
+<p class="lead">The new <a href="{{root}}simulator/">simulator</a> beside <a href="{{root}}original/">your viewer</a>. How each piece is made: <a href="{{root}}changes/">what changed</a>.</p>
 <article id="b-stored">
 <details><summary><h3>The twin runs ahead of time, and the page shows the stored runs.</h3></summary>
 <div class="more"><h4>Before</h4><p>The viewer runs the twin on a server for every step. That needs Python, RF-Track and the data.</p><h4>Now</h4><p>875 combinations of four settings were run once with your <code>Twin</code>, at 2000 macroparticles. The page is plain files and opens on a phone.</p><h4>Why</h4><p>Anyone with the link can use it, and nothing has to be kept running.</p><h4>The price</h4><p>Only settings that were run can be shown. The controls stop at those; nothing in between is made up.</p></div></details>
@@ -85,7 +91,7 @@
 </article>
 <article id="b-viewer">
 <details><summary><h3>Your viewer is online too, with its script and style unchanged.</h3></summary>
-<div class="more"><p>It is <a href="https://awa-twin-old.funplannrweb.workers.dev">the original viewer</a> with the stored runs behind it. Its measured side is empty and says why.</p><h4>Why</h4><p>So that the two can be compared, and because yours shows things the new page does not.</p></div></details>
+<div class="more"><p>It is <a href="{{root}}original/">the original viewer</a> with the stored runs behind it. Its measured side is empty and says why.</p><h4>Why</h4><p>So that the two can be compared, and because yours shows things the new page does not.</p></div></details>
 <a class="link" href="#b-viewer" aria-label="Link to: Your viewer is online too, with its script and style unchanged.">Link</a>
 </article>
 <article id="b-line">

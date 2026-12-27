@@ -10,6 +10,11 @@
 .demo-site a { color: var(--accent); }
 /* in the website's page /original/, which says these itself */
 .framed .demo-site, .framed .demo-note, .framed .demo-credit { display: none; }
+/* there what is pressed is explained beside the viewer */
+.framed :is(#settings tbody tr, #synoptic g, #numbers tbody tr, .legend li) { cursor: help; }
+/* the drawing of the line fits beside the explanation, instead of 60 px too wide */
+@media (min-width: 900px) and (max-width: 1130px) { .framed #synoptic { min-width: 0 !important; } }
+.framed #settings .told td { background: var(--busy); }
 /* a phone: the choice of a dataset in the window's width, and each setting's row as a block */
 @media (max-width: 600px) {
   .controls label { flex-wrap: wrap; min-width: 0; max-width: 100%; }
