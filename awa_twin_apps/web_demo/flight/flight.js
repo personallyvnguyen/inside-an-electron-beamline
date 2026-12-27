@@ -197,9 +197,14 @@ function draw(now) {
 function last() {
   const at = machine.beam.at(machine.end), n = machine.beam.numbers(machine.end), size = Math.hypot(n.rms_x_mm, n.rms_y_mm) / Math.SQRT2;
   end.draw(at, { half: scale.now, marks: false });
+  // how sure it is: a quiet word, only while the run is not through
+  const { how, error } = machine.about || {};
+  put($("sure"), how === "estimate" ? (error ? `estimate, within ${within(error)} %` : "rough estimate") : "");
   put($("end-size"), `${size < 10 ? size.toFixed(1) : size.toFixed(0)} mm`);
   if (task) { const done = task[1](n); $("task").classList.toggle("done", done); put($("task-text"), done ? "Done. " + task[0] : task[0]); }
 }
+// Nine of ten test settings were nearer to their run than this, in width and height
+const within = ({ numbers: n }) => { const v = Math.max(n.rms_x[1], n.rms_y[1]); return v < 0.1 ? "0.1" : v.toFixed(v < 3 ? 1 : 0); };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - (page.last || now)) / 1000);
@@ -303,7 +308,7 @@ async function begin() {
   bar = new Bar($("bar"), machine, {
     play: () => { touched(); fly(!page.playing); }, hold: () => { touched(); fly(false); }, go: (z) => go(z), pick: look, speed: (k) => { page.speed = k; },
   });
-  gauge = new Gauge($("gauge"), { turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
+  gauge = new Gauge($("gauge"), { hold: (knob) => machine.hold(knob), turn(knob, value, moving) { touched(); if (page.playing) fly(false); machine.turn(knob, value, moving); } });
   doors = {
     Settings: new SettingsDoor($("settings"), machine, { look, bench: READY ? () => show("bench") : null }),
     Beam: new BeamDoor($("beam"), machine, { real: (yes) => stage?.scene.real(yes), look: (view) => stage?.look(view) }),

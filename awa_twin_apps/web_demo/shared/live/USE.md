@@ -60,6 +60,28 @@ The result has the stored runs' names and units (`runs.py`), so a page draws bot
 Serve this folder as it is (`live.js`, `worker.js`, the two `.wasm`), from the page's own site. The same setting gives the
 same numbers each time.
 
+## `follow(beams, answer, more)`: the beam moves with a slider
+
+```js
+import { follow } from "./live/live.js";
+const f = await follow(beams, (beam, { how, error, ms, values }) => draw(beam), { working: (part) => {}, failed: (e) => {} });
+slider.onpointerenter = () => f.take("SolM_current");             // fetches the setting's stored sweep, about 100 kB
+slider.oninput = () => f.move({ ...state, SolM_current: v });     // an answer in the same call
+slider.onchange = () => f.rest({ ...state, SolM_current: v });    // the same, and then the run
+```
+
+`beams`: the page's `Beams` (`../beams.js`). `beam.at(z)`: every electron there with `numbers`; `beam.line()`, `beam.numbers(z)`,
+`beam.stats`. `how` is `"estimate"` or `"computed"`; a page says "estimate" beside the first. `error`: the measured error of the
+sweep, `{particles, numbers: {rms_x: [half of the tests, nine of ten, ..., worst]}}` in percent, at values that were not used to
+make it; without it several settings are changed at once and the estimate is rough. A slider that rests over 80 ms is computed.
+Where the kind of answer changes, the beam goes over within 150 ms; for that `answer` is called in each frame with `beam.over`.
+
+Behind YAG4 nothing is estimated: the magnets' formulas carry the electrons, as the tracker does. This holds while their own
+push is left out there (`spaceChargeAfterYAG4: false`, the default); with it, use `run()`.
+
+The sweeps (`sweeps/`, `sweeps.json` with the tracker's version they belong to) are for today's gun. After a change of the
+tracker's results they are made anew: `sweeps/make/`.
+
 ## What it leaves out
 
 The branch to EYG1; the gun's 3D field map; everything the twin leaves out too. Do not use it for a result to publish: run

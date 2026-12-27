@@ -168,3 +168,4 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   .row { grid-template-columns: minmax(0, 1fr) 84px 66px 34px; }
 }
 @media (max-height: 760px) and (min-width: 861px) { #flight { --console: 214px; --eye: 320px; } #console { padding-top: 16px; } }
+#sure:empty { display: none; } #sure { display: block; font-size: var(--t1); }

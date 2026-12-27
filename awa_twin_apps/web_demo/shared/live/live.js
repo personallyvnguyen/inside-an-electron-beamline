@@ -87,6 +87,13 @@ export async function machines() {
   return (await r.json()).machines;
 }
 
+/** The beam that follows a slider: an estimate at once from stored sweeps, and the run as soon as the slider rests.
+ * `beams`: the page's Beams (../beams.js). USE.md has an example */
+export async function follow(beams, answer, more) {
+  const { Follow } = await import("./slide.js");
+  return new Follow(run, beams, answer, more);
+}
+
 /** Ends the workers; the next run starts another. Runs under way are cancelled. */
 export function stop() {
   for (const w of workers.values()) w.terminate();

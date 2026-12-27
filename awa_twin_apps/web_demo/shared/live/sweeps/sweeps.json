@@ -1,0 +1,353 @@
+{
+ "tracker": "2026-12-27.1",
+ "source": "76a778a9bf39bd13",
+ "gun": "today",
+ "particles": 2000,
+ "start": {
+  "charge_pC": 2000.0,
+  "laser_sigma_mm": 1.875,
+  "laser_scale_x": 1.0,
+  "laser_scale_y": 1.0,
+  "laser_thin": 0.0,
+  "laser_thin_deg": 239.5,
+  "laser_x_mm": 0.0,
+  "laser_y_mm": 0.0,
+  "laser_length_ps": 6.0,
+  "laser_rise_ps": 0.3,
+  "work_function_eV": 3.5,
+  "SolBF_current": 551.8227880859375,
+  "Gun_P_actual": 1.0,
+  "Gun_phid": 1.5,
+  "gun_pitch_mrad": 0.0,
+  "gun_yaw_mrad": 0.0,
+  "SolM_current": 399.20458984375006,
+  "L1_P_actual": 1.0,
+  "L1_phid": 0.0,
+  "DT1_strength_x": 0.0,
+  "DT1_strength_y": 0.0,
+  "SolL1_current": 3.614013671875,
+  "DT2_strength_x": 0.0,
+  "DT2_strength_y": 0.0,
+  "L2_P_actual": 1.0,
+  "L2_phid": 0.0,
+  "SolL2_current": 1.3965657552083337,
+  "DT3_strength_x": 0.0,
+  "DT3_strength_y": 0.0,
+  "L3_P_actual": 1.0,
+  "SolL4_current": 0.9914550781250001,
+  "DT4_strength_x": 0.0,
+  "DT4_strength_y": 0.0,
+  "L4_P_actual": 0.0,
+  "DT5_strength_x": 0.0,
+  "DT5_strength_y": 0.0,
+  "L5_P_actual": 1.0,
+  "DT6_strength_x": 0.0,
+  "DT6_strength_y": 0.0,
+  "L6_P_actual": 0.0,
+  "DT7_strength_x": 0.0,
+  "DT7_strength_y": 0.0,
+  "DT8_strength_x": 0.0,
+  "DT8_strength_y": 0.0,
+  "DQ1_K1": 0.0,
+  "DQ2_K1": 0.0,
+  "DQ3_K1": 0.0,
+  "DT9_strength_x": 0.0,
+  "DT9_strength_y": 0.0,
+  "DT10_strength_x": 0.0,
+  "DT10_strength_y": 0.0,
+  "DQ4_K1": 0.0,
+  "DQ5_K1": 0.0,
+  "DQ6_K1": 0.0,
+  "DQ7_K1": 0.0,
+  "DT12_strength_x": 0.0,
+  "DT12_strength_y": 0.0,
+  "DQ8_K1": 0.0,
+  "DQ9_K1": 0.0,
+  "ET2_strength_x": 0.0,
+  "ET2_strength_y": 0.0,
+  "DQ10_K1": 0.0,
+  "EEX_D1_P_MeV": 60.0
+ },
+ "sweeps": {
+  "DT1_strength_x": {
+   "v": "37a5eab4af",
+   "kB": 92,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.016,
+    0.031
+   ]
+  },
+  "DT1_strength_y": {
+   "v": "9aa8faa43a",
+   "kB": 92,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.026
+   ]
+  },
+  "DT2_strength_x": {
+   "v": "e25cd1e0b1",
+   "kB": 91,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.016,
+    0.026
+   ]
+  },
+  "DT2_strength_y": {
+   "v": "ef6b2a6c65",
+   "kB": 91,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.027
+   ]
+  },
+  "DT3_strength_x": {
+   "v": "563c6a41a7",
+   "kB": 90,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.028
+   ]
+  },
+  "DT3_strength_y": {
+   "v": "489726ebee",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.014,
+    0.028
+   ]
+  },
+  "Gun_P_actual": {
+   "v": "7cbd803545",
+   "kB": 109,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.034
+   ]
+  },
+  "Gun_phid": {
+   "v": "28b55b8648",
+   "kB": 124,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.022,
+    2.421
+   ]
+  },
+  "L1_P_actual": {
+   "v": "7aca1d2108",
+   "kB": 101,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.024,
+    6.075
+   ]
+  },
+  "L1_phid": {
+   "v": "36b9e8678c",
+   "kB": 95,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.018,
+    0.038
+   ]
+  },
+  "L2_P_actual": {
+   "v": "7113dd9428",
+   "kB": 93,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.017,
+    0.492
+   ]
+  },
+  "L2_phid": {
+   "v": "a3daee2492",
+   "kB": 91,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.017,
+    0.036
+   ]
+  },
+  "SolBF_current": {
+   "v": "d66ed99835",
+   "kB": 96,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.016,
+    0.032
+   ]
+  },
+  "SolL1_current": {
+   "v": "cff150321c",
+   "kB": 91,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.031
+   ]
+  },
+  "SolL2_current": {
+   "v": "b669e02f98",
+   "kB": 89,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.015,
+    0.035
+   ]
+  },
+  "SolM_current": {
+   "v": "f85f131581",
+   "kB": 121,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.018,
+    3.162
+   ]
+  },
+  "charge_pC": {
+   "v": "c389d3fdeb",
+   "kB": 109,
+   "lost": 0,
+   "width_error": [
+    0.012,
+    0.032,
+    1.005
+   ]
+  },
+  "gun_pitch_mrad": {
+   "v": "4c2e4993fb",
+   "kB": 92,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.014,
+    0.02
+   ]
+  },
+  "gun_yaw_mrad": {
+   "v": "915bc1974e",
+   "kB": 92,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.013,
+    0.02
+   ]
+  },
+  "laser_length_ps": {
+   "v": "d1471a64a8",
+   "kB": 110,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.021,
+    0.05
+   ]
+  },
+  "laser_rise_ps": {
+   "v": "ec669d0482",
+   "kB": 111,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.019,
+    0.076
+   ]
+  },
+  "laser_scale_x": {
+   "v": "24f3c78236",
+   "kB": 99,
+   "lost": 0,
+   "width_error": [
+    0.008,
+    0.018,
+    0.042
+   ]
+  },
+  "laser_scale_y": {
+   "v": "fc25d2afdc",
+   "kB": 99,
+   "lost": 0,
+   "width_error": [
+    0.009,
+    0.022,
+    0.06
+   ]
+  },
+  "laser_sigma_mm": {
+   "v": "2b8b907361",
+   "kB": 107,
+   "lost": 0,
+   "width_error": [
+    0.01,
+    0.026,
+    0.062
+   ]
+  },
+  "laser_thin": {
+   "v": "aab5e9181c",
+   "kB": 120,
+   "lost": 0,
+   "width_error": [
+    0.107,
+    0.321,
+    0.767
+   ]
+  },
+  "laser_x_mm": {
+   "v": "d61656d015",
+   "kB": 94,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.027
+   ]
+  },
+  "laser_y_mm": {
+   "v": "1023ce1d93",
+   "kB": 95,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.015,
+    0.028
+   ]
+  },
+  "work_function_eV": {
+   "v": "9e0a4e9e8e",
+   "kB": 93,
+   "lost": 0,
+   "width_error": [
+    0.007,
+    0.016,
+    0.031
+   ]
+  }
+ }
+}

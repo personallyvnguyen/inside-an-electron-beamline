@@ -1,6 +1,6 @@
 // The setting of the machine and its beam, for the whole page. The beam comes from a stored run of RF-Track where there is
-// one, else it is computed here by Pocketbeam (../live). While a control is moved, a mix of the nearest runs or a rough run
-// stands in, and the full one follows when it is let go.
+// one, else it is computed here by Pocketbeam (../live). While a control is moved an estimate follows it at once
+// (../live/slide.js), and the run takes over when it rests.
 //
 //   const m = await new Machine().open(query);
 //   m.on("beam", () => ...);          // m.beam, m.flight and m.values are new
@@ -10,10 +10,8 @@ import { Beams } from "../beams.js";
 import { Happens } from "../happens.js";
 import { GUNS } from "./doors/gun.js";
 
-const PARTICLES = 2000;
-
 export class Machine {
-  constructor() { this.gun = GUNS[0]; this.listeners = {}; this.asked = 0; this.job = null; }
+  constructor() { this.gun = GUNS[0]; this.listeners = {}; }
   on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
   tell(name, ...x) { for (const f of this.listeners[name] || []) f(...x); }
 
@@ -31,8 +29,13 @@ export class Machine {
     Setting.open({ changed: () => this.tell("setting"), beam() {}, working() {}, about() {}, say: (title, text) => this.tell("say", title, text) });
     Setting.live.ask = () => {}; // this page computes by itself, below
     Setting.read(query);
-    beams.wait = () => Boolean(this.job);
-    beams.come = () => { if (this.beam?.ready && !this.whole) this._take(this.beam, this.values); };
+    this.tracker = await import("../live/live.js");
+    this.follow = await this.tracker.follow(beams, (beam, about) => this._take(beam, about.values, about), {
+      working: (part) => this.tell("work", part),
+      failed: (e) => { console.warn(e.message); this.tell("work", null, /electron/.test(e.message) ? e.message : "This setting could not be computed."); },
+    });
+    beams.wait = () => this.follow.busy;
+    beams.come = () => { if (this.beam?.ready && !this.whole && !this.beam.instant) this._take(this.beam, this.values); };
     await this.ask(false);
     return this;
   }
@@ -50,55 +53,22 @@ export class Machine {
   }
 
   async ask(moving) {
-    const values = Setting.state(), id = ++this.asked;
-    const near = await this.beams.at(values, moving);
-    if (id !== this.asked) return;
-    if (near) this._take(near, values);
-    if (!moving && !this.beams.known(values)) return this._compute(values, id);
-    if (!moving) { this.beams.want([values]); this.tell("work", null); } else if (!near) this._rough(values);
+    const values = Setting.state();
+    if (moving) { this.follow.move(values); return; }
+    if (this.beams.known(values)) this.beams.want([values]);
+    await this.follow.rest(values);
   }
+  // A control is about to be moved: what stands in while it moves is fetched
+  hold(knob) { this.follow.take(knob.replace(".steering", "")); }
 
-  _take(beam, values) {
+  // `about`: {how: "estimate" or "computed", error}, as ../live/slide.js says it
+  _take(beam, values, about = this.about) {
     this.beam = beam;
+    this.about = about;
     this.values = values;
     this.whole = beam.ready;
     this.flight = this.line.flight(beam, (k) => values[k] ?? this.data.index.base[k]);
     this.tell("beam");
-  }
-
-  // The tracker, one run at a time; a run nobody waits for any more is given up
-  async _run(values, options, told) {
-    this.tracker ||= await import("../live/live.js");
-    this.job?.cancel();
-    this.beams.hush();
-    const job = this.job = this.tracker.run(values, { particles: PARTICLES, planes: true, ...options }, told);
-    try { return await job; } finally { if (this.job === job) this.job = null; }
-  }
-  async _compute(values, id) {
-    this.tell("work", 0);
-    try {
-      const r = await this._run(values, {}, ({ progress }) => { if (id === this.asked) this.tell("work", progress); });
-      this.beams.keep(values, r);
-      const beam = await this.beams.at(values, false);
-      if (id === this.asked && beam) this._take(beam, values);
-      if (id === this.asked) this.tell("work", null, beam ? "" : "Almost no electron gets through at this setting.");
-    } catch (e) { if (e.name !== "AbortError") { console.error(e); this.tell("work", null, "This setting could not be computed."); } }
-  }
-  // Only the newest wish is computed; the one under way is let end, so that something comes while one drags
-  async _rough(values) {
-    this.next = values;
-    if (this.rushing) return;
-    this.rushing = true;
-    while (this.next) {
-      const now = this.next, id = this.asked;
-      this.next = null;
-      try {
-        this.beams.keep(now, await this._run(now, { rough: true }));
-        const beam = await this.beams.at(now, true);
-        if (beam && id <= this.asked && this.rushing) this._take(beam, now);
-      } catch (e) { if (e.name !== "AbortError") console.error(e); break; }
-    }
-    this.rushing = false;
   }
 
   // The spot at the last screen for each value of one knob, [[value, mm], ...]: from strengths.json while everything else
@@ -111,7 +81,6 @@ export class Machine {
   _others(knob) { return JSON.stringify([knob, this.changed.filter((k) => k !== knob).map((k) => [k, this.get(k)])]); }
   async scan(knob, told) {
     const key = this._others(knob), values = Setting.state(), places = this.strengths[knob].map((r) => r[0]).filter((_, i) => i % 2 === 0), rows = [];
-    this.tracker ||= await import("../live/live.js");
     let next = 0;
     const hand = async (worker) => {
       while (next < places.length) {
