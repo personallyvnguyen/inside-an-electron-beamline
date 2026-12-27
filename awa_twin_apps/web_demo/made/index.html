@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>How this website and its film were made</title>
+<meta name="description" content="From a simulation to a film and an instrument in the browser: take the film apart layer by layer, and see what went wrong on the way.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="made.css">
+</head>
+<body>
+{{header}}
+<main>
+<h1>How it was made</h1>
+<p class="first">Somebody who knew nothing about accelerators asked questions. Claude, an AI, wrote the answers as programs, drawings and a film. The beam in all of them comes from a real simulation.</p>
+
+<section id="way-of-a-beam">
+<h2>From a setting to a spot of light</h2>
+<ol class="steps">
+<li><canvas id="grid" role="img" aria-label="{{count-runs}} dots, one for each computed setting; one is lit"></canvas><p><b>Choose.</b> {{count-runs}} settings of four controls, one dot each.</p></li>
+<li><canvas id="flight" role="img" aria-label="The beam's width along the 17.8 metres, for the lit setting"></canvas><p><b>Compute.</b> RF-Track flies 2,000 particles down the line. All settings took about an hour.</p></li>
+<li><canvas id="grains" role="img" aria-label="The run's particles as single dots"></canvas><p><b>Store.</b> Each particle's place at six screens, 53 kB for one setting.</p></li>
+<li><canvas id="spot" role="img" aria-label="The same particles drawn as light on the last screen"></canvas><p><b>Draw.</b> Your browser turns the same dots into light.</p></li>
+</ol>
+<p class="small">These four pictures are drawn now, from stored runs: <output id="which">the setting changes every few seconds</output>. No server computes anything. The code lies on GitHub, and Cloudflare hands out the finished files.</p>
+<p class="more"><a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/website/awa_twin_apps/web_demo/runs.py">runs.py</a> <a href="{{root}}changes/">How the files are packed</a> <a href="{{root}}how-it-computes/">How the simulation computes</a></p>
+</section>
+
+<section id="film">
+<h2>Take the film apart</h2>
+<p>The film is not a video. Your browser draws it, about 60 pictures a second. Switch its layers on and off.</p>
+<div class="bench">
+<div id="stage"><canvas id="scene" role="img" aria-label="The film's scene in 3D, with the chosen layers"></canvas><canvas id="marks" aria-hidden="true"></canvas><p id="wait">The scene is loading.</p></div>
+<div id="layers" role="group" aria-label="Layers of the film">
+<button type="button" data-layer="places" aria-pressed="true"><b>Places</b> <i>real</i><span>Where each part stands, in metres.</span></button>
+<button type="button" data-layer="shapes" aria-pressed="true"><b>Shapes</b> <i>drawn</i><span>True length, but not the laboratory's plans.</span></button>
+<button type="button" data-layer="lines" aria-pressed="true"><b>Field lines</b> <i>computed</i><span>Coils and cavities from the project's field maps.</span></button>
+<button type="button" data-layer="bunch" aria-pressed="true"><b>Particles</b> <i>real run, enlarged</i><span>Drawn 8 times wider and 60 times longer.</span></button>
+<button type="button" data-layer="light" aria-pressed="true"><b>Light</b> <i>drawn</i><span>Lamps, shadows, glow and a camera's blur.</span></button>
+</div>
+</div>
+<div class="keys"><button type="button" id="play">Play</button><input type="range" id="time" min="0" max="96" step="0.1" value="31" aria-label="Time in the film"><output id="now" for="time"></output><button type="button" id="true" aria-pressed="false">True proportions</button></div>
+<div class="path">
+<canvas id="path" role="img" aria-label="The machine from above, with the camera's path beside it"></canvas>
+<p><b>The camera's path, from above.</b> One flight without a cut: 96 seconds, 11 chapters. Every picture depends only on the time, so you can drag the film to any moment and it looks the same again.</p>
+</div>
+<details><summary>For experts</summary>
+<ul>
+<li>One stored run: SolM at 460 A, 2,000 pC, DQ4 at 1 /m&sup2;, DT8 at 0.15 T&middot;mm.</li>
+<li>Between two screens each particle goes from its place on the one to its place on the next, and the whole bunch is held at the computed rms size.</li>
+<li>Particles are WebGL 2 points whose light adds up. Glow and depth of field are shaders of our own.</li>
+<li>three.js, 145 kB compressed, is the only library. Our own files for the scene are 20 kB, the field lines 10 kB.</li>
+<li>Camera and flight are lists of key moments with a smooth curve through them that never overshoots.</li>
+</ul></details>
+<p class="more"><a href="{{root}}story/">Watch the film</a> <a href="{{root}}explore/">Turn the machine yourself</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/website/awa_twin_apps/web_demo/shared/beam3d/film.js">film.js</a> <a href="https://github.com/personallyvnguyen/awa-twin-apps/blob/website/awa_twin_apps/web_demo/shared/beam3d/beam3d.js">beam3d.js</a></p>
+</section>
+
+<section id="simulator-page">
+<h2>The simulator, three times</h2>
+<div class="three">
+<figure><img src="simulator-1.webp" width="760" height="1553" loading="lazy" alt="The first version: a long page with beamline, sliders, six screens, a table, curves and text below each other"><figcaption><b>First: a long page.</b> You turned a magnet at the top and the result was far below. The verdict: &ldquo;so much scrolling&rdquo;.</figcaption></figure>
+<figure><img src="simulator-2.webp" width="760" height="475" loading="lazy" alt="The second version: everything on one dark screen"><figcaption><b>Second: one screen.</b> Now everything was in view, but a newcomer could not tell what the words meant.</figcaption></figure>
+<figure><img src="simulator-3.webp" width="760" height="475" loading="lazy" alt="A later version: each control has a small drawing and a sentence"><figcaption><b>Then: it explains itself.</b> Each control says what it does, with its expert name beside it. Light or dark.</figcaption></figure>
+</div>
+<p class="more"><a href="{{root}}simulator/">Open the simulator</a> <a href="{{root}}changes/">Every change, with its reason</a></p>
+</section>
+
+<section id="who">
+<h2>Who did what</h2>
+<dl class="who">
+<dt>A person without a clue</dt><dd>asked, looked, and refused what was dull or unclear. &ldquo;What is rms and MeV?&rdquo; became an explanation on every term.</dd>
+<dt>Claude</dt><dd>read the project's code, ran the simulation, and wrote the pages. Several helpers worked at the same time, one for the film, one for the simulator, one for the lessons.</dd>
+<dt>A friend who is a physicist</dt><dd>asks the hard questions: how accurate is it, and how do you know?</dd>
+<dt>RadiaSoft</dt><dd>wrote the digital twin that all of this stands on. <a href="https://github.com/radiasoft/awa-twin-apps">Their project</a></dd>
+</dl>
+</section>
+
+<section id="wrong">
+<h2>What went wrong</h2>
+<div class="wrong">
+<figure><img src="lane.webp" width="720" height="279" loading="lazy" alt="The beamline with a bowling lane and a stick figure below it"><figcaption><b>The bowling lane.</b> It has the machine's length, so it seemed a good ruler. It looked like a joke, and a plain metre scale replaced it.</figcaption></figure>
+<figure><img src="surfer.webp" width="560" height="359" loading="lazy" alt="A surfer riding the wave behind a boat, above two bunches in a pipe"><figcaption><b>The surfer.</b> He was to explain how one bunch rides the wave of another. He needed an explanation himself. Now the two bunches are shown.</figcaption></figure>
+<figure><canvas id="phase" role="img" aria-label="A wave with two dots on it, 1.65 degrees apart"></canvas><figcaption><b>1.65 degrees.</b> Our own fast tracker, not on the site yet, let its electrons start 3.5 trillionths of a second late against the gun's wave. One setting looked fine. Only a comparison over many settings showed it.</figcaption></figure>
+</div>
+</section>
+
+<section id="numbers">
+<h2>In numbers</h2>
+<ul class="count">
+<li><b>{{count-pages}}</b> pages</li>
+<li><b>{{count-lines}}</b> lines of code and text</li>
+<li><b>{{count-runs}}</b> settings computed</li>
+<li><b>1</b> library, for the 3D</li>
+</ul>
+<p class="small">Pages, lines and settings are counted each time the site is built. The library is not in the lines.</p>
+</section>
+</main>
+{{footer}}
+<noscript><style>canvas, .keys, #layers, #wait { display: none !important; }</style></noscript>
+<script src="{{root}}runs.js"></script>
+<script src="{{root}}stage.js"></script>
+<script src="made.js"></script>
+</body>
+</html>
