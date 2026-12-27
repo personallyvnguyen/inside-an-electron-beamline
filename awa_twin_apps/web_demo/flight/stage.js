@@ -29,12 +29,13 @@ export class Stage {
   on(name, f) { this.scene.on(name, f); return this; }
   theme(mode) { this.scene.theme(mode); }
 
-  // Where the beam stands in the picture: above the console, a little left of the middle
+  // The stage is the free part of the window (flight.css): the beam stands in its middle, a little left of it where the
+  // round window reaches into the picture
   layout() {
-    const wide = innerWidth > 860, box = this.scene.canvas.parentElement, low = document.getElementById("console").offsetHeight;
-    this.scene.shift = 0.5 * low / box.clientHeight * (wide ? 0.95 : 1);
-    // with a door open the picture moves out from under it
-    this.scene.side = !wide ? 0 : document.getElementById("panel").hidden ? 0.07 : -0.09;
+    const box = this.scene.canvas.parentElement.getBoundingClientRect(), eye = document.getElementById("here").getBoundingClientRect();
+    this.scene.shift = 0;
+    this.scene.side = innerWidth > 860 && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
+    this.shape = box.width / Math.max(1, box.height);
     this.scene.dirty = true;
   }
 
@@ -71,7 +72,9 @@ export class Stage {
     if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
     const to = VIEWS[p.kind], k = smooth(0.55, dt), narrow = innerWidth <= 860 ? 1.12 : 1;
     // near a part the camera rests on it, between parts it goes with the bunch
-    const x = p.kind === "free" ? this.z : mix(this.z, p.z, this.z > p.to + 0.25 ? 0 : 0.55);
+    // and at the two ends of the line it looks at the machine, not at the wall beyond
+    const half = to.d * narrow * Math.tan(17 * Math.PI / 180) * (this.shape || 1.5), end = this.machine.end - half * 0.5;
+    const x = Math.min(end, Math.max(half * 0.45, p.kind === "free" ? this.z : mix(this.z, p.z, this.z > p.to + 0.25 ? 0 : 0.55)));
     const v = s.view, was = v.x + v.d + v.az;
     v.x = mix(v.x, x + 0.05, k);
     v.fov = mix(v.fov, 34, k);

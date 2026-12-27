@@ -1,5 +1,5 @@
 // The door "Compare": the spots of several settings at the last screen, beside each other at one scale; the visitor's own
-// come first. A press takes a setting into the machine. More of it, in 3D and along the line, is one link further.
+// come first. A press shows one large; from there it goes into the machine. More of it, in 3D and along the line, is one link further.
 import { Eye } from "../eye.js";
 
 const KEPT = "flight-kept";
@@ -22,8 +22,40 @@ export class CompareDoor {
       const fly = make("a", { className: "btn", textContent: "Fly them side by side in 3D", href: `../simulator-before/?compare=${id}&full=1` });
       return [id, make("section", {}, make("h3", { textContent: name }), this._tiles(list), fly)];
     }));
-    box.append(make("p", { className: "door-says", textContent: "The spot at the last screen, all at the same scale. Press one to set the machine like that." }), keep, this.mine,
+    this._largeView();
+    box.append(this.large, make("p", { className: "door-says", textContent: "The spot at the last screen, all at the same scale. Press one to see it large." }), keep, this.mine,
       ...Object.values(this.sets), make("nav", { className: "door-more" }, this.more));
+  }
+  // One of them over the whole width of the panel, in place of the row
+  _largeView() {
+    const back = make("button", { type: "button", className: "btn", textContent: "Back to all" }), use = make("button", { type: "button", className: "btn main", textContent: "Set the machine like this" });
+    this.large = make("section", { className: "tile-large", hidden: true }, make("h2"), make("canvas"), make("p"), make("div", { className: "door-presets" }, use, back));
+    back.addEventListener("click", () => this._close());
+    use.addEventListener("click", () => { this.machine.many(this.opened.values); this._close(); });
+  }
+  _open(tile, name) {
+    this.opened = tile;
+    this.from = this.box.parentElement.scrollTop;
+    this.box.classList.add("one-large");
+    this.large.hidden = false;
+    this.box.parentElement.scrollTop = 0;
+    this.large.querySelector("h2").textContent = name;
+    this._drawLarge();
+  }
+  _close() {
+    this.box.classList.remove("one-large");
+    this.large.hidden = true;
+    this.box.parentElement.scrollTop = this.from;
+    this.opened.focus({ preventScroll: true });
+    this.opened = null;
+  }
+  async _drawLarge() {
+    const t = this.opened, { data, beams } = this.machine, beam = await beams.at({ ...data.start(), ...t.values }, false), says = this.large.querySelector("p");
+    if (t !== this.opened) return;
+    if (!beam) { says.textContent = "This one is not computed yet. Set the machine like this, and it will be."; return; }
+    const n = beam.numbers(data.end), f = (v) => v.toFixed(2);
+    new Eye(this.large.querySelector("canvas")).draw(beam.at(data.end), { half: 14 });
+    says.textContent = `${f(n.rms_x_mm)} mm wide and ${f(n.rms_y_mm)} mm high (rms), with an emittance of ${f(n.emit_x_um)} mm mrad and ${n.energy_mev.toFixed(1)} MeV. The marks are millimetres from the middle.`;
   }
   _keep() {
     const values = Object.fromEntries(this.machine.changed.map((k) => [k, this.machine.get(k)])), name = Object.entries(values).map(([k, v]) => `${Settings.list[k].label.replace(/ (current|power)$/, "")} ${Settings.value(k, v)}`).join(", ") || "As it ran";
@@ -41,7 +73,7 @@ export class CompareDoor {
   _tiles(list) {
     return make("div", { className: "tiles" }, ...list.map(([name, values]) => {
       const canvas = make("canvas"), size = make("span"), b = make("button", { type: "button", className: "tile" }, canvas, make("b", { textContent: name }), size);
-      b.addEventListener("click", () => this.machine.many(values));
+      b.addEventListener("click", () => this._open(b, name));
       Object.assign(b, { values, canvasOf: canvas, sizeOf: size });
       return b;
     }));
