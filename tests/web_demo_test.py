@@ -10,7 +10,8 @@ def test_export():
     r = d.join("runs").ensure(dir=True)
     with pkunit.pkexcept("no index.json"):
         export.export(r, d.join("sites"))
-    r.join("index.json").write('{"elements": [], "positions": {}, "stats1": [], "stats2": []}')
+    # two settings of zone 1, each with three of zone 2
+    r.join("index.json").write('{"elements": [], "positions": {}, "stats2": [[0, 0, 0], [0, 0, 0]]}')
     r.join("z1_0.bin").write("x")
     o, n = export.export(r, d.join("sites"))
     # the twin viewer's script and style as they are, its page with nothing taken out
@@ -24,6 +25,8 @@ def test_export():
         pkunit.pkok((s / "data" / "z1_0.bin").is_file(), "no runs in {}", s)
         pkunit.pkok((s / "LICENSE.txt").is_file(), "no license in {}", s)
         pkunit.pkre("noindex", (s / "index.html").read_text())
+    # the page on how it was made counts the settings
+    pkunit.pkre("6 settings", (n / "how-it-was-made" / "index.html").read_text())
     with pkunit.pkexcept("has not one"):
         export._old_page("<main>")
 

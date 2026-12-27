@@ -103,11 +103,10 @@ const PLAINLY = {
 let on = { changed() {}, beam() {}, working() {}, say() {} }, wish = 0;
 const values = {}, d = () => Runs.index;
 
-// Knobs the tracker does not have right yet, shown but not to be changed: it kicks the wrong way vertically (against
-// RF-Track at 24 settings off the grid up to 26 mm off, with the sign turned 0.32 mm). `null` when it is repaired
-const WAITING = /_strength_y$/;
+// Knobs the tracker does not have right, a pattern of their names: shown, but not to be changed. None now
+const WAITING = null;
 // The tracker's build, in a link that was made with a live result
-const TRACKER = "2026-12-26.1";
+const TRACKER = "2026-12-26.2";
 const waits = (k) => Boolean(WAITING && WAITING.test(k.replace(".steering", "")));
 
 const isKick = (k) => /_strength_[xy]$/.test(k);
@@ -208,7 +207,7 @@ function share(button) {
 // (undefined: not), part: the name of its element or null}
 function about(k) {
   const n = k.replace(".steering", ""), [name, unit, note] = d().knobs[n], [lo, hi, from, to] = RANGE[n], part = n.split("_")[0];
-  return { key: n, name, unit: unit.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0"), note: note === "zone 2" ? "" : note, plain: PLAINLY[n] || "", lo, hi, from, to, part: part in LINES ? part : null, unused: DEAD[n] || (waits(n) ? "Vertical kicks are being repaired in the live tracker. They open when it agrees with RF-Track." : "") };
+  return { key: n, name, unit: unit.replace("^2", "\u00b2").replace("*", "\u00b7").replace("deg", "\u00b0"), note: note === "zone 2" ? "" : note, plain: PLAINLY[n] || "", lo, hi, from, to, part: part in LINES ? part : null, unused: DEAD[n] || (waits(n) ? "Being repaired in the live tracker. It opens when it agrees with RF-Track." : "") };
 }
 
 // --- a value moved by the pointer. Near the track it goes to the stops (`stops`) or in fine steps; pulled away from the
@@ -317,7 +316,7 @@ const live = {
   // [the term of terms.json, where the beam `b` comes from in two words, and more of it]
   where(b) {
     if (!b.at.stats) return ["stored", "RF-Track, stored", ""];
-    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 7 % of RF-Track in 95 of 100 checks"];
+    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
   },
 };
 const HERE = new URL("live/live.js", document.currentScript.src).href;
