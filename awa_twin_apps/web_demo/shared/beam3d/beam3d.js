@@ -217,6 +217,11 @@ class Beam3D {
     this.machine.on = () => { this.dirty = true; };
   }
 
+  // Only with the baked machine: `wiring(true)` shows all cables and hoses, the rest as thin glass; `wires(name)` lights the wires of one
+  // part and gives their way, {way: [[x, y, z], ...], to: "A" to "D"}, or null
+  wiring(yes) { this.machine.wiring?.(yes); this.dirty = true; return this; }
+  wires(name) { this.dirty = true; return this.machine.follow?.(name) || null; }
+
   // --- the camera
 
   // Look from: "machine", "gun", "bunch", "along", "screen", an element's name, or {x, y, z [m]: what is looked at; az, el
@@ -495,7 +500,7 @@ class Beam3D {
     }
     r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
     let from = this.rt;
-    if (this.blur) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
+    if (this.blur && !this.baked) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? (this.options.sharp && this.close() ? 0 : 1)) * (1 - u.m.value); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
     let src = from.texture, w = this.w, h = this.h;
     this.mips.forEach((m, i) => { const q = this.pDown.uniforms; q.t.value = src; q.px.value.set(1 / w, 1 / h); q.first.value = i ? 0 : 1; this._pass(this.pDown, m); src = m.texture; w = m.width; h = m.height; });
     const clear = r.autoClear; r.autoClear = false;

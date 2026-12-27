@@ -63,11 +63,13 @@ function card() {
   if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 1.9 : 1.15, fov: 34 } : p.name); });
   else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { if (s.opened < 0.7) saw(1); hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.42, fov: 34 }); } });
   if (p.kind !== "screen" && !off || mine.length) toggle(p.kind === "cavity" ? "The wave's push" : "Field lines", page.field, (v) => { page.field = v; lines(); });
+  const way = s.machine.wires?.get(p.name)?.userData.way;
+  if (way) { const said = el("p", { className: "calm" }); toggle("Follow its wires", page.wires === p.name, (v) => { page.wires = v ? p.name : null; s.wires(page.wires); said.textContent = v ? `They run behind the line to the tray on the wall, along it, and over the ceiling to supply ${way.to} in the aisle. No photograph shows which supply it is: this way is ours.` : ""; if (v) { hold(true); const far = way.way.at(-1)[0], mid = (p.z_m + far) / 2; s.camera({ x: mid, y: 0.25, z: -0.6, az: 58 * (far > p.z_m ? -1 : 1), el: 12, d: Math.min(5.5, 1.6 + Math.abs(far - p.z_m) * 0.8), fov: 58 }, 1.8); } else s.camera(p.name); }); c.append(acts, said); }
   c.append(acts);
 }
 function choose(p, fly = true) {
   if (fly && more.state.space !== "shape") more.back();
-  if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
+  if (page.apart) s.apart(null); page.apart = false; if (page.wires && page.wires !== p?.name) { page.wires = null; s.wires(null); } page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
 }
 // The camera before the bunch. At the last screen it would stand behind the screen's housing: there it looks at the plate
 // from the other side, and the plate is in the beam, so that one sees the bunch come and leave its spot
@@ -126,6 +128,7 @@ async function begin() {
   $("back").addEventListener("click", () => { more.back(); trip.step(-0.05); }); $("on").addEventListener("click", () => { more.back(); trip.step(0.05); });
   $("play").addEventListener("click", () => hold(trip.playing)); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value) > 17.785 ? 17.87 : Number($("z").value)); if (!page.apart && trip.view === "still") front(0.35); }); $("z").addEventListener("change", address);
   $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 14.6, y: -0.35, z: 0, az: 66, el: 7, d: 4.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1) s.at(1); front(1.6); });
+  $("wiring").addEventListener("click", () => { const on = $("wiring").getAttribute("aria-pressed") !== "true"; $("wiring").setAttribute("aria-pressed", String(on)); s.wiring(on); });
   $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
