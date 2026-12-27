@@ -58,9 +58,14 @@ export function values(s, page, hold) {
     svg.innerHTML = out.join("");
   }
 
-  for (const [k, p] of Object.entries(PROPERTIES)) $("colour").append(new Option(`${p[0]} ${p[1]} (${p[3]})`, k));
-  for (const [i, n] of ["To the right", "Up", "Towards you"].entries()) { const c = document.createElement("select"); c.setAttribute("aria-label", n); if (i === 2) c.append(new Option("nothing", "")); for (const [k, a] of Object.entries(AXES)) c.append(new Option(`${a[0]} [${a[1]}]`, k)); c.value = v.axes[i]; c.addEventListener("change", () => { v.axes[i] = c.value; face(); apply(); }); const l = document.createElement("label"); l.append(n, c); $("own").append(l); }
-  $("space").addEventListener("change", () => { const was = at(); v.space = $("space").value; if (at() || was) face(); apply(); }); $("colour").addEventListener("change", () => { v.colour = $("colour").value; apply(); });
+  // the choices as buttons, all of them in sight; `mark()` shows which are taken
+  const all = [], choice = (to, key, name, title, on, take) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: name, title }); b.dataset.is = key; b.addEventListener("click", () => { take(); mark(); }); to.append(b); all.push([b, on]); }, mark = () => { for (const [b, on] of all) b.setAttribute("aria-pressed", String(on())); };
+  const show = (k) => { const was = at(); v.space = k; if (at() || was) face(); apply(); };
+  for (const [k, name, title] of [["shape", "Its shape", "x, y, z"], ["x", "Sideways and angle", "phase space x, x'"], ["y", "Height and angle", "phase space y, y'"], ["energy", "Energy against time", "chirp"], ["own", "Axes of your own", "any two or three values"]]) choice($("space"), k, name, title, () => v.space === k, () => show(k));
+  choice($("colour"), "place", "its green glow", "as it glows", () => v.colour === "place", () => { v.colour = "place"; apply(); });
+  for (const [k, p] of Object.entries(PROPERTIES)) choice($("colour"), k, `${p[0]} ${p[1]}`, p[3], () => v.colour === k, () => { v.colour = k; apply(); });
+  for (const [i, n] of ["To the right", "Up", "Towards you"].entries()) { const c = document.createElement("div"); c.className = "choice"; c.setAttribute("role", "group"); c.setAttribute("aria-label", n); c.append(Object.assign(document.createElement("p"), { textContent: n })); const take = (k) => { v.axes[i] = k; face(); apply(); }; for (const [k, a] of Object.entries(AXES)) choice(c, k, k === "z" ? "z" : a[0], `${a[0]} [${a[1]}]`, () => v.axes[i] === k, () => take(k)); if (i === 2) choice(c, "none", "nothing", "two axes only", () => !v.axes[2], () => take("")); $("own").append(c); }
+  mark();
   // a changed strength: only our own tracker gives all six values
-  return { draw, needs, full, state: v, move(z) { if (!at()) return false; let best = s.stops[0]; for (const x of s.stops) if (Math.abs(x.z - z) < Math.abs(best.z - z)) best = x; s.at(best.z); face(); apply(true); return true; }, back() { v.space = $("space").value = "shape"; apply(); }, forget() { v.job?.cancel(); v.job = null; } };
+  return { draw, needs, full, state: v, move(z) { if (!at()) return false; let best = s.stops[0]; for (const x of s.stops) if (Math.abs(x.z - z) < Math.abs(best.z - z)) best = x; s.at(best.z); face(); apply(true); return true; }, back() { if (v.space === "shape") return; v.space = "shape"; mark(); apply(); }, forget() { v.job?.cancel(); v.job = null; } };
 }
