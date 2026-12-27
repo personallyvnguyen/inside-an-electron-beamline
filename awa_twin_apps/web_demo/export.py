@@ -133,6 +133,8 @@ def export(runs, out) -> list:
     runs = pathlib.Path(runs)
     if not (runs / "index.json").is_file():
         raise ValueError(f"no index.json in {runs}: run awa-web-demo-runs first")
+    # runs stored before `middles()` was there are put right here
+    index = middles(json.loads((runs / "index.json").read_text()))
     res = []
     for n in SITES:
         d = pathlib.Path(out) / n
@@ -142,15 +144,37 @@ def export(runs, out) -> list:
                 shutil.copyfile(f, d / f.name)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
-            _pages(d, json.loads((runs / "index.json").read_text()))
+            _pages(d, index)
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
-        for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
+        (d / "data" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
+        for f in sorted(runs.glob("*.bin")):
             shutil.copyfile(f, d / "data" / f.name)
         (d / "_headers").write_text(HEADERS)
         res.append(d)
     p = res[0] / "index.html"
     p.write_text(_old_page(p.read_text()))
     return res
+
+
+def middles(index: dict) -> dict:
+    """`index.json` with every element's `z_m`, and `positions`, at its middle. `layout.elements()` gives a cavity's, a
+    solenoid's and a screen's middle, but a corrector's and a quadrupole's entrance (the lattice's `elemedge`). An index
+    that has it done already, `z_is`, comes back as it is.
+    """
+    if index.get("z_is") == "middle":
+        return index
+    e = [
+        {**x, "z_m": round(x["z_m"] + x["width_m"] / 2, 6)}
+        if x["kind"] in ("corrector", "quadrupole")
+        else x
+        for x in index["elements"]
+    ]
+    return {
+        **index,
+        "z_is": "middle",
+        "elements": e,
+        "positions": {**index["positions"], **{x["name"]: x["z_m"] for x in e}},
+    }
 
 
 def main():

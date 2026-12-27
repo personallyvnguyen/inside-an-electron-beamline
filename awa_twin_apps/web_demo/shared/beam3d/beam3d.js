@@ -27,6 +27,8 @@ export function possible() {
 // The index gives of a corrector and a quadrupole the place where it begins (the lattice's `elemedge`), of every other
 // part its middle: here all have their middle
 function middles(index) {
+  // an index that says `z_is: "middle"` has been put right by export.py
+  if (index.z_is === "middle") return index;
   return { ...index, elements: index.elements.map((e) => e.kind === "corrector" || e.kind === "quadrupole" ? { ...e, z_m: e.z_m + e.width_m / 2 } : e) };
 }
 

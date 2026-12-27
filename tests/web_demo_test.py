@@ -11,7 +11,7 @@ def test_export():
     with pkunit.pkexcept("no index.json"):
         export.export(r, d.join("sites"))
     # two settings of zone 1, each with three of zone 2
-    r.join("index.json").write('{"stats2": [[0, 0, 0], [0, 0, 0]]}')
+    r.join("index.json").write('{"elements": [], "positions": {}, "stats2": [[0, 0, 0], [0, 0, 0]]}')
     r.join("z1_0.bin").write("x")
     o, n = export.export(r, d.join("sites"))
     # the twin viewer's script and style as they are, its page with nothing taken out
@@ -117,3 +117,19 @@ def test_state_knobs():
     pkunit.pkeq(f["scales"][t] * -0.8000000000000002 + f["steering"][t], k[t])
     # every klystron is on
     pkunit.pkok(not [x for x in k if x.endswith("_P_actual")], "{}", k)
+
+
+def test_middles():
+    from awa_twin_apps import layout, twin
+    from awa_twin_apps.web_demo import export
+    from pykern import pkunit
+
+    e = layout.elements(twin.TWIN_DIR)
+    r = export.middles({"elements": e, "positions": {x["name"]: x["z_m"] for x in e}})
+    # the lattice's entrance and half the length; a screen, a cavity and a solenoid stay
+    pkunit.pkeq(13.592302, r["positions"]["DQ4"])
+    pkunit.pkeq(12.0142, r["positions"]["DT8"])
+    for n in ("YAG7", "L1", "SolM"):
+        pkunit.pkeq({x["name"]: x["z_m"] for x in e}[n], r["positions"][n])
+    # not twice
+    pkunit.pkeq(r, export.middles(r))
