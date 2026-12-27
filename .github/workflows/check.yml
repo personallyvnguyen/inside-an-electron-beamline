@@ -1,11 +1,9 @@
-# tools/check on every push and pull request. It reports and blocks nothing: the job is always green, and what was found
+# tools/check on every pull request, and by hand. It reports and blocks nothing: the job is always green, and what was found
 # is on the run's page.
 name: check
 on:
   pull_request:
-  push:
-    branches:
-      - website
+  workflow_dispatch:
 
 permissions:
   contents: read
