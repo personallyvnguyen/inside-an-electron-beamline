@@ -161,7 +161,7 @@ const $ = (id) => document.getElementById(id);
 const TAU = 2 * Math.PI, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = (f) => f * f * (3 - 2 * f);
 const GLOW = "#a2ec68";
-const num = (v, n = 0) => v.toFixed(n).replace("-", "\u2212");
+const num = (v, n = 0) => (Math.abs(v) < 0.5 / 10 ** n ? 0 : v).toFixed(n).replace("-", "\u2212");
 let d, moving = !calm;
 
 // --- the clock: one for the page. {el, draw(t, dt)}, drawn while in view; once more after a change when all stands still

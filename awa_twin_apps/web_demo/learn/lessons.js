@@ -49,14 +49,14 @@ const LESSONS = {
     const k = control("field", (v) => (Math.abs(v) < 2 ? "off" : v > 0 ? "towards you" : "away from you"));
     act($("toy-steering"), (t) => {
       if (k.free) k.set(88 * Math.sin(t * 0.55));
-      const { c, w, h } = size($("toy-steering")), b = k.v / 100, y = h * 0.5, x0 = w * 0.3, x1 = w * 0.62, r = h * 0.42;
+      const { c, w, h } = size($("toy-steering")), b = k.v / 100, y = h * 0.46, x0 = w * 0.3, x1 = w * 0.62, r = h * 0.44;
       c.fillStyle = "#050706"; c.fillRect(0, y - r, w, 2 * r); c.fillStyle = "rgba(236,186,42,.13)"; c.fillRect(x0, y - r, x1 - x0, 2 * r);
       for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x = x0 + (i + 0.5) * (x1 - x0) / 6, q = y - r + (j + 0.5) * r / 3, s = 9 * Math.abs(b); if (s < 0.4) continue; c.strokeStyle = "#ecba2a"; c.lineWidth = 2; if (b > 0) { c.beginPath(); c.arc(x, q, s, 0, TAU); c.stroke(); dot(c, x, q, s * 0.35, "#ecba2a"); } else { path(c, [[x - s * 0.7, q - s * 0.7], [x + s * 0.7, q + s * 0.7]], "#ecba2a", 2); path(c, [[x - s * 0.7, q + s * 0.7], [x + s * 0.7, q - s * 0.7]], "#ecba2a", 2); } }
       // a circle of radius L / sin a in the field, straight after it; out of the page bends an electron up
       const A = b * 0.62, L = x1 - x0, at = (x) => { if (x < x0) return [y, 0]; if (Math.abs(A) < 1e-3) return [y, 0]; const R = L / Math.sin(A), q = Math.asin(Math.min(1, Math.max(-1, (Math.min(x, x1) - x0) / R))); return [y - R * (1 - Math.cos(q)) - (x > x1 ? (x - x1) * Math.tan(A) : 0), q]; };
       c.save(); c.beginPath(); c.rect(0, y - r, w, 2 * r); c.clip(); for (const o of [-14, 0, 14]) path(c, Array.from({ length: 61 }, (_, i) => [i / 60 * w, at(i / 60 * w)[0] + o]), "rgba(140,230,90,.5)", 2);
       const x = (t * w * 0.24) % (w * 1.05), [Y, q] = at(x); for (const o of [-14, 0, 14]) electron(c, x, Y + o, 7); if (x > x0 && x < x1 && Math.abs(b) > 0.04) { const l = 90 * b; arrow(c, x, Y, x - Math.sin(q) * l, Y - Math.cos(q) * l, "#ffe07a", 5); } arrow(c, x + 14, Y, x + 14 + 62 * Math.cos(q), Y - 62 * Math.sin(q), "#fff", 4); c.restore();
-      text(c, "white: where it flies", 8, y - r + 24, { px: 16, color: "#fff" }); text(c, "yellow: the push", 8, y - r + 46, { px: 16, color: "#ffe07a" });
+      text(c, "white arrow: where it flies", 0, h - 6, { px: 16, color: css("--ink-2") }); text(c, "yellow arrow: the push", w, h - 6, { px: 16, color: css("--ink-2"), align: "right" });
     });
   },
   // the same round beam through three magnets, seen along the pipe. The push on an electron at (x, y) from the magnet's
@@ -113,7 +113,7 @@ const LESSONS = {
       shown += (part_ - shown) * (dt ? Math.min(1, dt * 5) : 1);
       const { c, w, h } = size($("toy-meaning")), small = w < 700, s = at({ SolM_current: xs[k.v] }, "YAG7", 15), R = small ? Math.min(82, w * 0.22) : h * 0.4, X = R + 4, Y = small ? R + 6 : h * 0.44;
       plate(c, s, X, Y, R); c.strokeStyle = "#fff"; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.arc(X, Y, R * 3 / 15, 0, TAU); c.stroke(); c.setLineDash([]);
-      text(c, "computed spot, and a hole 6 mm wide", small ? 2 * R + 20 : X, small ? 24 : Y + R + 30, { px: small ? 14 : 17, color: css("--ink-2"), align: small ? "left" : "center" }); text(c, `${(shown * 12.48).toFixed(1)} billion`, small ? 2 * R + 20 : 2 * R + w * 0.04, small ? 66 : h * 0.13, { px: small ? 26 : 34, bold: true }); text(c, "of 12.5 billion electrons fit through", small ? 2 * R + 20 : 2 * R + w * 0.04, small ? 88 : h * 0.13 + 28, { px: small ? 14 : 18 });
+      text(c, small ? "spot, and a 6 mm hole" : "computed spot, and a hole 6 mm wide", small ? 2 * R + 20 : X, small ? 24 : Y + R + 30, { px: small ? 14 : 17, color: css("--ink-2"), align: small ? "left" : "center" }); text(c, `${(shown * 12.48).toFixed(1)} billion`, small ? 2 * R + 20 : 2 * R + w * 0.04, small ? 66 : h * 0.13, { px: small ? 26 : 34, bold: true }); text(c, small ? "of 12.5 billion get through" : "of 12.5 billion electrons fit through", small ? 2 * R + 20 : 2 * R + w * 0.04, small ? 88 : h * 0.13 + 28, { px: small ? 14 : 18 });
       const x0 = small ? 0 : 2 * R + w * 0.04, x1 = w, y = small ? 2 * R + 82 : h * 0.6, r = small ? 22 : h * 0.1, wall = small ? 12 : 18, u = (t % 4) / 4, z = x0 + (x1 - x0) * (u * 1.25 - 0.05), S = Math.round(70 * shown), hole = x0 + 70;
       // the front plate and the ribbed tube behind it
       c.fillStyle = shade(c, y - r - wall, y + r + wall, "#f3b283", "#a55a2c", "#4a210d", "#8a4823", "#6b3417"); c.fillRect(hole, y - r - wall, x1 - hole, 2 * (r + wall)); c.fillStyle = "#050706"; c.fillRect(hole, y - r, x1 - hole, 2 * r); c.fillStyle = "#1c0c05"; for (let x = hole + 12; x < x1; x += 22) for (const q of [y - r - wall / 2, y + r - 1]) c.fillRect(x, q, 13, wall / 2 + 1);

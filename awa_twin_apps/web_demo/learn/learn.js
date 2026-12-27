@@ -78,7 +78,7 @@ async function send(fly) {
   if (mission !== m || id !== now.ask) return;
   now.next = { ...r, values: now.values, spot: r.spot(m.screen), glow: await glow(r, m.screen) }; now.ways = null;
   if (!fly || !moving) { land(!fly); return; }
-  now.fly = 0;
+  now.fly = 0; now.left = performance.now();
 }
 async function glow(r, screen) { return (await look(r.at ? valuesAt(r.at) : {}, screen, m.mm, 560)).picture; }
 const valuesAt = (at) => { const o = {}; for (const [g, i] of [[Runs.index.zone1, at[0]], [Runs.index.zone2, at[1]]]) { let n = i; for (const [k, xs] of Object.entries(g).reverse()) { o[k] = xs[n % xs.length]; n = Math.floor(n / xs.length); } } return o; };
@@ -155,7 +155,7 @@ function band() {
       const x = line.px(d.positions[m.screen]); c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - line.ph * 0.045, h - line.top); c.lineTo(x + line.ph * 0.045, line.top); c.stroke();
     }
     const end = d.positions[m.screen], r = now.fly === null ? now.shown : now.next;
-    if (now.fly !== null) { now.fly += dt; if (now.fly >= FLY_S) land(false); }
+    if (now.fly !== null) { now.fly = moving ? (performance.now() - now.left) / 1000 : FLY_S; if (now.fly >= FLY_S) land(false); }
     if (r && now.ways === null) { now.ways = line.threads(r.beam, line.w < 700 ? 200 : 380); for (let i = 0; i < now.ways.length; i += 4) if (now.ways[i + 2] > end) now.ways[i + 3] = 0; }
     const z = now.fly === null ? null : now.fly / FLY_S * (end + 0.2);
     let points = r && z !== null ? line.bunch(r.beam, z).map((v, i, a) => (i % 4 === 3 && a[i - 3] > line.px(end) ? 0 : v)) : null;
