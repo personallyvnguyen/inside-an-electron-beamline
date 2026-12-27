@@ -115,14 +115,9 @@ html { scroll-padding-top: 58px; }
   body > .head { padding-left: 28px; padding-right: 28px; }
 }
 
-/* every page and its bar use the whole window, however wide; only lines of text stop where they can still be read */
+/* The bar uses the whole window on every page. Pages with a stage (the simulator, the 3D pages, the front page) do too; a
+   page that is read stands as one column in the middle, with lines short enough to follow. */
 html body { max-width: none; }
-html body > main { width: 100%; margin-left: 0; margin-right: 0; }
-html body > main,
-html body main > section,
-html body > section,
-html body main .lesson,
-html body main #read-a-beam,
-html body main #learn-more { max-width: none; }
-html body > main p,
-html body > main li { max-width: 80ch; }
+html body > main > p,
+html body > main li,
+html body .short p { max-width: 70ch; }
