@@ -16,7 +16,6 @@ import { edge } from "./doors/edge.js";
 import { SettingsDoor } from "./doors/settings.js";
 import { READY, mount } from "./bench/bench.js";
 import { mount as analysis } from "./analyse/analyse.js";
-import { which } from "../machine-view.js";
 
 const $ = (id) => document.getElementById(id);
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
@@ -63,7 +62,7 @@ function show(way) {
   $("bench").hidden = way !== "bench";
   $("analyse").hidden = way !== "analyse";
   // the graphs run from left to right, and the line below them with them
-  bar.turn(way !== "analyse" && which() === "real");
+  bar.turn(way !== "analyse");
   ways?.mark(way);
   if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else if (way === "analyse") { bench?.hide(); stage?.scene.stop(); analyse ||= analysis($("analyse"), shared); page.stale = true; } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);

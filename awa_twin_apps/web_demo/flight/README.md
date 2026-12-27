@@ -10,6 +10,7 @@ set and what becomes of the beam; the line at the foot. `flight.js` wires it, it
 | `stage.js` | the 3D scene and its camera; `REAL` changes over to the photorealistic machine |
 | `show.js` | the way "Show": the sentence, the flight again and again, controls that fade while the pointer rests |
 | `doors/edge.js` | the edge one drags to make the panel wider |
+| `analyse/` | the way "Analyse": curves along the line, four pictures of the beam, the table; kept runs are laid over |
 | `eye.js` | the beam looking down the pipe |
 | `gauge.js`, `bar.js` | the strength of a part; play, line and speed |
 | `doors/` | Settings, Beam, Compare; `gun.js`: which electron gun computes, with its notes |
