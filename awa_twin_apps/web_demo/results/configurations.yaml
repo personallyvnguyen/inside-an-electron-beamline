@@ -43,26 +43,16 @@ spot:
   status: RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ1_K1: -0.0259
-    DQ2_K1: -0.1716
-    DQ3_K1: 0.1184
-    DQ4_K1: 0.7866
-    DQ5_K1: -1.1815
-    DQ6_K1: -2.044
-    DQ7_K1: 2.7225
-    DQ8_K1: 1.7243
-    DQ9_K1: 1.7708
-    DQ10_K1: 2.262
-    laser_sigma_mm: 1.0161
-    laser_length_ps: 6.8728
-    SolBF_current: 616.1511
-    Gun_phid: -12.5389
-    SolM_current: 401.0451
-    L1_phid: -18.7087
-    SolL1_current: 94.6892
-    L2_phid: -12.3894
-    SolL2_current: 89.7663
-    SolL4_current: 178.4835
+    DQ1_K1: -1.564
+    DQ2_K1: -0.7447
+    DQ3_K1: 1.067
+    DQ4_K1: -2.4714
+    DQ5_K1: 2.6347
+    DQ6_K1: 3.0
+    DQ7_K1: -2.4537
+    DQ8_K1: 2.2957
+    DQ9_K1: 2.5024
+    DQ10_K1: 0.1826
 solm430:
   name: "Main solenoid at 430 A"
   status: fast program only

@@ -52,7 +52,8 @@ function picture() {
     x.globalCompositeOperation = "lighter"; x.fillStyle = "rgba(162,236,104,.55)";
     for (const [a, b] of p) { x.beginPath(); x.arc(cx + a * mm, cy - b * mm, 1.1, 0, 7); x.fill(); } x.restore();
     x.fillStyle = "#e9e4d8"; x.fillText(t, cx, 18);
-    if (i && c.best[g.key] * mm < R / 5) {   // too small to see: the same electrons through a magnifier
+    if (!p.length) x.fillText("Picture still being computed", cx, cy);
+    else if (i && c.best[g.key] * mm < R / 5) {   // too small to see: the same electrons through a magnifier
       const z = Math.min(20, Math.max(5, Math.round(R * .3 / (3 * c.best[g.key] * mm) * (g.key === "r95" ? 2 : 1) / 5) * 5)), s = R * .42, mx = cx + R * .5, my = cy + R * .5;
       x.strokeStyle = "#e9e4d8"; x.lineWidth = 1; x.beginPath(); x.moveTo(cx + 3, cy + 3); x.lineTo(mx - s * .7, my - s * .7); x.stroke();
       x.save(); x.beginPath(); x.arc(mx, my, s, 0, 7); x.fillStyle = "#101512"; x.fill(); x.stroke(); x.clip(); x.fillStyle = "rgba(162,236,104,.6)";

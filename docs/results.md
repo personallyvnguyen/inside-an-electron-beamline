@@ -2,7 +2,7 @@
 
 Simulated, not measured. We do not know whether the team of the machine knows these settings already.
 
-With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.4 mm to let 95 of 100 electrons through. The best setting we found needs 0.27 mm, which is 27 times narrower and confirmed by RF-Track. Switching on only the four-pole magnets gives 0.53 mm in our fast program; the rest of the gain needs the laser, the solenoids and the phases too.
+With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.4 mm to let 95 of 100 electrons through. The best setting we found needs 0.27 mm, which is 27 times narrower and confirmed by RF-Track. Switching on only the four-pole magnets gives 0.52 mm; the rest of the gain needs the laser, the solenoids and the phases too.
 
 The page with pictures, all knobs and the settings to try: `/results/` of the web demo. The same as files:
 [cases.csv](../awa_twin_apps/web_demo/results/cases.csv), [cases.yaml](../awa_twin_apps/web_demo/results/cases.yaml),
@@ -14,8 +14,8 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 |---|---|---|---|---|---|---|
 | As many electrons as possible through a narrow tube | 1000 | mm | 3.39 | not run | 0.195 | 0.311 |
 | The smallest spot on the last screen | 1000 | mm | 1.55 | not run | 0.111 | not run |
-| As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.529 |
-| The smallest spot on the last screen | 2000 | mm | 3.61 | 0.105 | 0.129 | 0.0984 |
+| As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.52 |
+| The smallest spot on the last screen | 2000 | mm | 3.61 | 0.0915 | 0.0984 | not run |
 
 10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
 after YAG4 (an assumed place). "Not run" means that RF-Track has not confirmed the setting: it is a candidate, not a result.
