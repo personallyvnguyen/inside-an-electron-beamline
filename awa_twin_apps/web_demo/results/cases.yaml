@@ -51,40 +51,18 @@ structure_2000pC:
   status: confirmed in RF-Track
   knobs:
     charge_pC: 2000.0
-    laser_sigma_mm: 1.0161
-    laser_length_ps: 6.8728
-    SolBF_current: 616.1511
-    Gun_phid: -12.5389
-    SolM_current: 401.0451
-    L1_phid: -18.7087
-    SolL1_current: 94.6892
-    L2_phid: -12.3894
-    SolL2_current: 89.7663
-    SolL4_current: 178.4835
-    DQ1_K1: 2.5655
-    DQ2_K1: -2.3887
-    DQ3_K1: -2.9592
-    DQ4_K1: 2.7829
-    DQ5_K1: 1.6524
-    DQ6_K1: -2.5055
-    DQ7_K1: -0.6486
-    DQ8_K1: 0.0
-    DQ9_K1: 0.0
-    DQ10_K1: 0.0
+    DQ4_K1: 5.7694
+    DQ5_K1: -9.3024
+    DQ6_K1: 1.4817
+    DQ7_K1: 2.9115
 spot7_2000pC:
   status: confirmed in RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ1_K1: -1.564
-    DQ2_K1: -0.7447
-    DQ3_K1: 1.067
-    DQ4_K1: -2.4714
-    DQ5_K1: 2.6347
-    DQ6_K1: 3.0
-    DQ7_K1: -2.4537
-    DQ8_K1: 2.2957
-    DQ9_K1: 2.5024
-    DQ10_K1: 0.1826
+    DQ4_K1: 0.2238
+    DQ5_K1: -2.165
+    DQ6_K1: 6.9633
+    DQ7_K1: -5.4271
 structure_3000pC:
   status: confirmed in RF-Track
   knobs:
@@ -99,3 +77,17 @@ structure_3000pC:
     DQ8_K1: 0.0
     DQ9_K1: 0.0
     DQ10_K1: 0.0
+emittance_3000pC:
+  status: fast program only
+  knobs:
+    charge_pC: 3000.0
+    laser_sigma_mm: 1.0957
+    laser_length_ps: 10.0
+    SolBF_current: 650.0
+    Gun_phid: -5.8755
+    SolM_current: 500.0
+    L1_phid: 30.0
+    SolL1_current: 0.0
+    L2_phid: 23.3635
+    SolL2_current: 2.572
+    SolL4_current: 135.0414

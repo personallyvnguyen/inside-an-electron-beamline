@@ -5,17 +5,14 @@ today:
   knobs:
     charge_pC: 2000.0
 quads:
-  name: "Only the four-pole magnets on, for the narrow tube"
+  name: "Only the four-pole magnets DQ4 to DQ7 on, for the narrow tube"
   status: RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ1_K1: 2.7001
-    DQ2_K1: -0.0246
-    DQ3_K1: -0.2211
-    DQ4_K1: -2.9304
-    DQ5_K1: -3.0
-    DQ6_K1: 2.6957
-    DQ7_K1: 3.0
+    DQ4_K1: 5.7694
+    DQ5_K1: -9.3024
+    DQ6_K1: 1.4817
+    DQ7_K1: 2.9115
 tube:
   name: "The best setting for the narrow tube"
   status: RF-Track
@@ -43,16 +40,10 @@ spot:
   status: RF-Track
   knobs:
     charge_pC: 2000.0
-    DQ1_K1: -1.564
-    DQ2_K1: -0.7447
-    DQ3_K1: 1.067
-    DQ4_K1: -2.4714
-    DQ5_K1: 2.6347
-    DQ6_K1: 3.0
-    DQ7_K1: -2.4537
-    DQ8_K1: 2.2957
-    DQ9_K1: 2.5024
-    DQ10_K1: 0.1826
+    DQ4_K1: 0.9085
+    DQ5_K1: 2.9934
+    DQ6_K1: -1.5255
+    DQ7_K1: -2.9203
 solm430:
   name: "Main solenoid at 430 A"
   status: fast program only

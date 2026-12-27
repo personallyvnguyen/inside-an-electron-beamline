@@ -2,7 +2,7 @@
 
 Simulated, not measured. We do not know whether the team of the machine knows these settings already.
 
-With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.4 mm to let 95 of 100 electrons through. The best setting we found needs 0.27 mm, which is 27 times narrower and confirmed by RF-Track. Switching on only the four-pole magnets gives 0.52 mm; the rest of the gain needs the laser, the solenoids and the phases too.
+With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.9 mm to let 95 of 100 electrons through. The best setting we found needs 0.59 mm, which is 13 times narrower and confirmed by RF-Track. Switching on only four-pole magnets gives less mm; the rest of the gain needs the laser, the solenoids and the phases too.
 
 The page with pictures, all knobs and the settings to try: `/results/` of the web demo. The same as files:
 [cases.csv](../awa_twin_apps/web_demo/results/cases.csv), [cases.yaml](../awa_twin_apps/web_demo/results/cases.yaml),
@@ -14,9 +14,10 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 |---|---|---|---|---|---|---|
 | As many electrons as possible through a narrow tube | 1000 | mm | 3.36 | 0.216 | 0.195 | 0.299 |
 | The smallest spot on the last screen | 1000 | mm | 1.53 | 0.112 | 0.118 | 0.111 |
-| As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.52 |
-| The smallest spot on the last screen | 2000 | mm | 3.61 | 0.0915 | 0.0984 | not run |
+| As many electrons as possible through a narrow tube | 2000 | mm | 7.87 | 0.593 | not run | not run |
+| The smallest spot on the last screen | 2000 | mm | 3.71 | 0.0739 | not run | not run |
 | As many electrons as possible through a narrow tube | 3000 | mm | 10.6 | 0.732 | 0.732 | not run |
+| The most orderly beam (lowest emittance) | 3000 | mm mrad | 7.67 | not run | 1.89 | not run |
 
 10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
 after YAG4 (an assumed place). "Not run" means that RF-Track has not confirmed the setting: it is a candidate, not a result.
@@ -26,6 +27,8 @@ Space charge is on over the whole line, also after YAG4, where the twin leaves i
 
 - **Simulated, not measured.** The project itself writes that the real spots on some screens are two to three times larger than the twin's. Expect that the real machine reaches less than this page says.
 - **Two programs.** Our own fast program searched through thousands of settings for each charge and goal, three times from different starts. The winners were run again in RF-Track, the simulation the project uses. The table shows both numbers.
+- **How exact RF-Track itself is.** At the project's usual accuracy RF-Track's own result has not settled: without the electrons' push its emittance on YAG1 is 2.70 mm mrad, and 2.42 when it is computed 1,000 times more exactly. With the push, a finer grid adds about 6 percent. So the settings here are run again more exactly and on the finer grid of 32 by 32 by 64 cells; each case says whether that has been done.
+- **Which magnets really stand there.** The project's twin has ten upright four-pole magnets in the straight line. The laboratory's papers call the first three, DQ1 to DQ3, [rotated ones](https://proceedings.jacow.org/ipac2019/papers/wepts094.pdf), and the project's own device list puts DQ8 to DQ10 on the side branch. So a setting that needs them may not work on the machine. The settings with only DQ4 to DQ7 do not have this problem.
 - **The push after YAG4.** The project's twin leaves out the electrons' push on each other after YAG4. We switched it on, because it matters at these charges. The CSV has the numbers without it too.
 - **The settings are precise on paper only.** The simulated beam is centred and every magnet stands exactly in place. A real beam has to be centred first.
 - **Units.** The currents are the twin's. The project fits that the real reading of the solenoids between the cavities is the twin's value divided by 2.7, and of the gun's two solenoids divided by 1.018.

@@ -19,7 +19,7 @@ fetch("data.json").then((r) => r.json()).then((d) => {
   $("lead").textContent = d.lead;
   for (const [k, g] of Object.entries(d.goals)) $("goals").append(el("button", { type: "button", textContent: g.want, onclick: () => pick(k, find(k, page.q) ? page.q : (d.cases.find((c) => c.goal === k) || {}).q), disabled: !d.cases.some((c) => c.goal === k) }));
   for (const q of d.charges) $("charges").append(el("button", { type: "button", textContent: pc(q), onclick: () => pick(page.goal, q) }));
-  short(); attack(); tries(); wants(); fights(); trust(); draw(); curves(); words();
+  short(); attack(); tries(); wants(); fights(); trust(); draw(); curves();
   addEventListener("resize", picture); document.addEventListener("mode", picture);
 });
 function pick(goal, q, d) { if (!q) return; Object.assign(page, { goal, q }); history.replaceState(null, "", `?goal=${goal}&charge_pC=${q}`); draw(); curves(); }
@@ -115,22 +115,4 @@ function curves() {
     for (const p of P) { const t = `${title}: ${xt} ${num(p[xk])}, ${yt} ${num(p[yk])}.`, a = sv("a", { href: `../data/?${new URLSearchParams(Object.entries(p.k).map(([k, v]) => [k, +v.toFixed(3)]).concat([["push", "all"]]))}`, "aria-label": t }, sv("circle", { class: "hit", cx: x(p[xk]), cy: y(p[yk]), r: 13 }), sv("circle", { cx: x(p[xk]), cy: y(p[yk]), r: 4.5 })); for (const ev of ["pointerenter", "focus"]) a.addEventListener(ev, () => { $("point").textContent = t; }); g.append(a); }
     return el("div", {}, el("h3", { textContent: title }), g);
   }));
-}
-
-/* The first time a term stands in a section, it explains itself */
-const TERMS = [["rms", /\brms\b/], ["pC", /\bpC\b/], ["emittance", /\bemittance\b/i], ["K1", /1\/m²/], ["YAG", /\bYAG\d/], ["quadrupole", /\bfour-pole magnets?\b/i], ["solenoid", /\bsolenoids?\b/i], ["corrector", /\bsteering magnet\b/i], ["cavity", /\bcavit(y|ies)\b/i], ["spread", /\benergy spread\b/i], ["MeV", /\bMeV\b/], ["macroparticle", /\b10,000 particles\b/]];
-function words() {
-  const card = $("term-card");
-  Terms.open("../", (e) => { const r = e.getBoundingClientRect(); card.hidden = false; const w = card.offsetWidth; card.style.left = `${Math.max(16, Math.min(r.left, innerWidth - w - 16)) + scrollX}px`; card.style.top = `${r.bottom + 8 + scrollY}px`; requestAnimationFrame(() => { if (r.bottom + 8 + card.offsetHeight > innerHeight && r.top > card.offsetHeight + 8) card.style.top = `${r.top - 8 - card.offsetHeight + scrollY}px`; }); return card; });
-  const shut = () => { card.hidden = true; };
-  addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
-  document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" && e.target.closest?.("[data-term]")) shut(); });
-  document.addEventListener("focusout", (e) => { if (e.target.closest?.("[data-term]")) shut(); });
-  document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-term], #term-card")) shut(); });
-  const mark = () => { for (const s of document.querySelectorAll("main section")) for (const [id, re] of TERMS) {
-    if (s.querySelector(`[data-term="${id}"]`)) continue;
-    const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const m = !n.parentElement.closest("button, a, summary, svg, [data-term], #term-card, h1, h2, #point") && re.exec(n.data); if (m) { const t = n.splitText(m.index); t.splitText(m[0].length); t.replaceWith(Terms.mark(id, m[0])); break; } }
-  } };
-  mark(); let due; new MutationObserver(() => { clearTimeout(due); due = setTimeout(mark, 60); }).observe($("choose"), { childList: true, subtree: true });
 }
