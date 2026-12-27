@@ -45,7 +45,7 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 | Done | Being worked on | To do |
 |---|---|---|
 | Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case |
-| The smallest spot found on the last screen: 0.016 mm at 2,000 pC, simulated with RF-Track (0.015 mm with 50,000 particles); [how sure it is](https://pocketbeam.pages.dev/results/#limit) | The report with these numbers | Find a small spot that is easier to hold |
+| The smallest spot found on the last screen: 0.016 mm at 2,000 pC, simulated with RF-Track (0.015 mm with 50,000 particles); [how sure it is](https://pocketbeam.pages.dev/results/#limit) | The same beam in a third program that shares no code with the other two | Find a small spot that is easier to hold |
 | 875 stored runs of RF-Track, about 55,000 runs of our own, all [public](../research/data/README.md) | How the results are spread over all settings: one in how many is good? | A check by the people who run the machine |
 | Best settings for five charges, computed with two programs | A search that needs few runs, and works for other machines too | Try the best settings on the real machine |
 | The machine in 3D, [as files](../research/3d/README.md) | What makes the real beam less orderly than the simulated one | Run the tracker's own tests again after the changes of today |
