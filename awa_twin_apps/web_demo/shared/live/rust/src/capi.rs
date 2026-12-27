@@ -29,6 +29,19 @@ pub unsafe extern "C" fn ft_release(p: *mut f64, numbers: usize) {
     drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(p, numbers)));
 }
 
+/// Another beamline for every run of this module: a machine file's text (`line::Machine::read()`), `bytes` long, in memory
+/// of `ft_alloc()`; once, before the first run. 0, or 1: it is not one, or a run was there before
+///
+/// # Safety
+/// `p` has that many bytes
+#[no_mangle]
+pub unsafe extern "C" fn ft_machine(p: *const u8, bytes: usize) -> i32 {
+    match std::str::from_utf8(std::slice::from_raw_parts(p, bytes)) {
+        Ok(t) => crate::line::use_machine(t).is_err() as i32,
+        _ => 1,
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn ft_knobs() -> usize {
     knobs::COUNT

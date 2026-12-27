@@ -37,6 +37,7 @@ const jobs = new Map();
  * grid (1: 16 x 16 x 32 nodes for the space charge, 2: twice as fine); spaceChargeAfterYAG4 (the twin leaves it out);
  * planes: every macroparticle at 96 places of zone 1 as well, as the result's `planes` {z [m], all: 6 columns of PARTICLE for each
  * of n macroparticles at each place, NaN where it did not come, n};
+ * machine: "gun-2016", another beamline of machines/machines.json, whose start state then fills what `state` leaves out;
  * misalignments {element: {dx_mm, ...}}; worker, a number: runs in different workers go on side by side; signal, an AbortSignal. `onProgress({progress, preview})`: 0 to 1, and once the rough
  * answer. Returns a promise of the result with a `cancel()`; cancelled, it rejects with an AbortError. */
 export function run(state, options = {}, onProgress = () => {}) {
@@ -56,6 +57,7 @@ export function run(state, options = {}, onProgress = () => {}) {
       rough: !!options.rough,
       preview: !!options.preview,
       planes: !!options.planes,
+      machine: options.machine === "today" ? "" : options.machine || "",
       grid: options.grid || 1,
       after: !!options.spaceChargeAfterYAG4,
       points: { z1: 160, z2: 90, ...options.points },
@@ -75,6 +77,14 @@ export function run(state, options = {}, onProgress = () => {}) {
     settle.reject(e);
   }
   return p;
+}
+
+/** The beamlines that can be chosen, machines/machines.json: for each its `id` (the option `machine`), what it is in words,
+ * and `start`, its own start state */
+export async function machines() {
+  const r = await fetch(new URL("machines/machines.json", import.meta.url));
+  if (!r.ok) throw new Error(`the list of machines did not load (${r.status})`);
+  return (await r.json()).machines;
 }
 
 /** Ends the workers; the next run starts another. Runs under way are cancelled. */

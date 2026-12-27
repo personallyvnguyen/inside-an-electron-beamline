@@ -3,7 +3,10 @@
 // The Web Worker of live.js: loads the tracker's WebAssembly and runs one setting after another, in short pieces, so that
 // a cancel is heard between them. Our own tracker, not RF-Track.
 
+// The tracker of the run under way, and one for each beamline: a machine file is for all runs of its tracker
 let wasm = null;
+const trackers = new Map();
+let module = null, notes = null;
 const queue = [];
 const cancelled = new Set();
 let busy = false;
@@ -17,11 +20,44 @@ const pause = (() => {
   return () => new Promise((r) => { waiting.push(r); c.port2.postMessage(0); });
 })();
 
-async function load() {
+// Something of machines/, fetched when its machine is first asked for
+async function got(name) {
+  const r = await fetch(new URL(`machines/${name}`, self.location.href));
+  if (!r.ok) throw new Error(`${name} of the machine did not load (${r.status})`);
+  return r;
+}
+
+async function load(machine) {
+  if (!trackers.has(machine)) trackers.set(machine, { wasm: await fresh(), start: {} });
+  const t = trackers.get(machine);
+  if (machine && !t.ready) {
+    try {
+      notes ||= await (await got("machines.json")).json();
+      const m = notes.machines.find((x) => x.id === machine);
+      if (!m) throw new Error(`there is no machine ${machine}`);
+      if (m.file) {
+        const text = new Uint8Array(await (await got(m.file)).arrayBuffer()), n = Math.ceil(text.length / 8), p = t.wasm.ft_alloc(n);
+        new Uint8Array(t.wasm.memory.buffer, p, text.length).set(text);
+        const no = t.wasm.ft_machine(p, text.length);
+        t.wasm.ft_release(p, n);
+        if (no) throw new Error(`the machine file ${m.file} cannot be read`);
+      }
+      Object.assign(t, { start: m.start || {}, ready: true });
+    } catch (e) { trackers.delete(machine); throw e; }
+  }
+  return t;
+}
+
+async function fresh() {
+  module ||= compiled().catch((e) => { module = null; throw e; });
+  return (await WebAssembly.instantiate(await module, {})).exports;
+}
+
+async function compiled() {
   const name = WebAssembly.validate(VECTORS) ? "fast_twin.wasm" : "fast_twin_plain.wasm";
   const r = await fetch(new URL(name, self.location.href));
   if (!r.ok) throw new Error(`the tracker did not load (${r.status})`);
-  return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports;
+  return WebAssembly.compile(await r.arrayBuffer());
 }
 
 const numbers = (p, n) => new Float64Array(wasm.memory.buffer, p, n);
@@ -36,7 +72,7 @@ function names() {
 
 async function track(job, n, rough, from, to) {
   const all = names(), k = wasm.ft_alloc(all.length);
-  numbers(k, all.length).set(all.map((x, i) => job.state[x] ?? wasm.ft_start(i)));
+  numbers(k, all.length).set(all.map((x, i) => job.state[x] ?? job.start[x] ?? wasm.ft_start(i)));
   const r = wasm.ft_new(k, n, rough ? 1 : 0);
   wasm.ft_release(k, all.length);
   try {
@@ -98,7 +134,9 @@ async function next() {
   for (let job; (job = queue.shift());) {
     try {
       if (cancelled.has(job.id)) throw null;
-      wasm = wasm || await load();
+      const tracker = await load(job.machine);
+      wasm = tracker.wasm;
+      job.start = tracker.start;
       const t = performance.now(), first = job.preview ? 0.15 : 0;
       if (job.preview) {
         const r = await track(job, Math.min(500, job.particles), true, 0, first);

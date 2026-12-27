@@ -1,0 +1,188 @@
+{
+ "machines": [
+  {
+   "id": "today",
+   "name": "The gun of today",
+   "short": "The gun and the matching solenoid that the beamline has now.",
+   "years": "The laboratory's files say that this matching solenoid was installed in January 2026.",
+   "field": "80 MV/m on the metal plate at power 1.",
+   "solenoid": "Up to 0.29 T on the axis at 440 A.",
+   "papers": [],
+   "unknown": [
+    "We have no published measurement made with this gun."
+   ],
+   "source": {
+    "name": "lume-rftrack's example of this beamline, through the original project",
+    "link": "https://github.com/radiasoft/awa-twin-apps"
+   }
+  },
+  {
+   "id": "gun-2016",
+   "file": "gun-2016.txt",
+   "name": "The older gun",
+   "short": "The older gun of this beamline and the matching solenoid it had, as papers of 2016 and 2017 describe them. We rebuilt both fields from the first paper.",
+   "years": "The papers are from 2016 and 2017. The laboratory writes that the matching solenoid was exchanged by January 2026.",
+   "field": "60 MV/m on the metal plate in the papers of 2016 and 2017: power 0.5625 here, because power 1 is 80 MV/m for both guns.",
+   "solenoid": "0.389 T on the axis in the paper of 2016. We set 269 A for this field, the current that the paper of 2017 found best. No paper gives the field and the current together, so the amperes of this gun are our assumption.",
+   "laser": "In the papers an even round spot of 0.6 to 0.75 mm radius, 20 ps long, with edges of 6 ps, and 1 nC of charge.",
+   "start": {
+    "charge_pC": 1000,
+    "laser_sigma_mm": 0.375,
+    "laser_length_ps": 20,
+    "laser_rise_ps": 6,
+    "work_function_eV": 3.63,
+    "Gun_P_actual": 0.5625,
+    "Gun_phid": -5,
+    "SolBF_current": 550,
+    "SolM_current": 269
+   },
+   "start_says": "The gun is set as in the paper of 2016. The accelerating cavities behind it stay as they are set today, which is our choice and no setting of the laboratory.",
+   "cases": [
+    {
+     "name": "The gun alone, as in the paper of 2016",
+     "paper": 0,
+     "state": {
+      "charge_pC": 1000,
+      "laser_sigma_mm": 0.375,
+      "laser_length_ps": 20,
+      "laser_rise_ps": 6,
+      "work_function_eV": 3.63,
+      "Gun_P_actual": 0.5625,
+      "Gun_phid": -5,
+      "SolBF_current": 550,
+      "SolM_current": 269,
+      "L1_P_actual": 0,
+      "L2_P_actual": 0,
+      "L3_P_actual": 0,
+      "L4_P_actual": 0,
+      "L5_P_actual": 0,
+      "L6_P_actual": 0,
+      "SolL1_current": 0,
+      "SolL2_current": 0,
+      "SolL4_current": 0
+     }
+    },
+    {
+     "name": "The gun alone, at the best setting of the paper of 2017",
+     "paper": 1,
+     "state": {
+      "charge_pC": 1000,
+      "laser_sigma_mm": 0.3,
+      "laser_length_ps": 20,
+      "laser_rise_ps": 6,
+      "work_function_eV": 3.63,
+      "Gun_P_actual": 0.5625,
+      "Gun_phid": -8,
+      "SolBF_current": 550,
+      "SolM_current": 269,
+      "L1_P_actual": 0,
+      "L2_P_actual": 0,
+      "L3_P_actual": 0,
+      "L4_P_actual": 0,
+      "L5_P_actual": 0,
+      "L6_P_actual": 0,
+      "SolL1_current": 0,
+      "SolL2_current": 0,
+      "SolL4_current": 0
+     }
+    }
+   ],
+   "papers": [
+    {
+     "title": "Benchmark of RF photoinjector and dipole using ASTRA, GPT, and OPAL",
+     "authors": "N. Neveu and others",
+     "year": 2016,
+     "link": "https://accelconf.web.cern.ch/napac2016/papers/thpoa46.pdf"
+    },
+    {
+     "title": "Photoinjector optimization using a derivative-free, model-based trust-region algorithm for the Argonne Wakefield Accelerator",
+     "authors": "N. Neveu, J. Larson, J. G. Power, L. Spentzouris",
+     "year": 2017,
+     "link": "https://accelconf.web.cern.ch/IPAC2017/papers/thpab155.pdf"
+    }
+   ],
+   "compared": [
+    {
+     "with": "the paper of 2016: three other programs, which agree with each other",
+     "setting": "case 1, 50,000 macroparticles on the finer grid",
+     "rows": [
+      [
+       "Smallest emittance, mm mrad",
+       1.16,
+       1.05
+      ],
+      [
+       "Where it is smallest, m",
+       2.6,
+       2.75
+      ],
+      [
+       "Smallest rms beam size, mm",
+       0.35,
+       0.38
+      ],
+      [
+       "Where the beam is smallest, m",
+       2.35,
+       2.33
+      ],
+      [
+       "rms beam size at 11 cm, mm",
+       1.84,
+       1.77
+      ],
+      [
+       "rms beam size at 16 cm, mm",
+       1.8,
+       1.74
+      ],
+      [
+       "rms beam size at 26 cm, mm",
+       2.28,
+       2.2
+      ],
+      [
+       "Energy behind the gun, MeV",
+       6.8,
+       6.78
+      ]
+     ]
+    },
+    {
+     "with": "the paper of 2017: one other program",
+     "setting": "case 2, 50,000 macroparticles on the finer grid",
+     "rows": [
+      [
+       "Smallest emittance, mm mrad",
+       1.08,
+       1.0
+      ]
+     ]
+    }
+   ],
+   "unknown": [
+    "The places of the cavities, screens and magnets behind the gun are those of today. We do not know what was moved when the gun was changed.",
+    "The papers count the phase of the gun from the greatest energy of the whole bunch, which is at -5 degrees here. One degree changes the emittance by about 5 percent.",
+    "At a spot of 0.6 mm radius 8 percent of the charge falls back to the metal plate in our calculation. The paper of 2017 does not mention such a loss."
+   ],
+   "source": {
+    "name": "N. Neveu and others, NAPAC 2016, THPOA46, Figure 1 and Table 2, published under CC BY 3.0",
+    "link": "https://accelconf.web.cern.ch/napac2016/papers/thpoa46.pdf"
+   },
+   "compared_says": "The columns are the quantity, the paper's value and ours. The sizes and the energy of the paper of 2016 are read from its figures. The fields were fitted to the paper's figure of the fields; nothing was fitted to these results. With fewer macroparticles the smallest emittance comes out larger, because the calculation is noisier.",
+   "made": "The electric field and the magnetic field are smooth curves with ten and four numbers, fitted to Figure 1 of the paper of 2016, with its 60 MV/m on the metal plate and its 0.389 T from Table 2. They are not the laboratory's own field maps. The fit follows the figure within 0.2 MV/m and 6 mT."
+  }
+ ],
+ "not_here": [
+  {
+   "name": "The planned gun section of the paper of 2022",
+   "why": "The paper describes two new matching solenoids for the same gun and shows their field only as a drawn curve, without numbers. A calculation needs the field on the axis as numbers, the strengths of the solenoids, and the setting of the gun and the laser at its best points. We do not know whether the solenoid of today is one of the two.",
+   "paper": {
+    "title": "Simulations of the upgraded drive-beam photoinjector at the Argonne Wakefield Accelerator",
+    "authors": "E. Frame and others",
+    "year": 2022,
+    "link": "https://accelconf.web.cern.ch/ipac2022/papers/wepopt065.pdf"
+   }
+  }
+ ]
+}
