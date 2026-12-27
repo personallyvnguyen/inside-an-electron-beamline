@@ -13,6 +13,7 @@ import { Words } from "./words.js";
 import { Scales } from "./scale.js";
 import { Pan } from "../pan.js";
 import { recenter } from "../recenter.js";
+import { lay } from "./layout.js";
 import { AHEAD, follow, marks as drawMarks } from "../marks.js";
 import { Reader } from "./read.js";
 
@@ -42,7 +43,7 @@ const TASKS = {
   line: ["Draw a line: turn the quadrupole DQ4 up until the beam is a line, then below 0.", (s) => Math.max(s.rms_x_mm / s.rms_y_mm, s.rms_y_mm / s.rms_x_mm) > 5, "That is a line. The other end of the quadrupole turns it round."],
 };
 const MOST = 7, FROM = -0.45, TO = 18.25;
-const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", knob: "charge_pC", set: "charge", speed: 5, from: 0, to: 99, loop: true, back: false, quiet: false, focus: false, marks: true, kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
+const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", knob: "charge_pC", set: "charge", speed: 5, from: 0, to: 99, loop: true, back: false, quiet: false, focus: false, marks: true, large: false, big: null, own: false, phase: false, kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
 let data, beams, sets, beam, first, deep, wall, why, story, cards, mixer, bar, words, reader, pan, scales, drawnAt = 0, recenters = [], half = 10, wide = 10, last = 0, source = "";
 
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
@@ -115,8 +116,33 @@ function trim(from, to) { page.from = clamp(Math.min(from, to), 0, data.end - 0.
 function pace(v) { page.speed = clamp(v, 0.2, 40); bar.state(); later(); }
 // Only the simulator: without head, menu and foot, in the browser's own full screen where it allows it
 function focus(yes, quietly) {
+  if (!yes && page.large) large(false);
   if (page.focus === yes) return; page.focus = yes; root.classList.toggle("focused", yes); bar.state(); page.stale = true; later(); if (yes && !quietly) (root.requestFullscreen?.() || root.webkitRequestFullscreen?.())?.catch?.(() => {}); if (!yes && (document.fullscreenElement || document.webkitFullscreenElement)) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
 }
+// Only the 3D pictures and the player, as large as the window
+function large(yes, quietly) {
+  if (page.large === yes) return;
+  page.large = yes;
+  $("sim").classList.toggle("large", yes);
+  for (const b of document.querySelectorAll("[data-large]")) text(b, yes ? "End full screen" : "Full screen");
+  focus(yes, quietly);
+  arrange();
+  later();
+}
+// The pictures of the comparison in the grid that makes them largest; a phone has them under each other
+function arrange() {
+  const box = $("tiles"), free = innerWidth >= 700 || page.large;
+  page.stale = true;
+  if (page.view !== "many") return;
+  if (!free) { box.removeAttribute("style"); for (const tile of box.children) tile.classList.remove("corner", "big"); return; }
+  if (!page.large) {
+    const top = box.getBoundingClientRect().top + scrollY, foot = $("bar").offsetHeight + $("scale").offsetHeight + 22;
+    box.style.height = `${Math.max(320, innerHeight - top - foot)}px`;
+  } else box.style.height = "";
+  lay(box, page.big);
+}
+// One picture large beside the others, or back
+function enlarge(i) { page.big = page.big === i ? null : i; page.lit = i; arrange(); later(); }
 // One frame on: where the bunch is after `dt` seconds. At the end of its stretch it rests, then starts again
 function onto(dt) {
   const C = clock(), way = page.back ? -1 : 1, limit = page.back ? page.from : page.to; if ((page.z - limit) * way >= -1e-6) { page.rest += dt; if (!page.loop) return fly(false); if (page.rest > 1) { page.rest = 0; go(page.back ? page.to : page.from); } return; }
@@ -164,27 +190,53 @@ async function compare(name) {
   page.set = name; if (name === "mine") sets.mine[1] = [...(page.kept.some((v) => !Object.keys(v).length) ? [] : [["Start setting", named({}), {}]]), ...page.kept.map((v, i) => [Object.keys(v).length ? `Kept setting ${i + 1}` : "Start setting", named(v), v])];
   const list = sets[name][1], turn = page.compared = (page.compared || 0) + 1; buttons();
   page.tiles = list.map(([title, sub, values]) => ({ title, sub, values, beam: null })); page.lit = name === "charge" ? 3 : name === "solenoid" ? 3 : 0;
-  $("tiles").style.setProperty("--n", list.length); $("tiles").replaceChildren(...page.tiles.map((t, i) => {
-    const open = el("button", { type: "button", textContent: "Open this one" }), out = el("button", { type: "button", textContent: "Take out" }), b = t.box = el("article", { className: "tile wait" }, el("h2", { "data-words": "" }, t.title, el("small", { textContent: t.sub })), el("div", { className: "hole" }), el("dl", {}, ...[NUMBERS[0], NUMBERS[1], NUMBERS[3]].map(([a, x, u, , term]) => el("div", {}, el("dt", {}, `${a} `, el("small", { "data-term": term, tabIndex: 0, textContent: x })), el("dd", {}, el("b"), " ", unitOf(u))))), el("p", { className: "acts" }, open));
+  page.big = null; $("tiles").replaceChildren(...page.tiles.map((t, i) => {
+    const open = el("button", { type: "button", textContent: "Open this one" }), out = el("button", { type: "button", textContent: "Take out" }), b = t.box = el("article", { className: "tile wait" }, el("h2", { "data-words": "" }, t.title, el("small", { textContent: t.sub })), el("div", { className: "hole", tabIndex: 0, role: "button", "aria-label": `${t.title} in 3D: make it large` }), el("span", { className: "ring" }), el("dl", {}, ...[NUMBERS[0], NUMBERS[1], NUMBERS[3]].map(([a, x, u, , term]) => el("div", {}, el("dt", {}, `${a} `, el("small", { "data-term": term, tabIndex: 0, textContent: x })), el("dd", {}, el("b"), " ", unitOf(u))))), el("p", { className: "acts" }, open));
     if (name === "mine" && page.kept.includes(t.values)) { b.lastChild.append(out); out.addEventListener("click", () => { page.kept = page.kept.filter((v) => v !== t.values); page.kept.length ? compare("mine") : compare("charge"); }); }
+    b.querySelector(".hole").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); enlarge(i); } });
     open.addEventListener("click", () => { Setting.reset(); for (const [k, v] of Object.entries(t.values)) Setting.values[k] = v; changed(); Setting.go(); show("one"); });
     for (const w of ["pointerenter", "focusin"]) b.addEventListener(w, () => { page.lit = i; page.stale = true; }); return b;
   }));
-  text($("scale"), "The settings are loading."); later();
+  text($("scale"), "The settings are loading."); arrange(); later();
   // the stored ones together, a computed one after the other
   const got = []; await Promise.all(page.tiles.map(async (t) => { try { t.beam = await beamOf(t.values); if (turn === page.compared) t.box.classList.remove("wait"); } catch (e) { t.failed = e.message; } })); if (turn !== page.compared) return; got.push(...page.tiles.filter((t) => t.beam));
   wide = step(Math.max(...got.map((t) => reach(t.beam)), 2)); wall.set(page.tiles.map((t) => t.box.querySelector(".hole"))); scale(); want(); page.stale = true;
 }
-function scale() { const bad = page.tiles.filter((t) => t.failed); $("scale").replaceChildren(`All pictures have the same scale: the ring round the middle of the pipe is ${ringOf(wide)} mm across. Each bunch is drawn ${LONGER} times longer than it is. Drag one to turn all, use the wheel or pinch to go nearer. In the line above, the one you point at is filled.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : [])); }
+function scale() {
+  const bad = page.tiles.filter((t) => t.failed), reach = reaches();
+  const says = page.phase
+    ? `Phase space in 3D: red is the place x, to ${few(reach.x)} mm at the edge of the cube; blue is the direction x\u2032, to ${few(reach.xp)} mrad; yellow is the energy against the mean, to ${few(reach.dk)} keV. All pictures have the same cube.`
+    : `${page.own ? "Each picture has its own scale: the ring round the middle of the pipe is as wide as each one says." : `All pictures have the same scale: the ring round the middle of the pipe is ${ringOf(wide)} mm across.`} Each bunch is drawn ${LONGER} times longer than it is.`;
+  $("scale").replaceChildren(`${says} Drag to turn all, press one to make it large.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : []));
+}
+// How far a picture reaches that has its own scale: kept until the beam has outgrown it or is far smaller
+function ownHalf(t, q) {
+  const need = 3 * Math.max(q.rms_x_mm + Math.abs(q.x_mm) / 3, q.rms_y_mm + Math.abs(q.y_mm) / 3);
+  // the bunch may be longer than it is wide
+  const long = 1.1 * q.length_ps * 0.2998 * LONGER, all = Math.max(need * 1.1, long);
+  if (!t.half || all > t.half || all < t.half / 2.5) t.half = step(all);
+  return t.half;
+}
+// The edges of the cube of the phase space, for all pictures alike: they fit the largest beam at the place shown
+let cube = { x: 1, xp: 1, dk: 1 };
+const reaches = () => cube;
+function fitCube(all) {
+  const most = { x: 0, xp: 0, dk: 0 };
+  for (const at of all) for (const k in most) for (let i = 0; i < at.x.length; i += 7) if (at[k][i] === at[k][i]) most[k] = Math.max(most[k], Math.abs(at[k][i]));
+  const old = cube;
+  cube = Object.fromEntries(Object.entries(most).map(([k, v]) => [k, v > old[k] || v < old[k] / 3 ? nice(v * 1.15) : old[k]]));
+  return cube;
+}
+const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((q) => q * e >= v) * e; };
 function buttons() { $("sets").replaceChildren(...Object.entries(sets).filter(([k]) => k !== "mine" || page.kept.length).map(([k, [name]]) => { const b = el("button", { type: "button", textContent: k === "mine" ? `${name} (${page.kept.length})` : name }); press(b, k === page.set); b.addEventListener("click", () => compare(k)); return b; })); }
-function show(view) { page.view = view; fold(false); page.owed = true; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
+function show(view) { page.view = view; fold(false); arrange(); page.owed = true; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
 function keep() { const v = Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])), same = (a) => JSON.stringify(a) === JSON.stringify(v); if (page.kept.some(same)) return said("Already kept"); if (page.kept.length >= MOST - 1) return said("Six are kept, take one out first"); page.kept.push(v); page.tiles = []; page.set = "mine"; said(`Kept, ${page.kept.length} now`); text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); later(); }
 function said(t) { text($("keep"), t); clearTimeout(said.t); said.t = setTimeout(() => text($("keep"), "Keep this setting to compare"), 2200); }
 
 // --- drawing: one frame, one beam
 
 // How far the graph reaches: the whole flight's scale, or fitted to the beam; it glides, frame after frame, never steps
-function reaches(at, q) {
+function graphReach(at, q) {
   const now = performance.now(), dt = Math.min(0.1, (now - drawnAt) / 1000), fit = 1.2 * 2.1;
   drawnAt = now;
   const size = page.zoom ? Math.max(0.3, fit * Math.max(q.rms_x_mm, q.rms_y_mm) + Math.hypot(q.x_mm, q.y_mm)) : half;
@@ -234,9 +286,15 @@ function paint() {
   const focus = data.index.elements.filter((e) => e.kind === "solenoid" || e.kind === "quadrupole").map((e) => [e.z_m, e.width_m, e.kind === "solenoid" ? "#4a86ec" : "#e0503f", many ? e.name === "SolM" || e.name === "SolBF" : strength(e)]);
   if (shown.length) label(along($("along").firstChild, { lines: shown.map((t) => t.beam.line()), lit: many ? Math.max(0, shown.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first.line() : null, X, half: many ? wide : half, focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end, clock: clock() }));
   $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; const [metres, time, after] = $("place").children, [late, long] = after.querySelectorAll("i"); text(metres.firstChild, page.z.toFixed(2)); text(time.firstChild, ns.toFixed(1)); text(late, C.behind(page.z).toFixed(3)); text(long, ps.toFixed(2)); { const b = flight().brief(page.z), n = b.next; page.much = b.much; bar.tell(b, n ? Math.max(0, C.at(n.z) - ns) : 0); bar.show(ns, n ? clamp((page.z - b.since) / Math.max(0.01, n.z - b.since), 0, 1) : 1); } $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
-  if (many) { wall.draw(page.tiles.map((t) => t.beam ? t.beam.at(page.z) : null), { half: wide, ring: ringOf(wide), ...page.turn }); for (const x of page.tiles) if (x.beam) { const q = x.beam.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } const t = page.tiles[page.lit]; if ($("mini").offsetWidth && t?.beam) small($("mini"), t.beam.at(page.z), wide); return; }
-  const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), reach = reaches(at, q), near = page.near;
-  spot(document.querySelector("#flat canvas"), at, page.kind, reach, pan, page.marks ? drawMarks(page.kind, at, { halves: true, arrows: true, ten: ten(beam) }) : null); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn }); if ($("mini").offsetWidth) small($("mini"), at, half);
+  if (many) { const at = page.tiles.map((t) => (t.beam ? t.beam.at(page.z) : null));
+    const halves = page.own ? page.tiles.map((t) => (t.beam ? ownHalf(t, t.beam.numbers(page.z)) : 1)) : wide;
+    const rings = page.own ? halves.map(ringOf) : ringOf(wide), phase = page.phase && fitCube(at.filter(Boolean));
+    if (phase && page.cube !== JSON.stringify(phase)) { page.cube = JSON.stringify(phase); scale(); }
+    page.tiles.forEach((t, i) => text(t.box.querySelector(".ring"), page.own && !page.phase ? `ring ${rings[i]} mm` : ""));
+    wall.draw(at, { half: halves, ring: rings, phase, ...page.turn }); for (const x of page.tiles) if (x.beam) { const q = x.beam.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } const t = page.tiles[page.lit]; if ($("mini").offsetWidth && t?.beam) small($("mini"), t.beam.at(page.z), wide); return; }
+  const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), reach = graphReach(at, q), near = page.near;
+  if (!page.large) spot(document.querySelector("#flat canvas"), at, page.kind, reach, pan, page.marks ? drawMarks(page.kind, at, { halves: true, arrows: true, ten: ten(beam) }) : null); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn });
+  if (page.large) text($("deep").querySelector(".says"), `${few(q.rms_x_mm)} \u00d7 ${few(q.rms_y_mm)} mm rms, disorder ${few(q.emit_x_um)} mm mrad. The ring is ${ringOf(near)} mm across; the bunch is drawn ${LONGER} times longer than it is.`); if ($("mini").offsetWidth) small($("mini"), at, half);
   const edited = Setting.changes().length; NUMBERS.forEach(([, , , k], i) => { const d = $("numbers").children[i], dv = q[k] - was[k]; text(d.querySelector("b"), few(q[k])); text(d.querySelector("em"), !edited ? "start setting" : Math.abs(dv) < 0.005 ? "as at the start" : `${dv > 0 ? "+" : "\u2212"}${few(Math.abs(dv))} from start`); });
 }
 function tick(now) {
@@ -248,14 +306,16 @@ function tick(now) {
 let timer; function later() { clearTimeout(timer); timer = setTimeout(address, 250); }
 function address() {
   const q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode"); $("every").href = `../data/?${q}`; if (Math.abs(page.z - data.end) > 0.005) q.set("z", page.z.toFixed(2)); if (page.kind !== "shape") q.set("picture", page.kind); if (page.view === "many") q.set("compare", page.set);
-  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (cards.names !== FIRST.join(",")) q.set("cards", cards.names); if (page.all) q.set("all", "1"); if (page.from > 0) q.set("from", page.from.toFixed(2)); if (page.to < data.end - 0.001) q.set("to", page.to.toFixed(2)); if (Math.abs(page.speed - 5) > 0.01) q.set("speed", page.speed.toPrecision(2)); if (!page.loop) q.set("loop", "0"); if (page.quiet) q.set("quiet", "1"); if (!page.marks) q.set("marks", "0"); if (page.zoom) q.set("fit", "1"); if (page.focus) q.set("focus", "1"); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
+  if (page.kept.length) q.set("keep", page.kept.map((v) => Object.entries(v).map(([k, x]) => `${k}:${Setting.clean(x)}`).join(",") || "start").join(";")); if (cards.names !== FIRST.join(",")) q.set("cards", cards.names); if (page.all) q.set("all", "1"); if (page.from > 0) q.set("from", page.from.toFixed(2)); if (page.to < data.end - 0.001) q.set("to", page.to.toFixed(2)); if (Math.abs(page.speed - 5) > 0.01) q.set("speed", page.speed.toPrecision(2)); if (!page.loop) q.set("loop", "0"); if (page.quiet) q.set("quiet", "1"); if (!page.marks) q.set("marks", "0"); if (page.focus && !page.large) q.set("focus", "1"); if (page.zoom) q.set("fit", "1"); if (page.large) q.set("full", "1"); if (page.big !== null && page.view === "many") q.set("big", page.big); if (page.own) q.set("own", "1"); if (page.phase) q.set("space", "1"); if (page.task) q.set("task", page.task); if (mode) q.set("mode", mode); history.replaceState(null, "", `${location.pathname}${[...q].length ? `?${q}` : ""}`);
 }
 
 // One drag turns every bunch; the wheel with Ctrl (a pinch on a trackpad) or two fingers go nearer
 function turnable(e) {
-  const held = new Map(); let gap = 0; const nearer = (f) => { page.turn.near = clamp(page.turn.near * f, 0.5, 12); turnedNow(); };
-  e.addEventListener("pointerdown", (ev) => { if (!ev.target.closest(".hole")) return; held.set(ev.pointerId, [ev.clientX, ev.clientY]); gap = 0; e.setPointerCapture(ev.pointerId); });
-  e.addEventListener("pointermove", (ev) => { const p = held.get(ev.pointerId); if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; held.set(ev.pointerId, [ev.clientX, ev.clientY]); if (held.size === 1) { page.turn.az -= dx * 0.4; page.turn.el = clamp(page.turn.el + dy * 0.3, -85, 85); } else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) nearer(g / gap); gap = g; } turnedNow(); });
+  const held = new Map(); let gap = 0, still = null; const nearer = (f) => { page.turn.near = clamp(page.turn.near * f, 0.5, 12); turnedNow(); };
+  e.addEventListener("pointerdown", (ev) => { if (!ev.target.closest(".hole")) return; held.set(ev.pointerId, [ev.clientX, ev.clientY]); gap = 0; e.setPointerCapture(ev.pointerId); still = held.size === 1 ? { x: ev.clientX, y: ev.clientY, tile: ev.target.closest(".tile") } : null; });
+  e.addEventListener("pointermove", (ev) => { const p = held.get(ev.pointerId); if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; if (still && Math.hypot(ev.clientX - still.x, ev.clientY - still.y) > 5) still = null; held.set(ev.pointerId, [ev.clientX, ev.clientY]); if (held.size === 1) { page.turn.az -= dx * 0.4; page.turn.el = clamp(page.turn.el + dy * 0.3, -85, 85); } else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) nearer(g / gap); gap = g; } turnedNow(); });
+  // a press without a drag makes a picture large
+  e.addEventListener("pointerup", () => { if (still?.tile) enlarge([...$("tiles").children].indexOf(still.tile)); still = null; });
   for (const w of ["pointerup", "pointercancel"]) e.addEventListener(w, (ev) => { held.delete(ev.pointerId); gap = 0; });
   e.addEventListener("wheel", (ev) => { if (!ev.target.closest(".hole") || !(ev.ctrlKey || ev.metaKey || page.view === "many")) return; ev.preventDefault(); nearer(Math.exp(-clamp(ev.deltaY, -60, 60) * 0.004)); }, { passive: false });
 }
@@ -283,7 +343,7 @@ async function begin() {
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
   first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link"));
   page.to = data.end; bar = page.bar = new Bar($("bar"), { page, end: data.end, screens: data.stops.map((n) => [n, data.where[n]]), play: () => fly(!page.flying), go: (z) => go(z, "hand"), part: onward, by: (d) => { fly(false); go(page.z + d, "keys"); }, hold: (yes) => { page.grab = yes ? "bar" : null; page.rest = 0; page.stale = true; }, speed: pace, back: (yes) => { page.back = yes; bar.state(); }, loop: (yes) => { page.loop = yes; bar.state(); later(); }, trim, quiet: (yes) => { page.quiet = yes; bar.state(); later(); }, focus });
-  page.loop = q.get("loop") !== "0"; page.quiet = q.has("quiet"); pace(Number(q.get("speed")) || 5); trim(Number(q.get("from")) || 0, Number(q.get("to")) || data.end); if (q.has("focus")) focus(true, true);
+  page.loop = q.get("loop") !== "0"; page.quiet = q.has("quiet"); pace(Number(q.get("speed")) || 5); trim(Number(q.get("from")) || 0, Number(q.get("to")) || data.end); if (q.has("focus")) focus(true, true); page.own = q.has("own"); page.phase = q.has("space"); for (const k of ["own", "phase"]) { press($(k), page[k]); $(k).addEventListener("click", () => { page[k] = !page[k]; press($(k), page[k]); scale(); page.stale = true; later(); }); } for (const b of document.querySelectorAll("[data-large]")) b.addEventListener("click", () => large(!page.large));
   for (const w of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(w, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) focus(false); });
   $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("faders").addEventListener("click", () => all(!page.all)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); page.stale = true; later(); }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
   const line = $("along"), to = (ev) => go(FROM + (ev.clientX - line.getBoundingClientRect().left) / page.W * (TO - FROM), "hand"); line.addEventListener("contextmenu", (ev) => ev.preventDefault());
@@ -306,7 +366,7 @@ async function begin() {
   await explained;
   document.addEventListener("keydown", (ev) => { if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest("input, dialog, select, textarea")) return; const k = ev.key.toLowerCase(), own = ev.target.closest("[role=slider]"), run = (back) => { if (page.flying && page.back === back) pace(page.speed * 2); else { page.back = back; fly(true); } };
     const f = { " ": ev.target.closest("button, a") ? null : () => fly(!page.flying), k: () => fly(false), j: () => run(true), l: () => run(false), i: () => trim(page.z, page.to), o: () => trim(page.from, page.z), f: () => focus(!page.focus), escape: () => focus(false), arrowleft: own ? null : () => { fly(false); go(page.z - (ev.shiftKey ? 0.5 : 0.05), "keys"); }, arrowright: own ? null : () => { fly(false); go(page.z + (ev.shiftKey ? 0.5 : 0.05), "keys"); } }[k]; if (f) { if (k !== "escape") ev.preventDefault(); f(); } }); document.addEventListener("mode", () => { page.stale = true; });
-  const size = () => { page.W = $("line").clientWidth; choose(page.part); marks(); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); if (ALL.includes(hold)) { document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
-  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); if (q.has("all")) all(true); requestAnimationFrame(tick); page.ready = true;
+  const size = () => { arrange(); page.W = $("line").clientWidth || page.W; choose(page.part); marks(); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); if (ALL.includes(hold)) { document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
+  if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); if (q.has("big") && page.tiles[q.get("big")]) enlarge(Number(q.get("big"))); if (q.has("full")) large(true, true); if (q.has("all")) all(true); requestAnimationFrame(tick); page.ready = true;
 }
 begin().catch((e) => { console.error(e); $("say").textContent = `The simulator did not start. ${e.message}`; });

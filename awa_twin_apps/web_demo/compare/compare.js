@@ -36,7 +36,7 @@ async function takeFiles(files) {
       if (/\.(png|tiff?|jpe?g|webp|bmp|gif)$/i.test(f.name) || /^image\//.test(f.type)) {
         const raw = await decode(await f.arrayBuffer(), f.name), screen = screenIn(f.name) || SCREENS.find((s) => !page.pics.some((p) => p.screen === s)) || "YAG1";
         page.pics.push({ name: f.name, raw, screen, sure: !!screenIn(f.name), mm: PIXEL_MM[screen], turn: 0, mirror: false, middle: null, at: 0 });
-      } else if (/\.(h5|hdf5|npy|mat)$/i.test(f.name)) throw new Error("this page does not read that kind of file. Save the picture as PNG or TIFF, or the sizes as a CSV table.");
+      } else if (/\.(h5|hdf5|npy|mat)$/i.test(f.name)) throw new Error("this page does not read that kind of file. Save the picture as PNG or TIFF, or the sizes as a CSV table. For the project's own files see \u201cAt the laboratory\u201d.");
       else {
         const text = await f.text(), head = text.split(/\r?\n/).find((l) => l.trim() && l[0] !== "#") || "";
         if (/\.(ya?ml|json)$/i.test(f.name) || /(^|[,;\t"])knob([,;\t"]|$)/i.test(head)) takeSetting(text, f.name); else takeTable(text);
@@ -45,7 +45,7 @@ async function takeFiles(files) {
     } catch (e) { told.push(`${f.name}: ${e.message}`); }
   }
   if (any) { page.example = null; brought(); }
-  say(told.join(" "), told.length);
+  told.push(...page.left.slice(0, 4)); say(told.join(" "), told.length);
 }
 
 function takeSetting(text, name) {
@@ -63,7 +63,7 @@ function group() {
     if (!g) gs.push(g = { knobs: r.knobs, label: r.label, charges: [], obs: {} });
     if (r.charge !== undefined) g.charges.push(r.charge);
     const o = (g.obs[r.screen] ||= {});
-    for (const k of ["x", "y", "ex", "ey", "cx", "cy", "ec", "energy"]) if (r[k] !== undefined) o[k] = r[k];
+    for (const k of ["x", "y", "ex", "ey", "cx", "cy", "ec", "energy", "kind"]) if (r[k] !== undefined) o[k] = r[k];
   }
   if (!gs.length && page.pics.length) gs.push({ knobs: {}, charges: [], obs: {} });
   const part = field("e-size", 5) / 100, place = field("e-place", 0.3), varied = names.filter((k) => new Set(gs.map((g) => g.knobs[k])).size > 1), q = gs.map((g) => (g.charges.length ? g.charges.reduce((a, b) => a + b) / g.charges.length : undefined));
@@ -71,7 +71,7 @@ function group() {
   gs.forEach((g, i) => {
     g.state = { ...(page.base?.state || {}), ...g.knobs, ...(q[i] !== undefined ? { charge_pC: q[i] } : {}) };
     g.name = g.label || [...varied.map((k) => `${Setting.about(k).name} ${Setting.typed(g.knobs[k])} ${Setting.about(k).unit}`.trim()), ...(chargeVaries && q[i] !== undefined ? [`charge ${Math.round(q[i])} pC`] : [])].join(", ") || "the setting";
-    for (const o of Object.values(g.obs)) { o.how = $("how").value; o.ex ??= part * o.x; o.ey ??= part * o.y; o.ec ??= place; }
+    for (const o of Object.values(g.obs)) { o.how = o.kind || $("how").value; o.ex ??= part * o.x; o.ey ??= part * o.y; o.ec ??= place; }
   });
   for (const p of page.pics) {
     p.at = Math.min(p.at, gs.length - 1);
@@ -88,16 +88,16 @@ function group() {
 // Everything again after something was loaded or changed
 export async function brought() {
   const turn = ++page.turnOf;
-  page.after = null;
+  page.after = page.now = null;
   try { group(); } catch (e) { say(e.message, true); return; }
   const some = page.groups.length > 0;
   for (const id of ["given", "beside"]) $(id).hidden = !some;
   $("clear").hidden = !some; document.body.classList.toggle("has", some);
   written();
   for (const f of page.listeners) f("brought");
-  if (!some) { page.now = null; return; }
+  if (!some) return;
   options.push = $("push").checked;
-  const bar = $("going"); bar.hidden = false; bar.value = 0; if (!page.now) $("verdict").textContent = "Computing the same settings.";
+  const bar = $("going"); bar.hidden = false; bar.value = 0; $("verdict").textContent = "Computing the same settings.";
   try {
     page.stop?.abort(); page.stop = new AbortController();
     const now = await beams(page.groups.map((g) => g.state), { each: (n, all) => { if (turn === page.turnOf) bar.value = n / all; }, signal: page.stop.signal });
@@ -273,14 +273,35 @@ function scan(sims) {
   const a = Setting.about(k), xs = page.groups.map((g) => g.state[k]), order = xs.map((_, i) => i).sort((i, j) => xs[i] - xs[j]), lo = Math.min(...xs), hi = Math.max(...xs), room = (hi - lo) * 0.06, has = SCREENS.filter((s) => page.groups.some((g) => g.obs[s]?.x));
   const figs = has.map((s) => {
     const pts = order.filter((i) => page.groups[i].obs[s]?.x), sim = order.map((i) => sizeOf(sims[i].screens[s], page.groups[i].obs[s]?.how || "all")), was = page.after ? order.map((i) => sizeOf(page.now[i].screens[s], page.groups[i].obs[s]?.how || "all")) : null, top = 1.1 * Math.max(...pts.map((i) => page.groups[i].obs[s].x + page.groups[i].obs[s].ex), ...sim.map((z) => z?.x || 0));
-    const c = chart(300, 200, [lo - room, hi + room], [0, top], { label: `Width at ${s} against ${a.name}` });
+    const c = chart(260, 190, [lo - room, hi + room], [0, top], { label: `Width at ${s} against ${a.name}` });
     if (was) c.path("sim before", order.map((i) => xs[i]), was.map((z) => z?.x));
     c.path("sim", order.map((i) => xs[i]), sim.map((z) => z?.x));
     for (const i of pts) c.point(xs[i], page.groups[i].obs[s].x, page.groups[i].obs[s].ex);
-    for (const i of [order[0], order.at(-1)]) c.s.append(svg("text", { x: c.X(xs[i]), y: 194, "text-anchor": "middle" }, Setting.typed(xs[i])));
+    for (const i of [order[0], order.at(-1)]) c.s.append(svg("text", { x: c.X(xs[i]), y: 184, "text-anchor": "middle" }, Setting.typed(xs[i])));
     return el("figure", {}, el("figcaption", {}, el("b", { textContent: s })), c.s);
   });
   at.replaceChildren(el("h3", { textContent: `Width on each screen against ${a.name}` }), el("p", { textContent: `Across: ${a.name} in ${a.unit}. Up: width in mm rms.` }), el("div", { className: "many" }, ...figs));
+}
+
+// --- the machine's present values, from the small program on this computer (../bring.py)
+
+const HELPER = "http://127.0.0.1:8765";
+async function live() {
+  const s = $("live-screen").value;
+  $("live-say").textContent = "Reading";
+  try {
+    const r = await fetch(`${HELPER}/now${s ? `?screen=${s}` : ""}`, { cache: "no-store" }).catch(() => { throw new Error("The program does not answer. Is it running on this computer? The browser may also ask whether this page may reach it."); }), a = await r.json();
+    if (!r.ok) throw new Error(a.error || "The program refused.");
+    const knobs = Object.fromEntries(Object.entries(a.knobs).filter(([k, v]) => known(k) && !Setting.refused(k, v))), at = new Date(a.time * 1000).toLocaleTimeString();
+    page.base = { name: `the control system at ${at}`, state: knobs, left: [] }; page.example = null;
+    if (a.picture) {
+      const p = a.picture, b = Uint8Array.from(atob(p.v), (c) => c.charCodeAt(0)), d = new DataView(b.buffer), v = Float32Array.from({ length: p.w * p.h }, (_, i) => d.getUint16(2 * i, true));
+      page.pics = page.pics.filter((q) => !(q.live && q.screen === p.screen));
+      page.pics.push({ live: true, name: `${p.screen} at ${at}`, raw: { w: p.w, h: p.h, v, top: v.reduce((x, y) => Math.max(x, y), 0), color: false }, screen: p.screen, sure: true, mm: p.mm, turn: 0, mirror: false, middle: p.middle, at: 0 });
+    }
+    $("live-say").textContent = `${Object.keys(knobs).length} settings read at ${at}${s ? (a.picture ? `, and the picture of ${s}` : ", but no picture came") : ""}.${a.missing.length ? ` ${a.missing.length} control system values did not answer, among them ${a.missing.slice(0, 2).join(" and ")}: they keep their start value.` : ""}`;
+    brought();
+  } catch (e) { $("live-say").textContent = e.message; }
 }
 
 // --- the example
@@ -314,6 +335,7 @@ async function open() {
   $("setting").addEventListener("click", () => $("setting-file").click());
   $("setting-file").addEventListener("change", async () => { const f = $("setting-file").files[0]; if (!f) return; try { takeSetting(await f.text(), f.name); say(""); brought(); } catch (e) { say(`${f.name}: ${e.message}`, true); } $("setting-file").value = ""; });
   $("setting-back").addEventListener("click", () => { page.base = null; brought(); });
+  $("live").addEventListener("click", live);
   for (const id of ["how", "e-size", "e-place", "push"]) $(id).addEventListener("change", brought);
   $("e-model").addEventListener("change", shown);
   $("at").addEventListener("change", () => { page.at = Number($("at").value); shown(); });

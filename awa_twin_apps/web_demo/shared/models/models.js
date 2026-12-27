@@ -1,6 +1,7 @@
 // The beamline's pieces in 3D (make.py builds the files, README.md tells how). `piece(T, "quadrupole", root)` resolves to a
 // three.js group in metres: x along the beam, y up, z towards the viewer, the piece's middle at 0. T is three.js (beam3d/
-// three.js will do: no loader of its own is needed). `apart(group, t)` takes it apart, t from 0 to 1; `open(group, true)`
+// three.js will do: no loader of its own is needed). `rest`, where given, is called
+// between two pieces of work and may take a pause. `apart(group, t)` takes it apart, t from 0 to 1; `open(group, true)`
 // cuts it open, where it can be cut.
 
 const files = new Map();
@@ -16,7 +17,7 @@ async function read(url) {
   return { doc: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, n))), bin: b, from: 28 + n };
 }
 
-export async function piece(T, name, root = "./") {
+export async function piece(T, name, root = "./", rest = () => {}) {
   const url = `${root}${name}.glb`;
   if (!files.has(url)) { const p = read(url); p.catch(() => files.delete(url)); files.set(url, p); }
   const { doc, bin, from } = await files.get(url), all = new T.Group();
@@ -34,6 +35,7 @@ export async function piece(T, name, root = "./") {
     const g = new T.Group(), inner = new T.Group(); g.name = n.name; g.userData = n.extras; g.visible = n.extras.show !== "cut";
     inner.position.set(...n.translation); inner.scale.set(...n.scale); g.add(inner); all.add(g);
     for (const p of doc.meshes[n.mesh].primitives) {
+      await rest();
       const q = new T.BufferGeometry();
       q.setAttribute("position", new T.BufferAttribute(values(p.attributes.POSITION), 3)); q.setAttribute("normal", new T.BufferAttribute(values(p.attributes.NORMAL), 3)); q.setIndex(new T.BufferAttribute(values(p.indices), 1));
       const m = new T.Mesh(q, materials[p.material]); m.castShadow = m.receiveShadow = true; inner.add(m);
