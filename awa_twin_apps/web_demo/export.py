@@ -67,7 +67,7 @@ SITES = ("old", "new")
 PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
-    "simulator": ("new", "Simulator", "Play"),
+    "simulator": ("simulator", "Simulator", "Play"),
     "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "lab": ("lab", "The laboratory", "Play"),
