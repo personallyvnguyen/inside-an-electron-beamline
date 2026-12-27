@@ -135,11 +135,17 @@
   "group": "beam"
  },
  "twiss": {
-  "term": "Twiss parameters",
-  "plain": "the shape of the beam in phase space",
-  "text": "Beta, times the emittance, is the size squared. Alpha says whether the beam is getting narrower (plus) or wider (minus). Gamma, times the emittance, is the spread of directions squared.",
+  "term": "Twiss beta and alpha",
+  "plain": "the shape of the beam at one place",
+  "text": "Beta says how wide the beam is for its emittance. Alpha says whether it is getting narrower (above 0) or wider (below 0).",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--edge)\" d=\"M24 4v40M4 24h40\"/><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"17\" ry=\"5\" transform=\"rotate(-35 24 24)\"/></svg>",
-  "lesson": "numbers"
+  "lesson": "numbers",
+  "words": [
+   "Twiss beta",
+   "Twiss alpha",
+   "Twiss"
+  ],
+  "group": "beam"
  },
  "spread": {
   "term": "energy spread",
@@ -978,19 +984,6 @@
   ],
   "group": "machine"
  },
- "twiss": {
-  "term": "Twiss beta and alpha",
-  "plain": "the shape of the beam at one place",
-  "text": "Beta says how wide the beam is for its emittance. Alpha says whether it is getting narrower (above 0) or wider (below 0).",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--edge)\" d=\"M24 4v40M4 24h40\"/><ellipse style=\"stroke:var(--glow)\" cx=\"24\" cy=\"24\" rx=\"17\" ry=\"5\" transform=\"rotate(-35 24 24)\"/></svg>",
-  "lesson": "numbers",
-  "words": [
-   "Twiss beta",
-   "Twiss alpha",
-   "Twiss"
-  ],
-  "group": "beam"
- },
  "percentile": {
   "term": "percentile",
   "plain": "how many lie below",
@@ -1581,5 +1574,16 @@
    "Advanced Photon Source"
   ],
   "group": "names"
+ },
+ "Pocketbeam": {
+  "term": "Pocketbeam",
+  "plain": "our own simulation, small enough for a browser",
+  "text": "A program written for this website with Claude, in Rust. It follows thousands of electrons through this beamline and works out how they push each other apart, in seconds and on your own computer. It is newer and less tested than RF-Track, the program it is compared with.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--edge)\" cx=\"24\" cy=\"24\" r=\"19\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"27\" cy=\"16\" r=\"2\"/><circle cx=\"31\" cy=\"25\" r=\"2\"/><circle cx=\"23\" cy=\"27\" r=\"2\"/><circle cx=\"16\" cy=\"29\" r=\"2\"/><circle cx=\"28\" cy=\"34\" r=\"2\"/></g></svg>",
+  "lesson": "",
+  "words": [
+   "tracker"
+  ],
+  "group": "computing"
  }
 }

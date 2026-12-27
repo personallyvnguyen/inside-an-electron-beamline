@@ -39,7 +39,7 @@ flowchart LR
 
 ## What was tried and did not work
 
-- **Building RF-Track for the browser.** Only compiled packages are public and its licence does not allow it. Hence our own tracker.
+- **Building RF-Track for the browser.** Only compiled packages are public and its licence does not allow it. Hence Pocketbeam, our own tracker.
 - **Few RF-Track runs as training data.** About 200 runs over six settings gave typical errors of 10 to 20 percent on runs
   the model had not seen. Many cheap runs with a correction from few expensive ones is the next try.
 - **A step of 2 mm through the gun's field map.** The map has a sharp feature near 99 mm from the cathode, and emittance jumped
