@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141210">
 <title>The report: how far can this simulation be trusted? (draft)</title>
-<meta name="description" content="A draft research report on the simulation of an electron beamline: what was found, how it was checked, and what nobody has verified yet.">
+<meta name="description" content="A draft research report on the simulation of an electron beamline: what was found, how it was checked, and what is not verified yet.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,7 +21,7 @@
 <h1>How far can the two programs be trusted?</h1>
 <p class="answer-say">They agree within a few percent, usually.</p>
 <figure class="answer-picture"><figcaption>How far our fast program is from RF-Track, in percent, with 2,000 macroparticles in both</figcaption><ul class="answer-bars"><li class="ours"><span>Energy</span><b>[[n:CmpEnergyWorst]]</b><i style="--long: calc(100% * [[n:CmpEnergyWorst]] / 9)"></i></li><li class="ours"><span>Emittance, usual case</span><b>[[n:CmpEmitMed]]</b><i style="--long: calc(100% * [[n:CmpEmitMed]] / 9)"></i></li><li class="ours"><span>Size, usual case</span><b>[[n:CmpSizeMed]]</b><i style="--long: calc(100% * [[n:CmpSizeMed]] / 9)"></i></li><li class="ours"><span>Emittance, worst case</span><b>[[n:CmpOffEmitWorst]]</b><i style="--long: calc(100% * [[n:CmpOffEmitWorst]] / 9)"></i></li></ul></figure>
-<ul class="answer-lines"><li>With four magnets set, the simulated spot on the last screen is about 0.08 mm.</li><li>Nobody has tried that on the machine.</li></ul>
+<ul class="answer-lines"><li>With four magnets set, the simulated spot on the last screen is about 0.08 mm.</li><li>This is simulated, not measured.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
 <p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
@@ -90,7 +90,7 @@
 <div class="beside"><div><p>The twin's authors found that beam sizes alone put the gun 21.2 degrees before its energy crest, while the laboratory's rule puts it 1.5 degrees past it. In simulation, the steering magnet DT1 separates the two: its kick moves the beam least when the energy is highest.</p></div>
 <div class="there" data-view="kick">[[there:kick]]</div></div>
 [[figure:phase]]
-<p>In [[n:CrestCases]] disturbed cases the crest was found at [[n:CrestLo]] to [[n:CrestHi]] degrees. It has not been tried on the machine, and position errors of 1 mm would spoil it.</p>
+<p>In [[n:CrestCases]] disturbed cases the crest was found at [[n:CrestLo]] to [[n:CrestHi]] degrees. This is a simulation, and position errors of 1 mm would spoil it.</p>
 <details><summary>Settings that look alike: how much each one moves the size</summary><p>Charge, pulse length, the gun's power and SolM change the sizes in nearly the same pattern, so sizes at a single setting cannot tell these four apart.</p>[[table:tab:sens]]</details></section>
 
 <section id="knobs"><h2>A few knobs decide most of the result</h2>

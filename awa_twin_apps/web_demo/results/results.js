@@ -117,7 +117,7 @@ function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) =>
 function gainsChart() {
   const goals = [["structure", "The narrowest 30 cm tube that 95 of 100 electrons pass, radius"], ["spot7", "The smallest spot on the last screen, YAG7, rms"]], all = D.cases.filter((c) => c.status === "confirmed" && goals.some(([k]) => k === c.goal));
   const top = Math.ceil(Math.max(...all.flatMap((c) => [c.rft, c.fast || 0])) * 10 + .4) / 10, both = all.filter((c) => c.fast), off = both.toSorted((a, b) => Math.abs(Math.log(b.fast / b.rft)) - Math.abs(Math.log(a.fast / a.rft)))[0], u = (v) => `${num(v)} mm`;
-  $("gains-say").textContent = `Two programs computed these beams; nobody has measured them. They differ most for ${off.goal === "structure" ? "the tube" : "the spot"} at ${pc(off.q)}: ${u(off.rft)} in RF-Track, ${u(off.fast)} in our fast program.`;
+  $("gains-say").textContent = `Two programs computed these beams; they are not measurements. They differ most for ${off.goal === "structure" ? "the tube" : "the spot"} at ${pc(off.q)}: ${u(off.rft)} in RF-Track, ${u(off.fast)} in our fast program.`;
   $("gains-chart").replaceChildren(el("p", { className: "key" }, el("span", {}, el("i", { className: "dot" }), "RF-Track"), el("span", {}, el("i", { className: "ring" }), "our fast program"), el("span", { textContent: "Press a line to see that beam below." })), ...goals.map(([k, title]) => {
     const C = all.filter((c) => c.goal === k), box = el("div", {}), f = el("div", { className: "panel" }, el("h3", { textContent: title }), box);
     requestAnimationFrame(() => drawn(box, title, (w) => {
