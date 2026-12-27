@@ -16,6 +16,8 @@ Usage: awa-web-demo-export RUNS OUT
 
 from __future__ import annotations
 
+import subprocess
+import datetime
 import argparse
 import gzip
 import hashlib
@@ -102,6 +104,8 @@ READING = (
     "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
+# The reports, which say when they were written
+DATED = ("research", "notes", "changes", "argonne", "results", "better-machine")
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
@@ -299,6 +303,8 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
+        if k in DATED:
+            p = p.replace("</h1>", "</h1>" + _dates(STATIC / n), 1)
         if k not in OWN_PLACE:
             p = p.replace(
                 "</body>",
@@ -311,6 +317,24 @@ def _pages(out, index):
     (out / "search.json").write_text(
         json.dumps(found + _terms(s, "words" in here), separators=(",", ":"))
     )
+
+
+def _dates(page) -> str:
+    """When the page in the directory `page` first came and last changed, from git; nothing without git's history."""
+    t = subprocess.run(
+        ["git", "log", "--format=%cI", "--", "."],
+        cwd=page,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    if not t:
+        return ""
+    d = [datetime.datetime.fromisoformat(x) for x in (t[-1], t[0])]
+    a, b = (
+        f'<time datetime="{x.isoformat()}">{x.day} {x:%B %Y}, {x:%H:%M}</time>'
+        for x in d
+    )
+    return f'<p class="dated">First written {a}. Last changed {b} (Pacific time). Research by Claude, an AI, not peer reviewed.</p>'
 
 
 def _fixed(out):
