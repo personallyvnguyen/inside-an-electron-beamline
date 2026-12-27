@@ -83,7 +83,7 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
 /* the numbers stand on the hall's floor, along its rule: a mark each 10 centimetres, a long one a metre */
 #facts { padding-top: 44px; padding-bottom: 34px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 110px) 0 0 / 100% 13px no-repeat, repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 11px) 0 0 / 100% 7px no-repeat, #4a4a44; --ink-2: #dcd8cf; }
 [data-mode="light"] #facts { background-color: #c3c8c2; --ink-2: #333b40; }
-#facts dl { display: grid; grid-template-columns: 1fr 1.15fr 1.7fr 1.6fr 1.1fr; gap: 6px 30px; margin-top: 20px; } #facts dt { font-size: 24px; font-weight: 600; line-height: 1.15; white-space: nowrap; } #facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.25; text-wrap: pretty; }
+#facts dl { display: grid; grid-template-columns: 1fr 1.15fr 1.9fr 1.1fr; gap: 6px 30px; margin-top: 20px; } #facts dt { font-size: 24px; font-weight: 600; line-height: 1.15; white-space: nowrap; } #facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.25; text-wrap: pretty; }
 #facts nav { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 26px; font-size: 20px; font-weight: 600; } #facts nav a { padding: 6px 0; text-decoration-color: currentColor; }
 #facts details { margin-top: 14px; font-size: 17px; } #facts summary { padding: 10px 0; cursor: pointer; } #facts details p { max-width: 66em; margin-top: 8px; }
 
@@ -104,7 +104,7 @@ h2 { font-size: clamp(28px, 2.600vw, 38px); line-height: 1.1; letter-spacing: -.
   #push { grid-template-columns: minmax(0, 1fr); gap: 6px; } #dish { height: 92vw; } #push .turn { max-width: none; }
   #finds { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 40px; padding-bottom: 36px; --px: 14px; } #finds h2, #finds .tube { grid-column: 1; grid-row: auto; } #finds figcaption { min-height: 0; font-size: 18px; } #finds b { font-size: 30px; }
   #why { flex-direction: column; height: auto; gap: 3px; } #why figure { flex: none; height: calc(130px + var(--n) * 4.2px); } #why figcaption, #why figure + figure figcaption { left: var(--gap); bottom: 14px; max-width: 14em; } #why b { font-size: 68px; } #why .say { position: static; display: block; color: var(--ink); background: none; padding: 34px var(--gap) 18px; } #why .say p { margin-top: 8px; } #why .say a { color: var(--ink); }
-  #facts dl { grid-template-columns: 1fr 1fr; gap: 16px 18px; } #facts dt { font-size: 21px; white-space: normal; } #facts div:last-child { grid-column: 1 / -1; } #facts nav { display: grid; gap: 4px; }
+  #facts dl { grid-template-columns: 1fr 1fr; gap: 16px 18px; } #facts dt { font-size: 21px; white-space: normal; } #facts nav { display: grid; gap: 4px; }
 }
 
 /* the three most important answers, taken from their pages (../export.py) */
