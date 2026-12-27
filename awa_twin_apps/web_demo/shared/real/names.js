@@ -119,12 +119,12 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
     light.litLo.value.set(b[0], b[2], b[4]); light.litHi.value.set(b[1], b[3], b[5]); light.litAt.value.set(...(t.own ? [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2] : p)); light.litR.value = t.own ? 99 : w || 1;
   }
 
-  // --- the card beside the pointer. Only one card stands: the one that was opened waits until the pointer has left
+  // --- the card beside the pointer. The card of a thing that was pressed stays where it is; another way of showing names closes it
   let pointer = null, shown = null;
   function hint(t, x, y, also = null) {
-    if (!t) { if (!tip.hidden) { tip.hidden = true; card.style.visibility = ""; shown = null; } if (lit !== chosen) shine(chosen); return; }
+    if (!t) { if (!tip.hidden) { tip.hidden = true; shown = null; } if (lit !== chosen) shine(chosen); return; }
     if (shown !== t) { shown = t; const h = make("b", { textContent: title(t.k, t.element) }); tip.replaceChildren(h, make("span", { textContent: t.k.say })); }
-    tip.hidden = false; card.style.visibility = "hidden"; const W = scene.cssw, H = scene.cssh, w = tip.offsetWidth, h = tip.offsetHeight, over = also ? [also] : [];
+    tip.hidden = false; const W = scene.cssw, H = scene.cssh, w = tip.offsetWidth, h = tip.offsetHeight, over = also ? [also] : [];
     if (t.own) { // the part of the picture that the thing takes
       const b = reach(t), c = scene.projects([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [b[i & 1], b[2 + (i >> 1 & 1)], b[4 + (i >> 2)]])); if (c.every(Boolean)) { const X = c.map((p) => p[0]), Y = c.map((p) => p[1]), r = { x: Math.max(0, Math.min(...X)), y: Math.max(0, Math.min(...Y)) }; r.w = Math.min(W, Math.max(...X)) - r.x; r.h = Math.min(H, Math.max(...Y)) - r.y; over.push(r); }
     }
@@ -221,7 +221,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   scene.on("frame", watch);
   const api = {
     get on() { return on; }, get now() { return mode; }, show(yes) { return api.mode(yes ? "all" : "off"); },
-    mode(m) { mode = m; on = m === "all"; layer.hidden = !on; seen = ""; pointer = null; hint(null); if (!on) for (const t of things) { t.b?.remove(); t.was = t.is = false; t.off = null; } if (m === "off") close(); stale = true; scene.dirty = true; return api; },
+    mode(m) { mode = m; on = m === "all"; layer.hidden = !on; seen = ""; pointer = null; hint(null); if (!on) for (const t of things) { t.b?.remove(); t.was = t.is = false; t.off = null; } if (!card.hidden) close(); stale = true; scene.dirty = true; return api; },
     // for the list (inventory.js): the groups in their order, the thing of a kind that is nearest and in view, the light on one thing
     groups: [...new Set(["Makes and speeds up the beam", "Steers and focuses it", "Watches it", ...Object.values(kinds).map((k) => k.group)])].map((g) => [g, Object.entries(kinds).filter(([, k]) => k.group === g).sort((a, b) => a[1].order - b[1].order).map(([id, k]) => { const all = same(things.find((t) => t.id === id)); return { id, name: k.name, expert: terms[k.term] && !k.name.toLowerCase().includes(terms[k.term].term.toLowerCase()) ? terms[k.term].term : "", say: k.say, things: all, count: all.length }; })]),
     nearest(id) { const l = things.filter((t) => t.id === id), p = scene.projects(l.map((t) => t.at)), cost = (t, i) => Math.hypot(t.at[0] - eye.x, t.at[1] - eye.y, t.at[2] - eye.z) + (chosen === t ? -99 : 0) + (t.hid ? 6 : 0) + (p[i] && p[i][0] > 0 && p[i][0] < scene.cssw && p[i][1] > 0 && p[i][1] < scene.cssh ? 0 : 20); return l.map((t, i) => [cost(t, i), t]).reduce((a, b) => (b[0] < a[0] ? b : a))[1]; },
