@@ -1,7 +1,7 @@
 # The beamline in 3D: how to call it
 
-`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB
-compressed, our own files 20 kB, field lines 10 kB). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
+`shared/beam3d/` goes to `beam3d/` at the site's first address. Nothing is loaded before you import it (three.js 145 kB,
+our own files 35 kB, field lines 10 kB, the models of ../models/ 1.3 MB, compressed). It needs WebGL 2: ask `possible()` first and keep your 2D picture if not.
 
 ## The film, in any element (the front page)
 
@@ -42,17 +42,20 @@ if (possible()) {
 | `camera(name or view, seconds)` | `machine`, `gun`, `bunch`, `along`, `screen`, any element's name, or `{x, y, z, az, el, d, fov}` |
 | `play(metres a second)`, `pause()` | the bunch flies down the line, again and again |
 | `screen(name or null)`, `field(name or null, strength)` | the screen in the beam; a part's field lines (`"SolM current"`: the coil's current) |
-| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; the bunch in its real proportions (the machine keeps its drawn width) |
-| `turn(az, el)`, `nearer(factor)`, `settle(1)` | as by hand; `settle` gives the camera back |
+| `shade("place", "energy" or "none")`, `real(true or false)` | the points' colour; the bunch in its real proportions, as the machine has them |
+| `turn(az, el)`, `nearer(factor)`, `slide(dx, dy)`, `settle(1)` | as by hand: turned by degrees, nearer, the picture moved by so many CSS px (also while a film plays or a flight goes on); `settle` gives the camera back |
+| `cut(0 to 1)`, `opened` | the machine from closed (0) to cut open (1, as it is loaded), for one handle; closed, it hides the bunch. `opened` is where it stands |
 | `change(beam, ms)`, `apart(name, 1 or 0)` | as `show`, gliding over; a part taken apart |
 | `paint(values, [lo, hi], signed)`, `space([[values, [lo, hi]], ...], ms)` | a colour for each point (`null`: its light again); the same points on two or three axes of your own, `null` back to the bunch. The values: `passed().raw`, the last screen's `x_mm, y_mm, xp_mrad, yp_mrad, t_ps, k_kev` (only from `live/live.js`). `properties.js` has the colours, density, emittance, Twiss and axes, and no drawing in it: the simulator can use it too |
 | `project(x, y, z)`, `pick(px, py)` | a place on the canvas; the part there |
 
-Say once on your page: "Positions are the machine's; the shapes are drawn, the solenoids as long as their fields reach, and the hole of the pipe about 6 times too wide. The beam is drawn 8 times wider and the
-bunch 60 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
+By hand: one finger or the left button turns, two fingers, the right or middle button, or Shift and drag move, the wheel or a pinch comes nearer.
+
+Say once on your page: "Positions, lengths and proportions are the machine's as far as they are known; the outsides are drawn by us after photographs of 2012 and 2013 (a link to /parts/), cut open. The beam is drawn 4 times
+wider and the bunch 30 times longer than they are." Axes: X along the beam, Y up, Z is minus the lab's x.
 
 For a soft change from the film to the simulator, both pages' styles may say `@view-transition { navigation: auto; }`; one alone gives an error in the console.
 
-`index.json` marked `"z_is": "middle"` has every part's middle as `z_m`; in an older one a corrector's and a quadrupole's is its entrance, and the scene adds half the length (`index.elements` of the scene has the
-middles: use those). `show()` takes the bunch's length from `z2.length_ps`, or from `length_mm` beside `z1`, else 0.59 mm (2,000 pC).
+`index.json` gives a corrector's and a quadrupole's entrance as `z_m`; the scene adds half the length (`index.elements` of the scene has the
+middles: use those). An index that has the middles already says `z_is: "middle"` and is not shifted again. `show()` takes the bunch's length from `z2.length_ps`, or from `length_mm` beside `z1`, else 0.59 mm (2,000 pC).
 `field(name, strength)`: strength below 0 turns the field round.
