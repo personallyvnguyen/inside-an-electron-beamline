@@ -1,0 +1,8 @@
+{"about": "Values read in the papers themselves, typed by hand, with the place. Normalized rms emittance, mm mrad.",
+ "rows": [
+ {"key": "roussel23", "what": "AWA drive line, one quadrupole scan, not optimized", "kind": "measured", "charge_nC": 1.0, "ex": 54.8, "dx": 14.6, "ey": 91.4, "dy": 28.0, "place": "text of the results"},
+ {"key": "xu19", "what": "AWA drive line, made flat on purpose", "kind": "measured", "charge_nC": 1.0, "ex": 213.2, "dx": 31.9, "ey": 1.93, "dy": 0.28, "place": "Table 3"},
+ {"key": "pitz13", "what": "PITZ, spot 0.296 mm rms", "kind": "measured", "charge_nC": 1.0, "e": 0.697, "place": "Table 3"},
+ {"key": "pitz13", "what": "PITZ, spot 0.377 mm rms", "kind": "measured", "charge_nC": 2.0, "e": 1.251, "place": "Table 3"}],
+ "thermal": {"key": "zheng19", "value": 1.05, "error": 0.04, "unit": "mm mrad per mm rms"},
+ "codes": {"key": "kim22", "within_percent": 30, "opal_gpt_percent": 12, "opal_impact_percent": 0.3, "place": "page 553"}}

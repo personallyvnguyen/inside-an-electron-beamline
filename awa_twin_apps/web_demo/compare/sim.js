@@ -11,10 +11,12 @@ import { windowed } from "./read.js";
 const phone = matchMedia("(pointer: coarse)").matches, cores = navigator.hardwareConcurrency || 4;
 export const LANES = phone ? 2 : Math.max(1, Math.min(6, cores - 2));
 export const PARTICLES = phone ? 1000 : 2000;
-const kept = new Map(), KEEP = 400;
+// For slopes, where the same few macroparticles stand on both sides of a difference
+export const FEW = phone ? 600 : 1000;
+const kept = new Map(), KEEP = 300;
 export const options = { push: true };
 
-const keyOf = (state) => `${options.push}|${Object.keys(state).sort().map((k) => `${k}=${Number(state[k].toPrecision(10))}`).join(";")}`;
+const keyOf = (state, n) => `${n}|${options.push}|${Object.keys(state).sort().map((k) => `${k}=${Number(state[k].toPrecision(10))}`).join(";")}`;
 
 function small(r) {
   const line = {};
@@ -22,15 +24,15 @@ function small(r) {
   return { seconds: r.seconds, line, screens: Object.fromEntries(Object.entries(r.screens).map(([s, p]) => [s, { x: p.x_mm, y: p.y_mm, n: p.x_mm.length, energy: r.stats[s].energy_mev, charge: r.stats[s].charge_pc }])) };
 }
 
-export async function beams(states, { each = () => {}, signal } = {}) {
-  const out = new Array(states.length), keys = states.map(keyOf), wait = new Map();
+export async function beams(states, { each = () => {}, signal, particles = PARTICLES, rough = false } = {}) {
+  const out = new Array(states.length), keys = states.map((s) => keyOf(s, rough ? -particles : particles)), wait = new Map();
   let done = 0;
   keys.forEach((k, i) => { if (kept.has(k)) { out[i] = kept.get(k); done++; } else if (wait.has(k)) wait.get(k).push(i); else wait.set(k, [i]); });
   const todo = [...wait];
   each(done, states.length);
   await Promise.all(Array.from({ length: Math.min(LANES, todo.length) }, async (_, lane) => {
     while (todo.length) {
-      const [k, places] = todo.shift(), r = small(await run(states[places[0]], { particles: PARTICLES, spaceChargeAfterYAG4: options.push, worker: lane, signal }));
+      const [k, places] = todo.shift(), r = small(await run(states[places[0]], { particles, rough, spaceChargeAfterYAG4: options.push, worker: lane, signal }));
       kept.set(k, r); if (kept.size > KEEP) kept.delete(kept.keys().next().value);
       for (const i of places) { out[i] = r; done++; }
       each(done, states.length);

@@ -1,0 +1,392 @@
+{
+ "about": "RF-Track 2.7.3, 2,000 macroparticles: change of the rms size for an ASSUMED error of each setting; sd over six random draws",
+ "rows": [
+  {
+   "setting": "charge_pC",
+   "unit": "pC",
+   "step": "200",
+   "assumed_error": "60",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.0017429",
+   "change_for_error": "0.1046",
+   "curvature_term_for_error": "-0.00084",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "laser_sigma_mm",
+   "unit": "mm",
+   "step": "0.1",
+   "assumed_error": "0.05",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-2.5575",
+   "change_for_error": "-0.1279",
+   "curvature_term_for_error": "0.00103",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "laser_x_mm",
+   "unit": "mm",
+   "step": "0.5",
+   "assumed_error": "0.1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0042161",
+   "change_for_error": "-0.0004216",
+   "curvature_term_for_error": "-0.0004",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "laser_length_ps",
+   "unit": "ps",
+   "step": "0.6",
+   "assumed_error": "0.3",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.37737",
+   "change_for_error": "-0.1132",
+   "curvature_term_for_error": "0.00269",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "work_function_eV",
+   "unit": "eV",
+   "step": "0.1",
+   "assumed_error": "0.05",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0016002",
+   "change_for_error": "-8.001e-05",
+   "curvature_term_for_error": "-1.76e-06",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "SolBF_current",
+   "unit": "A",
+   "step": "11",
+   "assumed_error": "1.1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.01304",
+   "change_for_error": "-0.01434",
+   "curvature_term_for_error": "1.31e-06",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "Gun_P_actual",
+   "unit": "rel. power",
+   "step": "0.03",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "15.938",
+   "change_for_error": "0.1594",
+   "curvature_term_for_error": "3.13e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "Gun_phid",
+   "unit": "deg",
+   "step": "5",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.048763",
+   "change_for_error": "0.04876",
+   "curvature_term_for_error": "-0.00428",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "gun_yaw_mrad",
+   "unit": "mrad",
+   "step": "0.5",
+   "assumed_error": "0.1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.000313",
+   "change_for_error": "3.13e-05",
+   "curvature_term_for_error": "0.000186",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "SolM_current",
+   "unit": "A",
+   "step": "8",
+   "assumed_error": "0.8",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.062391",
+   "change_for_error": "-0.04991",
+   "curvature_term_for_error": "3.78e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L1_P_actual",
+   "unit": "rel. power",
+   "step": "0.04",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-1.966",
+   "change_for_error": "-0.01966",
+   "curvature_term_for_error": "-3.2e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L1_phid",
+   "unit": "deg",
+   "step": "5",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0011774",
+   "change_for_error": "-0.001177",
+   "curvature_term_for_error": "9.6e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DT1_strength_x",
+   "unit": "T mm",
+   "step": "0.05",
+   "assumed_error": "0.0025",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.0020052",
+   "change_for_error": "5.013e-06",
+   "curvature_term_for_error": "2.02e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "SolL1_current",
+   "unit": "A",
+   "step": "25",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0010426",
+   "change_for_error": "-0.001043",
+   "curvature_term_for_error": "-0.000144",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L2_P_actual",
+   "unit": "rel. power",
+   "step": "0.04",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-1.7892",
+   "change_for_error": "-0.01789",
+   "curvature_term_for_error": "1.56e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L2_phid",
+   "unit": "deg",
+   "step": "5",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.00032504",
+   "change_for_error": "0.000325",
+   "curvature_term_for_error": "0.000222",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "SolL2_current",
+   "unit": "A",
+   "step": "25",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.00027099",
+   "change_for_error": "-0.000271",
+   "curvature_term_for_error": "-9.72e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DT3_strength_x",
+   "unit": "T mm",
+   "step": "0.05",
+   "assumed_error": "0.0025",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.00021514",
+   "change_for_error": "-5.379e-07",
+   "curvature_term_for_error": "1.33e-06",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L3_P_actual",
+   "unit": "rel. power",
+   "step": "0.04",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-1.2148",
+   "change_for_error": "-0.01215",
+   "curvature_term_for_error": "2.19e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "SolL4_current",
+   "unit": "A",
+   "step": "25",
+   "assumed_error": "1",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.00010102",
+   "change_for_error": "-0.000101",
+   "curvature_term_for_error": "-5.22e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "L5_P_actual",
+   "unit": "rel. power",
+   "step": "0.04",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.74399",
+   "change_for_error": "-0.00744",
+   "curvature_term_for_error": "1.52e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DT5_strength_x",
+   "unit": "T mm",
+   "step": "0.05",
+   "assumed_error": "0.0025",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.00064567",
+   "change_for_error": "1.614e-06",
+   "curvature_term_for_error": "2.67e-07",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DT7_strength_x",
+   "unit": "T mm",
+   "step": "0.05",
+   "assumed_error": "0.0057",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "0.0002702",
+   "change_for_error": "1.54e-06",
+   "curvature_term_for_error": "5.2e-08",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DQ1_K1",
+   "unit": "1/m2",
+   "step": "0.1",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0025109",
+   "change_for_error": "-2.511e-05",
+   "curvature_term_for_error": "5.74e-05",
+   "sd_of_random_draws": "0.0344"
+  },
+  {
+   "setting": "DQ4_K1",
+   "unit": "1/m2",
+   "step": "0.1",
+   "assumed_error": "0.01",
+   "screen": "YAG5",
+   "quantity": "size_mm",
+   "nominal": "3.5276",
+   "change_per_unit": "-0.0039357",
+   "change_for_error": "-3.936e-05",
+   "curvature_term_for_error": "7.45e-05",
+   "sd_of_random_draws": "0.0344"
+  }
+ ],
+ "pairs": [
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9998",
+   "a": "SolBF_current",
+   "b": "L1_P_actual"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.9998",
+   "a": "laser_length_ps",
+   "b": "Gun_P_actual"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.9998",
+   "a": "charge_pC",
+   "b": "SolM_current"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.9994",
+   "a": "Gun_P_actual",
+   "b": "SolM_current"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9987",
+   "a": "laser_length_ps",
+   "b": "SolM_current"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9985",
+   "a": "charge_pC",
+   "b": "Gun_P_actual"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.998",
+   "a": "charge_pC",
+   "b": "SolBF_current"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.9979",
+   "a": "charge_pC",
+   "b": "laser_length_ps"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9969",
+   "a": "SolBF_current",
+   "b": "SolM_current"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "-0.9968",
+   "a": "charge_pC",
+   "b": "L1_P_actual"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9962",
+   "a": "L2_P_actual",
+   "b": "L3_P_actual"
+  },
+  {
+   "cosine_of_size_answers_YAG1_to_YAG5": "0.9961",
+   "a": "laser_sigma_mm",
+   "b": "SolL1_current"
+  }
+ ]
+}

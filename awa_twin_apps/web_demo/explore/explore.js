@@ -70,6 +70,13 @@ function choose(p, fly = true) {
   if (fly && more.state.space !== "shape") more.back();
   if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
 }
+// The camera before the bunch. At the last screen it would stand behind the screen's housing: there it looks at the plate
+// from the other side, and the plate is in the beam, so that one sees the bunch come and leave its spot
+function front(seconds) {
+  const last = s.index.elements.filter((e) => e.kind === "screen").pop(); if (s.z < last.z_m - 0.13) return s.camera("bunch", seconds);
+  if (!s.inserted) s.screen(last.name); if (s.opened < 0.7) saw(1); return s.camera({ x: last.z_m, y: 0, z: 0, az: 76, el: 7, d: 0.36, fov: 38 }, seconds);
+}
+page.front = front;
 function saw(k) { s.cut(k); $("open").value = k; address(); }
 function hold(yes) { yes ? trip.stop() : trip.play(); }
 // The words beside the picture: what happens at this place; for phase space, what its picture says there
@@ -115,13 +122,13 @@ async function begin() {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; tale = page.tale = story(page); trip = ride(s, { calm, strength, story: words, before() { more.back(); if (s.opened < 0.7) saw(1); if (page.apart) { page.apart = false; s.apart(null); card(); lines(); } } });
   more = values(s, page, hold); deep = page.deep = inside(s, page, more, hold);
   // on a phone the words stand under the picture, not over it
-  const narrow = matchMedia("(max-width: 860px)"), put = () => narrow.matches ? $("when").after($("now")) : $("stage").append($("now")); put(); narrow.addEventListener("change", put);
+  const narrow = matchMedia("(max-width: 860px)"), put = () => narrow.matches ? $("stage").after($("now")) : $("stage").append($("now")); put(); narrow.addEventListener("change", put);
   s.on("press", (p, at) => { if (!deep.touch(at) && p) choose(p); }).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   trip.on((r) => { $("play").classList.toggle("on", r.playing); $("play").setAttribute("aria-label", r.playing ? "Stop" : "Play"); document.body.classList.toggle("riding", r.playing || r.view !== "still"); }); controls($("ride"), trip, { play: false }); teller($("now"), trip); graph($("graph"), trip, s);
   $("back").addEventListener("click", () => { more.back(); trip.step(-0.05); }); $("on").addEventListener("click", () => { more.back(); trip.step(0.05); });
-  $("play").addEventListener("click", () => hold(trip.playing)); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart && trip.view === "still") s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
+  $("play").addEventListener("click", () => hold(trip.playing)); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value) > 17.785 ? 17.87 : Number($("z").value)); if (!page.apart && trip.view === "still") front(0.35); }); $("z").addEventListener("change", address);
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1) s.at(1); front(1.6); });
   $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);

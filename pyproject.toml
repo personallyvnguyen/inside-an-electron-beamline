@@ -74,6 +74,7 @@ awa-lattice-report = "awa_twin_apps.codes.report:main"
 awa-preprocess = "awa_twin_apps.preprocess:main"
 awa-twin-viewer = "awa_twin_apps.twin_viewer.server:main"
 awa-virtual-accelerator = "awa_twin_apps.va.ioc:main"
+awa-web-demo-bring = "awa_twin_apps.web_demo.bring:main"
 awa-web-demo-export = "awa_twin_apps.web_demo.export:main"
 awa-web-demo-runs = "awa_twin_apps.web_demo.runs:main"
 

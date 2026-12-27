@@ -75,13 +75,14 @@ PAGES = {
     "explore": ("explore", "Ride along with the beam", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
-    "original": ("original", "Original viewer", "Simulate"),
+    "original": ("original", "Original simulator", "Simulate"),
     "results": ("results", "What we found", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "better-machine": ("better", "A better machine", "Results"),
     "research": ("research", "Compared with other research", "Analysis"),
     "model": ("model", "The trained model", "Analysis"),
+    "tried": ("tried", "Three methods we tried", "Analysis"),
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
@@ -96,7 +97,7 @@ PAGES = {
     "how-it-was-made": ("made", "How it was made", "Resources"),
     "photographs": ("photographs", "Photographs", "Resources"),
 }
-# The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
+# The pages that are read. The menu of all pages is the same everywhere: the bar at the top, and a sheet behind Pages
 READING = (
     "accelerators",
     "parts",
@@ -108,6 +109,7 @@ READING = (
     "best-settings",
     "findings",
     "research",
+    "better-machine",
     "notes",
     "changes",
     "continue",
@@ -116,7 +118,7 @@ READING = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine")
+DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine", "report")
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
@@ -124,6 +126,7 @@ OWN_PLACE = ("simulator", "data", "original", "lab", "words")
 WORDS = {
     "units": "Units",
     "beam": "The beam",
+    "graphs": "The graphs of the beam",
     "machine": "The machine",
     "computing": "Computing and code",
     "names": "Laboratories and programs",
@@ -301,7 +304,7 @@ def _pages(out, index):
             ("footer", _next(k, here) + (s / "footer.html").read_text()),
             ("groups", _groups(k, here)),
             ("way", _way(k, here)),
-            ("beside", " data-beside open" if k in READING else ""),
+            ("beside", ""),
             ("words", _words(s, here) if k == "words" else ""),
             ("root", root),
             *(("count-" + a, b) for a, b in counts.items()),

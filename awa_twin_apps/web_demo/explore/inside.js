@@ -10,14 +10,14 @@ const times = (v) => v >= 9.5 ? Number(v.toPrecision(2)).toLocaleString("en-US")
 const long = (e) => Math.cbrt(Math.min(e, 30));
 
 export function inside(s, page, more, hold) {
-  const all = () => ({ ...s.index.base, ...page.values }), st = { tab: "shape", electron: null, way: null, key: "", told: "", slices: null, start: null }, svg = $("over"), beam = () => s.full && more.state.paths && s.exact ? s.exact(s.z) : null;
+  const all = () => ({ ...s.index.base, ...page.values }), st = { tab: "shape", electron: null, way: null, key: "", told: "", slices: null, start: null }, svg = $("over"), beam = () => s.full && more.state.paths && s.exact ? s.exact(Math.min(s.z, END)) : null;
   const need = () => ["forces", "one", "slices"].includes(st.tab);
 
   // --- which of the five one looks at
   const tabs = Object.entries(NAMES).map(([k, name]) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: name }); b.dataset.is = k; b.addEventListener("click", () => show(k)); $("tabs").append(b); return b; });
   function show(k) {
     st.tab = k; st.key = st.told = ""; more.state.also = need(); for (const b of tabs) b.setAttribute("aria-pressed", String(b.dataset.is === k)); for (const d of document.querySelectorAll("#bunch .tab")) d.hidden = d.dataset.tab !== k;
-    document.body.dataset.tab = k; if (need()) { more.back(); if (!s.full) more.full(); if (s.opened < 0.7) { s.cut(1); $("open").value = 1; } if (!s.close(6)) { hold(true); if (s.z < 0.05) s.at(0.3); s.camera("bunch", 1.4); } }
+    document.body.dataset.tab = k; if (need()) { more.back(); if (!s.full) more.full(); if (s.opened < 0.7) { s.cut(1); $("open").value = 1; } if (!s.close(6)) { hold(true); if (s.z < 0.05) s.at(0.3); page.front(1.4); } }
     slice(); s.dirty = true; s.start();
   }
   more.state.ready = () => { st.key = st.told = ""; st.start = null; st.slices = null; if (st.electron !== null) take(Math.min(st.electron, s.count - 1)); slice(); };
@@ -113,8 +113,8 @@ export function inside(s, page, more, hold) {
   function draw() {
     if (!need() || !s.full) { if (svg.firstChild) svg.replaceChildren(); return; }
     const v = s._held(), key = [st.tab, s.z, s.stamp, st.electron, s.cssw, s.cssh, s.wide, v.x, v.y, v.z, v.az, v.el, v.d, v.fov, s.fly ? performance.now() : 0].join(); if (key === st.key) { if (st.told) return; } st.key = key;
-    const b = s.born ? beam() : null; if (!b) { svg.replaceChildren(); return; }
-    if (st.tab === "forces") arrows(b); else if (st.tab === "one") drawOne(b); else if (svg.firstChild) svg.replaceChildren();
+    const b = s.z > 0 ? beam() : null; if (!b) { svg.replaceChildren(); return; }
+    if (!s.born) svg.replaceChildren(); else if (st.tab === "forces") arrows(b); else if (st.tab === "one") drawOne(b); else if (svg.firstChild) svg.replaceChildren();
     const now = performance.now(); if (st.told && s.flying && now - last < 120) return; last = now; if (st.tab === "forces") tellForces(b); else if (st.tab === "one") tellOne(b); else tellSlices(b);
   }
   show("shape"); return { draw, touch, show, state: st, forces: () => forces(beam()), coil: (z) => coil(z, all(), s.index.elements, s.fields) };

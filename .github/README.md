@@ -6,13 +6,32 @@ Accelerator (AWA), built on top of RadiaSoft's [awa-twin-apps](https://github.co
 **[Open the website](https://awa-twin-new.funplannrweb.workers.dev)** · [Turn the magnets](https://awa-twin-new.funplannrweb.workers.dev/simulator/) · [Watch the film](https://awa-twin-new.funplannrweb.workers.dev/story/) ·
 [Original viewer](https://awa-twin-new.funplannrweb.workers.dev/original/) · [Original repository](https://github.com/radiasoft/awa-twin-apps)
 
+[![The front page: an open electron beamline with a bunch flying through it](../docs/pictures/front.jpg)](https://awa-twin-new.funplannrweb.workers.dev/)
+
 A friend works on this beamline simulation. I had no clue about accelerators, so I am trying to understand it, and to
 make it a bit better, with Claude. The research, the programs and the texts of this whole project were made with Claude,
 an AI, so take what is useful and check it before you rely on it. Corrections are very welcome in the
-[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues).
+[issues](https://github.com/personallyvnguyen/inside-an-electron-beamline/issues) or by mail to vnnguyen (at) utexas (dot) edu.
 
 > **Unofficial, and simulated.** Nothing here was measured, checked by the laboratory or peer reviewed. "Research" means
 > that we run the simulation in ways we did not find in the original, and write down what we see.
+
+## What you can do with it
+
+<table>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/"><img src="../docs/pictures/simulator.jpg" alt="Turn the magnets"></a><br><b>Turn the magnets.</b> See the beam at every place of the line, sharp, in phase space and in 3D.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/simulator/?compare=solenoid"><img src="../docs/pictures/compare3d.jpg" alt="Compare settings"></a><br><b>Compare settings.</b> Up to seven beams fly side by side.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/explore/"><img src="../docs/pictures/explore.jpg" alt="Ride along with the beam"></a><br><b>Ride along with the beam.</b> Through the open machine, at any speed, with the forces on it.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/wakefield/"><img src="../docs/pictures/wakefield.jpg" alt="Let a second bunch chase the first"></a><br><b>Let a second bunch chase the first.</b> What such a beam is made for.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/compare/"><img src="../docs/pictures/measurement.jpg" alt="Bring your own measurement"></a><br><b>Bring your own measurement.</b> It is compared in your browser and never uploaded.</td>
+<td width="50%"><a href="https://awa-twin-new.funplannrweb.workers.dev/parts/"><img src="../docs/pictures/parts.jpg" alt="Take the machine apart"></a><br><b>Take the machine apart.</b> Each magnet and chamber, how it is built and what its field does.</td>
+</tr>
+</table>
 
 ## What is the original, and what is new here
 

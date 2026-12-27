@@ -1,0 +1,308 @@
+\documentclass[11pt,twocolumn,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{newpxtext,newpxmath}\usepackage{microtype}
+\usepackage[a4paper,top=23mm,bottom=20mm,left=17mm,right=17mm,columnsep=7mm]{geometry}
+\usepackage{graphicx,booktabs,xcolor,fancyhdr,tikz,array,caption,tabularx,enumitem,fvextra}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
+\usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.1.3)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\input{numbers}
+\newcommand{\version}{0.1.3}\newcommand{\rdate}{27 December 2026}
+\newcommand{\site}{https://awa-twin-new.funplannrweb.workers.dev/}
+\newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
+\newcommand{\mmmrad}{mm\,mrad}
+\captionsetup{font=small,labelfont=bf,skip=5pt}\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.4pt}\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\textbf{\textcolor{warn}{DRAFT, not verified}}}\fancyhead[R]{\small Version \version, \rdate}\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{}
+\newcommand{\state}[1]{\textbf{#1}}
+\raggedbottom
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}
+{\LARGE\bfseries An electron beamline in the browser:\\[2pt] simulation, checks and limits\par}\vspace{7pt}
+{\large\textbf{\textcolor{warn}{DRAFT, not verified.}} Version \version, \rdate\par}\vspace{6pt}
+{\normalsize Research and text by Claude, an AI (Anthropic), for somebody who is learning about accelerators. Not peer reviewed. Simulation only, no measurement. \href{\site}{Website with the live simulation} $\cdot$ \href{\repo}{Source code and data}. An interactive form with the same figure numbers stands at \href{\site report/}{\nolinkurl{awa-twin-new.funplannrweb.workers.dev/report/}}. Contact: on \href{\repo/issues}{GitHub, the project's issue page}.\par}\vspace{9pt}
+\noindent\fcolorbox{ink}{ink!5}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\vspace{2pt}
+\textbf{Summary in plain words.} At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.
+
+\textbf{What we found.} The two programs agree on the beam's energy to \nCmpEnergyWorst\ percent and on its size to about \nCmpSizeMed\ percent in the usual case. They agree less well on how finely the beam can be focused: \nCmpEmitMed\ percent apart in the usual case and up to \nCmpOffEmitWorst\ percent when many settings change at once. Part of that is the reference itself, which changes by several percent when it is computed more finely. In the simulation, setting four magnets that are off in the start settings shrinks the spot on the last screen from \nTodaySeven\ to about 0.08 millimetres.
+
+\textbf{What this is not.} Nobody has tried any of this on the machine. The table in Section~\ref{sec:check} lists what has to be checked before anyone relies on it.\vspace{3pt}\end{minipage}}
+\vspace{9pt}
+\begin{quote}\small\textbf{Abstract.} We study the drive beamline of the Argonne Wakefield Accelerator from the photocathode to the screen YAG7 with RadiaSoft's digital twin, which is built on RF-Track 2.7.3, and with Pocketbeam, a particle-in-cell tracker of our own that runs natively and in a browser. Pocketbeam reproduces formulas for drifts, quadrupoles, solenoids, a cavity and a charged ball. At 2\,nC, refining the twin's space-charge grid from $16\times16\times32$ to $32\times32\times64$ changes the rms size at YAG1 by \nGridSize\,\% and the normalized emittance by \nGridEmit\,\%. Without space charge the twin's usual integration tolerance overstates the emittance by \nNoscOver\,\%; with it, by \nTightLo\ to \nTightHi\,\%. From the same 50,000 electrons the two codes differ by \nSameSizeDiff\,\% in size and \nSameEmitDiff\,\% in emittance at YAG1; the cause of the difference in size is not settled. In strict RF-Track runs, the quadrupoles DQ4 to DQ7 alone reduce the rms spot at YAG7 from \nTodaySeven\ to \nSpotSeven\,mm with \nSpotKept\,\% of the electrons kept; these runs are being repeated with a finer emission. The start settings were not chosen for a small spot, so this is not a comparison with a tuned machine. A scan of the gun phase with a fixed steering kick locates the energy crest in simulation without knowing the gun's field. No result has been compared with a measurement.\end{quote}
+\vspace{6pt}
+\end{@twocolumnfalse}]
+
+\section{What must be checked before you rely on this}\label{sec:check}
+Table~\ref{tab:check} is the most important one in this draft. ``Done'' means done in simulation, by us. Everything else is open to anybody.
+
+\begin{table*}[t]\small\caption{Checks this draft still needs, as of \rdate.}\label{tab:check}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}l>{\raggedright\arraybackslash}X@{}}\toprule
+Check & Why it matters & Who can do it & State & How\\\midrule
+A real measurement & Every number here is computed. The model may leave out what matters on the machine. & The laboratory & \state{open} & Set DQ4 to DQ7 as in Table~\ref{tab:magnets}, photograph the beam at YAG7, compare with Fig.~\ref{fig:spot}.\\[3pt]
+A second established program & Our tracker follows the same model as the twin, so both can share a mistake. & Anyone with ASTRA, OPAL, GPT or Impact-T & \state{open} & Run the start settings and Table~\ref{tab:magnets}; the repository holds OPAL and Impact-T inputs up to YAG4.\\[3pt]
+Strict RF-Track runs at other charges & The strict result for the four magnets exists at 2\,nC only. & Us, or a reader with RF-Track & \state{running} & Tolerance $10^{-9}$, grid $32\times32\times64$, 0.1 to 3\,nC.\\[3pt]
+More particles in the strict run & It has 10,000 macroparticles. The spot is a few hundredths of a millimetre wide. & Us & \state{running} & The same with 50,000 and with another random start.\\[3pt]
+Losses and time step at the cathode & How finely the emission is computed can decide how many electrons survive a small laser spot. All runs here use RF-Track's default of ten emission steps, and its losses at the cathode depend on that number. & Us, RF-Track's author & \state{running} & Repeat every run with 300 emission steps; compare with a direct sum over all pairs of electrons.\\[3pt]
+Difference in size between the codes & \nSameSizeDiff\,\% from the same electrons is more than the scatter. At least one of the two is off. & RF-Track's author, us & \state{running} & Compare the fields of both solvers on the same electrons.\\[3pt]
+Limits of DQ5 to DQ7 & The settings need up to \nGradSpot\,T/m for the spot and \nGradTube\,T/m for the tube. We do not know what the supplies allow. & The laboratory & \state{open} & Look up the largest current and the field per ampere.\\[3pt]
+Place of the structure & The tube of Section~\ref{sec:magnets} is assumed to be 0.3\,m long, 4.6\,m after YAG4. & The laboratory & \state{open} & Tell us the true place; the optimum changes with it.\\[3pt]
+Formulas and own convergence & Without them nothing else counts. & Us; a reader can repeat it & \state{done} & Tables~\ref{tab:formulas} and \ref{tab:conv}.\\
+\bottomrule\end{tabularx}\end{table*}
+
+\subsection*{Help with it}
+Found a mistake, or done one of the checks? Write it on \href{\repo/issues}{the project's issue page}. Section~\ref{sec:repeat} has the commands that repeat a figure from an empty folder, and a text you can give to Claude to check a claim of this report for you.
+
+\section{The machine and its model}
+The drive beamline (Fig.~\ref{fig:machine}) starts at a photocathode inside a radio-frequency gun. The solenoids SolBF and SolM around the gun focus the beam. Six cavities, L1 to L6, accelerate it; three more solenoids stand between them. Screens, YAG1 to YAG7, show the beam. Behind YAG4 stand ten quadrupole magnets, DQ1 to DQ10.
+
+\begin{figure*}[t]\includegraphics[width=\textwidth]{figures/machine}\caption{The beamline as the model has it, drawn to scale along the beam. Shaded cavities are on in the start settings, dashed ones off. Orange dashed lines are screens. The four filled magnets, DQ4 to DQ7, are the ones Section~\ref{sec:magnets} uses. The hatched tube is an assumed place for a wakefield structure. DQ8 to DQ10 are left out.}\label{fig:machine}\end{figure*}
+
+\textbf{The twin.} RadiaSoft's program \href{https://github.com/radiasoft/awa-twin-apps}{awa-twin-apps} holds the lattice, the field maps, the calibration and the viewers. It is their work, under the Apache licence; we used commit 093de36. It runs RF-Track 2.7.3, a tracking code written at CERN \cite{latina21,latina23}. RF-Track can follow a bunch in time, which suits a gun, and computes the push between electrons on a grid with integrated Green's functions \cite{latina23}.
+
+\textbf{Start settings.} Unless something else is said, runs start from the state the twin's authors stored for 19 November 2026: 2\,nC, a uniform laser disk of 3.75\,mm radius (1.875\,mm rms), a 6\,ps plateau, the gun 1.5$^\circ$ past its energy crest, SolBF at 552\,A, SolM at 399\,A, L4 and L6 off, and all quadrupoles at zero. That gives \nStartEnergy\,MeV, an rms length of \nStartLength\,ps and an emittance of \nStartEmit\,\mmmrad\ at YAG4. The state comes from a day of centering work. We do not know that anybody wanted a small beam that day.
+
+\textbf{Definitions.} Sizes $\sigma$ are rms over all electrons that arrive. The emittance is normalized,
+\begin{equation}\varepsilon_x=\sqrt{\langle x^2\rangle\langle p_x^2\rangle-\langle x\,p_x\rangle^2}\,/\,(mc),\end{equation}
+over the whole bunch, not a slice. Where one number stands for both planes it is the geometric mean, $\sigma=\sqrt{\sigma_x\sigma_y}$. ``Kept'' is the share of the started macroparticles that arrive. The model's pipe has a radius of 60\,mm, wider than the real one, so it does not see every loss.
+
+\section{Pocketbeam}
+Pocketbeam is a small tracker written for this one beamline, in Rust. The same source is compiled for a computer and, as WebAssembly, for a browser. It is no neural network and does not contain RF-Track. A run with 2,000 macroparticles took \nBrowserLo\ to \nBrowserHi\ seconds in three browsers on a recent desktop computer; phones and older laptops were not timed.
+
+\begin{figure}[t]\centering\begin{tikzpicture}[font=\small,node distance=4.2mm,b/.style={draw=ink,fill=ink!6,rounded corners=2pt,align=center,text width=5.6cm,inner sep=3.5pt},>={Stealth[length=2mm]}]
+\node[b](a){Electrons leave the cathode\\ \footnotesize laser disk, plateau in time, thermal push};
+\node[b,below=6mm of a](m){Fields of gun, cavities and solenoids\\ \footnotesize from the twin's maps, on each electron};
+\node[b,below=of m](s){Push between the electrons\\ \footnotesize charge on a grid $\to$ potential $\to$ field,\\ \footnotesize with the image behind the cathode};
+\node[b,below=of s](p){Turn and push each momentum,\\ then move each electron};
+\node[b,below=6mm of p](y){At a screen: position, momentum, time\\ \footnotesize sizes, emittance, picture};
+\draw[->](a)--(m);\draw[->](m)--(s);\draw[->](s)--(p);\draw[->](p)--(y);
+\draw[->](p.east)--++(6mm,0)|-node[pos=.25,rotate=90,below,font=\footnotesize]{thousands of steps}(m.east);
+\end{tikzpicture}\caption{How Pocketbeam computes. The loop repeats in small steps of time until the last electron has passed YAG4.}\label{fig:loop}\end{figure}
+
+\textbf{Motion.} Each macroparticle carries its position $\mathbf{r}$ and momentum $\mathbf{u}=\mathbf{p}/mc$ and obeys
+\begin{equation}\frac{d\mathbf{u}}{dt}=\frac{q}{mc}\left(\mathbf{E}+\mathbf{v}\times\mathbf{B}\right),\qquad \frac{d\mathbf{r}}{dt}=\frac{c\,\mathbf{u}}{\sqrt{1+u^2}}.\end{equation}
+A step is half a drift, a kick by the electric field in two halves with a rotation by the magnetic field between them, and half a drift. The step is 0.05\,mm$/c$ while electrons are leaving the cathode and grows to at most 2\,mm$/c$.
+
+\textbf{Outside fields.} The maps are the twin's. For a solenoid only the field on the axis, $B_0(z)$, is stored; off the axis
+\begin{equation}B_z=B_0-\frac{r^2}{4}B_0'',\qquad B_r=-\frac r2B_0'+\frac{r^3}{16}B_0'''.\end{equation}
+The gun's field follows in the same way from $E_0(z)$ on the axis. With $k$ the wave number, $\phi$ the phase and $\omega$ the angular frequency,
+\begin{align}E_z&=E_0\Bigl(1-\tfrac{k^2r^2}{4}\Bigr)\cos(\omega t+\phi),\\ E_r&=-\tfrac r2E_0'\cos(\omega t+\phi).\end{align}
+The cavities use polynomials in $r$ fitted to the twin's two-dimensional map.
+
+\textbf{Push between electrons.} In the frame that moves with the bunch the electrons are nearly at rest, so an electric potential is enough. Charges go to the eight nearest nodes of a grid, and
+\begin{equation}\varphi(\mathbf r_i)=\frac{1}{4\pi\epsilon_0}\sum_j G(\mathbf r_i-\mathbf r_j)\,q_j\end{equation}
+is summed by Fourier transforms on a doubled grid, with $G$ the average of $1/r$ over a cell, the kind of method RF-Track \cite{latina23} and OPAL \cite{opal19} use as well. Seen from the laboratory the electric field across the flight grows by $\gamma$, and a magnetic field goes with it:
+\begin{equation}\mathbf E_\perp=\gamma\mathbf E'_\perp,\quad E_z=E_z',\quad \mathbf B=\tfrac{1}{c}\,\boldsymbol\beta\times\mathbf E_\perp.\end{equation}
+Near the cathode the mirror charges are added. They have the opposite charge and fly the opposite way. One frame serves the whole bunch, which is weakest while electrons are still leaving the cathode.
+
+\textbf{Behind YAG4} the beam passes drifts, steering magnets and quadrupoles as matrices. The twin leaves out the push between electrons there; in Pocketbeam it is a switch, and in the RF-Track runs of Section~\ref{sec:magnets} it is on.
+
+\subsection{Checks against formulas}
+Table~\ref{tab:formulas} compares Pocketbeam with cases that have an exact answer. The outside fields and the magnets are right to a few hundredths of a percent. The push between electrons is the weak part: on the usual grid the field of a uniformly charged ball comes out 4\,\% low, and the error falls by about four or more each time the cells are halved (Fig.~\ref{fig:ball}).
+
+\begin{table}[t]\small\caption{Pocketbeam against formulas. The last column is the difference in percent.}\label{tab:formulas}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/formulas}}\end{table}
+\begin{figure}[t]\includegraphics[width=\columnwidth]{figures/ball}\caption{A finer grid pays off quickly. Error of the field of a uniformly charged ball in Pocketbeam against the number of grid nodes; dashed, what a second-order method would give.}\label{fig:ball}\end{figure}
+
+\section{How far the numbers can be trusted}
+\subsection{RF-Track with the twin's settings}
+A simulation is converged when more particles, a finer grid or smaller steps no longer change the answer. We changed one of these at a time in RF-Track 2.7.3, at three settings (Table~\ref{tab:conv}, Fig.~\ref{fig:settling}).
+
+\begin{table*}[t]\small\centering\caption{RF-Track 2.7.3 through the twin: change in percent of the rms size $\sigma$ and the emittance $\varepsilon$ when one numerical setting is changed. The first row gives the reference values in mm and \mmmrad, with 10,000 macroparticles, a $16\times16\times32$ grid, a tolerance of $10^{-6}$, a quasi-random start bunch and ten emission steps.}\label{tab:conv}\resizebox{\textwidth}{!}{\input{tables/convergence}}\end{table*}
+\begin{figure*}[t]\includegraphics[width=\textwidth]{figures/settling}\caption{Where RF-Track's emittance settles, start settings. (a) Beyond 10,000 macroparticles little changes. (b) The finer grid still moves the result, so the usual grid is too coarse for emittance at 2\,nC. (c) Without the push between electrons, the usual tolerance gives a value that tighter tolerances and small fixed steps do not confirm. In (c) the first four points are tolerances, the last two are fixed steps (rk2); 2,000 macroparticles.}\label{fig:settling}\end{figure*}
+
+\begin{itemize}
+\item \textbf{Particles.} With 2,000 macroparticles, the number behind the stored runs of the website, the emittance at YAG4 is \nFewEmit\,\% to \nFewEmitFoc\,\% above that with 10,000 at 2\,nC. The size is nearly unchanged. From 10,000 to 50,000 the largest change in the table is below 1\,\%.
+\item \textbf{Grid.} At 2\,nC the finer grid changes the size by about 1 to 3\,\% and the emittance at YAG1 by 5 to 6\,\%. Whether $32\times32\times64$ is enough is open: a still finer run has not finished.
+\item \textbf{Tolerance.} Without space charge the usual $10^{-6}$ gives \nNoscUsual\,\mmmrad\ at YAG1, while $10^{-9}$ and $10^{-10}$ give \nNoscTight\ and small fixed steps \nNoscRk. Shorter output steps alone do not cure it (\nNoscShort). That large error holds only without space charge. With the push between electrons a tolerance of $10^{-9}$ lowers the emittance by only \nTightLo\ to \nTightHi\,\% at the three settings of Table~\ref{tab:conv}. We think the integrator steps over a sharp bend in the gun's field map near \nSpikeLo\,mm; that is an explanation, not a proof.
+\item \textbf{Emission steps.} In progress, not reported here.
+\end{itemize}
+The best run we have (50,000 macroparticles, $32\times32\times64$, fixed steps of 0.05\,mm$/c$, \nFineSeconds\,s on four threads) gives $\sigma=\nFineSize$\,mm and $\varepsilon=\nFineEmit$\,\mmmrad\ at YAG1, against \nRefSize\ and \nRefEmit\ in the usual one.
+
+\subsection{Pocketbeam against RF-Track, same electrons}
+To take the luck of the draw out, we started Pocketbeam with RF-Track's own 50,000 electrons, on the same grid, $32\times32\times64$, and with solenoid fields to the same order. At YAG1 it gives $\sigma=\nSameSize$\,mm and $\varepsilon=\nSameEmit$\,\mmmrad\ against \nSameRfSize\ and \nSameRfEmit: \nSameSizeDiff\,\% and \nSameEmitDiff\,\%. At YAG4 the differences are \nSameSizeDiffFour\,\% and \nSameEmitDiffFour\,\%.
+
+Pocketbeam's own numerics do not explain the size: a $64\times64\times128$ grid changes it by \nOwnGridSize\,\%, finer steps by \nOwnStepSize\,\%, the solenoids' next order by \nOwnOrderSize\,\%. The emittance moves by \nOwnGridEmit, \nOwnStepEmit\ and \nOwnOrderEmit\,\%. The cause of the difference in size is being examined; we do not assign it to either program in this version. Without space charge the two agree from the same 2,000 electrons: \nNoscPocket\ and \nNoscTight\,\mmmrad.
+
+\subsection{Pocketbeam against RF-Track, 155 settings}
+We ran both programs at 131 settings that change one knob and at 24 that change many (Table~\ref{tab:cmp}, Fig.~\ref{fig:cmp}). Energies agree within \nCmpEnergyWorst\,\% and beam positions within \nCmpPosWorst\,mm everywhere. The reference had 2,000 macroparticles, the coarse grid and the usual tolerance, so by Table~\ref{tab:conv} it carries errors of several percent itself. \emph{These differences are therefore not Pocketbeam's error}; they are what a user of both programs would see. Changing one setting at a time, Pocketbeam, run with 10,000 macroparticles on the finer grid, gives beam sizes within \nKnobSizeMost\,\% of RF-Track's at the last screen in 95 of 100 runs and \nKnobSizeWorst\,\% apart at worst. Emittances differ by up to \nKnobEmitWorst\,\%, and most of the worst difference comes from the comparison runs themselves, which had too few macroparticles (Table~\ref{tab:parts}). So we do not yet know how exact either program is.
+
+\begin{table}[t]\small\caption{Where the largest difference in emittance comes from. One thing is changed in each row; \% is the change against the row above. Start settings with SolM at 440\,A, 2\,nC, at YAG4; mm\,mrad and mm; 50,000 macroparticles except in the first row. RF-Track with ten emission steps.}\label{tab:parts}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/parts}}\end{table}
+
+\begin{table}[t]\small\caption{Difference between Pocketbeam (10,000 macroparticles, $32\times32\times64$) and RF-Track as the twin usually runs it (2,000, $16\times16\times32$). Median, the value 95\,\% stay below, and the worst.}\label{tab:cmp}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/comparison}}\end{table}
+\begin{figure}[t]\includegraphics[width=\columnwidth]{figures/comparison}\caption{Size agrees much better than emittance. Share of the settings whose difference at YAG4 is below the value on the axis; solid, one knob changed; dashed, many.}\label{fig:cmp}\end{figure}
+
+A published comparison of OPAL, GPT and Impact-T on this same beamline found emittances that agree within \mbox{30\,\%} in a space-charge-dominated case, and 12\,\% and 0.3\,\% between pairs of codes with a larger laser spot \cite{kim22}. The authors name the calculation near the cathode as the likely reason. Codes that disagree by some percent are thus normal here.
+
+\subsection{Mistakes we found in our own work}
+Table~\ref{tab:faults} lists faults of Pocketbeam that were found by comparing it with formulas and with RF-Track, and by two outside reviews with other language models. Each repair has a test that failed before and passes after it.
+
+\begin{table}[t]\small\caption{Faults found in Pocketbeam and what became of them.}\label{tab:faults}\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}\toprule Fault & State\\\midrule
+Vertical steering magnets pushed the wrong way & repaired\\
+Emission began at the wrong time, 1.65$^\circ$ of gun phase & repaired\\
+The slope of the gun's map between \nSpikeLo\ and \nSpikeHi\,mm was hit or missed by chance: the emittance jumped between \nJumpBefore\,\mmmrad\ with the number of macroparticles & repaired: \nJumpAfter\\
+A charge at the grid's edge pushed itself \nSelfPush\ times harder than its neighbour did & repaired\\
+A new electron felt no push in its first step; a last survivor kept the field of the lost ones & repaired\\
+Steering magnets and quadrupoles changed the energy & repaired\\
+Start bunch: thermal momentum 2.4\,\% above RF-Track's & open\\
+One speed for the whole bunch during emission & open\\
+Behaviour at the cathode for dense bunches & under repair, such settings left out\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{Four magnets and a small spot}\label{sec:magnets}
+\subsection{Result}
+We asked which magnet settings give the smallest spot at the last screen, YAG7, and the narrowest beam through a tube such as a wakefield structure needs. The search used a fast model; the answers were then computed with RF-Track in strict form: tolerance $10^{-9}$, grid $32\times32\times64$ up to YAG4, 10,000 macroparticles, and the push between electrons switched on behind YAG4 as well. The laser, the gun and the cavities stay at the start settings.
+
+Only DQ4 to DQ7 were allowed to change. A published paper describes DQ1 to DQ3 as skew magnets, turned by 45$^\circ$ \cite{xu19}, while the twin has them upright, and DQ8 to DQ10 may stand in a side branch. A setting that needs those magnets might not exist on the machine.
+
+\begin{table}[t]\small\centering\caption{Strict RF-Track results at 2\,nC. $K_1$ is for a momentum of 60\,MeV$/c$, as in the twin. $r_{95}$ is the radius that holds 95\,\% of the electrons all along a tube 0.3\,m long, centred 4.6\,m after YAG4 (an assumed place). The last two columns are two different goals.}\label{tab:magnets}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/magnets}}\end{table}
+
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/spot}\caption{Setting four magnets shrinks the simulated spot at YAG7 about \nSpotFactor-fold. Each dot is one of 2,000 macroparticles of the strict RF-Track runs. (a) and (b) have the same scale; (c) is the square in (b); 31 of the 2,000 lie outside it.}\label{fig:spot}\end{figure*}
+
+With the four magnets the spot at YAG7 falls from \nTodaySeven\ to \nSpotSeven\,mm (Table~\ref{tab:magnets}, Fig.~\ref{fig:spot}). It is not round: \nSpotFx\ by \nSpotFy\,mm. Another setting of the same magnets takes $r_{95}$ in the tube from \nTodayTube\ to \nTubeTube\,mm. In both cases \nSpotKept\,\% of the electrons arrive, as many as before. \emph{Being repeated:} these runs use RF-Track's default of ten emission steps, and its losses at the cathode depend on that number. Until the runs with 300 steps are in, the electrons kept and the settings themselves are provisional. The emittance does not improve; it rises. The magnets focus the beam, they do not make it better.
+
+\textbf{How certain is it?} With the usual numerics instead of the strict ones the spot is \nSpotUsual\,mm, and with a random start bunch \nSpotDraw\,mm; for the tube, \nTubeUsual\ and \nTubeDraw\,mm. We therefore read the results as about 0.08\,mm and 0.6\,mm, not to three digits. For the spot, grids from $16^2\times32$ to $128^2\times32$ behind YAG4 and half the step give \nSpotGridLo\ to \nSpotGridHi\,mm. Leaving out the push there gives \nSpotNoPush\,mm, so it cannot be left out. A pipe of 10\,mm radius would still pass \nPipeKept\,\%. A beam 3\,mm off the axis at YAG4 gives a spot of at most \nSpotOff\,mm, in a model whose magnets have no field errors.
+
+\subsection{How exact must the magnets be?}
+We gave each of the four magnets a random error, 16 times at each level (Fig.~\ref{fig:errors}). At 0.1\,\% the spot does not notice. At 1\,\% the median is \nErrCMed\,mm and the worst case \nErrCMax\,mm; at 3\,\%, \nErrDMed\ and \nErrDMax\,mm. These runs start from the beam of the usual numerics.
+
+\begin{figure}[t]\includegraphics[width=\columnwidth]{figures/errors}\caption{Magnets must hold their strength to a few tenths of a percent. Each dot is one RF-Track run with random errors on DQ4 to DQ7; the bar and the number are the median, the dashed line is the spot without errors.}\label{fig:errors}\end{figure}
+
+\subsection{What it assumes}
+The settings need gradients of up to \nGradSpot\,T/m for the spot and \nGradTube\,T/m for the tube. We have not seen the limits of these magnets. Fringe fields, field errors, the true pipe and wakefields of the pipe are not in the model. The laser spot and the pulse are the twin's fitted ones. We looked for good settings with a search, so there may be better ones.
+
+\section{What a beam size can and cannot tell}
+\subsection{Finding the gun's phase with a steering magnet}
+The twin's authors found that the beam's sizes alone put the gun 21.2$^\circ$ before its energy crest, while the laboratory's rule puts it 1.5$^\circ$ past it, and they note that the phase trades with the gun's field. In simulation, a steering magnet separates the two (Fig.~\ref{fig:phase}). With L1 and L2 off, a fixed kick from DT1 moves the beam least when its energy is highest. For 0.1\,T\,mm the shift at YAG1 is \nDeflCrest\,mm at the crest and \nDeflFar\,mm at $-20^\circ$. The minimum stays near the crest when the gun's field changes, while the size does not behave so.
+
+\begin{figure*}[t]\includegraphics[width=\textwidth]{figures/phase}\caption{A fixed kick shows the gun's phase; the beam's size does not. RF-Track, 0.1\,nC, L1 and L2 off, 2,000 macroparticles. (a) The shift is least near the energy crest for all three gun fields (relative to nominal). (b) The size has its waist at a different phase for each field. Dotted lines mark the two candidate phases, $-21.2^\circ$ and $1.5^\circ$.}\label{fig:phase}\end{figure*}
+
+We tried it with kicks of both signs in \nCrestCases\ disturbed cases: laser off centre, gun tilted, two other solenoid currents, 1\,nC. The crest was found at \nCrestLo\ to \nCrestHi\ degrees each time. With made-up position errors of 0.3\,mm and five phases around the true one, a fit returns $\nNearA\pm\nNearASd$ degrees for a true 1.5 and $\nFarA\pm\nFarASd$ for a true $-21.2$. With errors of 1\,mm it returns $\nNearB\pm\nNearBSd$ and $\nFarB\pm\nFarBSd$, which is not enough. The method needs both signs of the kick and a phase reading that is linear. It has not been tried on the machine.
+
+\subsection{Settings that look alike}
+At one solenoid setting, the charge, the pulse length, the gun's power and SolM change the sizes on YAG1 to YAG5 in nearly the same pattern: the directions of these changes are parallel or opposite with a cosine of \nCosMin\ or more in size. Sizes at a single setting therefore cannot tell these four apart. Table~\ref{tab:sens} shows how much the size at YAG5 moves for errors we \emph{assumed}. Whether a scan of the solenoid can settle the gun's phase after all is still being computed.
+
+\begin{table}[t]\small\centering\caption{Change of the rms size at YAG5 (\nSizeFive\,mm) for an assumed error of each setting. RF-Track, 2,000 macroparticles, 2\,nC. Six random start bunches scatter by \nDrawSd\,mm.}\label{tab:sens}\input{tables/sensitivity}\end{table}
+
+\subsection{Which knobs matter}
+Pocketbeam allows every knob to be turned alone through its whole range (Fig.~\ref{fig:knobs}). Quadrupoles and solenoids rule the size at YAG7. For the emittance at YAG4 the solenoid SolM, the solenoid SolL1, the gun phase and the pulse length stand at the top. This is a screening: 2,000 macroparticles on the coarse grid, no push between electrons behind YAG4, and the ranking has not been repeated with RF-Track. The laser spot is left out because its range reaches settings that this version does not cover. How knobs act together is in progress.
+
+\begin{figure*}[t]\includegraphics[width=\textwidth]{figures/knobs}\caption{Few knobs decide much. Largest over smallest value while one knob goes through its range and all others stay at the start settings; the ten strongest, Pocketbeam, 2\,nC. Open circles are DQ1 to DQ3, which a paper describes as turned by 45$^\circ$ while the model has them upright.}\label{fig:knobs}\end{figure*}
+
+\section{Beside published work}
+Table~\ref{tab:lit} puts the simulated emittance beside measured ones. They are not a test of each other: spots, charges and tuning differ. One Argonne measurement was made on a beam its authors call un-optimized \cite{roussel23}. The other beam was made flat on purpose, with a magnetic field on the cathode \cite{xu19}. PITZ, a test stand for guns, used a laser spot about six times smaller than the twin's \cite{pitz13}.
+
+The spot matters because the cathode alone gives a beam its first emittance: \nThermal\,\mmmrad\ for every millimetre of rms spot was measured at Argonne \cite{zheng19}. With the twin's 1.875\,mm that is about \nThermalPart\,\mmmrad\ of the \nStartEmit\ simulated, added in squares.
+
+\begin{table}[t]\small\caption{Normalized emittance, measured elsewhere and simulated here (\mmmrad).}\label{tab:lit}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/literature}}\end{table}
+
+\section{How sure is each result?}
+\begin{table}[t]\small\caption{Our own judgement of what stands.}\label{tab:sure}\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}@{}}\toprule Statement & Rests on\\\midrule
+\multicolumn{2}{@{}l}{\textbf{Confirmed in simulation}}\\
+Pocketbeam's magnets, cavity and solenoids follow the formulas & exact cases\\
+The twin's usual grid is too coarse for emittance at 2\,nC & RF-Track, two settings\\
+The usual tolerance overstates emittance clearly only without space charge & RF-Track, four tighter ways\\
+DQ4 to DQ7 give a spot of about 0.08\,mm at 2\,nC & strict RF-Track, ten emission steps; being repeated with 300\\
+A kick finds the energy crest & RF-Track, five disturbed cases\\\midrule
+\multicolumn{2}{@{}l}{\textbf{Likely, not confirmed}}\\
+The ranking of the knobs & Pocketbeam only\\
+Sizes at one setting cannot separate four source values & RF-Track, usual numerics\\\midrule
+\multicolumn{2}{@{}l}{\textbf{In progress on \rdate}}\\
+Pocketbeam's error against strict runs; other charges; dense bunches at the cathode; cathode materials; better source settings & no result given\\
+\bottomrule\end{tabularx}\end{table}
+
+Table~\ref{tab:sure} sorts the statements of this report. The limits, in short:
+\begin{itemize}
+\item Nothing was compared with a measurement.
+\item Both programs use the same maps, positions and start settings. An error in those shows in neither.
+\item No statement holds to better than a few percent for emittance.
+\item The strict result for the four magnets is one charge, one start state and 10,000 macroparticles.
+\item Settings with small laser spots are left out until the behaviour at the cathode is understood.
+\item An AI did the work and wrote the text. It can be wrong in ways that sound right. That is why Section~\ref{sec:repeat} exists.
+\end{itemize}
+
+\section{What to look at next}
+\begin{enumerate}
+\item \textbf{Try the four magnets.} Take one picture at YAG7 with the magnets off and one with Table~\ref{tab:magnets}. If the spot does not become much smaller, the model lacks something important, which would be worth knowing.
+\item \textbf{Scan the gun's phase with DT1.} Ten settings: five phases, both signs of the kick, L1 and L2 off, about 0.3\,nC. It fails if the kick changes during the scan or the screen cuts the beam.
+\item \textbf{Compute the start settings in a second program,} with the grid and particle numbers of our best run.
+\item \textbf{Settle the difference in size} between the two codes with one bunch and one step.
+\item \textbf{Repeat the ranking of the knobs} at a few points in strict RF-Track.
+\end{enumerate}
+
+\section{Repeat it yourself}\label{sec:repeat}
+The results in this report are written into the text by a program, from data files in the folder \texttt{docs/report} of \href{\repo}{the repository}. These commands draw Fig.~\ref{fig:errors} from an empty folder and print every number. They need git, Python 3 and, for the letters, optionally LaTeX.
+\begin{Verbatim}[fontsize=\footnotesize,breaklines,breakanywhere]
+git clone \
+ REPOSITORY work
+cd work/docs/report
+python3 -m venv env
+env/bin/pip install numpy matplotlib
+env/bin/python make_numbers.py
+env/bin/python make_figures.py errors
+\end{Verbatim}
+Put the address of \href{\repo}{the repository} in place of \texttt{REPOSITORY}. The picture is then in \texttt{figures/errors.pdf}. That repeats the evaluation, not the simulation. For the simulation itself:
+\begin{itemize}
+\item The twin's README explains how to install it with RF-Track 2.7.3. Strict means \texttt{odeint\_epsabs}\,=\,\texttt{1e-9} and a space-charge grid of (32, 32, 64).
+\item \raggedright Pocketbeam's checks run with \texttt{cargo test -{}-release analytic} in \texttt{awa\_twin\_apps/\allowbreak web\_demo/\allowbreak shared/live/rust}. This report uses its commit df713e0.
+\item Start bunches are quasi-random and always the same, except where ``random'' is written.
+\end{itemize}
+
+\textbf{A text for Claude, or for a patient friend:}
+\begin{quote}\small\itshape Here is a repository with a draft report in docs/report. Pick one claim from the table ``How sure is each result?''. Read the data file and the program behind it, not only the text. Try to prove the claim wrong: recompute the number, look for a setting, a unit or a sign that would change it, and say what the data cannot show. Do not trust the report's wording. Tell me what you ran, what came out, and whether the claim stands, falls or cannot be decided.\end{quote}
+If something falls, please write it on \href{\repo/issues}{the issue page}.
+
+\appendix
+\section{Words used here}
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=2pt]
+\item[Beamline] The line of magnets, cavities and screens an electron beam passes.
+\item[Bunch charge] How many electrons fly together. 1\,nC is about six billion.
+\item[Emittance] How large a beam is times how much its electrons spread in direction. Lower means it can be focused to a smaller spot.
+\item[Macroparticle] One computed particle that stands for many electrons.
+\item[Mirror (image) charge] Charge that the cathode's surface shows to the electrons in front of it; it pulls them back.
+\item[Quadrupole] A magnet that focuses in one direction and defocuses in the other. $K_1$ is its strength.
+\item[rms] A usual way to give a size: for a bell-shaped beam, about two thirds of the electrons lie within one rms of the middle in each direction.
+\item[Solenoid] A coil whose field focuses a round beam.
+\item[Space charge] The push of the electrons on one another.
+\item[Tolerance] The error a program allows itself in each step.
+\end{description}
+
+\section{The beam at every screen}
+Table~\ref{tab:screens} gives our best RF-Track run beside Pocketbeam's finest grid, so that another program can be compared with both.
+
+\begin{table*}[t]\small\centering\caption{Start settings, 2\,nC, 50,000 macroparticles. RF-T.: RF-Track 2.7.3, $32\times32\times64$, fixed steps of 0.05\,mm$/c$, ten emission steps. Pb.: Pocketbeam, $64\times64\times128$, from the start electrons of an RF-Track run, solenoids to first order. No push between electrons behind YAG4. $\alpha$ and $\beta$ come from the same electrons.}\label{tab:screens}\resizebox{\textwidth}{!}{\input{tables/screens}}\end{table*}
+
+\section{Which file holds what}
+All in \texttt{docs/report/data}; each begins with a line that says how it was made.
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=2pt]
+\item[\texttt{rftrack\_convergence}] Table~\ref{tab:conv}, Fig.~\ref{fig:settling}, Table~\ref{tab:screens}: every run with particles, grid, tolerance and seconds.
+\item[\texttt{pocketbeam\_checks}] Tables~\ref{tab:formulas} and \ref{tab:screens}, Fig.~\ref{fig:ball}.
+\item[\texttt{comparison}] Table~\ref{tab:cmp}, Fig.~\ref{fig:cmp}: 155 settings, both programs.
+\item[\texttt{four\_magnets}, \texttt{four\_magnets\_electrons}] Table~\ref{tab:magnets}, Figs.~\ref{fig:spot} and \ref{fig:errors}: strict runs, usual runs, random start (seed 1), 64 runs with magnet errors.
+\item[\texttt{gun\_phase}, \texttt{size\_sensitivities}] Fig.~\ref{fig:phase}, Table~\ref{tab:sens}.
+\item[\texttt{knobs\_alone}] Fig.~\ref{fig:knobs}.
+\item[\texttt{literature}, \texttt{hand}] Values typed by hand, from papers and from the work log.
+\end{description}
+
+\section*{Thanks and licences}
+The model of the beamline, its field maps and its calibration are the work of RadiaSoft and the Argonne Wakefield Accelerator group. RF-Track is written by A.~Latina at CERN and is distributed under CERN's own licence; we ran it and copied nothing from it. None of them has read or approved this report.
+
+\section*{Changes}
+\begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.1.3] \rdate. Contact through GitHub.
+\item[0.1.2] \rdate. Where the largest difference between the programs comes from (Table~\ref{tab:parts}); every ``electrons kept'' and best setting marked as being repeated with more emission steps.
+\item[0.1.1] \rdate. The effect of the tolerance with space charge stated beside the one without.
+\item[0.1] \rdate. First version. Left out because it is not finished: small laser spots, other charges, cathode materials, the small model of all knobs, better source settings.
+\end{description}
+
+\begin{thebibliography}{9}\small
+\bibitem{latina21} A. Latina, ``Update of the tracking code RF-Track'', IPAC 2021, THPAB203. \href{https://epaper.kek.jp/ipac2021/papers/thpab203.pdf}{Paper}.
+\bibitem{latina23} A. Latina, ``The tracking code RF-Track and its application'', HB 2023, WEA3C1. \href{https://epaper.kek.jp/hb2023/papers/wea3c1.pdf}{Paper}.
+\bibitem{opal19} A. Adelmann and others, ``OPAL a versatile tool for charged particle accelerator simulations'', 2019. \href{https://arxiv.org/abs/1905.06654}{arXiv:1905.06654}.
+\bibitem{kim22} S.-Y. Kim and others, ``Benchmarking simulation for AWA drive linac and emittance exchange beamline using OPAL, GPT, and Impact-T'', NAPAC 2022, WEXD5. \href{https://accelconf.web.cern.ch/napac2022/papers/wexd5.pdf}{Paper}.
+\bibitem{xu19} T. Xu and others, ``Generation high-charge of flat beams at the Argonne Wakefield Accelerator'', IPAC 2019, WEPTS094. \href{https://www.jacow.org/proceedings/ipac2019/papers/wepts094.pdf}{Paper}.
+\bibitem{roussel23} R. Roussel and others, ``Demonstration of autonomous emittance characterization at the Argonne Wakefield Accelerator'', 2023. \href{https://arxiv.org/abs/2307.14963}{arXiv:2307.14963}.
+\bibitem{pitz13} M. Krasilnikov and others, ``PITZ experience on the experimental optimization of the RF photo injector for the European XFEL'', FEL 2013, TUOANO04. \href{https://accelconf.web.cern.ch/FEL2013/papers/tuoano04.pdf}{Paper}.
+\bibitem{zheng19} L. Zheng and others, ``Experimental demonstration of the correction of coupled transverse dynamics aberration in an rf photoinjector'', Phys. Rev. Accel. Beams 22, 072805, 2019. \href{https://arxiv.org/abs/1902.05185}{arXiv:1902.05185}.
+\end{thebibliography}
+\end{document}

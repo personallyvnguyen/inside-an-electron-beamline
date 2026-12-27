@@ -13,7 +13,7 @@ export const VIEWS = {
   inside: ["From inside the pipe", { x: 0.12, az: -90, el: 0.5, d: 0.3, fov: 66 }], still: ["Stand still", null],
 };
 // At the screen in the beam one looks at its plate
-const PLATE = { x: 0, az: 58, el: 9, d: 0.36, fov: 38 };
+const PLATE = { x: 0, az: 76, el: 7, d: 0.36, fov: 38 };
 const n2 = (v) => Math.abs(v).toFixed(2), n1 = (v) => v.toFixed(1);
 export function slower(speed) { const n = C / speed, [k, w] = n >= 1e9 ? [1e9, "billion"] : [1e6, "million"], v = n / k; return `${v < 10 ? Number(v.toPrecision(2)) : Number(v.toPrecision(2)).toFixed(0)} ${w} times slower than in reality`; }
 
@@ -64,7 +64,7 @@ export function ride(scene, options = {}) {
     if (r.playing && s.z >= end() + (s.stops ? 0.12 : 0)) { r.playing = false; r.ended = true; s.pause(); tell(); }
     if (base) {
       if (s.view !== put) { const v = s.view, p = put; off.az += v.az - p.az; off.el += v.el - p.el; off.d *= v.d / p.d; for (const k of ["x", "y", "z"]) off[k] += v[k] - p[k]; }
-      const to = r.view !== "inside" && s.z > end() - 0.35 ? PLATE : VIEWS[r.view][1], k = options.calm ? 1 : 1 - Math.exp(-dt * 3.2), h = s.halo.position, x = r.view === "inside" ? clamp(s.z, 0, 17.6) : clamp(s.z, 0, 17.8), turn = ((to.az - base.az + 180) % 360 + 360) % 360 - 180;
+      const to = r.view !== "inside" && s.z > end() - 0.13 ? PLATE : VIEWS[r.view][1], k = options.calm ? 1 : 1 - Math.exp(-dt * 3.2), h = s.halo.position, x = r.view === "inside" ? clamp(s.z, 0, 17.6) : clamp(s.z, 0, 17.8), turn = ((to.az - base.az + 180) % 360 + 360) % 360 - 180;
       base.az += turn * k; for (const n of ["x", "el", "fov"]) base[n] += (to[n] - base[n]) * k; base.d *= (to.d / base.d) ** k; for (const n of ["y", "z"]) base[n] *= 1 - k;
       // inside the pipe it looks from behind the bunch, but never from behind the plate it starts from
       const d = r.view === "inside" ? Math.min(base.d, Math.max(0.03, x + base.x - 0.004)) : base.d, mid = r.view === "inside" ? 0.35 : 1;

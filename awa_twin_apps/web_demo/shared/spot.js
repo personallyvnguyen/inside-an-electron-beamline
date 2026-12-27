@@ -9,7 +9,8 @@
 //     same: true,                             // x and y have one scale, as in a picture of the screen
 //     labels: ["x, mm", "y, mm"],
 //     size: [600, 500], ratio: 2,             // for a canvas that is not on the page
-//     ellipse: true })                        // the rms ellipse of the cloud
+//     ellipse: true,                         // the rms ellipse of the cloud
+//     over: (c, X, Y, { left, top, w, h }) => {} })   // draws on top, inside the axes: X and Y turn values into places (marks.js)
 //
 // returns { half, outside: how many macroparticles lie beyond the picture, smooth: [x, y], the smoothing's rms }. The canvas
 // is drawn in the pixels of the display at its size on the page; the colours of the axes are the page's own.
@@ -43,6 +44,7 @@ const Spot = (() => {
     c.save(); c.beginPath(); c.rect(EDGE.left, EDGE.top, w, h); c.clip(); c.fillStyle = "#040605"; c.fillRect(EDGE.left, EDGE.top, w, h);
     if (o.how === "dots" || o.x.length < 30) dots(c, { ...o, high: h }, X, Y, r, w); else smooth = cloud(c, o, X, Y, mid, half, w, h);
     if (o.ellipse && o.x.length > 2) ellipse(c, o, X, Y);
+    if (o.over) o.over(c, X, Y, { left: EDGE.left, top: EDGE.top, w, h });
     c.restore(); axes(c, o, X, Y, mid, half, w, h);
     return { half, mid, outside, smooth };
   }
@@ -133,5 +135,5 @@ const Spot = (() => {
     return `${size} because it has been about this size since ${p[k].z.toFixed(1)} m: its electrons fly nearly side by side${off(p[k].z).length ? "" : ", and no magnet on the way squeezes them"}.`;
   }
 
-  return { INSIDE, draw, fit, why };
+  return { INSIDE, EDGE, draw, fit, why };
 })();

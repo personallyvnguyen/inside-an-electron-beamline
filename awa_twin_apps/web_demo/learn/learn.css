@@ -40,6 +40,17 @@ h1 { font-size: 27px; line-height: 1.15; }
 #measures { margin-top: 20px; display: grid; gap: 12px; } .measure { display: grid; grid-template-columns: 1fr auto; } .measure b { font-size: 24px; line-height: 1.1; } .measure span { color: var(--ink-2); align-self: end; } .measure canvas { grid-column: 1 / -1; width: 100%; height: 38px; }
 #says { margin-top: 10px; min-height: 2.8em; font-weight: 600; }
 
+/* read a beam like an expert */
+#read-a-beam { padding: 34px var(--side) 40px; max-width: 1560px; margin: 0 auto; border-top: 1px solid var(--edge); scroll-margin-top: 10px; }
+#read-a-beam h2 { font-size: clamp(28px, 3vw, 44px); line-height: 1.08; letter-spacing: -.01em; } #read-a-beam h3 { font-size: 26px; line-height: 1.15; } #read-a-beam p { margin-top: 8px; max-width: 40em; text-wrap: pretty; }
+.how ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 3vw; padding: 0; list-style: none; margin-top: 14px; } .how li b { display: block; }
+.riddle, #graphs-know { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--edge); }
+.riddle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 4vw; } .riddle > * { grid-column: 1; } .riddle > .clouds { grid-column: 2; grid-row: 1 / -1; }
+.clouds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 2vw; align-content: start; } .clouds canvas { width: 100%; height: 320px; } .clouds div p { margin: 2px 0 0 66px !important; font-weight: 600; } .answer .clouds { grid-template-columns: minmax(0, 420px); margin-top: 12px; } .answer .clouds canvas { height: 240px; }
+.choose { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; } .choose button { padding: 10px 16px; min-height: 46px; font-weight: 600; background: var(--raised); border: 2px solid var(--edge); border-radius: 4px; text-align: left; } .choose button:hover { background: var(--hover); } .choose [aria-pressed="true"] { border-color: var(--ink); } .solved .choose [data-right] { border-color: var(--glow); }
+.verdict { min-height: 1.4em; margin-top: 10px; font-weight: 600; } .js .riddle:not(.solved) .answer { display: none; }
+#graphs-know ul { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 4vw; margin: 12px 0 18px; } #graphs-know li b { display: block; }
+
 /* why it works */
 .lesson { padding: 34px var(--side) 40px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px 4vw; max-width: 1560px; margin: 0 auto; scroll-margin-top: 10px; }
 .js .lesson { display: none; } .js .lesson.on { display: grid; }
@@ -55,6 +66,7 @@ h1 { font-size: 27px; line-height: 1.15; }
 
 @media (max-width: 1150px) and (min-width: 861px) { .mission h2 { font-size: 34px; } main { font-size: 18px; } }
 @media (max-height: 800px) and (min-width: 861px) { .js #play { grid-template-rows: 128px auto; } #spot { max-width: 400px; margin: 0 auto; } #seen { padding-top: 12px; } }
+@media (max-width: 860px) { .how ul, .riddle, #graphs-know ul { grid-template-columns: minmax(0, 1fr); } .riddle > .clouds { grid-column: 1; grid-row: auto; margin-top: 12px; } #read-a-beam h3 { font-size: 23px; } } @media (max-width: 600px) { .clouds { grid-template-columns: minmax(0, 1fr); } .clouds canvas { height: 260px; } }
 @media (max-width: 860px) {
   main { font-size: 18px; } h1 { font-size: 22px; } #top { padding-bottom: 4px; }
   #route { width: 100%; } #route ol { gap: 0 4px; justify-content: space-between; flex-wrap: nowrap; } #route a { font-size: 0; min-width: 40px; text-align: center; padding: 7px 0; } #route a span { font-size: 18px; } #route .done span { width: 18px; height: 20px; }
