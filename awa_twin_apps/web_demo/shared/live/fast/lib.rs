@@ -7,6 +7,8 @@ pub mod bunch;
 pub mod dual;
 #[path = "../rust/src/envelope.rs"]
 pub mod envelope;
+#[path = "../rust/src/find.rs"]
+pub mod find;
 #[path = "../rust/src/knobs.rs"]
 pub mod knobs;
 #[path = "../rust/src/line.rs"]
@@ -72,6 +74,38 @@ pub extern "C" fn fp_run(places: usize, push: i32, pipe: f64) -> *const f64 {
         for c in 1..WAY {
             o[c] = p[c] + f * (q[c] - p[c]);
         }
+    }
+    out.as_ptr()
+}
+
+/// The knobs that `fp_find` may turn, {knob, low, high} each, and what it found: the goal's number, then every setting
+static mut FREE: [f64; 3 * knobs::COUNT] = [0.0; 3 * knobs::COUNT];
+static mut FOUND: [f64; 1 + knobs::COUNT] = [0.0; 1 + knobs::COUNT];
+
+/// Where the free knobs go in, three numbers each
+#[no_mangle]
+pub extern "C" fn fp_free() -> *mut f64 {
+    &raw mut FREE as *mut f64
+}
+
+/// Looks at places number `from` to `from + tries` of an even spread over the first `count` knobs of `fp_free()` (the others as
+/// in `fp_settings()`), goes down from the best of them by the slopes, at most `most` steps. `goal`: 0 the spot at the last
+/// screen, 1 the tube, 2 the emittance. The answer: the goal's number in mm or mm mrad, then every knob
+#[no_mangle]
+pub extern "C" fn fp_find(goal: i32, count: usize, from: usize, tries: usize, most: usize, pipe: f64) -> *const f64 {
+    let (k, free, out) = unsafe { (&*(&raw const SETTINGS), &*(&raw const FREE), &mut *(&raw mut FOUND)) };
+    let free: Vec<find::Free> = free.chunks_exact(3).take(count).map(|v| find::Free { knob: v[0] as usize, low: v[1], high: v[2] }).collect();
+    let what = [find::What::Spot, find::What::Tube, find::What::Emittance][goal.clamp(0, 2) as usize];
+    let goal = find::Goal { what, pipe, crowd: 0.7, lesson: None };
+    let cost = |x: &[f64]| find::cost(&find::settings(k, &free, x), &goal);
+    let best = (from..from + tries.max(1)).map(|i| find::start(i, free.len())).map(|x| (cost(&x), x)).filter(|v| v.0.is_finite()).min_by(|a, b| a.0.total_cmp(&b.0));
+    out[0] = f64::NAN;
+    if let Some((_, x)) = best {
+        let (_, x, _) = find::down(k, &free, &goal, &x, most);
+        let k = find::settings(k, &free, &x);
+        let a = envelope::run::<f64, { envelope::SLICES }>(&k, envelope::Options { after_yag4: true, ..Default::default() });
+        out[0] = find::value(&a, what);
+        out[1..].copy_from_slice(&k);
     }
     out.as_ptr()
 }

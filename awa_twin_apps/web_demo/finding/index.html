@@ -32,12 +32,19 @@
 <div class="tabs" role="group" aria-label="Spot smaller than"></div>
 <ol class="leads" id="map"></ol>
 <p id="pairs"></p></section>
+<section id="ladder"><h2>A ladder of simulations finds a good one in minutes</h2>
+<p>Each step looks at many settings, throws out the hopeless ones and hands the rest down to a slower, more exact one.</p>
+<ol class="rungs" id="rungs"></ol>
+<h3 id="race-title"></h3>
+<div class="tabs" id="where" role="group" aria-label="Which machine and what is looked for"></div>
+<figure class="odds" id="race"></figure>
+<p id="race-says"></p></section>
 <section id="ranges"><h2>What these numbers rest on</h2>
 <ul><li>Every setting is drawn evenly over its whole range, independently of the others. That is our choice; people at the machine do not turn knobs at random.</li><li>The ranges are those of the control system's logs, of this website, or our guess. Other ranges give other numbers.</li><li>The pipe is taken as 15 mm in radius all along. The machine's true one is not known to us.</li><li>The charge is 2,000 pC. <span data-odds-charge></span></li><li>Very small spots are too rare to meet by chance. For all settings we walked from good ones to better ones step by step. For the centred beam we cut the machine in two and joined the halves: 225 billion settings in seven minutes on one small computer.</li></ul></section>
 </main>
 {{footer}}
 <script type="module">
-import { curve, map, oneIn, called } from "./odds.js";
+import { curve, map, race, oneIn, called } from "./odds.js";
 import { tries } from "{{root}}tries.js";
 const data = await (await fetch("data.json")).json(), all = data.ways.all, say = (q, t) => document.querySelectorAll(q).forEach(e => { e.textContent = t; });
 document.querySelectorAll("[data-odds]").forEach(e => { const [w, s] = e.dataset.odds.split(" "); e.textContent = oneIn(data.ways[w].shares[s][0]); });
@@ -53,6 +60,12 @@ const tabs = document.querySelector("#which .tabs"), show = g => {
 };
 for (const g of Object.keys(all.leads).sort((a, b) => b - a)) { const b = document.createElement("button"); b.type = "button"; b.dataset.goal = g; b.textContent = `Under ${g} mm`; b.onclick = () => show(g); tabs.append(b); }
 show(tabs.firstChild.dataset.goal);
+const found = await (await fetch("search.json")).json(), at = document.getElementById("race"), where = document.getElementById("where"), title = document.getElementById("race-title");
+document.getElementById("rungs").replaceChildren(...found.rungs.map(([name, speed], i, all) => { const li = document.createElement("li"), b = document.createElement("b"); li.style.setProperty("--w", `${100 - i * 64 / (all.length - 1)}%`); b.textContent = speed; li.append(name, " ", b); return li; }));
+let now; const run = (m, g) => { now = [m, g]; for (const b of where.children) b.setAttribute("aria-pressed", b.dataset.m === m && b.dataset.g === g); race(at, found, m, g); document.getElementById("race-says").textContent = found.says[`${m} ${g}`] ?? ""; title.textContent = g === "spot" ? "The smallest spot found so far" : "The smallest emittance found so far"; };
+for (const [m, G] of Object.entries(found.machines)) for (const g of Object.keys(G)) { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.dataset.g = g; b.textContent = `${m === "argonne" ? "Argonne" : "A made-up beamline"}, ${g}`; b.onclick = () => run(m, g); where.append(b); }
+run(Object.keys(found.machines)[0], "spot");
+let rw = at.clientWidth; new ResizeObserver(() => { if (Math.abs(at.clientWidth - rw) > 40) { rw = at.clientWidth; race(at, found, ...now); } }).observe(at);
 </script>
 </body>
 </html>

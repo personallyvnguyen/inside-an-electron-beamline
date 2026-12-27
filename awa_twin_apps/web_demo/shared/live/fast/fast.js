@@ -30,6 +30,17 @@ export function make(w) {
     const line = Object.fromEntries(way.map((a, j) => [a, Float64Array.from({ length: n }, (_, i) => v[48 + 6 * i + j])]));
     return { screens, line };
   };
+  // The best setting it can find for goal "spot", "tube" or "emittance": free = { knob: [low, high] }, the others from `settings`. One call is
+  // one way down, a few tenths of a second (so in a worker); call it with attempt 0, 1, 2, ... and keep the best. Ask the slower Pocketbeam then
+  fast.find = (goal, free, { settings = {}, attempt = 0, tries = 8, most = 60, pipe = 15 } = {}) => {
+    const k = start.slice(), f = Object.entries(free).flatMap(([name, [a, b]]) => [names.indexOf(name), a, b]);
+    if (f.includes(-1) && Object.keys(free).some(n => !names.includes(n))) throw new Error("no such setting");
+    for (const [name, v] of Object.entries(settings)) k[names.indexOf(name)] = v;
+    new Float64Array(w.memory.buffer, w.fp_settings(), k.length).set(k);
+    new Float64Array(w.memory.buffer, w.fp_free(), f.length).set(f);
+    const p = w.fp_find(["spot", "tube", "emittance"].indexOf(goal), f.length / 3, attempt * tries, tries, most, pipe), v = new Float64Array(w.memory.buffer, p, 1 + names.length);
+    return { value: v[0], settings: Object.fromEntries(Object.keys(free).map(n => [n, v[1 + names.indexOf(n)]])) };
+  };
   fast.names = names;
   fast.start = Object.fromEntries(names.map((n, i) => [n, start[i]]));
   return fast;
