@@ -1,0 +1,388 @@
+// The beamline in three dimensions, cut open, with a stored run's own macroparticles flying through it. How to call it:
+// README.md beside this file. The shapes are in parts.js, the three.js that is used is in three.js (its own licence).
+//
+// What is a run's: every point's place across the beam at each screen, and along the way the bunch's size, its place and
+// its energy (the envelope). Between two screens a point goes from its place in the one to its place in the other, and
+// all together are held at the envelope's size. What is not to scale, and `real(true)` puts back: the beam's cross
+// section, `WIDER` times, and the bunch's length, `LONGER` times, against the machine's length.
+import * as T from "./three.js";
+import { BORE, FLOOR, machine, materials } from "./parts.js";
+
+export const WIDER = 8, LONGER = 60;
+const C_MM_PS = 0.299792458, LENGTH_MM = 0.59, RAD = Math.PI / 180, HERE = new URL(".", import.meta.url);
+const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
+
+const QUAD_V = "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+const LOOKS = {
+  dark: { room: 0x141210, floor: 0x2a2622, wall: 0x2b2723, key: 1.5, fill: 0.10, env: 0.42, exposure: 1.0, bloom: 0.9, cover: 0, mark: "#b8ae9f" },
+  light: { room: 0xe3e7ea, floor: 0xc9d0d5, wall: 0xdde2e6, key: 2.3, fill: 1.15, env: 0.95, exposure: 0.82, bloom: 0.35, cover: 0.75, mark: "#39424a" },
+};
+
+export function possible() {
+  try { const g = document.createElement("canvas").getContext("webgl2"); return Boolean(g && (g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))); } catch { return false; }
+}
+
+// The runs' index and the shapes' field lines are loaded once for a page
+export async function open(canvas, options = {}) {
+  if (!possible()) throw new Error("this browser has no WebGL 2");
+  const index = options.index, fields = await (await fetch(new URL("fields.json", HERE))).json();
+  return new Beam3D(canvas, index, fields, options);
+}
+
+class Beam3D {
+  constructor(canvas, index, fields, options) {
+    Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1 }, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
+    const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
+    const small = Math.min(screen.width, screen.height) < 600;
+    this.ratio = options.ratio || Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); this.blur = options.blur ?? !small;
+    this.scene = new T.Scene(); this.scene.fog = new T.Fog(0, 10, 40); this.scene.background = new T.Color();
+    this.eye = new T.PerspectiveCamera(34, 1, 0.03, 80);
+    this.M = materials(); const m = machine(index, fields, this.M); this.machine = m; this.scene.add(m.all);
+    this.home = {}; for (const [n, g] of m.parts) if (g.userData.plate) { g.userData.plate.position.y = 0.34; this.home[n] = 0.34; }
+    this._hall(); this._beam(); this._lines(); this._post();
+    this.view = { x: 8.9, y: -0.1, z: 0, az: 0, el: 12, d: 20, fov: 34 };
+    this.theme(options.mode || "dark"); this._hands();
+    this.watch = new ResizeObserver(() => this.size()); this.watch.observe(canvas.parentElement || canvas); this.size();
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.emit("lost"); });
+  }
+
+  on(name, f) { (this.listeners[name] ||= []).push(f); return this; }
+  emit(name, x) { for (const f of this.listeners[name] || []) f(x); }
+
+  // --- what is shown
+
+  // `beam`: what Runs.beam() gives, or the same as plain arrays: {z1, z2: {z, rms_x_mm, rms_y_mm, x_mm, y_mm,
+  // energy_mev}, screens: {name: {x, y [mm], and if there t [ps], K [MeV]}}}
+  show(beam) {
+    const zones = [beam.z1, beam.z2].filter(Boolean), keys = ["z", "rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev"];
+    this.way = Object.fromEntries(keys.map((k) => [k, Float32Array.from(zones.flatMap((z) => Array.from(z[k])))]));
+    const where = Object.fromEntries(this.index.elements.map((e) => [e.name, e.z_m])), got = Object.entries(beam.screens).filter(([n, s]) => where[n] !== undefined && s.x.length > 9).sort((a, b) => where[a[0]] - where[b[0]]);
+    const n = this.count = Math.min(...got.map(([, s]) => s.x.length));
+    const unit = (a) => { let m = 0, q = 0; for (let i = 0; i < n; i++) m += a[i] / n; for (let i = 0; i < n; i++) q += (a[i] - m) ** 2 / n; q = Math.sqrt(q) || 1; return Float32Array.from({ length: n }, (_, i) => (a[i] - m) / q); };
+    this.stops = got.map(([name, s]) => ({ name, z: where[name], raw: s, x: unit(s.x), y: unit(s.y) }));
+    this.steps = this.stops.slice(1).map((b, i) => {
+      const a = this.stops[i], angle = (u, v) => { let c = 0; for (let k = 0; k < n; k++) c += u[k] * v[k] / n; return Math.min(Math.acos(clamp(c, -1, 1)), 0.94 * Math.PI); };
+      return { a, b, ax: angle(a.x, b.x), ay: angle(a.y, b.y) };
+    });
+    // the place along the bunch: the run's arrival times where they are stored, else the laser pulse's even length
+    const t = got[0][1].t, s = this.along = t ? unit(t).map((v) => -v) : Float32Array.from({ length: n }, (_, i) => (((i * 0.754877666 + 0.37) % 1) * 2 - 1) * Math.sqrt(3));
+    let lo = 0, hi = 0; for (const v of s) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    this.span = [lo, hi];
+    this.shade("place");
+    for (const x of this.stops) for (const k of ["x", "y"]) x[`g${k}`] = null;
+    const g = this.points.geometry; g.setAttribute("s", new T.BufferAttribute(s, 1)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setDrawRange(0, n);
+    this.step = -1; this._tube(); this._spots(); this.at(this.z); return this;
+  }
+
+  // The points' colour: by "place" along the bunch, "energy" (where stored), or "none"
+  shade(by) {
+    const n = this.count, K = this.stops[this.stops.length - 1].raw.K; let v = this.along;
+    if (by === "energy" && K) v = K;
+    let lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); }
+    this.points.geometry.setAttribute("shade", new T.BufferAttribute(Float32Array.from({ length: n }, (_, i) => by === "none" ? 0.5 : (v[i] - lo) / (hi - lo || 1)), 1)); this.dirty = true; return this;
+  }
+
+  // The bunch's numbers at `z` [m]: {rms_x_mm, rms_y_mm, x_mm, y_mm, energy_mev}
+  numbers(z = this.z) {
+    const w = this.way, n = w.z.length; let a = 0, b = n - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (w.z[m] <= z) a = m; else b = m; }
+    const t = clamp((z - w.z[a]) / (w.z[b] - w.z[a] || 1), 0, 1);
+    return Object.fromEntries(["rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev"].map((k) => [k, mix(w[k][a], w[k][b], t)]));
+  }
+
+  // The bunch's middle at `z` metres from the cathode
+  at(z) {
+    this.z = z; this.dirty = true; if (!this.steps) return this;
+    let i = 0; while (i < this.steps.length - 1 && z > this.steps[i + 1].a.z) i++;
+    const s = this.steps[i], g = this.points.geometry, u = this.points.material.uniforms, q = this.numbers(z), t = clamp((z - s.a.z) / (s.b.z - s.a.z), 0, 1);
+    if (i !== this.step) {
+      this.step = i;
+      for (const [n, v] of [["ax", s.a.x], ["ay", s.a.y], ["bx", s.b.x], ["by", s.b.y]]) g.setAttribute(n, new T.BufferAttribute(v, 1));
+    }
+    const w = (o) => o < 0.02 ? [1 - t, t] : [Math.sin((1 - t) * o) / Math.sin(o), Math.sin(t * o) / Math.sin(o)];
+    u.wx.value.set(...w(s.ax)); u.wy.value.set(...w(s.ay)); u.size.value.set(q.rms_x_mm, q.rms_y_mm); u.mid.value.set(q.x_mm, q.y_mm); u.z.value = z; u.len.value = LENGTH_MM * this.long / 1000;
+    const stop = this.inserted ? this.stops.find((x) => x.name === this.inserted) : null; u.end.value = stop ? stop.z : 99;
+    this.halo.position.set(z, q.y_mm * this.wide / 1000, -q.x_mm * this.wide / 1000);
+    const seen = z + this.span[1] * u.len.value > 0 && (!stop || z < stop.z + 0.02); this.halo.visible = seen; this.glow.position.copy(this.halo.position); this.glow.visible = seen; this.born = seen;
+    return this;
+  }
+
+  // Which screen is in the beam: all hang above it but this one. The bunch ends on it, and it glows
+  screen(name) {
+    this.inserted = name || null; this._spots();
+    for (const [n, g] of this.machine.parts) if (g.userData.plate) g.userData.plate.userData.to = n === name ? 0 : 0.34;
+    if (this.options.still) for (const g of this.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
+    this.renderer.shadowMap.needsUpdate = true; return this.at(this.z);
+  }
+
+  // Everything in its real proportions, or the beam enlarged
+  real(yes) { this.wide = yes ? 1 : WIDER; this.long = yes ? 1 : LONGER; this.points.material.uniforms.wide.value = this.wide / 1000; this.spots.material.uniforms.wide.value = this.wide / 1000; this._tube(); return this.at(this.z); }
+
+  // Field lines of one part (its name) at `strength` 0 to 1; more than one may shine. `null` puts all out
+  field(name, strength = 1) {
+    if (!name) { for (const f of this.lines.values()) f.material.uniforms.on.value = 0; this.dirty = true; return this; }
+    const f = this.lines.get(name); if (f) { f.material.uniforms.on.value = strength; f.visible = strength > 0.002; this.dirty = true; } return this;
+  }
+
+  theme(mode) {
+    this.mode = mode; const l = this.tone = LOOKS[mode], c = this.scene.background.setHex(l.room, T.SRGBColorSpace);
+    this.scene.fog.color.copy(c); this.floor.material.color.setHex(l.floor, T.SRGBColorSpace); this.wall.material.color.setHex(l.wall, T.SRGBColorSpace);
+    this._rule(l.mark); for (const m of this.glowing) { m.uniforms.cover.value = l.cover; }
+    this.dirty = true; return this;
+  }
+
+  // --- the camera
+
+  // Look from: "machine", "gun", "bunch", "along", "screen", an element's name, or {x, y, z [m]: what is looked at; az, el
+  // [degrees]: from where; d [m]; fov}. `seconds` 0 jumps
+  camera(to, seconds = 1.2) {
+    const e = this.index.elements.find((x) => x.name === to), q = this.numbers(), here = { x: this.z, y: q.y_mm * this.wide / 1000, z: -q.x_mm * this.wide / 1000 };
+    const v = typeof to === "object" ? to : e ? { x: e.z_m, y: 0, z: 0, az: 22, el: 16, d: clamp(e.width_m * 3.2, 1.1, 2.6), fov: 34 } : {
+      machine: { x: 8.9, y: -0.1, z: 0, az: 0, el: 10, d: 30, fov: 34 }, gun: { x: 0.12, y: 0, z: 0, az: 28, el: 20, d: 1.7, fov: 34 }, bunch: { ...here, az: 25, el: 14, d: 0.75, fov: 34 },
+      along: { ...here, az: -68, el: 9, d: 1.5, fov: 44 }, screen: { x: this.stops ? this.stops[this.stops.length - 1].z : 17.79, y: 0, z: 0, az: 90, el: 0, d: 0.5, fov: 34 },
+    }[to];
+    if (!v) throw new Error(`no camera called ${to}`);
+    const full = { ...this.view, ...v }; this.turned = { az: 0, el: 0, d: 1 }; this.dirty = true;
+    if (!seconds) { this.view = full; this.fly = null; } else this.fly = { from: { ...this.view }, to: full, t0: performance.now(), ms: seconds * 1000 };
+    return this;
+  }
+  look(view) { this.view = view; this.fly = null; this.dirty = true; return this; }
+  _place() {
+    const v = this.view, t = this.turned, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.16, 48);
+    const e = this.eye; e.fov = v.fov; e.position.set(v.x + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, v.y + d * Math.sin(el)), v.z + d * Math.cos(az) * Math.cos(el)); e.lookAt(v.x, v.y, v.z);
+    e.near = clamp(d * 0.04, 0.02, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
+    this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
+  }
+  // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
+  project(x, y, z) { const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
+  // The part under a place on the canvas [CSS px], or null
+  pick(px, py) {
+    const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.cssw * 2 - 1, 1 - py / this.cssh * 2), this.eye);
+    for (const h of r.intersectObjects([...this.machine.parts.values()], true)) { let o = h.object; while (o && !o.userData.element) o = o.parent; if (o) return o.userData.element; } return null;
+  }
+
+  _hands() {
+    const c = this.canvas, held = new Map(); let gap = 0;
+    c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return;
+    const start = () => { this.fly = null; this.emit("turn"); };
+    c.addEventListener("pointerdown", (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; c.setPointerCapture(e.pointerId); this.moved = 0; });
+    c.addEventListener("pointermove", (e) => {
+      const p = held.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1]; this.moved += Math.abs(dx) + Math.abs(dy); if (this.moved < 4) return;
+      held.set(e.pointerId, [e.clientX, e.clientY]); start();
+      if (held.size === 1) this.turn(-dx * 0.32, dy * 0.26);
+      else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) this.nearer(gap / g); gap = g; }
+    });
+    const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY)); gap = 0; };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+    if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
+  }
+  turn(az, el) { const t = this.turned; t.az += az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  nearer(f) { this.turned.d = clamp(this.turned.d * f, 0.22, 6); this.dirty = true; }
+  // Gives the turned camera back, by `k` of what is left; true when it is there
+  settle(k) { const t = this.turned; t.az = ((t.az + 180) % 360 + 360) % 360 - 180; t.az *= 1 - k; t.el *= 1 - k; t.d = Math.exp(Math.log(t.d) * (1 - k)); this.dirty = true; if (Math.abs(t.az) + Math.abs(t.el) + Math.abs(Math.log(t.d)) * 40 < 0.15) { this.turned = { az: 0, el: 0, d: 1 }; return true; } return false; }
+
+  // --- running by itself: the bunch flies down the line, again and again
+
+  play(speed = 1.6) { this.speed = speed; this.flying = true; this.start(); return this; }
+  pause() { this.flying = false; return this; }
+  start() { if (this.running) return this; this.running = true; this.last = performance.now(); const f = (now) => { if (!this.running) return; requestAnimationFrame(f); this._tick(now); }; requestAnimationFrame(f); return this; }
+  stop() { this.running = false; return this; }
+  _tick(now) {
+    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    if (!this.cssw) return;
+    if (this.fly) { const f = this.fly, t = clamp((now - f.t0) / f.ms, 0, 1), k = ease(t); for (const n of ["x", "y", "z", "az", "el", "d", "fov"]) this.view[n] = mix(f.from[n], f.to[n], k); if (t >= 1) this.fly = null; this.dirty = true; }
+    if (this.flying && this.steps) { const end = this.stops[this.stops.length - 1].z; this.at(this.z > end + 0.8 ? -0.15 : this.z + dt * this.speed); }
+    this.emit("frame", dt);
+    for (const g of this.machine.parts.values()) { const p = g.userData.plate; if (p && p.userData.to !== undefined && Math.abs(p.position.y - p.userData.to) > 1e-4) { p.position.y = mix(p.position.y, p.userData.to, 1 - Math.exp(-dt * 7)); this.dirty = true; this.renderer.shadowMap.needsUpdate = true; } }
+    if (this.dirty) { this.render(now / 1000); this._pace(dt); }
+  }
+  // Fewer pixels where the machine is slow, and no depth of field
+  _pace(dt) {
+    if (this.options.ratio) return;
+    this.took = mix(this.took ?? 0.016, dt, 0.06); this.frames = (this.frames || 0) + 1;
+    if (this.frames < 45) return;
+    if (this.took > 0.027 && (this.blur || this.ratio > 0.8)) { if (this.blur && this.took > 0.034) this.blur = false; else this.ratio = Math.max(0.75, this.ratio * 0.82); this.frames = 0; this.size(true); }
+  }
+
+  size(force) {
+    const b = (this.canvas.parentElement || this.canvas).getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
+    if (!w || !h || (!force && w === this.cssw && h === this.cssh)) return;
+    this.cssw = w; this.cssh = h; this.w = Math.round(w * this.ratio); this.h = Math.round(h * this.ratio); this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h, false); this.eye.aspect = w / h;
+    this.rt.setSize(this.w, this.h); this.soft.setSize(this.w, this.h); this.mips.forEach((m, i) => m.setSize(Math.max(2, this.w >> (i + 1)), Math.max(2, this.h >> (i + 1)))); this.dirty = true;
+  }
+
+  // --- how it is made
+
+  _hall() {
+    const s = this.scene, plane = (w, h, c, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); m.receiveShadow = true; s.add(m); return m; };
+    this.floor = plane(90, 40, 0x222222, 0.5); this.floor.rotation.x = -Math.PI / 2; this.floor.position.set(9, FLOOR, 6);
+    this.wall = plane(90, 9, 0x222222, 0.92); this.wall.position.set(9, FLOOR + 4.5, -2.1);
+    this.rule = new T.Mesh(new T.PlaneGeometry(19, 0.38), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); this.rule.rotation.x = -Math.PI / 2; this.rule.position.set(9, FLOOR + 0.004, 0.75); s.add(this.rule);
+    const key = this.key = new T.DirectionalLight(0xfff1df, 1); key.position.set(5, 6, 5.2); key.target.position.set(9, -0.3, 0); key.castShadow = true;
+    Object.assign(key.shadow.camera, { left: -11, right: 11, top: 2.6, bottom: -2.6, near: 1, far: 20 }); key.shadow.mapSize.set(4096, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; s.add(key, key.target);
+    this.fill = new T.HemisphereLight(0xdfe9ff, 0x4a3c2e, 1); s.add(this.fill);
+    this.glow = new T.PointLight(0x9cff60, 0, 0.6, 1.4); s.add(this.glow); this.flash = new T.PointLight(0x9a70ff, 0, 2.2, 1.6); this.flash.position.set(0.09, 0.02, 0.03); s.add(this.flash);
+    this.sweep = new T.PointLight(0xffe2b8, 0, 6, 1.2); this.sweep.position.set(0, 0.5, 2.3); s.add(this.sweep);
+    // the lamps the metal mirrors: long tubes overhead, a bright side, dark between
+    const e = new T.Scene(), lamp = (x, y, z, w, h, d, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(k, k * 0.95, k * 0.88) })); m.position.set(x, y, z); e.add(m); };
+    lamp(0, 0, 0, 1, 1, 1, 0); e.children[0].visible = false;
+    const box = new T.Mesh(new T.BoxGeometry(24, 12, 24), new T.MeshBasicMaterial({ color: new T.Color(0.11, 0.105, 0.1), side: T.BackSide })); e.add(box);
+    lamp(0, 5.6, 2.5, 22, 0.2, 0.9, 9); lamp(0, 5.6, -3, 22, 0.2, 0.7, 7); lamp(-10, 1, 6, 0.3, 5, 3, 3.5); lamp(10, 2, 7, 0.3, 4, 2, 4); lamp(0, 0.2, 11.6, 16, 0.5, 0.2, 3); lamp(0, -5.8, 3, 20, 0.2, 8, 0.35);
+    const p = new T.PMREMGenerator(this.renderer); s.environment = p.fromScene(e, 0.02).texture; p.dispose(); this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Metres, written on the floor
+  _rule(color) {
+    const c = document.createElement("canvas"); c.width = 4096; c.height = 82; const g = c.getContext("2d"), k = 4096 / 19; g.fillStyle = color; g.font = "600 46px Barlow, Helvetica, Arial, sans-serif"; g.textAlign = "center";
+    for (let i = 0; i <= 180; i++) { const x = (0.5 + i / 10) * k, m = i % 10 === 0; g.globalAlpha = m ? 1 : 0.5; g.fillRect(x - (m ? 2 : 1), 0, m ? 4 : 2, m ? 26 : 12); }
+    g.globalAlpha = 1; for (let i = 0; i <= 18; i++) g.fillText(i === 18 ? "18 m" : i, (0.5 + i) * k, 72); g.fillRect(0.5 * k, 0, 18 * k, 3);
+    this.rule.material.map?.dispose(); const t = this.rule.material.map = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; this.rule.material.needsUpdate = true;
+  }
+
+  _glowing(uniforms, vertex, fragment, more) {
+    // light is added up; in a bright room it also covers what is behind it, or it could not be seen
+    const m = new T.ShaderMaterial({ uniforms: { cover: { value: 0 }, ...uniforms }, vertexShader: vertex, fragmentShader: `uniform float cover; ${fragment}`, transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, ...more });
+    (this.glowing ||= []).push(m); return m;
+  }
+
+  _beam() {
+    const V = (x = 0, y = 0) => ({ value: new T.Vector2(x, y) }), DOT = "vec2 d = gl_PointCoord * 2.0 - 1.0; float q = dot(d, d); if (q > 1.0) discard; float f = exp(-3.6 * q) - 0.027;";
+    const color = "vec3 tint(float s) { return mix(vec3(0.03, 0.62, 0.16), vec3(0.62, 0.95, 0.12), s); }";
+    const g = new T.BufferGeometry();
+    this.points = new T.Points(g, this._glowing({ wx: V(), wy: V(), size: V(), mid: V(), z: { value: 0 }, len: { value: 0.035 }, wide: { value: WIDER / 1000 }, end: { value: 99 }, px: { value: 1 }, dot: { value: 0.0042 }, gain: { value: 1 }, slice: V(-9, 9) },
+      `attribute float ax, ay, bx, by, s, shade; uniform vec2 wx, wy, size, mid, slice; uniform float z, len, wide, end, px, dot, gain; varying vec4 c; ${color}
+      void main() {
+        vec3 p = vec3(z + s * len, (mid.y + (wy.x * ay + wy.y * by) * size.y) * wide, -(mid.x + (wx.x * ax + wx.y * bx) * size.x) * wide);
+        vec4 v = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v;
+        float w = dot * px / -v.z, k = max(w, 1.6), out1 = step(0.0, p.x) * step(p.x, end) * step(slice.x, s) * step(s, slice.y);
+        gl_PointSize = k * out1; c = vec4(tint(shade), min(1.0, w * w / (k * k)) * gain * out1); if (out1 < 0.5) gl_Position = vec4(9.0);
+      }`, `varying vec4 c; void main() { ${DOT} f *= c.a; gl_FragColor = vec4(c.rgb * f * 2.4, min(1.0, f * cover * 1.6)); }`));
+    this.points.frustumCulled = false; this.scene.add(this.points);
+    // the same light as one spark, for when the bunch is far away and its points are too small to see
+    const h = new T.BufferGeometry(); h.setAttribute("position", new T.BufferAttribute(new Float32Array(3), 3));
+    this.halo = new T.Points(h, this._glowing({ px: { value: 1 }, k: { value: 1 } }, "uniform float px; varying float far; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; far = smoothstep(1.5, 9.0, -v.z); gl_PointSize = max(0.26 * px / -v.z, 7.0 + 16.0 * far); }",
+      `uniform float k; varying float far; void main() { ${DOT} f *= k * (0.10 + 5.0 * far); gl_FragColor = vec4(vec3(0.30, 0.95, 0.16) * f, min(1.0, f * cover * 0.7)); }`));
+    this.halo.frustumCulled = false; this.scene.add(this.halo);
+    // what the screen in the beam has caught
+    this.spots = new T.Points(new T.BufferGeometry(), this._glowing({ z: { value: 0 }, len: { value: 0.035 }, wide: { value: WIDER / 1000 }, end: { value: 0 }, px: { value: 1 }, k: { value: 1 } },
+      `attribute vec2 a; attribute float s; uniform float z, len, wide, end, px, k; varying float w1; void main() { float late = z + s * len - end; vec4 v = modelViewMatrix * vec4(end, a.y * wide, -a.x * wide, 1.0); gl_Position = projectionMatrix * v; v.z += 0.0; float w = 0.0075 * px / -v.z, m = max(w, 1.6); gl_PointSize = m; w1 = step(0.0, late) * k * min(1.0, w * w / (m * m)) * (0.55 + 2.2 * exp(-late * 22.0)); if (late < 0.0) gl_Position = vec4(9.0); }`,
+      `varying float w1; void main() { ${DOT} f *= w1; gl_FragColor = vec4(vec3(0.16, 0.95, 0.14) * f * 1.25, min(1.0, f * cover)); }`, { depthTest: true }));
+    this.spots.frustumCulled = false; this.spots.visible = false; this.scene.add(this.spots);
+    // the bunch's outline along the way, twice its rms size, as a trace of light behind it
+    this.tube = new T.Mesh(new T.BufferGeometry(), this._glowing({ z: { value: 0 }, k: { value: 0 }, all: { value: 0 } },
+      "varying float x, rim; void main() { x = position.x; vec4 v = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); rim = 1.0 - abs(dot(n, normalize(v.xyz))); gl_Position = projectionMatrix * v; }",
+      "uniform float z, k, all; varying float x, rim; void main() { float late = z - x, w = max(all, step(0.0, late) * mix(0.25, 1.0, exp(-late / 1.6))) * k * (0.05 + 0.62 * pow(clamp(rim, 0.0, 1.0), 2.2)); gl_FragColor = vec4(vec3(0.16, 0.72, 0.16) * w, min(1.0, w * cover)); }", { side: T.FrontSide }));
+    this.tube.frustumCulled = false; this.scene.add(this.tube);
+  }
+  _spots() {
+    const s = this.stops?.find((x) => x.name === this.inserted); this.spots.visible = Boolean(s); if (!s) return;
+    const n = this.count, a = new Float32Array(2 * n); for (let i = 0; i < n; i++) { a[2 * i] = s.raw.x[i]; a[2 * i + 1] = s.raw.y[i]; }
+    const g = this.spots.geometry; g.setAttribute("a", new T.BufferAttribute(a, 2)); g.setAttribute("position", new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute("s", new T.BufferAttribute(this.along, 1)); this.spots.material.uniforms.end.value = s.z + 0.0022; this.spots.renderOrder = 6;
+  }
+  _tube() {
+    const w = this.way, n = w.z.length, m = 36, p = new Float32Array(n * (m + 1) * 3), q = new Float32Array(p.length), i = []; let o = 0;
+    for (let k = 0; k < n; k++) for (let j = 0; j <= m; j++) {
+      const a = j / m * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), rx = 2 * w.rms_x_mm[k] * this.wide / 1000, ry = 2 * w.rms_y_mm[k] * this.wide / 1000, l = Math.hypot(c * rx, s * ry) || 1;
+      p.set([w.z[k], w.y_mm[k] * this.wide / 1000 + ry * c, -w.x_mm[k] * this.wide / 1000 + rx * s], o); q.set([0, c * rx / l, s * ry / l], o); o += 3;
+      if (k < n - 1 && j < m) { const u = k * (m + 1) + j; i.push(u, u + 1, u + m + 1, u + 1, u + m + 2, u + m + 1); }
+    }
+    const g = this.tube.geometry; g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("normal", new T.BufferAttribute(q, 3)); g.setIndex(i);
+  }
+
+  // Ribbons of light from lines [[x, y, z, ...], sign], as wide on the canvas everywhere
+  _ribbon(lines, color, width, more = {}) {
+    const p = [], q = [], e = [], i = [];
+    for (const [l, sign = 1] of lines) {
+      const n = l.length / 3; let arc = 0;
+      for (let k = 0; k < n; k++) {
+        const a = Math.max(0, k - 1) * 3, b = Math.min(n - 1, k + 1) * 3, c = k * 3; if (k) arc += Math.hypot(l[c] - l[c - 3], l[c + 1] - l[c - 2], l[c + 2] - l[c - 1]);
+        for (const side of [-1, 1]) { p.push(l[c], l[c + 1], l[c + 2]); q.push(l[b] - l[a], l[b + 1] - l[a + 1], l[b + 2] - l[a + 2]); e.push(side, arc, sign, k / (n - 1)); }
+        if (k < n - 1) { const u = p.length / 3 - 2; i.push(u, u + 1, u + 2, u + 1, u + 3, u + 2); }
+      }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("along", new T.Float32BufferAttribute(q, 3)); g.setAttribute("e", new T.Float32BufferAttribute(e, 4)); g.setIndex(i);
+    const m = this._glowing({ on: { value: 0 }, phase: { value: 0 }, flow: { value: 0 }, dash: { value: more.dash || 0.05 }, wave: { value: more.wave ? 1 : 0 }, color: { value: new T.Color(...color) }, view: { value: new T.Vector2(1, 1) }, width: { value: width } },
+      `attribute vec3 along; attribute vec4 e; uniform vec2 view; uniform float width; varying vec4 v; void main() { v = e; vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0), b = projectionMatrix * modelViewMatrix * vec4(position + normalize(along) * 0.002, 1.0);
+        vec2 d = b.xy / b.w * view - a.xy / a.w * view; d = length(d) > 1e-6 ? normalize(d) : vec2(1.0, 0.0); a.xy += vec2(-d.y, d.x) * e.x * width / view * a.w; gl_Position = a; }`,
+      `uniform float on, phase, flow, dash, wave; uniform vec3 color; varying vec4 v; void main() { float a = mix(1.0, phase * v.z, wave), run = fract((v.y - flow * sign(a)) / dash), w = on * abs(a) * (1.0 - v.x * v.x) * (0.34 + 1.5 * smoothstep(0.55, 0.98, run)) * smoothstep(0.0, 0.06, v.w) * smoothstep(1.0, 0.94, v.w); gl_FragColor = vec4(color * w, min(1.0, w * cover)); }`, { side: T.DoubleSide });
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; this.scene.add(o); return o;
+  }
+  _lines() {
+    this.lines = new Map(); const F = this.fields, R = 2.2;
+    const round = (l, z, a) => { const o = []; for (let k = 0; k < l.length; k += 2) o.push(z + l[k], l[k + 1] * R * Math.cos(a), l[k + 1] * R * Math.sin(a)); return o; };
+    for (const e of this.index.elements) {
+      const z = e.z_m, out = [];
+      if (e.kind === "solenoid") {
+        const f = F[e.name === "SolBF" ? "SolBF" : e.name === "SolM" ? "SolM" : "SolL"], half = e.width_m * 0.95;
+        for (const l of f.lines) { const cut = []; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k]) < half && z + l[k] > 0) cut.push(l[k], l[k + 1]); if (cut.length > 5) for (let j = 0; j < 9; j++) out.push([round(cut, z, j * 40 * RAD)]); }
+        this.lines.set(e.name, this._ribbon(out, [0.22, 0.52, 1.5], 1.5));
+        const rings = [], r0 = e.name === "SolM" || e.name === "SolBF" ? 0.215 : 0.122, r1 = e.name === "SolM" ? 0.36 : e.name === "SolBF" ? 0.33 : 0.25, arc = (r, x) => { const o = []; for (let j = 0; j <= 80; j++) { const a = (128 + 250 * j / 80) * RAD; o.push(x, r * Math.cos(a), r * Math.sin(a)); } return o; };
+        const x0 = e.name === "SolBF" ? -0.02 : z - e.width_m / 2 + 0.014, x1 = e.name === "SolBF" ? 0.14 : z + e.width_m / 2 - 0.014;
+        for (let k = 0; k < 9; k++) rings.push([arc(r0 - 0.003, mix(x0, x1, k / 8))]);
+        this.lines.set(`${e.name} current`, this._ribbon(rings, [1.5, 0.75, 0.3], 1.8, { dash: 0.22 })); void r1;
+      } else if (e.kind === "cavity") {
+        const f = F[e.name === "Gun" ? "Gun" : "L"], base = e.name === "Gun" ? 0 : z;
+        // each line runs the way the electrons are pushed when its cell's sign and the wave's agree
+        for (const m of f.lines) { const l = m[0] <= m[m.length - 2] ? m : m.map((_, i) => m[m.length - 2 - (i & ~1) + (i & 1)]); const c = l[Math.floor(l.length / 4) * 2]; let cell = 0; f.zeros.forEach((q) => { if (c > q) cell++; }); for (let j = 0; j < 10; j++) out.push([round(l, base, (j * 36 + 9) * RAD), cell % 2 ? -1 : 1]); }
+        this.lines.set(e.name, this._ribbon(out, [1.7, 0.62, 0.16], 1.6, { wave: true, dash: 0.045 }));
+      } else if (e.kind === "quadrupole") {
+        // the field between four poles: y times x is the same all along a line
+        const h = 0.0945; for (const x of [-0.5, 0, 0.5]) for (const c of [0.1, 0.3, 0.62]) for (let s = 0; s < 4; s++) { const l = []; for (let k = 0; k <= 26; k++) { const u = c + (1 / c - c) * 0, t = mix(-1, 1, k / 26) * Math.log(1 / Math.sqrt(c * 0.5)); void u; const a = Math.sqrt(c * 0.5) * Math.exp(t), b = c * 0.5 / a, g = [[a, b], [-b, a], [-a, -b], [b, -a]][s]; if (Math.hypot(a, b) < 1.02) l.push(z + x * e.width_m, g[0] * h, g[1] * h); } if (l.length > 8) out.push([l, s % 2 ? -1 : 1]); }
+        this.lines.set(e.name, this._ribbon(out, [1.5, 0.3, 0.18], 1.6));
+      } else if (e.kind === "corrector") {
+        // left and right: the field stands upright, the push is across it
+        for (const x of [-0.6, 0, 0.6]) for (let k = -3; k <= 3; k++) { const b = k / 3.6 * 0.092, h = Math.sqrt(0.094 ** 2 - b * b), l = []; for (let j = 0; j <= 16; j++) l.push(z + x * 0.05, mix(-h, h, j / 16), b); out.push([l]); }
+        this.lines.set(e.name, this._ribbon(out, [1.6, 1.0, 0.16], 1.6));
+      }
+    }
+    // the laser's way to the cathode, from a mirror beside the beam (drawn; the real light cannot be seen)
+    const l = []; for (let k = 0; k <= 40; k++) l.push(mix(3, 0.004, k / 40), mix(1.3, 0, k / 40), mix(0.9, 0, k / 40));
+    const wide = []; for (let j = 0; j < 12; j++) { const a = j * 30 * RAD, r = 0.013; wide.push([l.map((v, i) => i % 3 === 1 ? v + r * Math.cos(a) : i % 3 === 2 ? v + r * Math.sin(a) : v)]); }
+    this.lines.set("laser", this._ribbon([[l], ...wide], [0.85, 0.42, 2.4], 3.2, { dash: 0.6 }));
+  }
+
+  _post() {
+    const f = T.HalfFloatType, rt = (o) => new T.WebGLRenderTarget(2, 2, { type: f, minFilter: T.LinearFilter, magFilter: T.LinearFilter, ...o });
+    this.rt = rt({ samples: 4, depthTexture: new T.DepthTexture(2, 2, T.UnsignedIntType) }); this.soft = rt({ depthBuffer: false }); this.mips = Array.from({ length: 6 }, () => rt({ depthBuffer: false }));
+    const pass = (uniforms, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader: QUAD_V, fragmentShader: `varying vec2 at; ${fragmentShader}`, depthTest: false, depthWrite: false, ...more }), v = (x) => ({ value: x });
+    this.pDof = pass({ t: v(null), d: v(null), near: v(1), far: v(2), focus: v(1), wide: v(0), view: v(new T.Vector2()) },
+      `uniform sampler2D t, d; uniform float near, far, focus, wide; uniform vec2 view;
+      float deep(vec2 p) { return near * far / (far - texture2D(d, p).x * (far - near)); }
+      float blur(float z) { return clamp(abs(z - focus) - focus * 0.10, 0.0, 1e3) / z * wide; }
+      void main() { float z = deep(at), c = min(blur(z), 0.011 * view.y); vec3 s = texture2D(t, at).rgb; float n = 1.0, m = 0.011 * view.y;
+        for (int i = 1; i < 30; i++) { float r = sqrt(float(i) / 30.0) * m, a = float(i) * 2.39996; vec2 p = at + vec2(cos(a), sin(a)) * r / view; float q = deep(p), b = min(blur(q), m); if (q > z) b = min(b, c * 1.3); float w = smoothstep(r - 1.2, r + 1.2, b); s += min(texture2D(t, p).rgb, vec3(14.0)) * w; n += w; }
+        gl_FragColor = vec4(s / n, 1.0); }`);
+    this.pDown = pass({ t: v(null), px: v(new T.Vector2()), first: v(0) }, `uniform sampler2D t; uniform vec2 px; uniform float first;
+      vec3 g(vec2 o) { vec3 c = min(texture2D(t, at + o * px).rgb, vec3(24.0)); if (first > 0.5) { float l = max(c.r, max(c.g, c.b)); c *= max(0.0, l - 0.95) / max(l, 1e-4); c /= 1.0 + 0.06 * l; } return c; }
+      void main() { vec3 s = g(vec2(0.0)) * 0.25; for (int x = -1; x <= 1; x += 2) for (int y = -1; y <= 1; y += 2) s += g(vec2(x, y)) * 0.125 + g(vec2(x, y) * 2.0) * 0.0625; gl_FragColor = vec4(s, 1.0); }`);
+    this.pUp = pass({ t: v(null), px: v(new T.Vector2()), k: v(1) }, `uniform sampler2D t; uniform vec2 px; uniform float k; void main() { vec3 s = texture2D(t, at).rgb * 4.0; for (int x = -1; x <= 1; x += 2) { s += texture2D(t, at + vec2(x, 0) * px).rgb * 2.0 + texture2D(t, at + vec2(0, x) * px).rgb * 2.0; for (int y = -1; y <= 1; y += 2) s += texture2D(t, at + vec2(x, y) * px).rgb; } gl_FragColor = vec4(s / 16.0 * k, 1.0); }`, { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true });
+    this.pEnd = pass({ t: v(null), b: v(null), k: v(1), expo: v(1), shade: v(0.3), black: v(0), room: v(new T.Color()) }, `uniform sampler2D t, b; uniform float k, expo, shade, black; uniform vec3 room;
+      vec3 film(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      void main() { vec3 c = (texture2D(t, at).rgb + texture2D(b, at).rgb * k) * expo; vec2 q = at - 0.5; c *= 1.0 - shade * smoothstep(0.12, 0.62, dot(q, q) * 1.6);
+        c = film(c * 0.8); c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c = mix(c, room, black); gl_FragColor = vec4(c + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0); }`);
+    this.sheet = new T.Mesh(new T.PlaneGeometry(2, 2), this.pEnd); this.sheet.frustumCulled = false; this.flat = new T.Scene(); this.flat.add(this.sheet); this.lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  _pass(m, to) { this.sheet.material = m; this.renderer.setRenderTarget(to); this.renderer.render(this.flat, this.lens); }
+
+  render(seconds = 0) {
+    if (!this.w) this.size(); this.dirty = false; const d = this._place(), r = this.renderer, l = this.tone, px = this.h / (2 * Math.tan(this.eye.fov * RAD / 2)), p = this.power;
+    const far = this.mode === "dark" ? 1 + 1.3 * clamp((d - 4) / 7, 0, 1) : 1; this.key.intensity = l.key * p * far; this.fill.intensity = l.fill * (0.25 + 0.75 * p); this.scene.environmentIntensity = l.env * (0.12 + 0.88 * p) * far;
+    this.scene.background.setHex(l.room, T.SRGBColorSpace); if (this.mode === "dark") this.scene.background.multiplyScalar(0.35 + 0.65 * p); this.scene.fog.color.copy(this.scene.background);
+    const u = this.points.material.uniforms; u.px.value = px; u.gain.value = this.light * clamp(0.9 / Math.sqrt(d), 0.5, 1.5); this.halo.material.uniforms.px.value = px; this.halo.material.uniforms.k.value = this.light; this.glow.intensity = 0.16 * this.light;
+    this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
+    for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.wave ?? Math.cos(seconds * 4); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
+    r.setRenderTarget(this.rt); r.render(this.scene, this.eye);
+    let from = this.rt;
+    if (this.blur) { const q = this.pDof.uniforms; q.t.value = this.rt.texture; q.d.value = this.rt.depthTexture; q.near.value = this.eye.near; q.far.value = this.eye.far; q.focus.value = d; q.wide.value = this.h * 0.016 * (this.open ?? 1); q.view.value.set(this.w, this.h); this._pass(this.pDof, this.soft); from = this.soft; }
+    let src = from.texture, w = this.w, h = this.h;
+    this.mips.forEach((m, i) => { const q = this.pDown.uniforms; q.t.value = src; q.px.value.set(1 / w, 1 / h); q.first.value = i ? 0 : 1; this._pass(this.pDown, m); src = m.texture; w = m.width; h = m.height; });
+    const clear = r.autoClear; r.autoClear = false;
+    for (let i = this.mips.length - 1; i > 0; i--) { const q = this.pUp.uniforms; q.t.value = this.mips[i].texture; q.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); q.k.value = 0.85; this._pass(this.pUp, this.mips[i - 1]); }
+    r.autoClear = clear; const q = this.pEnd.uniforms; q.t.value = from.texture; q.b.value = this.mips[0].texture; q.k.value = l.bloom * 0.5; q.expo.value = l.exposure; q.shade.value = this.mode === "dark" ? 0.42 : 0.12; q.black.value = this.black || 0; q.room.value.setHex(l.room, T.LinearSRGBColorSpace);
+    this._pass(this.pEnd, null);
+  }
+  close() { this.stop(); this.watch.disconnect(); this.renderer.dispose(); }
+}
