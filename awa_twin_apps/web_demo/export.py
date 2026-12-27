@@ -102,6 +102,8 @@ READING = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 WHOLE = ("story", "simulator", "data", "explore", "original")
+# The pages where terms.js finds the words itself and explains them in a card; the others have a place of their own for it
+CARDS = READING
 # What the sidebar links after a page
 OUTSIDE = {
     "how-it-was-made": (
@@ -283,6 +285,12 @@ def _pages(out, index):
             p,
             flags=re.DOTALL,
         )
+        if k in CARDS:
+            p = p.replace(
+                "</body>",
+                f'<script src="{root}terms.js" data-cards="{root}"></script>\n</body>',
+                1,
+            )
         (out / k / "index.html").write_text(p)
     if "original" in here:
         _viewer(out / "original" / "viewer", "../../")
