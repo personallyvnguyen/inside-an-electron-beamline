@@ -488,10 +488,10 @@ function drawAround() {
 }
 
 // The large picture's scale: {w, h [CSS px], half [mm], k [px/mm]}. It stays the same, so that a change of the beam is
-// seen as one; zoomed in, it is the beam's.
+// seen as one, until a beam would not fit: then it steps back (the ruler in the corner says so); zoomed in, it is the beam's.
 function scale() {
   const w = $("picture").clientWidth, h = $("picture").clientHeight, s = statsAt(page.now, looks());
-  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : BIG_MM;
+  const half = page.zoom ? [0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 40].find((v) => v > 3 * s[5] + Math.abs(s[3]) && v * w / h > 3 * s[4] + Math.abs(s[2])) || 60 : [BIG_MM, 15, 20, 28, 40].find((v) => v >= BIG_MM && v > 2.4 * s[5] + Math.abs(s[3]) && v * w / h > 2.4 * s[4] + Math.abs(s[2])) || 60;
   return { w, h, half, k: h / 2 / half };
 }
 
