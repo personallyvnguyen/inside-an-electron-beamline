@@ -58,7 +58,16 @@ main { position: relative; flex: 1; display: flex; flex-direction: column; min-h
 .dial label { font-weight: 600; font-size: 17px; }
 .dial output { text-align: right; }
 .dial output b { display: block; font-size: 19px; line-height: 20px; transform-origin: 100% 75%; }
-.dial output.aim b { transform: scale(1.22); } .dial output.aim span { color: var(--ink); font-weight: 600; }
+.dial { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.dial .value { grid-column: 3; justify-self: end; line-height: 24px; font-size: 17px; white-space: nowrap; }
+.dial .exact { width: 5.2em; height: 26px; padding: 0 5px; font: inherit; font-size: 19px; font-weight: 600; text-align: right; color: var(--ink); background: var(--slot); border: 1px solid var(--edge); border-radius: 0; }
+.dial .exact:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.dial label { grid-row: 1 / 3; grid-column: 2; } .dial .draw { grid-row: 1 / 3; grid-column: 1; } .dial output { grid-column: 3; grid-row: 2; }
+.dial:has(.aim) .exact { border-color: var(--c); }
+.dial .pull { margin: 0 30px; } .dial .pull input { touch-action: pan-y; }
+.dial .step { position: absolute; left: 0; bottom: 2px; width: 28px; height: 28px; font-size: 20px; line-height: 26px; font-weight: 600; background: var(--raised); color: var(--ink); touch-action: manipulation; } .dial .step + .step { left: auto; right: 0; } .dial .step:hover { background: var(--hover); }
+#acts #all { padding: 7px 0; font-weight: 600; } #spot [data-term] { pointer-events: auto; }
+.dial output.aim span { color: var(--ink); font-weight: 600; }
 .dial .pull { grid-column: 1 / -1; position: relative; }
 .dial svg { display: block; width: 100%; height: var(--curve); overflow: visible; }
 .dial .track { position: relative; height: 32px; }
@@ -153,7 +162,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
 }
 @media (max-width: 1210px) and (min-width: 1121px) { #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } }
 @media (max-width: 1420px) and (min-width: 861px) { #numbers q { max-width: 108px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
-@media (max-width: 1120px) and (min-width: 861px) { #tools { position: static; padding: 0 var(--side) 2px; } #readout { grid-template-columns: 60px 300px 138px 138px 170px; } #readout em, #scale { display: none; } #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
+@media (max-width: 1120px) and (min-width: 861px) { #tools { position: static; padding: 0 var(--side) 2px; } #readout { grid-template-columns: 60px 300px 138px 138px 170px; } #readout em, #scale { display: none; } #desk { grid-template-columns: 236px minmax(0, 1fr) 236px; column-gap: 24px; } .dial .draw { display: none; } .dial { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; } .dial label { font-size: 16px; white-space: normal; line-height: 18px; } .dial .exact { width: 4.4em; } #spot .long { display: none; } #numbers .num:last-child { display: none; } #numbers { grid-template-columns: repeat(4, auto); } #acts { flex-wrap: wrap; } }
 @media (max-width: 860px) {
   :root { --disc: 28px; --graph: 78px; --machine: 122px; --cable: 8px; --curve: 36px; }
   body, main { display: block; } main { overflow-x: clip; }
@@ -178,6 +187,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   .dial .track { height: 36px; } .dial .track::before { top: 15px; }
   .dial input::-webkit-slider-thumb { width: 24px; height: 34px; margin-top: calc(var(--curve) + 1px); background: linear-gradient(90deg, var(--c) 11px, var(--room) 11px 13px, var(--c) 13px); }
   .dial input::-moz-range-thumb { width: 24px; height: 34px; }
+  .dial .step { height: 34px; width: 34px; } .dial .pull { margin: 0 38px; } .dial .exact { height: 32px; } #spot .long { display: none; }
   #picture { order: -2; height: 200px; min-height: 0; margin: 0 calc(-1 * var(--side)); }
   #numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding-top: 16px; } #numbers q { max-width: none; } #numbers em { height: auto; }
   #hint { position: sticky; bottom: 0; z-index: 4; order: 9; min-height: 60px; margin: 0 calc(-1 * var(--side)); padding: 9px var(--side); background: var(--raised); }
@@ -191,7 +201,7 @@ tbody th button { font-weight: 600; text-decoration: underline; text-underline-o
   #sheet-body.wide table { min-width: 820px; }
   tbody th:first-child { position: sticky; left: 0; background: inherit; }
 }
-@media (max-width: 380px) { #sees-title span, #around { display: none; } :root { --disc: 25px; } #readout .word { display: none; } #windows button { width: 21px; margin-left: -10px; } #numbers { gap: 12px 10px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
+@media (max-width: 380px) { #sees-title span, #around { display: none; } .dial .draw { display: none; } .dial { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; } :root { --disc: 25px; } #readout .word { display: none; } #windows button { width: 21px; margin-left: -10px; } #numbers { gap: 12px 10px; } #numbers .num { grid-template-columns: 1fr; } #numbers .draw { display: none; } }
 @media (max-width: 860px) and (max-height: 760px) { #picture { height: 160px; } #hint { position: static; } }
 @media (max-width: 860px) and (min-width: 600px) { :root { --disc: 36px; --graph: 90px; --machine: 160px; --curve: 48px; } #picture { height: 340px; top: 250px; } }
 @media (max-height: 640px) and (min-width: 861px) { #sees { min-height: 330px; } }

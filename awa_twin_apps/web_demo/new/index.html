@@ -53,13 +53,9 @@
       <div id="numbers"></div>
     </section>
     <section id="right" aria-label="Controls after the cavities"></section>
-    <section id="knobs" aria-labelledby="knobs-title">
-      <div class="bar"><h2 id="knobs-title">All settings</h2><input type="search" id="knob-find" placeholder="Find: SolM, yaw, laser" aria-label="Find a setting" autocomplete="off" spellcheck="false"><label><input type="checkbox" id="knob-changed"> Only changed</label><span id="knob-count" role="status"></span><span id="knob-state"></span><button type="button" id="knob-close">Close</button></div>
-      <div id="knob-rows" role="table" aria-label="Every setting of the simulation, along the beam"></div>
-    </section>
     <p id="hint" aria-live="polite"></p>
     <div id="acts">
-      <button type="button" id="all" aria-expanded="false" aria-controls="knobs">All settings</button>
+      <a id="all" href="../data/">Every setting and the data</a>
       <button type="button" id="open">All the numbers</button>
       <button type="button" id="reset">Back to the start</button>
     </div>
@@ -88,10 +84,11 @@
 </dialog>
 <noscript><p>This page draws the beam with JavaScript, which is switched off in this browser.</p></noscript>
 <script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
+<script src="{{root}}glow.js"></script>
 <script src="light.js"></script>
 <script src="{{root}}terms.js"></script>
 <script src="words.js"></script>
-<script src="knobs.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

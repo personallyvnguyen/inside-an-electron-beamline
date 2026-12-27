@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>Every setting of the beamline, computed in your browser</title>
+<meta name="description" content="All settings of the Argonne Wakefield Accelerator's digital twin in one table. Type any value and see the beam at every screen, computed in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="data.css">
+</head>
+<body>
+{{header}}
+<main id="data">
+  <section id="knobs" aria-labelledby="title">
+    <div class="bar"><h1 id="title">Every setting</h1><input type="search" id="seek" placeholder="Find: SolM, yaw, laser" aria-label="Find a setting" autocomplete="off" spellcheck="false"><label><input type="checkbox" id="changed"> Only changed</label><span id="count" role="status"></span></div>
+    <p id="hint" aria-live="polite"><b>Type any value.</b> Arrow keys go in fine steps, with Shift in tens. Drag a slider; pull away from it and it moves ten times slower.</p>
+    <div id="rows" role="table" aria-label="Every setting, along the beam"></div>
+  </section>
+  <section id="beam" aria-label="The beam at this setting">
+    <div class="bar"><p id="where" role="status">Loading</p><button type="button" id="reset" disabled>Nothing changed</button><a id="fly" href="../simulator/">See it in the simulator</a></div>
+    <div id="views"></div>
+    <div class="scroll"><table id="stats"></table></div>
+    <p class="legend"><span class="rx">rms x, mm</span><span class="ry">rms y, mm</span><span class="en">mean energy, MeV, right scale</span></p>
+    <canvas id="graph" role="img" aria-label="Width, height and energy of the beam along the line"></canvas>
+    <p id="wide"></p>
+  </section>
+</main>
+{{footer}}
+<noscript><p>This page computes the beam with JavaScript, which is switched off in this browser.</p></noscript>
+<script src="{{root}}runs.js"></script>
+<script src="{{root}}setting.js"></script>
+<script src="{{root}}glow.js"></script>
+<script src="{{root}}terms.js"></script>
+<script src="data.js"></script>
+</body>
+</html>

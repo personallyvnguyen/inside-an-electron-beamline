@@ -28,6 +28,10 @@ from awa_twin_apps import twin_viewer
 # Cloudflare's and Netlify's file of response headers: no search engine, the runs kept by the browser for an hour
 HEADERS = (
     "/*\n  X-Robots-Tag: noindex\n/data/*\n  Cache-Control: public, max-age=3600\n"
+    # the page of that name beside them is not kept
+    + "".join(
+        f"/data/{f}\n  ! Cache-Control\n" for f in ("", "index.html", "data.js", "data.css")
+    )
 )
 LICENSE = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
 SITES = ("old", "new")
@@ -37,6 +41,7 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("new", "Simulator", "Play"),
+    "data": ("table", "Every setting, and the data", "Play"),
     "explore": ("explore", "In 3D", "Play"),
     "learn": ("learn", "Learn by playing", "Play"),
     "parts": ("parts", "Piece by piece", "Understand"),
@@ -64,7 +69,7 @@ READING = (
     "changes",
 )
 # The pages that fill the window: without next and back, which would make them longer
-WHOLE = ("story", "simulator", "explore")
+WHOLE = ("story", "simulator", "data", "explore")
 # What the sidebar links after a page
 OUTSIDE = {
     "simulator": (
