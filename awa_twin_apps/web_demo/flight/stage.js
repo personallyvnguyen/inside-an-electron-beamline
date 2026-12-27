@@ -79,14 +79,18 @@ export class Stage {
   // of what the head leaves of it, a little left where the round window reaches into the picture
   layout() {
     const box = this.scene.canvas.parentElement.getBoundingClientRect(), eye = document.getElementById("here").getBoundingClientRect(), wide = innerWidth > 860;
+    // in the way "Show" the foot of the picture has the sentence
+    const foot = document.getElementById("flight").dataset.way === "show" ? Math.min(190, box.height * 0.3) : 0;
     this.free_w = box.width / Math.max(1, box.height);
-    this.scene.shift = wide ? -(document.querySelector("body > .head")?.offsetHeight || 0) / 2 / Math.max(1, box.height) : 0;
+    this.scene.shift = (foot - (wide ? document.querySelector("body > .head")?.offsetHeight || 0 : 0)) / 2 / Math.max(1, box.height);
     this.aside = wide && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
     if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
     const style = this.scene.canvas.parentElement.style;
     style.setProperty("--mv-left", `${wide ? 20 : 8}px`);
-    style.setProperty("--mv-bottom", "12px");
+    // in "Show" above the sentence, on a phone above the round inset too
+    const say = foot ? document.querySelector("#say b") : null;
+    style.setProperty("--mv-bottom", say ? `${wide ? 64 + 26 + 46 + 2.24 * parseFloat(getComputedStyle(say).fontSize) : 60 + 178 + 172}px` : "12px");
   }
 
   // The electrons of the machine's beam, each at its own place all along the line
