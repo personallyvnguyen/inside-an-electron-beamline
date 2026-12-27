@@ -84,6 +84,8 @@ PAGES = {
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "research": ("research", "Other research", "Results"),
+    "compare": ("compare", "Your measurement", "Results"),
+    "next": ("next", "What to investigate next", "Results"),
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
     "how-it-was-made": ("made", "How it was made", "For the team"),
@@ -95,6 +97,7 @@ READING = (
     "how-it-computes",
     "argonne",
     "words",
+    "next",
     "results",
     "best-settings",
     "findings",
@@ -105,8 +108,8 @@ READING = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("research", "notes", "changes", "argonne", "results", "better-machine")
-WHOLE = ("story", "simulator", "data", "explore", "original", "lab")
+DATED = ("next", "research", "notes", "changes", "argonne", "results", "better-machine")
+WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
 # The page of words: terms.json's groups, in this order
