@@ -129,6 +129,7 @@ function state(of = values) {
 
 // The place in the stored grid of the values `of`, or null: then the beam is computed live
 function stored(of = values) {
+  if (live.push) return null;
   const s = state(of), axes = Runs.axes();
   return Object.entries(s).every(([k, v]) => k in axes || same(v, d().base[k])) ? Runs.find(Object.fromEntries(Object.keys(axes).filter((k) => k in s).map((k) => [k, s[k]]))) : null;
 }
@@ -182,8 +183,8 @@ async function go(moving) {
 }
 
 // The setting in an address: only what is changed
-function write(q) { for (const k of changes()) q.set(k, clean(values[k])); if (!stored()) q.set("tracker", TRACKER); return q; }
-function read(q) { reset(); for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); read.older = q.has("tracker") && q.get("tracker") !== TRACKER; }
+function write(q) { for (const k of changes()) q.set(k, clean(values[k])); if (live.push) q.set("push", "all"); if (!stored()) q.set("tracker", TRACKER); return q; }
+function read(q) { reset(); live.push = q.get("push") === "all"; for (const [k, x] of q) if (known(k) && x.trim() !== "" && !refused(k, Number(x))) values[k] = Number(x); read.older = q.has("tracker") && q.get("tracker") !== TRACKER; }
 
 // `button` copies a link that opens this page as it is; on a phone it opens the phone's own sheet
 function share(button) {
@@ -271,7 +272,8 @@ function stepper(k, s) {
 
 const live = {
   // `part`: how far the run is; `running`: a full one is under way
-  part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0, side: null,
+  // `push`: the electrons push each other after YAG4 too, which the twin leaves out (`push=all` in an address)
+  push: false, part: 0, running: false, mod: null, job: null, moving: false, next: null, turn: 0, side: null,
 
   stop() { this.turn++; this.next = null; for (const j of [this.job, this.side]) if (j) j.cancel(); this.job = this.side = null; this.running = false; },
 
@@ -282,7 +284,7 @@ const live = {
     try {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return null;
-      this.side = this.mod.run(s, { particles: this.mod.PARTICLES });
+      this.side = this.mod.run(s, { particles: this.mod.PARTICLES, spaceChargeAfterYAG4: this.push });
       const r = await this.side;
       return turn === this.turn ? this.beam(r, s, false) : null;
     } catch (e) {
@@ -301,7 +303,7 @@ const live = {
     try {
       this.mod ||= await import(new URL("live/live.js", HERE));
       if (turn !== this.turn) return;
-      this.job = this.mod.run(state, moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }, ({ progress, preview }) => {
+      this.job = this.mod.run(state, { ...(moving ? { particles: 500, rough: true } : { preview: true, particles: this.mod.PARTICLES }), spaceChargeAfterYAG4: this.push }, ({ progress, preview }) => {
         if (turn !== this.turn) return;
         this.part = progress; on.working();
         if (preview) on.beam(this.beam(preview, state, true), true);
@@ -332,7 +334,7 @@ const live = {
   // [the term of terms.json, where the beam `b` comes from in two words, and more of it]
   where(b) {
     if (!b.at.stats) return ["stored", "RF-Track, stored", ""];
-    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
+    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.push ? "the electrons push each other after YAG4 too, which the twin leaves out" : this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
   },
 };
 const HERE = document.currentScript.src;

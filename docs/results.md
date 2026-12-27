@@ -12,10 +12,11 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 
 | Goal | Charge, pC | Unit | 19 Nov 2026 setting | Best, RF-Track | Best, our fast program | Only the quadrupoles changed |
 |---|---|---|---|---|---|---|
-| As many electrons as possible through a narrow tube | 1000 | mm | 3.39 | not run | 0.195 | 0.311 |
-| The smallest spot on the last screen | 1000 | mm | 1.55 | not run | 0.111 | not run |
+| As many electrons as possible through a narrow tube | 1000 | mm | 3.36 | 0.216 | 0.195 | 0.299 |
+| The smallest spot on the last screen | 1000 | mm | 1.53 | 0.112 | 0.118 | 0.111 |
 | As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.52 |
 | The smallest spot on the last screen | 2000 | mm | 3.61 | 0.0915 | 0.0984 | not run |
+| As many electrons as possible through a narrow tube | 3000 | mm | 10.6 | 0.732 | 0.732 | not run |
 
 10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
 after YAG4 (an assumed place). "Not run" means that RF-Track has not confirmed the setting: it is a candidate, not a result.

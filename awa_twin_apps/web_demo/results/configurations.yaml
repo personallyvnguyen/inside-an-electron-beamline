@@ -6,7 +6,7 @@ today:
     charge_pC: 2000.0
 quads:
   name: "Only the four-pole magnets on, for the narrow tube"
-  status: fast program only
+  status: RF-Track
   knobs:
     charge_pC: 2000.0
     DQ1_K1: 2.7001
