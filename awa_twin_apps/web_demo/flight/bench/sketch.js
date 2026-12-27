@@ -11,6 +11,15 @@ export class Sketch {
     return this.last.get(k);
   }
 
+  // Only YAG4 of it, for a search: {particles, stats}
+  at4(from, values) {
+    if (!this.quick) return null;
+    const a = this.ask(from.values), b = this.quick(values);
+    if (/outside|lost at the cathode/.test(b.unsure || "")) return null;
+    const one = change(a.screens.YAG4, b.screens.YAG4), n = from.stats.YAG4;
+    return { particles: one.particles(from.screens.YAG4, n), stats: one.numbers(n) };
+  }
+
   // `from`, a front, as it would be with `values`; null when the copy is not loaded or has not learned such values
   move(from, values) {
     if (!this.quick) return null;

@@ -107,6 +107,18 @@
 .wb .spaces figcaption { padding: 5px 0; font-size: var(--t1); color: var(--ink-2); white-space: nowrap; }
 .wb .spaces .vac small { position: absolute; color: #aebab2; line-height: 1; } .wb .spaces .up { left: 6px; top: 6px; } .wb .spaces .across { right: 6px; bottom: 6px; }
 
+/* --- a scan, and the search: over the lower results, under the six pictures */
+.wb .lower { position: relative; }
+.wb .tray { position: absolute; z-index: 3; inset: 0; padding-top: 8px; display: flex; flex-direction: column; gap: 10px; background: var(--room); }
+.wb .lower:has(.tray:not([hidden])) > :not(.tray), .wb.looks .results > :not(.large) { visibility: hidden; }
+.wb .asks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .wb .asks .btn { min-height: 34px; } .wb .asks .btn.main { margin-left: auto; min-width: 84px; } .wb .asks .btn.plain { margin-left: auto; } .wb .asks .btn.plain:not([hidden]) + .btn.main { margin-left: 0; }
+.wb .asks :is(select, input) { height: 34px; border: 0; border-radius: 6px; background-color: var(--raised); color: var(--ink); padding: 0 8px; font: inherit; } .wb .asks input { width: 74px; text-align: right; } .wb .asks :is(span, label) { color: var(--ink-2); white-space: nowrap; }
+.wb .plot { position: relative; flex: 1; min-height: 0; } .wb .tray .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .wb .plot .read { top: 0; }
+.wb .may { display: grid; gap: 4px; } .wb .may p { color: var(--ink-2); font-size: var(--t1); } .wb .may > div { display: flex; flex-wrap: wrap; gap: 6px; } .wb .may button { min-height: 32px; padding: 0 12px; border-radius: 6px; color: var(--ink-2); } .wb .may button.all { width: 150px; padding: 0; text-align: left; color: var(--ink); }
+.wb .may button[data-key] { box-shadow: inset 0 0 0 1px var(--slot); } .wb .may button[aria-pressed="true"] { background: var(--ink); color: var(--room); box-shadow: none; } .wb .may button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wb .found { flex: 1; min-height: 0; display: flex; flex-direction: column; } .wb .best { min-height: 38px; font-size: var(--t2); color: var(--ink-2); } .wb .best b { font-size: var(--t5); color: var(--ink); } .wb .found canvas { flex: 1; min-height: 0; width: 100%; }
+.wb .runs .tools > button { min-height: 28px; font-size: var(--t1); }
+
 /* --- one picture, large, over the results */
 .wb .large { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; background: var(--room); }
 .wb .large header { display: flex; align-items: center; gap: 4px; min-height: 48px; } .wb .large h2 { margin-right: auto; font-size: var(--t3); } .wb .large .tabs { margin-right: 12px; gap: 0 18px; } .wb .large .tabs button { min-height: 32px; }
@@ -151,5 +163,9 @@
   .wb .more { grid-template-columns: minmax(0, 1fr); gap: 14px; } .wb .numbers table { font-size: var(--t1); } .wb .numbers thead th { white-space: normal; line-height: 1.1; vertical-align: bottom; } .wb .numbers .unit { padding-left: 4px; } .wb .numbers :is(th, td) { height: 30px; } .wb .hint { display: none; } .wb .runs .tools { justify-content: space-between; }
   .wb .run { grid-template-columns: 34px 30px minmax(0, 1fr) 60px 60px; } .wb .run :is(.count, .c2, .c3, .c4, .c5), .wb .run.titles > :nth-child(2) { display: none; } .wb .does { position: static; display: none !important; } .wb .lines { overflow: visible; }
   .wb input[type="checkbox"] { width: 22px; height: 22px; } .wb .menu { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } .wb .large { position: fixed; z-index: 7; padding: 8px 16px; } .wb .large header { flex-wrap: wrap; } .wb .large .tabs { order: 5; width: 100%; } .wb .large .btn { width: 44px; min-height: 44px; }
+  .wb .tray:not([hidden]) { position: static; min-height: 520px; margin-top: 12px; } .wb .lower:has(.tray:not([hidden])) > :not(.tray) { display: none; } .wb .runs .tools { flex-wrap: wrap; } .wb .asks :is(select, input), .wb .may button { min-height: 44px; font-size: 16px; } .wb .may button.all { width: 100%; } .wb .plot { min-height: 330px; } .wb .found canvas { min-height: 160px; }
   .wb .hand { height: 84px; } .wb .hand .slider { height: 48px; } .wb .card { width: calc(100vw - 24px) !important; }
 }
+
+/* three ways of looking need the room of the head's last link in a narrow window */
+@media (min-width: 861px) and (max-width: 1200px) { body:has(#ways) .head a.code { display: none; } #ways { right: 76px !important; } }
