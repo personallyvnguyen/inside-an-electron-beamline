@@ -28,7 +28,7 @@ export class Stage {
     this.real = which() === "real";
     await this._scene(canvas);
     this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
-    this.view = machineView(canvas.parentElement, { change: (id) => this._change(canvas.parentElement, id === "real") });
+    this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(canvas.parentElement, id === "real") });
     this.layout();
     return this;
   }
@@ -51,7 +51,7 @@ export class Stage {
     try { await over(box.querySelector("canvas"), (c) => this._scene(c)); } catch (e) { this.scene = was; this.real = before; throw e; }
     const s = this.scene;
     Object.assign(s, { view: { ...was.view }, turned: { ...was.turned }, side: this.aside });
-    s.cut(this.ride === "inside" ? 0 : 1);
+    s.cut(was.opened);
     if (this.phase) { this.go(this.z, this.phase); this.shine(this.phase); }
     s.start();
     was.end();
@@ -130,7 +130,7 @@ export class Stage {
     if (Math.abs(v.x + v.d + v.az - was) > 1e-5) s.dirty = true;
   }
   // In the pipe the machine is closed, else it is cut open
-  look(view) { this.ride = view; this.scene.cut(view === "inside" ? 0 : 1); this.back(); }
+  look(view) { this.ride = view; this.scene.cut(view === "inside" ? 0 : 1); this.view?.opened(this.scene.opened); this.back(); }
   // Never from behind the plate the electrons start from
   _ride(to, dt) {
     const s = this.scene, v = s.view, k = smooth(0.3, dt), inside = this.ride === "inside";

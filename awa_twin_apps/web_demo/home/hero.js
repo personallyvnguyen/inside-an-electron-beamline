@@ -35,8 +35,8 @@ export async function hero(canvas, Runs) {
     s.look({ x: mix(was, 8.9, away), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
     const u = (t + FIRST) % PASS, q = u - FLIGHT, hit = q > 0 ? Math.exp(-q * 3.4) : 0, z = Math.min(aim + 0.012, -0.1 + (aim + 0.1) * u / FLIGHT);
     s.light = q > 0 ? 1.7 * hit : 1.5; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 0.7 * hit : 0.7;
-    const born = clamp(u / 0.15, 0, 1), side = s._side(f.az) * Math.PI / 180, size = q > 0 ? 0.62 + 0.5 * Math.sqrt(hit) : 0.6; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born);
-    streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, -0.03); streak.material.uniforms.k.value = q > 0 ? 0.8 * hit : 0.8 * born; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
+    const born = clamp(u / 0.15, 0, 1), side = s._side(f.az) * Math.PI / 180, size = q > 0 ? 0.62 + 0.5 * Math.sqrt(hit) : 0.6; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born) * s.opened;
+    streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, -0.03); streak.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born) * s.opened; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
     lamp.intensity = 1.1 * hit; s.flash.intensity = 0.3 * Math.exp(-u * 5);
     // a whole number of dashes of every kind of line goes by in one round
     s.flow = 4.95 * t / LOOP; s.field(null); let warm = 0; const dim = q > 0 ? hit : 1;
@@ -59,5 +59,7 @@ export async function hero(canvas, Runs) {
   new ResizeObserver(() => { s.size(); state(t); if (!s.running) s.render(); }).observe(canvas.parentElement);
   let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? s.start() : s.stop(); }).observe(canvas);
   if (seen) s.start();
-  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, back() { home = true; s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
+  return { scene: s, get t() { return t; }, go(yes) { on = yes; },
+    // from closed (0) to cut open (1): inside the closed machine the bunch cannot be seen
+    cut(k) { s.cut(k); state(t); if (!s.running) s.render(); }, back() { home = true; s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
 }

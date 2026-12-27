@@ -3,6 +3,7 @@
 //
 //   import { machineView, over, which } from "../machine-view.js";
 //   const v = machineView(box, { first: "real", change: async (which) => ... });   // box: the picture; it needs a position of its own
+//   { cut: (k) => ... }     // also a slider from closed (0) to cut open (1); v.opened(k) puts it there
 //   which("real")            // "real" or "simple", to be asked before the scene is opened; the word: what this page opens without a choice
 //   v.weak()                 // the real one is too slow here: takes the simple one and says so
 //   await over(canvas, (c) => ...)   // draws on a new canvas over the old one, which is taken away when the new one is there
@@ -18,7 +19,7 @@ const kept = () => { try { return OLD[localStorage.getItem(KEPT)]; } catch { ret
 const asked = () => OLD[new URLSearchParams(location.search).get("machine")];
 export const which = (first = "real") => asked() || kept() || (WEAK ? "simple" : first);
 
-export function machineView(box, { first = "real", change }) {
+export function machineView(box, { first = "real", change, cut }) {
   const e = document.createElement("div"), row = document.createElement("div"), note = document.createElement("p");
   let now = which(first), busy = false;
   e.className = "machine-view";
@@ -41,14 +42,23 @@ export function machineView(box, { first = "real", change }) {
     busy = false;
   }
   row.append(...buttons);
-  e.append(note, row);
+  e.append(note);
+  let slider = null;
+  if (cut) {
+    const l = document.createElement("label");
+    l.innerHTML = '<span>Closed</span><input type="range" min="0" max="1" step="0.01" value="1" aria-label="The machine, from closed to cut open"><span>Cut open</span>';
+    slider = l.querySelector("input");
+    slider.addEventListener("input", () => cut(Number(slider.value)));
+    e.append(l);
+  }
+  e.append(row);
   // a press here is no drag of the picture below
   for (const n of ["pointerdown", "dblclick", "wheel"]) e.addEventListener(n, (x) => x.stopPropagation(), { passive: true });
   box.append(e);
   mark();
   say(now === "simple" && !asked() && !kept() && WEAK ? "This device shows the simple drawing, because the real machine needs more power." : "");
   return {
-    element: e, say, go, get now() { return now; },
+    element: e, say, go, get now() { return now; }, opened(k) { if (slider) slider.value = k; },
     async weak() { if (now !== "real" || busy || kept() === "real" || asked()) return; await go("simple"); say("The real machine was too slow on this device, so you see the simple drawing."); },
   };
 }
