@@ -142,3 +142,4 @@ body:has(.views) .head nav { column-gap: 15px; }
 @media (max-width: 1640px) { body:has(.views) #share span { display: none; } } @media (max-width: 860px) { #share span { display: none; } #share { width: 44px; min-height: 44px; justify-content: center; } }
 @media (max-width: 1640px) { body:has(.views) .views { right: 122px; } } @media (max-width: 860px) { body:has(.views) .views { right: 8px; } }
 .head:has(#read-place.is-on) #share span { display: none; } .head #read-place { right: 118px; } @media (max-width: 860px) { .head #read-place { right: 104px; } }
+@media (min-width: 861px) { .head #read-place { left: 960px; } } @media (min-width: 861px) and (max-width: 1240px) { .head #read-place { left: 860px; } }
