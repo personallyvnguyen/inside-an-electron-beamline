@@ -26,7 +26,7 @@ const LOOKS = [["dots", "Dots"], ["camera", "Camera"], ["density", "Density"]]; 
 {
   const box = document.createElement("span"); box.id = "looks"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "How the beam is drawn");
   for (const [k, name] of LOOKS) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(k === look));
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.dataset.term = `look-${k}`; b.dataset.act = ""; b.setAttribute("aria-pressed", String(k === look));
     b.addEventListener("click", () => { look = k; for (const c of box.children) c.setAttribute("aria-pressed", String(c === b)); if (globalThis.sim) globalThis.sim.stale = true; }); box.append(b);
   }
   document.getElementById("zoom")?.before(box);
@@ -43,6 +43,7 @@ export function small(canvas, at, half) {
 
 // The beam from above along the line: `lines` (Beam.line()), the one of `lit` filled, the others as outlines; `start` dashed.
 // `X(z)` gives the place of z metres [px], `half` the mm from the middle to the edge, `focus` [[z, width, color, on], ...]
+// Returns where it wrote: {names: [[screen, middle, width], ...], ns: [middle, width] of the last time, font} [px]
 export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, end, clock }) {
   const c = fit(canvas); if (!c) return; const { g, W, H } = c, font = clamp(W / 100, 14, 19), h = H - font * 2.9, mid = h / 2, k = h / 2 / half;
   g.clearRect(0, 0, W, H); g.fillStyle = "#050807"; g.fillRect(X(0), 0, X(end) - X(0), h);
@@ -54,8 +55,12 @@ export function along(canvas, { lines, lit = 0, start, X, half, focus, screens, 
   const outline = (way) => { for (const s of [1, -1]) { g.beginPath(); edge(way, 2.1, s); g.stroke(); } };
   g.lineWidth = 1.5; g.strokeStyle = "rgba(190,240,180,.55)"; lines.forEach((way, i) => { if (i !== lit) outline(way); }); if (start) { g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,255,255,.7)"; outline(start); g.setLineDash([]); }
   g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), Math.round(mid) + 0.5); g.lineTo(X(end), Math.round(mid) + 0.5); g.stroke(); g.restore();
-  const ink = getComputedStyle(canvas).color; g.font = `${font}px Barlow, sans-serif`; g.fillStyle = ink; let last = -99;
-  for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, h + font * 1.15); }
+  const ink = getComputedStyle(canvas).color; g.font = `${font}px Barlow, sans-serif`; g.fillStyle = ink; let last = -99, time = null; const names = [];
+  // where two names do not fit beside each other, as on a phone, the last screen keeps its own
+  const final = screens.at(-1)[0];
+ 
+  for (const [n, z] of screens) { const x = X(z), w = g.measureText(n).width; g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(Math.round(x), 0, 1, h); g.fillStyle = ink; const at = clamp(x, w / 2 + 4, W - w / 2 - 4); if (at - w / 2 < last + 6 || (n !== final && at + w / 2 > W - g.measureText(final).width - 10)) continue; last = at + w / 2; g.textAlign = "center"; g.fillText(n, at, h + font * 1.15); names.push([n, at, w]); }
   // the same line in time
-  const total = clock.at(end), each = W < 600 ? 10 : 5; g.fillRect(X(0), h + font * 1.55, X(end) - X(0), 1); for (let ns = 0; ns < total; ns += each) { const x = X(clock.place(ns)), name = ns + each > total ? `${ns} ns` : String(ns); g.fillRect(Math.round(x), h + font * 1.55, 1, 5); g.fillText(name, Math.max(x, 8), H - 2); }
+  const total = clock.at(end), each = W < 600 ? 10 : 5; g.fillRect(X(0), h + font * 1.55, X(end) - X(0), 1); for (let ns = 0; ns < total; ns += each) { const x = X(clock.place(ns)), name = ns + each > total ? `${ns} ns` : String(ns); g.fillRect(Math.round(x), h + font * 1.55, 1, 5); g.fillText(name, Math.max(x, 8), H - 2); time = [Math.max(x, 8), g.measureText(name).width]; }
+  return { names, ns: time, font };
 }

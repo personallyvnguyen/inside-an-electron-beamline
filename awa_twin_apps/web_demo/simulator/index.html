@@ -23,6 +23,7 @@
     <div id="machine"><i id="frame"></i><b id="named" aria-hidden="true"></b></div>
     <canvas id="mini" aria-hidden="true"></canvas>
     <div id="along" tabindex="0" role="slider" aria-label="Place of the bunch on the line, in metres" aria-valuemin="0" aria-valuemax="17.79"><canvas></canvas><i id="here"></i></div>
+    <div id="names" aria-label="The names under the line"></div>
   </section>
 
   <div id="ride">
@@ -34,10 +35,10 @@
   </div>
 
   <section id="happens" aria-label="What is happening here">
-    <div><p id="place"><b></b><b></b><span></span></p>
+    <div><p id="place"><b><span></span> m</b><b><span></span> <i data-term="ns">ns</i></b><span><span data-words>after the laser flash, </span><i></i><span data-words> ns behind light. The bunch is </span><i></i><span data-words> ps long (rms).</span></span></p>
       <div id="whole"><button type="button" id="tour">Explain the whole flight</button><button type="button" id="before">Back</button><button type="button" id="next">Next</button><span id="count"></span><button type="button" id="done">Close</button></div></div>
-    <div id="told"><h2></h2><p></p></div>
-    <table><thead><tr><th scope="col"></th><th scope="col">before</th><th scope="col">after</th><th scope="col"></th></tr></thead><tbody></tbody></table>
+    <div id="told"><h2 data-words></h2><p data-words></p></div>
+    <table data-words><thead><tr><th scope="col"></th><th scope="col">before</th><th scope="col">after</th><th scope="col"></th></tr></thead><tbody></tbody></table>
   </section>
 
   <div id="fold" role="group" aria-label="The settings, folded while it plays"></div>
@@ -53,21 +54,21 @@
       <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption><canvas role="img"></canvas><button type="button" id="zoom" aria-pressed="false">Zoom in</button></figure>
       <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span></figcaption><div class="hole"></div></figure>
       <dl id="numbers"></dl>
-      <div id="foot"><p id="say"></p><p id="source" role="status"></p><button type="button" id="keep">Keep this setting to compare</button></div>
+      <div id="foot"><p id="say" data-words></p><details id="read"><summary>Explain this graph</summary></details><p id="source" role="status" data-words></p><button type="button" id="keep">Keep this setting to compare</button></div>
     </div>
   </section>
 
   <section id="many" aria-label="Several settings at the same time">
     <div id="sets" role="group" aria-label="Which settings to compare"></div>
     <div id="tiles"></div>
-    <p id="scale"></p>
+    <p id="scale" data-words></p>
   </section>
 
   <section id="why">
     <h2>Why does the beam grow and shrink?</h2>
-    <article><canvas></canvas><h3>The electrons push each other apart</h3><p data-says></p></article>
-    <article><canvas></canvas><h3>Magnets squeeze them together again</h3><p data-says></p></article>
-    <article><canvas></canvas><h3>The drawing makes it larger than it is</h3><p data-says></p></article>
+    <article><canvas></canvas><h3>The electrons push each other apart</h3><p data-says data-words></p></article>
+    <article><canvas></canvas><h3>Magnets squeeze them together again</h3><p data-says data-words></p></article>
+    <article><canvas></canvas><h3>The drawing makes it larger than it is</h3><p data-says data-words></p></article>
   </section>
 
   <section id="bar" aria-label="Player"></section>
