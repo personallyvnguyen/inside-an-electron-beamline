@@ -6,9 +6,9 @@
 //                                                                         // when the page shows that view by itself
 // A new view is a line in VIEWS; `off` keeps it from the visitors until its page is there.
 const VIEWS = [
+  { id: "room", name: "The room in 3D", page: "room/", place: "z" },
   { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
-  { id: "bench", name: "Workbench", page: "simulator-before/", place: "z" },
-  { id: "room", name: "The room", page: "room/", place: "at", off: true },
+  { id: "bench", name: "Workbench", page: "simulator/", place: "", more: { way: "bench" } },
   { id: "side", name: "Side by side", page: "simulator-before/", place: "z", more: { compare: "solenoid", full: "1" }, off: true },
 ];
 const KEPT = "simulator-view", ROOT = new URL(".", import.meta.url);
@@ -19,7 +19,7 @@ const keep = (id) => { try { localStorage.setItem(KEPT, id); } catch { /* a brow
 // The address of a view with the present setting (../setting.js) and place
 export function address(id, z) {
   const v = VIEWS.find((x) => x.id === id), q = Setting.write(new URLSearchParams()), mode = new URLSearchParams(location.search).get("mode");
-  if (z !== null && z !== undefined) q.set(v.place, z.toFixed(2));
+  if (v.place && z !== null && z !== undefined) q.set(v.place, z.toFixed(2));
   if (mode) q.set("mode", mode);
   for (const [k, x] of Object.entries(v.more || {})) q.set(k, x);
   return new URL(`${v.page}?${q}`, ROOT).href;

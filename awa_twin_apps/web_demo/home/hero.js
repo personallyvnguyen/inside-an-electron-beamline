@@ -9,7 +9,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (
 export const LOOP = 16;
 // Two framings, each cropped at its sides by a narrower window, as `background-size: cover` crops its picture. The camera
 // goes `way` metres to each side of x
-const WIDE = { x: 1.55, way: 0.35, y: -0.10, az: 42, el: 12, d: 2.5, fov: 36, shift: 0.12 }, PHONE = { x: 1.5, way: 0.3, y: -0.12, az: 60, el: 11, d: 3.1, fov: 44, shift: 0.14 };
+const WIDE = { x: 1.55, way: 0.35, y: -0.10, az: 42, el: 12, d: 2.5, fov: 36, shift: 0.19 }, PHONE = { x: 1.5, way: 0.3, y: -0.12, az: 60, el: 11, d: 3.1, fov: 44, shift: 0.2 };
 // A bunch each PASS seconds; it needs FLIGHT to the screen AIM. At 0 s one is under way
 const PASS = 4, FLIGHT = 2.7, FIRST = 1.75, AIM = "YAG1";
 
@@ -19,7 +19,7 @@ export async function hero(canvas, Runs) {
   const narrow = matchMedia("(max-aspect-ratio: 9/10)"), aim = s.index.elements.find((e) => e.name === AIM).z_m;
   let t = 0, on = false, slow = 0, other = null, off = 0, was = null, home = false;
   s.show(beam); await s.rest(true); s.screen(AIM); for (const g of s.machine.parts.values()) if (g.userData.plate) g.userData.plate.position.y = g.userData.plate.userData.to;
-  const lamp = new T.PointLight(0x9cff60, 0, 3, 1.3); lamp.position.set(aim - 0.12, 0.06, 0.3); s.scene.add(lamp); s.sweep.distance = 2.4;
+  const lamp = new T.PointLight(0x9cff60, 0, 3, 1.3); lamp.position.set(aim - 0.12, 0.06, -0.3); s.scene.add(lamp); s.sweep.distance = 2.4;
 
   // the bunch's glow and the streak behind it, seen from far: light added to what the scene draws near by
   const glow = (w, h, more) => { const g = new T.Mesh(new T.PlaneGeometry(w, h), s._glowing({ k: { value: 1 } }, "varying vec2 p; void main() { p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", `uniform float k; varying vec2 p; void main() { ${more} gl_FragColor = vec4(vec3(0.42, 1.0, 0.2) * f * 1.5 + vec3(0.9) * f * f * f, min(1.0, f * cover)); }`, { side: T.DoubleSide })); g.frustumCulled = false; g.renderOrder = 7; s.scene.add(g); return g; };
@@ -34,10 +34,10 @@ export async function hero(canvas, Runs) {
     // the scene steps back in a narrow window; here the window crops
     s.look({ x: mix(was, 8.9, away), y: f.y, z: 0, az: f.az, el: f.el, d: f.d / back, fov: f.fov });
     const u = (t + FIRST) % PASS, q = u - FLIGHT, hit = q > 0 ? Math.exp(-q * 3.4) : 0, z = Math.min(aim + 0.012, -0.1 + (aim + 0.1) * u / FLIGHT);
-    s.light = q > 0 ? 3.6 * hit : 1.9; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 0.7 * hit : 0.7;
-    const born = clamp(u / 0.15, 0, 1), side = f.az * Math.PI / 180, size = q > 0 ? 1 + 1.5 * Math.sqrt(hit) : 0.72; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = q > 0 ? 1.15 * hit : born;
-    streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, 0.03); streak.material.uniforms.k.value = q > 0 ? 0.8 * hit : 0.8 * born; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
-    lamp.intensity = 2.8 * hit; s.flash.intensity = 0.3 * Math.exp(-u * 5);
+    s.light = q > 0 ? 1.7 * hit : 1.5; s.at(z); s.spots.visible = u > FLIGHT - 0.1; const trail = s.tube.material.uniforms; trail.k.value = q > 0 ? 0.7 * hit : 0.7;
+    const born = clamp(u / 0.15, 0, 1), side = s._side(f.az) * Math.PI / 180, size = q > 0 ? 0.62 + 0.5 * Math.sqrt(hit) : 0.6; flare.position.set(z + 0.1 * Math.sin(side), 0.02, 0.1 * Math.cos(side)); flare.rotation.set(0, side, 0); flare.scale.setScalar(size); flare.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born) * s.opened;
+    streak.scale.x = clamp(z / 1.5, 0.01, 1); streak.position.set(z - 0.75 * streak.scale.x, 0, -0.03); streak.material.uniforms.k.value = 0.8 * (q > 0 ? hit : born) * s.opened; flare.visible = streak.visible = (q > 0 ? hit : born) > 0.01;
+    lamp.intensity = 1.1 * hit; s.flash.intensity = 0.3 * Math.exp(-u * 5);
     // a whole number of dashes of every kind of line goes by in one round
     s.flow = 4.95 * t / LOOP; s.field(null); let warm = 0; const dim = q > 0 ? hit : 1;
     for (const e of s.index.elements) if (e.kind === "cavity" || e.kind === "solenoid") {
@@ -59,5 +59,7 @@ export async function hero(canvas, Runs) {
   new ResizeObserver(() => { s.size(); state(t); if (!s.running) s.render(); }).observe(canvas.parentElement);
   let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? s.start() : s.stop(); }).observe(canvas);
   if (seen) s.start();
-  return { scene: s, get t() { return t; }, go(yes) { on = yes; }, back() { home = true; s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
+  return { scene: s, get t() { return t; }, go(yes) { on = yes; },
+    // from closed (0) to cut open (1): inside the closed machine the bunch cannot be seen
+    cut(k) { s.cut(k); state(t); if (!s.running) s.render(); }, back() { home = true; s.dirty = true; }, follow(clock) { other = clock; }, seek(x) { t = x % LOOP; state(t); s.render(); } };
 }
