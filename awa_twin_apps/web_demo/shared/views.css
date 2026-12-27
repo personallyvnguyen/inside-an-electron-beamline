@@ -1,9 +1,9 @@
 /* A page of several views, one at a time (views.js): what stays at the top, the row of steps in it, and Back and Next
    at the window's bottom. */
 :root { --head: 48px; --frozen: 150px; --go: 64px; }
-.js [data-view]:not(.on) { display: none; }
+.js [data-sheet]:not(.on) { display: none; }
 /* a view begins at the page's top, also when the browser itself goes to its address */
-.js [data-view] { scroll-margin-top: 100vh; }
+.js [data-sheet] { scroll-margin-top: 100vh; }
 /* at least the window, so that the lower row is always at the same place */
 main { flex: none; display: flex; flex-direction: column; min-height: calc(100dvh - var(--head)); }
 .js .frozen { position: sticky; top: var(--head); z-index: 10; background: var(--room); }

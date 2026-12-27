@@ -86,7 +86,7 @@ summary:hover { color: var(--ink); }
 .lesson h2 { margin-bottom: var(--s3); text-wrap: balance; }
 .lesson figure > canvas { width: 100%; height: clamp(300px, 34vh, 460px); }
 .lesson.wide figure > canvas { height: clamp(350px, 40vh, 520px); }
-.js .lesson { scroll-margin-top: 100vh; }
+.js :is(.lesson, #riddle-1) { scroll-margin-top: 100vh; }
 .read { display: grid; gap: var(--s2); margin-top: var(--s2); align-content: start; }
 .read p { max-width: 40em; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }

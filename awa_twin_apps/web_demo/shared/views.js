@@ -3,7 +3,7 @@
 // A page of several views, one at a time, so that nobody scrolls up and down to go on. Used by /learn/ and /parts/.
 //
 //   <div class="frozen"> <nav class="steps"><a href="#aim">...</a></nav> ... </div>   stays under the bar
-//   <article data-view="Aim" id="aim">...</article>                                   a view: its name, its address
+//   <article data-sheet="Aim" id="aim">...</article>                                   a view: its name, its address
 //
 // Views.open({ find, show }) adds Back and Next at the window's bottom (`Views.bar`, a page may put more between them)
 // and shows the view that the address names. Keys left and right and a swipe go on and back.
@@ -15,7 +15,7 @@ const Views = {
 
   open({ find = () => null, show = () => {}, start = () => this.all[0] } = {}) {
     Object.assign(this, { find, show, start });
-    this.all = [...document.querySelectorAll("[data-view]")];
+    this.all = [...document.querySelectorAll("[data-sheet]")];
     this.bar = document.createElement("nav");
     this.bar.className = "go";
     this.bar.setAttribute("aria-label", "Back and next");
@@ -48,7 +48,7 @@ const Views = {
   // The view that `id` names or lies in
   of(id) {
     const e = id && document.getElementById(id);
-    return this.find(id) || (e && e.closest("[data-view]")) || null;
+    return this.find(id) || (e && e.closest("[data-sheet]")) || null;
   },
 
   go() {
@@ -76,7 +76,7 @@ const Views = {
     a.classList.toggle("none", !view);
     if (!view) { a.removeAttribute("href"); return; }
     a.href = `#${view.id}`;
-    a.lastChild.textContent = view.dataset.view;
+    a.lastChild.textContent = view.dataset.sheet;
   },
 
   _keys() {
@@ -94,8 +94,8 @@ const Views = {
     const main = document.querySelector("main");
     main.addEventListener("touchstart", (e) => {
       const t = e.touches[0], edge = 24;
-      // the window's edges belong to the browser's own way back
-      const free = e.touches.length === 1 && t.clientX > edge && t.clientX < innerWidth - edge && !e.target.closest("input, .turn, [data-own-touch]");
+      // the window's edges belong to the browser's own way back; a slider and a drawing one can turn keep their drag
+      const free = e.touches.length === 1 && t.clientX > edge && t.clientX < innerWidth - edge && !e.target.closest("input, .turn, canvas[tabindex]");
       from = free ? [t.clientX, t.clientY] : null;
     }, { passive: true });
     main.addEventListener("touchend", (e) => {

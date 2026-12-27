@@ -64,7 +64,7 @@ function arrive(view, id) {
   if (!m) begin(MISSIONS[0].id);
   lesson(id.startsWith("deeper-"));
   why.hidden = !step;
-  document.title = `${view.dataset.view}: learn by playing`;
+  document.title = `${view.dataset.sheet}: learn by playing`;
   ticks();
 }
 

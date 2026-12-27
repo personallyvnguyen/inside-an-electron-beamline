@@ -22,7 +22,7 @@ for (const riddle of document.querySelectorAll(".riddle")) riddle.addEventListen
 async function load() { if (clouds) return; clouds = await (await fetch("riddles.json")).json(); if (document.fonts) await document.fonts.ready; }
 // each riddle is a view of its own (views.js): its graphs are drawn when it comes up
 function shown() {
-  const view = document.querySelector("[data-view].on");
+  const view = document.querySelector("[data-sheet].on");
   if (!view?.querySelector(".clouds")) return;
   load().then(draw).catch(() => { view.append("The graphs did not load. Please load the page again."); });
 }
