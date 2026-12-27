@@ -17,7 +17,7 @@
 //
 // Every sentence follows from the shown macroparticles by the rules in LIMITS. Where they do not decide, it says "hard to say".
 
-// Where one word ends and the next begins. Read off Pocketbeam's and RF-Track's runs; tests/web_demo_reading.mjs has the cases
+// Where one word ends and the next begins. Read off Pocketbeam's and RF-Track's runs
 export const LIMITS = {
   still: 0.05,    // mm in each metre: a width that changes less neither grows nor shrinks (as in happens.js)
   lean: 0.15,     // the correlation of place and direction, below which a cloud does not lean
