@@ -35,7 +35,7 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
     s.nearer(f); s.emit("turn"); did();
   }
   function did() { Hold.turned = true; F.classList.add("turned"); busy(); say(); }
-  function back() { Hold.it?.back(); Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; Hold.turned = false; F.classList.remove("turned"); close(); rest(); say(); }
+  function back() { Hold.it?.back(); Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; Hold.turned = false; F.classList.remove("turned"); close(); called?.close(); rest(); say(); }
 
   new ResizeObserver(() => { far = Math.min(7.9, 3.6 * Math.max(1, 1.4 * F.clientHeight / F.clientWidth) ** 0.7); }).observe(F);
   C.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -90,7 +90,7 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
     screen: ["A glowing screen", "A crystal plate that is pushed into the beam and glows where the electrons hit it."],
   };
   function press(e) {
-    const s = scene(); if (!s) return; const r = C.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = s.pick(x, y), was = Hold.card; close(); if (!p) { if (was) rest(); return; }
+    const s = scene(); if (!s) return; const r = C.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = s.pick(x, y), was = Hold.card; close(); called?.close(); if (!p) { if (was) rest(); return; }
     const box = $("part"), [name, text] = PARTS[p.name] || PARTS[p.kind], mine = Object.keys(Runs.index.base).filter((k) => k.startsWith(`${p.name}_`)), q = new URLSearchParams();
     if (mine.length) { q.set("cards", mine.slice(0, 4).join()); q.set("hold", mine[0]); } if (p.kind === "screen") q.set("screen", p.name); else q.set("z", p.z_m.toFixed(2));
     box.querySelector("b").textContent = `${name}, ${p.name}`; box.querySelector("p").textContent = text; box.querySelector("a").href = `simulator/?${q}`; box.hidden = false; Hold.card = p; F.classList.add("busy"); place(); say();
@@ -103,12 +103,25 @@ const Hold = { it: null, on: false, turned: false, card: null, early: { az: 0, e
   function close() { if (!Hold.card) return; Hold.card = null; $("part").hidden = true; busy(); }
   $("part").querySelector("button").addEventListener("click", close);
 
+  // --- the names of all things (shared/real/names.js), in the real machine only
+  let called = null, naming = false;
+  const N = $("names");
+  async function name(yes) {
+    naming = yes; N.setAttribute("aria-pressed", String(yes)); if (yes) { Hold.want?.(); busy(); } const it = Hold.it; if (!it) return;
+    if (yes && !called) {
+      const { names } = await import("./real/names.js"), n = await names(it.scene, F, { root: "./", fly: (to) => { close(); it.visit(to); did(); }, free: () => [...$("hands").children, document.querySelector(".head"), ...(F.classList.contains("busy") ? [] : [F.querySelector(".say"), $("gains")])] });
+      if (it !== Hold.it || called) return n.end(); called = n;
+    }
+    called?.show(naming); if (!naming) called?.close();
+  }
+  N.addEventListener("click", () => name(!naming));
+
   // The scene is there: what was done before is done now, in half a second
   Hold.begin = async (it) => {
     Hold.it = it; const { recenter } = await import("./recenter.js"); if (!button) { button = recenter($("hands"), { moved: () => Hold.turned, back }); $("whole").before($("hands").querySelector(".recenter")); }
-    const s = it.scene, e = Hold.early, n = 30; Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; s.on("frame", place); it.cut(open); say(); if (!Hold.turned) return;
+    const s = it.scene, e = Hold.early, n = 30; Hold.early = { az: 0, el: 0, x: 0, y: 0, f: 1 }; s.on("frame", place); it.cut(open); say(); if (naming) name(true); if (!Hold.turned) return;
     let i = 0; const step = () => { if (Hold.it !== it) return; const a = i / n, b = ++i / n, k = b * b * (3 - 2 * b) - a * a * (3 - 2 * a); s.turn(e.az * k, e.el * k); s.slide(e.x * k, e.y * k); s.nearer(e.f ** k); s.emit("turn"); if (i < n) requestAnimationFrame(step); }; step();
   };
-  Hold.end = () => { Hold.it = null; close(); say(); };
+  Hold.end = () => { called?.end(); called = null; Hold.it = null; close(); say(); };
   say();
 })();
