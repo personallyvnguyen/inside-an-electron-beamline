@@ -80,8 +80,36 @@ pub unsafe extern "C" fn ft_own_field(r: *mut Run, grid: usize, after_yag4: i32)
     (*r).own_field_with(crate::space::Size(16 * g, 16 * g, 32 * g), after_yag4 != 0);
 }
 
-/// Moves an element [mm] and turns it [mrad]: 1 to 6 are L1 to L6, 7 to 11 SolBF, SolM, SolL1, SolL2, SolL4, 101 to 110 DQ1 to
-/// DQ10 (their turns about x and y have next to no effect and are left out). 0 if there is none
+/// A run of a start bunch of the caller's: `rows` of x [mm], px [m c], y, py, z, pz and t0 [mm/c], `n` of them. Nothing of it is
+/// kept for later runs
+///
+/// # Safety
+/// `k` has `ft_knobs()` numbers, `rows` 7 `n`
+#[no_mangle]
+pub unsafe extern "C" fn ft_new_from(k: *const f64, rows: *const f64, n: usize, rough: i32) -> *mut Run {
+    let b = crate::bunch::Bunch::from_rows(std::slice::from_raw_parts(rows, 7 * n));
+    Box::into_raw(Box::new(Run::with(std::slice::from_raw_parts(k, knobs::COUNT), b, steps(rough))))
+}
+
+/// What the screens show, their errors in it (the machine file's `offset YAG...`): 6 screens by x, y, rms x, rms y [mm]; to
+/// `lost`, if it is not null, where each macroparticle was lost [mm], NaN if it was not
+///
+/// # Safety
+/// `r` is `ft_new()`'s of n macroparticles, `out` has 24 numbers, `lost` n
+#[no_mangle]
+pub unsafe extern "C" fn ft_seen(r: *const Run, out: *mut f64, lost: *mut f64) {
+    for (i, o) in std::slice::from_raw_parts_mut(out, 4 * SCREENS).chunks_exact_mut(4).enumerate() {
+        o.copy_from_slice(&(*r).seen(i));
+    }
+    if !lost.is_null() {
+        let l = (*r).lost();
+        std::slice::from_raw_parts_mut(lost, l.len()).copy_from_slice(l);
+    }
+}
+
+/// Moves a part [mm] and turns it [mrad]: 1 to 6 are L1 to L6, 7 to 11 SolBF, SolM, SolL1, SolL2, SolL4 (about the start of their
+/// maps), 101 to 110 DQ1 to DQ10 (about their middle), 201 to 212 the steering magnets DT1 to DT10, DT12 and ET2 (only z and roll
+/// matter); in place of the machine file's `offset`. Before the first step. 0 if there is none
 ///
 /// # Safety
 /// `r` is `ft_new()`'s

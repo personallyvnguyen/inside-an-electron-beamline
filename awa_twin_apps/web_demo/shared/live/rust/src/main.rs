@@ -82,8 +82,13 @@ fn main() {
                 let mut moved = vec![];
                 for a in all[i].split_whitespace() {
                     match a.strip_prefix("move=") {
-                        // element,dx,dy,dz,roll,pitch,yaw [mm, mrad]
-                        Some(v) => moved.push(v.split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<_>>()),
+                        // element (its number or its name),dx,dy,dz,roll,pitch,yaw [mm, mrad]
+                        Some(v) => moved.push(
+                            v.split(',')
+                                .enumerate()
+                                .map(|(i, x)| line::part(x).filter(|_| i == 0).map_or_else(|| x.parse::<f64>().unwrap(), |n| n as f64))
+                                .collect::<Vec<_>>(),
+                        ),
                         None => set(&mut k, a),
                     }
                 }

@@ -59,6 +59,7 @@ MOVED = {
     **{f"L{i}": i for i in range(1, 7)},
     **{n: 7 + i for i, n in enumerate(("SolBF", "SolM", "SolL1", "SolL2", "SolL4"))},
     **{f"DQ{i}": 100 + i for i in range(1, 11)},
+    **{n: 201 + i for i, n in enumerate((*(f"DT{j}" for j in range(1, 11)), "DT12", "ET2"))},
 }
 # The library's path, if not where ../build.sh puts it
 LIBRARY_ENV = "FAST_TWIN_LIBRARY"
