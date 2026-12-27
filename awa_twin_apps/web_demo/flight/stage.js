@@ -33,7 +33,7 @@ export class Stage {
     try { await this._scene(canvas, line.at); } finally { line.end(); }
     box.classList.add("stands");
     this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
-    this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
+    this.view = machineView(box, { shows: this.real ? "real" : "simple", cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
     this.layout();
     return this;
   }
