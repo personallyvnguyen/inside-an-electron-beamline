@@ -5,7 +5,7 @@
 html { background: var(--room); }
 body { max-width: none; height: 100vh; height: 100dvh; min-height: 640px; overflow-x: hidden; }
 #lab { --side: 28px; flex: 1; min-height: 0; display: grid; grid-template: minmax(200px, 1fr) 46px 58px clamp(292px, 37vh, 430px) / minmax(430px, 36fr) 64fr; }
-#stage { grid-column: 1 / 3; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--wall); }
+#stage { grid-column: 1 / 3; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--wall) url(hall-wide-dark.jpg) center / auto 100%; } [data-mode="light"] #stage { background-image: url(hall-wide-light.jpg); } body.ready #stage, body.calm #stage { background-image: none; }
 #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #scene { opacity: 0; transition: opacity .35s; cursor: grab; } .ready #scene { opacity: 1; } #scene.held { cursor: grabbing; } #stage canvas:focus-visible { outline-offset: -4px; }
 #lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 2; } #lead circle { fill: var(--ink); stroke: none; }
 
@@ -15,7 +15,7 @@ body { max-width: none; height: 100vh; height: 100dvh; min-height: 640px; overfl
 .shut, .back { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } .shut:hover, .back:hover { text-decoration-color: currentColor; }
 .set { display: grid; gap: 8px 26px; } .many .set { grid-template-columns: 1fr 1fr; } .around { display: flex; gap: 12px; margin-top: 10px; } .around figure { flex: 1; margin: 0; } #part .around canvas { position: static; display: block; aspect-ratio: 1.5; height: auto; background: #050807; } .around figcaption { font-size: 15px; line-height: 21px; }
 
-#part.many > p { display: none; } .many .set { gap: 7px 30px; margin-top: 8px; } #part .knob { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } #part .knob h2 { padding: 0; } #part .knob small { font-size: 14px; line-height: 16px; } #part .slide { grid-column: 1 / 3; } #part .slide input { height: 20px; } #part .slide input::-webkit-slider-thumb { height: 16px; margin-top: -5px; } #part .back { position: static; grid-column: 1; }
+#part.many > p { display: none; } .many .set { gap: 7px 30px; margin-top: 8px; } #part .knob { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } #part .knob h2 { padding: 0; } #part .knob small { font-size: 14px; line-height: 16px; } #part .slide { grid-column: 1 / 3; } #part .slide input { height: 20px; } #part .slide input::-webkit-slider-thumb { height: 16px; margin-top: -5px; } #part .back { position: static; grid-column: 1; justify-self: start; }
 
 /* what one does with the view */
 .calm #open, .calm #ray, .calm .pair, .calm #away, .calm #nearer, .calm #follow, .calm #whole { visibility: hidden; }
@@ -57,13 +57,20 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18p
 @media (max-width: 1130px) { #lab { grid-template-columns: minmax(380px, 38fr) 62fr; } #more, #numbers div:nth-child(5) { display: none; } #screen { grid-template-columns: 250px minmax(0, 1fr); } #open { width: 290px; } }
 @media (max-width: 960px) { #follow { display: none; } }
 
-/* a phone: the machine above, the picture and the controls together below it */
+@media (max-width: 1340px) { #looks i { display: none; } }
+@media (max-width: 1130px) { #looks span, #colours span { font-size: 13.5px; } #screen small { font-size: 13px; } #looks button:first-child small, #colours button:first-child small { visibility: hidden; } #stops button { font-size: 14px; } }
+@media (max-height: 800px) and (min-width: 861px) { #part > p, .around { display: none; } #part header { margin-bottom: 8px; } }
+
+/* a phone: the machine above, then the picture and the controls together, so that one sees what one turns */
 @media (max-width: 860px) {
-  body { min-height: 0; height: auto; min-height: 100dvh; } #lab { --side: 16px; display: grid; grid-template: minmax(190px, 1fr) 44px 58px auto auto / 1fr; min-height: calc(100svh - 54px); flex: none; } #stage, #tools, #rail, #knobs, #screen { grid-column: 1; }
-  #tools { gap: 14px; } #open { width: auto; flex: 1; } #open input { display: none; } #stops button { line-height: 44px; font-size: 16px; } #tools #stops button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } #stops button:nth-child(n) { margin: 0; } #stops button:nth-child(2), .gap, #calm, #away, #nearer, .pair, #whole { display: none; }
-  #place { width: 92px; overflow: hidden; white-space: nowrap; } #place b { font-size: 20px; } #parts span { display: none; } #rail { gap: 10px; }
-  #screen { order: 0; padding: 10px var(--side); grid-template: 168px 44px / 168px 1fr; gap: 8px 12px; } #big { grid-row: 1; } #looks { grid-template: repeat(2, minmax(0, 1fr)) / 1fr 1fr; gap: 8px; } #looks button:first-child { grid-row: span 1; } #looks button:last-child { display: none; } #looks small, #looks span { display: none; } #looks canvas { margin: 0; } #numbers, #say { display: none; } #colours { grid-column: 1 / 3; } #colours small { display: none; } #colours { gap: 9px; } #colours span { font-size: 13px; } #colours i { height: 12px; } #across, #upward { font-size: 14px; } #caption { font-size: 14px; }
-  #knobs { grid-template: none; padding: 4px var(--side) 10px; gap: 2px; } #knobs .knob { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 14px; } #knobs .slide { grid-row: 1 / 3; grid-column: 2; } #knobs .slide input { height: 48px; } #knobs .marks { display: none; } #knobs h2 { font-size: 16px; line-height: 19px; } #knobs h2 small { display: none; } #knobs .value .exact { font-size: 22px; line-height: 26px; } #knobs .step, #knobs .back { display: none; }
-  #part, #part.many { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62%; } #part.many .set { grid-template-columns: 1fr; } #lead { display: none; } .foot { order: 9; }
+  body { height: auto; min-height: 100dvh; } #lab { --side: 16px; grid-template: minmax(150px, 1fr) 42px 52px auto auto auto / 1fr; min-height: calc(100svh - 54px); flex: none; } #stage, #tools, #rail, #knobs, #screen { grid-column: 1; }
+  #stage { background-image: url(hall-phone-dark.jpg); background-size: cover; } [data-mode="light"] #stage { background-image: url(hall-phone-light.jpg); } .around { display: none; }
+  #tools { gap: 14px; } #open { width: auto; flex: 1; } #open input { display: none; } #stops button { line-height: 40px; font-size: 16px; } #tools #stops button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } #stops button:nth-child(n) { margin: 0; } #stops button:nth-child(2), .gap, #calm, #away, #nearer, .pair, #whole, #more { display: none; }
+  #place { width: 92px; overflow: hidden; white-space: nowrap; } #place b { font-size: 20px; line-height: 22px; } #parts span { display: none; } #parts button { min-width: 4px; } #parts button[data-kind="screen"] { min-width: 2px; width: 2px !important; } #rail { gap: 10px; } #line { height: 52px; }
+  #screen { grid-row: 4; padding: 8px var(--side); grid-template: 168px / 168px 1fr; gap: 8px 12px; } #big { grid-row: 1; } #looks { grid-template: repeat(2, minmax(0, 1fr)) / 1fr 1fr; gap: 8px; } #looks button:last-child, #looks small, #looks span, #numbers, #say { display: none; } #looks canvas { margin: 0; } #across, #upward, #caption { font-size: 14px; }
+  #knobs { grid-row: 5; grid-template: none; padding: 4px var(--side) 6px; gap: 0; } #knobs .knob { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 14px; } #knobs .slide { grid-row: 1 / 3; grid-column: 2; } #knobs .slide input { height: 46px; } #knobs .marks { display: none; } #knobs h2 { font-size: 16px; line-height: 19px; white-space: nowrap; } #knobs h2 small { display: none; } #knobs .value .exact { font-size: 22px; line-height: 26px; } #knobs .step, #knobs .back { display: none; }
+  #colours { grid-row: 6; --ink: #f1f5f1; background: #0c100f; color: #f1f5f1; padding: 10px var(--side); gap: 9px; } #colours small { display: none; } #colours span { font-size: 13px; } #colours i { height: 12px; }
+  #part, #part.many { position: fixed; z-index: 5; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 46svh; } #part.many .set { grid-template-columns: 1fr; } #lead { display: none; }
 }
+@media (max-width: 350px) { #knobs h2 { font-size: 14px; } #screen { grid-template: 150px / 150px 1fr; } #colours span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { #scene { transition: none; } }

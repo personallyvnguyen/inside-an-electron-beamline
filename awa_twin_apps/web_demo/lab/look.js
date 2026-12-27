@@ -8,7 +8,7 @@ export const AXES = {
   dt: ["t", "ps", "arrival"], dk: ["ΔE", "keV", "energy"],
 };
 export const LOOKS = {
-  shape: ["Shape", "as on a screen", ["x", "y"]], x: ["Phase space x", "x, x'", ["x", "xp"]], y: ["Phase space y", "y, y'", ["y", "yp"]], energy: ["Energy, time", "chirp: ΔE, t", ["dt", "dk"]], own: ["Own axes", "press an axis", ["x", "dk"]],
+  shape: ["Shape", "as on a screen", ["x", "y"]], x: ["Phase <i>space </i>x", "x, x'", ["x", "xp"]], y: ["Phase <i>space </i>y", "y, y'", ["y", "yp"]], energy: ["Energy, time", "chirp: ΔE, t", ["dt", "dk"]], own: ["Own axes", "press an axis", ["x", "dk"]],
 };
 // {colour: [name, sign and unit, 1: from below to above zero]}
 export const COLOURS = { glow: ["Glow", "as it looks", 0], dk: ["Energy", "ΔE, keV", 1], dt: ["Arrival", "t, ps", 1], xp: ["Heading x", "x', mrad", 1], yp: ["Heading y", "y', mrad", 1], density: ["Density", "pC/mm³", 0] };

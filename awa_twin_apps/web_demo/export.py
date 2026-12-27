@@ -147,6 +147,10 @@ def export(runs, out) -> list:
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
         for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
             shutil.copyfile(f, d / "data" / f.name)
+        # the runs in the packed format with all six values of a macroparticle (`runs.py`), beside the first ones
+        packed = runs.with_name(runs.name + "2")
+        if n == "new" and (packed / "index.json").is_file():
+            shutil.copytree(packed, d / "data2", dirs_exist_ok=True)
         (d / "_headers").write_text(HEADERS)
         res.append(d)
     p = res[0] / "index.html"

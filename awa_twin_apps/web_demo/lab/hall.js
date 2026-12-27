@@ -33,17 +33,17 @@ function cover(s) {
   }
   for (const o of inner) shell.push(o);
   const glass = new Map(), ghost = { value: 1 }, dark = { value: 0 }, seen = [], all = [...s.machine.parts.values(), pipe, ...s.machine.all.children.filter((c) => c.name === "tables")];
-  const xray = (m) => { const key = (Array.isArray(m) ? m[0] : m).color?.getHexString() || "x"; if (!glass.has(key)) glass.set(key, new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(`#${key}`) }, k: ghost, dark }, vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }",
-    fragmentShader: "uniform vec3 c; uniform float k, dark; varying vec3 n, v; void main() { float f = 1.0 - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(mix(c * 0.55, c * 1.6 + 0.12, dark), min(1.0, (0.05 + 0.5 * f * f) * k)); }", transparent: true, depthWrite: false, side: T.FrontSide })); return glass.get(key); };
-  for (const g of all) g.traverse((o) => { if (o.isMesh) seen.push([o, o.material, o.castShadow]); });
+  const xray = (m, far) => { const key = `${(Array.isArray(m) ? m[0] : m).color?.getHexString() || "888888"}${far ? "far" : ""}`; if (!glass.has(key)) glass.set(key, new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(`#${key.slice(0, 6)}`) }, k: ghost, dark, w: { value: far ? 0.3 : 1 } }, vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = p.xyz; gl_Position = projectionMatrix * p; }",
+    fragmentShader: "uniform vec3 c; uniform float k, dark, w; varying vec3 n, v; void main() { float f = 1.0 - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(mix(c * 0.55, c * 1.6 + 0.12, dark), min(1.0, (0.05 + 0.5 * f * f) * k * w)); }", transparent: true, depthWrite: false, side: T.FrontSide })); return glass.get(key); };
+  for (const g of all) g.traverse((o) => { if (o.isMesh) seen.push([o, o.material, o.castShadow, g.name === "tables"]); });
   const things = s.machine.all.children.find((c) => c.name === "hall"); s.opened = null; s.rayed = false;
   // `k`: 0 closed, 1/3 half open, 2/3 cut open, 1 only the beam
   s.unveil = (k, ray = s.rayed) => {
     k = clamp(k, 0, 1); s.opened = k; const t = clamp(k / OPEN, 0, 1), a = (mix(CUT[0], CUT[1], t) + 90) * RAD, was = s.ghosted, thin = clamp((k - OPEN) / (BEAM - OPEN), 0, 1); s.rayed = ray; s.ghosted = ray || thin > 0.01;
     plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = t > 0.005 ? 0 : 9; for (const o of outer) o.visible = t < 0.995; for (const o of inner) o.visible = t > 0.005; ghost.value = 2.2 * mix(1, 0.14, thin); if (things) things.visible = !s.bare && thin < 0.5; dark.value = s.mode === "dark" ? 1 : 0;
-    if (was !== s.ghosted) for (const [o, m, c] of seen) { o.material = s.ghosted ? xray(m) : m; o.castShadow = s.ghosted ? false : c; } s.tube.material.uniforms.k.value = mix(0.5, 2.6, Math.max(thin, ray ? 0.4 : 0)); s.tube.material.uniforms.all.value = Math.max(thin, ray ? 0.5 : 0);
+    if (was !== s.ghosted) for (const [o, m, c, far] of seen) { o.material = s.ghosted ? xray(m, far) : m; o.castShadow = s.ghosted ? false : c; } s.tube.material.uniforms.k.value = mix(0.5, 2.6, Math.max(thin, ray ? 0.4 : 0)); s.tube.material.uniforms.all.value = Math.max(thin, ray ? 0.5 : 0);
     // the lamps go down with the machine, so that the beam's own light is seen
-    s.lamps ??= s.tone; s.tone = { ...s.lamps, exposure: s.lamps.exposure * mix(1, 0.34, thin) }; s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
+    s.lamps ??= s.tone; s.tone = { ...s.lamps, exposure: s.lamps.exposure * mix(1, 0.17, thin) }; s.renderer.shadowMap.needsUpdate = true; s.dirty = true; return s;
   };
   s.unveil(OPEN);
 }
