@@ -18,10 +18,10 @@ fetch("data.json").then((r) => r.json()).then((d) => {
   $("lead").textContent = d.lead;
   for (const [k, g] of Object.entries(d.goals)) $("goals").append(el("button", { type: "button", textContent: g.want, onclick: () => pick(k, find(k, page.q) ? page.q : (d.cases.find((c) => c.goal === k) || {}).q), disabled: !d.cases.some((c) => c.goal === k) }));
   for (const q of d.charges) $("charges").append(el("button", { type: "button", textContent: pc(q), onclick: () => pick(page.goal, q) }));
-  tries(); wants(); fights(); trust(); draw();
+  short(); tries(); wants(); fights(); trust(); draw(); curves(); words();
   addEventListener("resize", picture); document.addEventListener("mode", picture);
 });
-function pick(goal, q) { if (!q) return; Object.assign(page, { goal, q }); history.replaceState(null, "", `?goal=${goal}&charge_pC=${q}`); draw(); }
+function pick(goal, q, d) { if (!q) return; Object.assign(page, { goal, q }); history.replaceState(null, "", `?goal=${goal}&charge_pC=${q}`); draw(); curves(); }
 
 function draw() {
   const c = find(page.goal, page.q), g = D.goals[page.goal];
@@ -34,13 +34,13 @@ function draw() {
   if (c.quads) $("status").textContent += ` Switching on only the four-pole magnets, with the rest as today, gives ${num(c.quads)} ${g.unit}${c.quadsok ? "" : " in our fast program, which RF-Track has not confirmed yet"}.${c.quads < c.best[g.key] * 1.05 ? " So the simpler change may be just as good." : ""}`;
   $("gains").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "At this setting" }), ...["Today", "Best", ""].map((t, i) => el("th", { textContent: t, className: i < 2 ? "n" : "" })))),
     el("tbody", {}, ...NUMBERS.map(([k, t, u]) => { const a = c.now[k], b = c.best[k], r = b / a; return el("tr", {}, el("td", { textContent: `${t}, ${u}` }), el("td", { className: "n", textContent: num(a) }), el("td", { className: "n", textContent: num(b) }), el("td", { textContent: k === "energy" ? "" : r < .97 ? "better" : r > 1.03 ? "worse" : "same" })); }))));
-  $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
+  $("acts").replaceChildren(el("a", { href: link(c), textContent: "Open this setting with all its knobs" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(text(c)).then(() => { e.target.textContent = "The setting is copied"; }) }));
   const ch = Object.entries(c.k).filter(([k, v]) => k !== "charge_pC" && Math.abs(v - D.knobs[k].today) > 1e-3);
   $("knobs").replaceChildren(el("h2", { textContent: "What to change from today's setting" }), el("ul", {}, ...ch.map(([k, v]) => el("li", {}, el("span", {}, D.knobs[k].plain, el("small", { textContent: k })), el("span", { className: "was", textContent: num(D.knobs[k].today) }), el("span", { className: "was", textContent: "to" }), el("b", { textContent: num(v) }), el("span", { className: "u", textContent: D.knobs[k].unit })))));
   if (c.sens) $("knobs").append(el("h2", { textContent: "How exact it must be", style: "margin-top:26px" }), el("p", { textContent: `Our fast program turned every knob by 1 percent, and every phase by 1 degree. It gives ${num(c.sens.base)} ${g.unit} without a change. ${c.sens.worst.map(([k, v]) => `With ${k === "charge_pC" ? "the charge" : D.knobs[k].plain} off, it gives ${num(v)} ${g.unit}.`).join(" ")} All other knobs matter less.` }));
   picture(); table();
 }
-function link(c) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(c.k)) p.set(k, +v.toFixed(3)); p.set("screen", D.goals[c.goal].screen); return `../simulator/?${p}`; }
+function link(c) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(c.k)) p.set(k, +v.toFixed(3)); p.set("screen", D.goals[c.goal].screen); return `../data/?${p}`; }
 function text(c) { return `# ${D.goals[c.goal].want}, ${c.q} pC. Simulated, not measured. ${c.status === "confirmed" ? "Confirmed in RF-Track" : "Not yet confirmed in RF-Track"}\n# Knobs of awa-twin-apps; every other knob as in lattices/state_2026-11-19.yaml\n` + Object.entries(c.k).map(([k, v]) => `${k}: ${+v.toFixed(3)}  # ${D.knobs[k].unit || "pC"}, today ${k === "charge_pC" ? 2000 : +D.knobs[k].today.toFixed(3)}`).join("\n") + "\n"; }
 
 function picture() {
@@ -79,8 +79,51 @@ function tries() {
       el("p", {}, el("b", { textContent: "Change: " }), ch.length ? ch.map(([k, v]) => `${k} = ${+v.toFixed(3)} ${name(k)}`).join(", ") : "nothing"),
       el("table", {}, el("thead", {}, el("tr", {}, ...["Screen", "Width σx, mm", "Height σy, mm", "Shift x, mm", "Shift y, mm", "Emittance x, mm mrad", "Energy, MeV"].map((h, i) => el("th", { textContent: h, className: i ? "n" : "" })))), el("tbody", {}, ...S.filter((s) => t.at[s]).map((s) => { const a = t.at[s]; return el("tr", {}, ...[s, num(a.sx), num(a.sy), shift(a.x), shift(a.y), num(a.ex), num(a.K)].map((v, i) => el("td", { textContent: v, className: i ? "n" : "" }))); }))),
       el("p", {}, el("b", { textContent: "The simulation is wrong if: " }), t.wrong), el("p", { className: "quiet", textContent: t.status === "RF-Track" ? "Computed with RF-Track, 10,000 particles." : "Computed with our fast program, 10,000 particles; RF-Track has not checked it yet." }),
-      el("p", { className: "files" }, el("a", { href: `../simulator/?${p}`, textContent: "Open this setting in the simulator" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(`# ${t.name}. Simulated, not measured\n${y}\n`).then(() => { e.target.textContent = "The setting is copied"; }) }))); }));
+      el("p", { className: "files" }, el("a", { href: `../data/?${p}`, textContent: "Open this setting with all its knobs" }), el("button", { type: "button", textContent: "Copy this setting as text", onclick: (e) => navigator.clipboard.writeText(`# ${t.name}. Simulated, not measured\n${y}\n`).then(() => { e.target.textContent = "The setting is copied"; }) }))); }));
 }
 function wants() { $("wants").replaceChildren(el("dl", {}, ...D.wants.map((w) => el("div", {}, el("dt", { textContent: w[0] }), el("dd", { textContent: w[1] }), el("dd", { className: "f", textContent: w[2] }))))); }
 function fights() { $("fights").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["If you want", "you pay with", "because"].map((t) => el("th", { textContent: t })))), el("tbody", {}, ...D.fights.map((f) => el("tr", {}, ...f.map((t) => el("td", { textContent: t }))))))); }
 function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) => el("li", { innerHTML: t })))); }
+
+function short() {
+  const C = { "Confirmed by a second program": "yes", "Found by one program only": "one", Open: "open" };
+  $("results-table").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["What we found", "What it means and what it is good for", "Can you trust it?"].map((t) => el("th", { textContent: t })))), el("tbody", {}, ...D.found.map(([a, b, t, w, u]) => el("tr", {}, el("td", { textContent: a }), el("td", {}, `${b} `, el("a", { href: u, textContent: "Read the details" })), el("td", {}, el("b", { textContent: t, className: C[t] }), w))))));
+  $("honest").textContent = D.honest; $("reason").textContent = D.reason;
+  $("steps").replaceChildren(...D.steps.map(([t, w, u], i) => el("li", { className: i > 7 ? "open" : "" }, el("b", {}, u ? el("a", { href: u, textContent: t }) : t), w)));
+}
+
+/* The trade-off curves at the chosen charge: each dot is a setting computed with 10,000 particles */
+const CURVES = { emittance_length: ["A shorter bunch costs order", "L", "Length of the bunch, ps", "emit", "Emittance, mm mrad"], emittance_spread: ["An even energy costs order", "dK", "Energy spread, keV", "emit", "Emittance, mm mrad"], spot4_emittance: ["A small spot on YAG4 costs order", "emit", "Emittance, mm mrad", "spot4", "Spot on YAG4, mm"] };
+function curves() {
+  const f = (D.fronts || {})[page.q]; $("curves").hidden = !f; if (!f) return;
+  $("curves-lead").textContent = `Each dot is the best of ${f.tries.toLocaleString("en-US")} settings that our fast program tried at ${pc(page.q)}: nothing found is better in both directions. The dots were computed again with 10,000 particles; RF-Track has not checked them.`;
+  const NS = "http://www.w3.org/2000/svg", sv = (t, a, ...c) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); e.append(...c); return e; };
+  $("charts").replaceChildren(...Object.entries(CURVES).filter(([k]) => (f.curves[k] || []).length > 2).map(([k, [title, xk, xt, yk, yt]]) => {
+    const P = f.curves[k], W = 340, H = 250, L = 44, B = 40, top = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v * 1.02); };
+    const X = top(Math.max(...P.map((p) => p[xk]))), Y = top(Math.max(...P.map((p) => p[yk]))), x = (v) => L + v / X * (W - L - 12), y = (v) => H - B - v / Y * (H - B - 26);
+    const g = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": title });
+    g.append(sv("path", { class: "axis", d: `M${L} 20V${H - B}H${W - 8}`, fill: "none" }), sv("text", { x: 0, y: 12 }, yt), sv("text", { x: W - 8, y: H - 4, "text-anchor": "end" }, xt));
+    for (const i of [0, .5, 1]) g.append(sv("text", { x: x(X * i), y: H - B + 17, "text-anchor": "middle" }, String(+(X * i).toPrecision(3))), sv("text", { x: L - 6, y: y(Y * i) + 4, "text-anchor": "end" }, String(+(Y * i).toPrecision(3))));
+    g.append(sv("path", { class: "line", d: "M" + P.map((p) => `${x(p[xk])} ${y(p[yk])}`).join("L") }));
+    for (const p of P) { const t = `${title}: ${xt} ${num(p[xk])}, ${yt} ${num(p[yk])}.`, a = sv("a", { href: `../data/?${new URLSearchParams(Object.entries(p.k).map(([k, v]) => [k, +v.toFixed(3)]))}`, "aria-label": t }, sv("circle", { class: "hit", cx: x(p[xk]), cy: y(p[yk]), r: 13 }), sv("circle", { cx: x(p[xk]), cy: y(p[yk]), r: 4.5 })); for (const ev of ["pointerenter", "focus"]) a.addEventListener(ev, () => { $("point").textContent = t; }); g.append(a); }
+    return el("div", {}, el("h3", { textContent: title }), g);
+  }));
+}
+
+/* The first time a term stands in a section, it explains itself */
+const TERMS = [["rms", /\brms\b/], ["pC", /\bpC\b/], ["emittance", /\bemittance\b/i], ["K1", /1\/m²/], ["YAG", /\bYAG\d/], ["quadrupole", /\bfour-pole magnets?\b/i], ["solenoid", /\bsolenoids?\b/i], ["corrector", /\bsteering magnet\b/i], ["cavity", /\bcavit(y|ies)\b/i], ["spread", /\benergy spread\b/i], ["MeV", /\bMeV\b/], ["macroparticle", /\b10,000 particles\b/]];
+function words() {
+  const card = $("term-card");
+  Terms.open("../", (e) => { const r = e.getBoundingClientRect(); card.hidden = false; const w = card.offsetWidth; card.style.left = `${Math.max(16, Math.min(r.left, innerWidth - w - 16)) + scrollX}px`; card.style.top = `${r.bottom + 8 + scrollY}px`; requestAnimationFrame(() => { if (r.bottom + 8 + card.offsetHeight > innerHeight && r.top > card.offsetHeight + 8) card.style.top = `${r.top - 8 - card.offsetHeight + scrollY}px`; }); return card; });
+  const shut = () => { card.hidden = true; };
+  addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
+  document.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" && e.target.closest?.("[data-term]")) shut(); });
+  document.addEventListener("focusout", (e) => { if (e.target.closest?.("[data-term]")) shut(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-term], #term-card")) shut(); });
+  const mark = () => { for (const s of document.querySelectorAll("main section")) for (const [id, re] of TERMS) {
+    if (s.querySelector(`[data-term="${id}"]`)) continue;
+    const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const m = !n.parentElement.closest("button, a, summary, svg, [data-term], #term-card, h1, h2, #point") && re.exec(n.data); if (m) { const t = n.splitText(m.index); t.splitText(m[0].length); t.replaceWith(Terms.mark(id, m[0])); break; } }
+  } };
+  mark(); let due; new MutationObserver(() => { clearTimeout(due); due = setTimeout(mark, 60); }).observe($("choose"), { childList: true, subtree: true });
+}

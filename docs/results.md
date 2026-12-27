@@ -13,7 +13,7 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 | Goal | Charge, pC | Unit | 19 Nov 2026 setting | Best, RF-Track | Best, our fast program | Only the quadrupoles changed |
 |---|---|---|---|---|---|---|
 | As many electrons as possible through a narrow tube | 1000 | mm | 3.39 | not run | 0.195 | 0.311 |
-| The smallest spot on the last screen | 1000 | mm | 1.55 | not run | 0.118 | not run |
+| The smallest spot on the last screen | 1000 | mm | 1.55 | not run | 0.111 | not run |
 | As many electrons as possible through a narrow tube | 2000 | mm | 7.36 | 0.271 | 0.248 | 0.529 |
 | The smallest spot on the last screen | 2000 | mm | 3.61 | 0.105 | 0.129 | 0.0984 |
 

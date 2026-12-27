@@ -17,11 +17,19 @@
 {{header}}
 <main>
 <section id="answer">
-  <h1>The best settings we found, and what they are good for</h1>
-  <p id="lead"></p>
-  <p class="quiet">All of this is simulated, not measured. We do not know whether the team of the machine knows these settings already.</p>
+  <h1>What we found, and whether you can trust it</h1>
+  <p id="intro">We looked for better settings of a simulated electron beamline, the Argonne Wakefield Accelerator's. This is every result so far, in one table.</p>
+  <div id="results-table"></div>
+  <p id="honest"></p>
 </section>
-<section id="choose" aria-label="Choose a charge and a goal">
+<section id="steps-part">
+  <h2>How we got here</h2>
+  <ol id="steps"></ol>
+</section>
+<section id="choose">
+  <h2>The best setting for your wish</h2>
+  <p id="lead"></p>
+  <p id="reason"></p>
   <div class="row"><span id="l-goal">I want</span><div role="group" aria-labelledby="l-goal" id="goals"></div></div>
   <div class="row"><span id="l-charge">with a charge of</span><div role="group" aria-labelledby="l-charge" id="charges"></div></div>
   <div id="case" aria-live="polite">
@@ -31,11 +39,18 @@
   <div id="knobs"></div>
 </section>
 <section>
-  <h2>Every case in one table</h2>
+  <h2 id="cases-h">Every case in one table</h2>
   <p>Only a setting that RF-Track, the project's own simulation, has confirmed with 10,000 particles counts as the best one here. Press a heading to sort. Press a case to see it above.</p>
   <div id="cases"></div>
   <p class="files"><a href="cases.csv" download>Download the table as CSV</a> <a href="cases.yaml" download>Download all settings as YAML</a></p>
 </section>
+<section id="curves" hidden>
+  <h2>What one gives up for what</h2>
+  <p id="curves-lead"></p>
+  <div id="charts"></div>
+  <p id="point" aria-live="polite">Point at a dot to read its numbers. Press it to open that setting.</p>
+</section>
+<section id="others" hidden></section>
 <section id="try">
   <h2>Settings to try on the machine, at 2,000 pC</h2>
   <p>Each one says what the simulation expects and what would show that the simulation is wrong. Open one to see the numbers at every screen.</p>
@@ -58,6 +73,8 @@
 </main>
 {{footer}}
 <noscript><p>The chooser and the tables on this page need JavaScript. The same numbers are in <a href="cases.csv">cases.csv</a>.</p></noscript>
+<div id="term-card" role="status" hidden></div>
+<script src="{{root}}terms.js"></script>
 <script src="results.js"></script>
 </body>
 </html>
