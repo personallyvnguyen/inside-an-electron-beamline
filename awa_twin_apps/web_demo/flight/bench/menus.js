@@ -34,12 +34,23 @@ export function begins(on) {
   ];
 }
 
+// Which electron gun computes: the list of ../../live/machines/machines.json
+export function guns(on) {
+  const LINES = { today: "The one the beamline has now.", "gun-2016": "As papers of 2016 and 2017 describe it." };
+  return (close) => {
+    const notes = make("a", { href: `../simulator/?${on.query()}&door=settings`, textContent: "What is known of both guns" });
+    return [...on.guns().map((g) => { const b = entry(g.name, LINES[g.id] || g.short, () => { on.choose(g.id); close(); }); b.setAttribute("aria-pressed", String(g.id === on.gun())); return b; }), notes];
+  };
+}
+
+export function save(name, text, type = "text/csv") { const a = make("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+
 export function saves(on) {
-  const file = (name, text, type) => { const a = make("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  const file = save;
   return (close) => {
     const field = make("textarea", { rows: 3, spellcheck: false, placeholder: "Paste a link, a table, JSON or a YAML state" }), said = make("p", { className: "said" }), pick = make("input", { type: "file", accept: ".json,.csv,.tsv,.txt,.yaml,.yml", hidden: true });
     field.setAttribute("aria-label", "A setting to load");
-    const load = (text) => { try { const r = Files.read(text); on.many(r.values, `Loaded from ${r.from}`); if (r.left.length) said.textContent = `Not taken: ${r.left.join(" ")}`; else close(); } catch (e) { said.textContent = e.message; } };
+    const load = (text) => { try { const r = on.load(text); if (r.left.length) said.textContent = `Not taken: ${r.left.join(" ")}`; else close(); } catch (e) { said.textContent = e.message; } };
     field.addEventListener("paste", () => setTimeout(() => load(field.value)));
     pick.addEventListener("change", async () => { if (pick.files[0]) load(await pick.files[0].text()); });
     const link = entry("Copy a link to this setting", "", () => on.link(null, link));
@@ -47,9 +58,9 @@ export function saves(on) {
       link,
       entry("Save all runs", "Settings and numbers at every screen, CSV", () => file("pocketbeam-runs.csv", on.csv(), "text/csv")),
       entry("Save this setting and its numbers", "JSON", () => file("pocketbeam-setting.json", on.json(), "application/json")),
-      entry("Save this setting as a table", "CSV", () => file("pocketbeam-setting.csv", Files.csv(), "text/csv")),
-      entry("Save it as a machine state", "YAML, as the lattice codes read it", () => file("pocketbeam-state.yaml", Files.yaml(), "text/yaml")),
-      entry("Save it for the control room", "Names and amperes, CSV", () => file("pocketbeam-control.csv", on.control(), "text/csv")),
+      entry("Save this setting as a table", "CSV", () => file("pocketbeam-setting.csv", on.says() + Files.csv(), "text/csv")),
+      entry("Save it as a machine state", "YAML, as the lattice codes read it", () => file("pocketbeam-state.yaml", on.says() + Files.yaml(), "text/yaml")),
+      ...(on.says() ? [] : [entry("Save it for the control room", "Names and amperes, CSV", async () => file("pocketbeam-control.csv", await on.control(), "text/csv"))]),
       entry("Save the particles at the chosen screen", "CSV", () => file(`pocketbeam-${on.screen()}.csv`, on.particles(), "text/csv")),
       make("hr"), field, entry("Load a file", "", () => pick.click()), pick, said,
     ];

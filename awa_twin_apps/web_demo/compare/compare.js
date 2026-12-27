@@ -153,7 +153,7 @@ const shade = (v) => SHADES[Math.max(0, Math.min(SHADES.length - 1, Math.round(v
 // The differences at one screen: [[what, measured, its error, simulated, unit, in errors]]; the error of a size has the
 // simulation's own in it
 export function differences(o, s) {
-  const z = s && sizeOf(s, o.how), own = field("e-model", 3) / 100, r = [];
+  const z = s && sizeOf(s, o.how), own = field("e-model", 4) / 100, r = [];
   if (!z) return null;
   const add = (what, v, e, w, model, n = 2, unit = "mm") => { if (v !== undefined && v !== null) r.push({ what, v, e, w, n, unit, off: (w - v) / Math.hypot(e, model), part: w / v - 1 }); };
   add("Width", o.x, o.ex, z.x, own * z.x); add("Height", o.y, o.ey, z.y, own * z.y);

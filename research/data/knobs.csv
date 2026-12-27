@@ -1,0 +1,64 @@
+knob,name,unit,start_value,low,high,together_low,together_high,who_sets_it,source_of_range,reason_for_range,note
+charge_pC,Charge,pC,2000,1600,2400,1600,2400,laser,guess,"times the charge of the study (1,000 or 2,000 pC): 20 percent either way",of the cathode bunch; the logged ICT's
+laser_sigma_mm,Laser spot rms,mm,1.875,1,2.5,1,2.5,laser,page,the page's range; the fitted spot is 1.875,"the cathode's round disk, its radius twice this (fitted)"
+laser_scale_x,Laser spot x scale,,1,0.9,1.1,0.9,1.1,laser,logged,the fitted shape D is stretched by 0.97 and 1.08 (hints.yaml laser_spot),the spot stretched in x about its center (1: round)
+laser_scale_y,Laser spot y scale,,1,0.9,1.1,0.9,1.1,laser,logged,as laser_scale_x,the spot stretched in y about its center (1: round)
+laser_thin,Laser spot thinned,,0,0,0.2,0,0.2,laser,logged,"round is 0, the fitted shape D 0.199","the fraction taken from one side, more at its edge (0: round)"
+laser_thin_deg,Laser spot thinned toward,deg,239.5,0,360,0,360,laser,page,every direction; does nothing while laser_thin is 0,"the thinned side's direction, from +x toward +y"
+laser_x_mm,Laser offset x,mm,0,-1,1,-1,1,laser,logged,"fitted offsets of single runs are mostly within 1 mm, some reach 2.7","the spot's center on the cathode (the trims' calibration's, per run)"
+laser_y_mm,Laser offset y,mm,0,-1,1,-1,1,laser,logged,as laser_x_mm,"the spot's center on the cathode (the trims' calibration's, per run)"
+laser_length_ps,Laser pulse length,ps,6,2,10,2,10,laser,page,nominal 6,the plateau's
+laser_rise_ps,Laser pulse rise,ps,0.3,0.1,1.5,0.1,1.5,laser,page,nominal 0.3,the plateau's rise and fall
+work_function_eV,Cathode work function,eV,3.5,3.3,3.7,3.3,3.7,given,guess,"of the cathode, not turned; nominal 3.5",the photons' energy less it is the excess energy at emission
+SolBF_current,SolBF current,A,551.823,450,650,450,650,turned,page,logged 552 A,
+Gun_P_actual,Gun power,W,1,0.8,1.3,0.8,1.3,turned,logged,"the solenoid scans fit with a field of 1.01 to 1.17, so a power up to 1.37 (hints.yaml gun_phase)",relative: 1 is the field map's power
+Gun_phid,Gun phase,deg,1.5,-30,20,-20,17,turned,logged,the two fitted phases are -21.2 and 1.5 deg,from the autophased crest; nominal 50 past the zero crossing (AWA's rule)
+gun_pitch_mrad,Gun pitch,mrad,0,-0.5,0.5,-0.5,0.5,given,guess,an alignment; fits found up to 0.19 mrad,"its tilt about x, about the cathode (the trims' calibration's)"
+gun_yaw_mrad,Gun yaw,mrad,0,-0.5,0.5,-0.5,0.5,given,guess,as gun_pitch_mrad,"its tilt about y, about the cathode (the trims' calibration's)"
+SolM_current,SolM current,A,399.205,280,500,340,480,turned,page,logged 399 A; the 2026-12-03 scans moved it,
+L1_P_actual,L1 power,W,1,0.8,1.2,0.8,1.2,turned,guess,"20 percent either way; one klystron feeds two linacs, so on the machine they do not move alone",relative: 1 is the field map's power
+L1_phid,L1 phase,deg,0,-30,30,-25,25,turned,page,on crest is 0; L1 and L2 hang on one klystron,from the autophased phase
+DT1_strength_x,DT1 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT1_strength_y,DT1 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+SolL1_current,SolL1 current,A,3.61401,0,350,0,120,turned,logged,"scanned from 50 to 200 A on the machine, which is 135 to 540 A here (times 2.7, hints.yaml linac_solenoids)",
+DT2_strength_x,DT2 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT2_strength_y,DT2 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+L2_P_actual,L2 power,W,1,0.8,1.2,0.8,1.2,turned,guess,"20 percent either way; one klystron feeds two linacs, so on the machine they do not move alone",relative: 1 is the field map's power
+L2_phid,L2 phase,deg,0,-30,30,-25,25,turned,page,on crest is 0; L1 and L2 hang on one klystron,from the autophased phase
+SolL2_current,SolL2 current,A,1.39657,0,350,0,120,turned,logged,"scanned from 50 to 200 A on the machine, which is 135 to 540 A here (times 2.7, hints.yaml linac_solenoids)",
+DT3_strength_x,DT3 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT3_strength_y,DT3 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+L3_P_actual,L3 power,W,1,0.8,1.2,0.8,1.2,turned,guess,"20 percent either way; one klystron feeds two linacs, so on the machine they do not move alone",relative: 1 is the field map's power
+SolL4_current,SolL4 current,A,0.991455,0,350,0,120,turned,logged,"scanned from 50 to 200 A on the machine, which is 135 to 540 A here (times 2.7, hints.yaml linac_solenoids)",
+DT4_strength_x,DT4 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT4_strength_y,DT4 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+L4_P_actual,L4 power,W,0,0,1.1,0,1.1,turned,logged,"switched off in the logged runs (klystron K4), so from off to 10 percent over nominal",relative: 1 is the field map's power
+DT5_strength_x,DT5 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT5_strength_y,DT5 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+L5_P_actual,L5 power,W,1,0.8,1.2,0.8,1.2,turned,guess,"20 percent either way; one klystron feeds two linacs, so on the machine they do not move alone",relative: 1 is the field map's power
+DT6_strength_x,DT6 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT6_strength_y,DT6 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+L6_P_actual,L6 power,W,0,0,1.1,0,1.1,turned,logged,"switched off in the logged runs (klystron K4), so from off to 10 percent over nominal",relative: 1 is the field map's power
+DT7_strength_x,DT7 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT7_strength_y,DT7 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",
+DT8_strength_x,DT8 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DT8_strength_y,DT8 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DQ1_K1,DQ1 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ2_K1,DQ2 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ3_K1,DQ3 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DT9_strength_x,DT9 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DT9_strength_y,DT9 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DT10_strength_x,DT10 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DT10_strength_y,DT10 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DQ4_K1,DQ4 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ5_K1,DQ5 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ6_K1,DQ6 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ7_K1,DQ7 K1,1/m^2,0,-3,3,-1,1,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DT12_strength_x,DT12 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DT12_strength_y,DT12 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DQ8_K1,DQ8 K1,1/m^2,0,-3,3,-2,2,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+DQ9_K1,DQ9 K1,1/m^2,0,-3,3,-2,2,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+ET2_strength_x,ET2 kick x,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+ET2_strength_y,ET2 kick y,T*mm,0,-0.3,0.3,-0.08,0.08,turned,logged,"about 1.2 A of a short trim or 0.5 A of a long one; fitted steady kicks reach 0.28, once 0.54",zone 2
+DQ10_K1,DQ10 K1,1/m^2,0,-3,3,-2,2,turned,logged,the 2026-12-03 scans went from -3.3 to 3.3 (hints.yaml quad_signs),zone 2
+EEX_D1_P_MeV,EEX dipole momentum,MeV/c,60,50,70,50,70,turned,guess,"acts on screen EYG1 only: must come out as exactly zero here, a check of the method",no effect here: its branch to EYG1 is left out

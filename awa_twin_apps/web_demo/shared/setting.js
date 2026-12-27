@@ -130,7 +130,7 @@ function machine(g) { gun = g && g.id !== "today" ? { id: g.id, start: g.start |
 // What the twin runs with, {knob: value} of the grid's knobs and the changed ones, a kick's two parts added
 function state(of = values) {
   const s = {};
-  for (const k of new Set(Object.keys(of).map((x) => x.replace(".steering", "")))) s[k] = (of[k] ?? start(k)) + (of[steeringOf(k)] ?? 0);
+  for (const k of new Set([...Object.keys(gun?.start || {}), ...Object.keys(of)].map((x) => x.replace(".steering", "")))) s[k] = (of[k] ?? start(k)) + (of[steeringOf(k)] ?? 0);
   return s;
 }
 
@@ -379,7 +379,7 @@ const live = {
   // [the term of terms.json, where the beam `b` comes from in two words, and more of it]
   where(b) {
     if (!b.at.stats) return ["stored", "RF-Track, stored", ""];
-    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.push ? "the electrons push each other after YAG4 too, which the twin leaves out" : this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : b.at.many ? "10,000 macroparticles, not yet compared with an RF-Track run as fine" : "sizes within 6 % of RF-Track in 95 of 100 checks"];
+    return b.at.rough ? ["live", "Live, rough", "500 macroparticles"] : ["live", "Live", this.push ? "the electrons push each other after YAG4 too, which the twin leaves out" : this.beyond(b.at.state) ? "outside the settings compared with RF-Track" : b.at.many ? "10,000 macroparticles, not yet compared with an RF-Track run as fine" : "sizes within 8 % of RF-Track in 95 of 100 checks"];
   },
 };
 const HERE = document.currentScript.src;

@@ -1,6 +1,7 @@
 //! The tracker: zone 1 step by step in time, the external fields and the bunch's own, then zone 2's magnets.
 
 use crate::bunch::Bunch;
+use crate::four::F4;
 use crate::knobs::*;
 use crate::line::{self, machine, Field, Kind, Map, Trim, Two, K};
 #[cfg(test)]
@@ -9,6 +10,11 @@ use crate::sheet::Sheet;
 use crate::space::{Cells, Size, Solver};
 use crate::{C_MM_PS, MASS_MEV};
 use std::sync::OnceLock;
+
+#[path = "fast.rs"]
+mod fast;
+#[path = "flock.rs"]
+mod flock;
 
 /// What a charge of 1 pC does to an electron 1 mm away, over m c^2 [1/mm]
 const COULOMB: f64 = 8.9875517923e-6 / MASS_MEV;
@@ -27,6 +33,12 @@ pub struct Steps {
     pub largest: f64,
     /// its growth per mm/c after that
     pub growth: f64,
+    /// the largest once all are fast, by `fast`'s averages of the fields over each step; 0 for never
+    pub long: f64,
+    /// a long step is at most this part of the way on which a solenoid turns an electron by 1 rad
+    pub turn: f64,
+    /// they are fast at this momentum [m c]
+    pub swift: f64,
     /// the time between two solutions of the bunch's own field: this part of its distance from the cathode, at most
     /// `solve_most` [mm/c]
     pub solve: f64,
@@ -59,8 +71,11 @@ impl Steps {
         first: 0.05,
         largest: 2.0,
         growth: 0.02,
-        solve: 0.03,
-        solve_most: 10.0,
+        long: 16.0,
+        swift: 0.5,
+        turn: 0.005,
+        solve: 0.06,
+        solve_most: 100.0,
         solve_fixed: 0.0,
         space_charge: true,
         image: true,
@@ -73,7 +88,7 @@ impl Steps {
         after_yag4: false,
     };
     pub const ROUGH: Steps =
-        Steps { first: 0.15, largest: 4.0, growth: 0.04, solve: 0.08, solve_most: 25.0, ..Steps::FINE };
+        Steps { first: 0.15, largest: 4.0, growth: 0.04, long: 32.0, turn: 0.02, solve: 0.08, solve_most: 200.0, ..Steps::FINE };
 }
 
 /// The places in zone 1 at which every macroparticle is kept (`Run::planes`), closer together near the cathode
@@ -103,6 +118,13 @@ pub struct Run {
     is: Vec<u8>,
     time: f64,
     emitted: f64,
+    /// the bunch once all are fast: the long steps are taken
+    flock: Option<flock::Flock>,
+    /// how strongly the solenoids turn and whether there is a linac, `fast::STIFF` mm apart; the bunch's ends and its mean
+    /// energy after the last long step, and that step
+    stiff: Vec<[f64; 2]>,
+    last: f64,
+    place: [f64; 3],
     solved: f64,
     e: [Vec<f64>; 3],
     b: [Vec<f64>; 3],
@@ -132,7 +154,7 @@ struct Grid {
     rho: Vec<f32>,
     phi: Vec<f32>,
     /// the gradient of the charges' potential and of their image's, three numbers a node (and one unused)
-    grad: [Vec<f32>; 2],
+    grad: [Vec<F4>; 2],
     /// where the grid was last: its first node [mm] and its nodes per mm; what a unit of its gradient is on an electron
     /// across and along the flight; whether the image was solved
     first: [f64; 3],
@@ -140,6 +162,10 @@ struct Grid {
     unit: [f64; 2],
     image: bool,
     along: bool,
+    /// its cells in the bunch's own frame, that frame's gamma, and the bunch's largest width there [mm]
+    cells: Cells,
+    gamma: f64,
+    most: f64,
     solved: bool,
     sheet: Option<Sheet>,
     /// the electrons emitted when it was solved
@@ -153,12 +179,15 @@ impl Grid {
             solver: Solver::new(n),
             rho: vec![0.0; m],
             phi: vec![0.0; m],
-            grad: [vec![0.0; 4 * m], vec![0.0; 4 * m]],
+            grad: [vec![F4::all(0.0); m], vec![F4::all(0.0); m]],
             first: [0.0; 3],
             per_mm: [0.0; 3],
             unit: [0.0; 2],
             image: false,
             along: false,
+            cells: Cells::around([1.0; 3], n),
+            gamma: 1.0,
+            most: 0.0,
             solved: false,
             sheet: None,
             count: 0.0,
@@ -167,6 +196,41 @@ impl Grid {
 }
 
 impl Grid {
+    /// Lays the grid about a bunch from `lo` to `hi` [mm] of the speed `beta`, empty
+    fn lay(&mut self, steps: &Steps, lo: [f64; 3], hi: [f64; 3], beta: f64) {
+        let Size(nx, ny, nz) = steps.grid;
+        self.gamma = 1.0 / (1.0 - beta * beta).sqrt();
+        let w = [hi[0] - lo[0], hi[1] - lo[1], (hi[2] - lo[2]) * self.gamma];
+        // no flat grids: a cell not under a hundredth of another
+        self.most = w.iter().cloned().fold(0.0, f64::max);
+        // the charges stay one node away from the edges, where the potential's slope is known from one side only and
+        // would hold a push of each charge on itself
+        self.cells = Cells::around(w.map(|v| v.max(0.01 * self.most) * 1.0001), Size(nx - 2, ny - 2, nz - 2));
+        let h = self.cells.sizes();
+        self.per_mm = [1.0 / h[0], 1.0 / h[1], self.gamma / h[2]];
+        for (a, n) in [nx, ny, nz].into_iter().enumerate() {
+            self.first[a] = 0.5 * (lo[a] + hi[a]) - 0.5 * (n - 1) as f64 / self.per_mm[a];
+        }
+        self.rho.fill(0.0);
+    }
+
+    /// The gradients of the potentials of the charges on it, `charge` [pC] each unit, and of their image; its places are from
+    /// `z` [mm] on
+    fn solve(&mut self, steps: &Steps, charge: f64, z: f64) {
+        let (s, h, gamma) = (COULOMB * charge, self.cells.sizes(), self.gamma);
+        self.unit = [-s * gamma, -s];
+        self.solver.potential(&self.rho, self.cells, &mut self.phi);
+        gradient(steps.grid, &self.phi, h, &mut self.grad[0]);
+        self.along = steps.image_along;
+        // the bunch starts one and a half cells after the first node
+        let first = z + self.first[2];
+        self.image = steps.image && 2.0 * (gamma * first + 1.5 * h[2]) < 10.0 * self.most;
+        if self.image {
+            self.solver.image_potential(&self.rho, self.cells, first * gamma, &mut self.phi);
+            gradient(steps.grid, &self.phi, h, &mut self.grad[1]);
+        }
+    }
+
     /// The first of the eight nodes about a place [mm], and how far it is into their cell
     #[inline(always)]
     fn place(&self, n: Size, v: [f64; 3]) -> (usize, [f32; 3]) {
@@ -184,7 +248,7 @@ impl Grid {
             let mut e = [0f32; 3];
             for (k, w) in c {
                 for a in 0..3 {
-                    e[a] += w * g[4 * (j + k) + a];
+                    e[a] += w * g[j + k].get()[a];
                 }
             }
             let (ex, ey) = (self.unit[0] * e[0] as f64, self.unit[0] * e[1] as f64);
@@ -232,6 +296,10 @@ impl Run {
             is: vec![0; n],
             time: first - 1e-9,
             emitted: last,
+            flock: None,
+            stiff: vec![],
+            last: 0.0,
+            place: [0.0; 3],
             solved: f64::MIN,
             e: [z(), z(), z()],
             b: [z(), z(), z()],
@@ -323,19 +391,30 @@ impl Run {
         }
         self.count += 1;
         let s = self.steps;
+        if self.flock.is_none() && s.long > 0.0 && self.count % 8 == 0 && self.all_fast() {
+            self.flock = Some(flock::Flock::from(self));
+        }
+        let largest = if self.flock.is_some() { self.limit() } else { s.largest };
         let dt = if self.time < self.emitted {
             s.first
         } else {
-            (s.first + s.growth * (self.time - self.emitted)).min(s.largest)
+            (s.first + s.growth * (self.time - self.emitted)).min(largest)
         };
         if s.space_charge {
-            let every = if s.solve_fixed > 0.0 { s.solve_fixed } else { (s.solve * self.time).clamp(dt, s.solve_most) };
+            let every = if s.solve_fixed > 0.0 { s.solve_fixed } else { (s.solve * self.time).min(s.solve_most).max(dt) };
             if self.time >= self.solved + every - 1e-6 {
-                std::mem::swap(&mut self.own, &mut self.before);
                 self.solved_before = self.solved;
-                self.own_field();
+                if let Some(f) = &mut self.flock {
+                    f.solve(&mut self.grid, &s, self.charge);
+                } else {
+                    std::mem::swap(&mut self.own, &mut self.before);
+                    self.own_field();
+                }
                 self.solved = self.time;
             }
+        }
+        if self.flock.is_some() {
+            return self.flock_step(dt);
         }
         let n = self.p.len();
         // each one's own time step: from its emission
@@ -539,7 +618,7 @@ impl Run {
             return self.own_field_by_pairs();
         }
         let size = self.steps.grid;
-        let Size(nx, ny, nz) = size;
+        let nx = size.0;
         let (mut lo, mut hi, mut n) = ([f64::MAX; 3], [f64::MIN; 3], 0);
         let (mut pz, mut en) = (0.0, 0.0);
         let p = &self.p;
@@ -562,22 +641,8 @@ impl Run {
         if n < 2 {
             return;
         }
-        let beta = pz / en;
-        let gamma = 1.0 / (1.0 - beta * beta).sqrt();
-        let w = [hi[0] - lo[0], hi[1] - lo[1], (hi[2] - lo[2]) * gamma];
-        // no flat grids: a cell not under a hundredth of another
-        let most = w.iter().cloned().fold(0.0, f64::max);
-        // the charges stay one node away from the edges, where the potential's slope is known from one side only and
-        // would hold a push of each charge on itself
-        let cells = Cells::around(w.map(|v| v.max(0.01 * most) * 1.0001), Size(nx - 2, ny - 2, nz - 2));
-        let h = cells.sizes();
-        let f = [1.0 / h[0], 1.0 / h[1], gamma / h[2]];
         let g = &mut self.grid;
-        for (a, n) in [nx, ny, nz].into_iter().enumerate() {
-            g.first[a] = 0.5 * (lo[a] + hi[a]) - 0.5 * (n - 1) as f64 / f[a];
-        }
-        g.per_mm = f;
-        g.rho.fill(0.0);
+        g.lay(&self.steps, lo, hi, pz / en);
         for i in 0..p.len() {
             if self.is[i] == 1 {
                 let (j, [x, y, z]) = g.place(size, [p.x[i], p.y[i], p.z[i]]);
@@ -586,20 +651,11 @@ impl Run {
                 }
             }
         }
-        let s = COULOMB * self.charge;
-        g.unit = [-s * gamma, -s];
-        g.solver.potential(&g.rho, cells, &mut g.phi);
-        gradient(size, &g.phi, h, &mut g.grad[0]);
-        g.along = self.steps.image_along;
-        g.image = self.steps.image && 2.0 * gamma * lo[2] < 10.0 * most;
-        if g.image {
-            g.solver.image_potential(&g.rho, cells, g.first[2] * gamma, &mut g.phi);
-            gradient(size, &g.phi, h, &mut g.grad[1]);
-        }
+        g.solve(&self.steps, self.charge, 0.0);
         g.sheet = None;
         if g.image && self.steps.sheet {
             let q = (0..p.len()).filter(|&i| self.is[i] == 1).map(|i| [p.x[i], p.y[i], p.z[i]]);
-            g.sheet = Sheet::new(q, lo, [hi[0], hi[1]], g.first[2], 1.0 / f[2], h[2], (nx / 2).max(8));
+            g.sheet = Sheet::new(q, lo, [hi[0], hi[1]], g.first[2], 1.0 / g.per_mm[2], g.cells.sizes()[2], (nx / 2).max(8));
         }
         g.count = n as f64;
         g.solved = true;
@@ -939,7 +995,7 @@ fn corners(n: Size, x: f32, y: f32, z: f32) -> [(usize, f32); 8] {
 }
 
 /// The gradient of `phi` at the nodes: from both sides inside, from one at the edges (second order)
-fn gradient(size: Size, phi: &[f32], h: [f64; 3], g: &mut [f32]) {
+fn gradient(size: Size, phi: &[f32], h: [f64; 3], g: &mut [F4]) {
     let Size(nx, ny, nz) = size;
     let c = |i: usize, n: usize, s: usize, j: usize, f: f32| {
         if i == 0 {
@@ -955,9 +1011,7 @@ fn gradient(size: Size, phi: &[f32], h: [f64; 3], g: &mut [f32]) {
         for z in 0..nz {
             for y in 0..ny {
                 let j = (x * nz + z) * ny + y;
-                g[4 * j] = c(x, nx, nz * ny, j, f[0]);
-                g[4 * j + 1] = c(y, ny, 1, j, f[1]);
-                g[4 * j + 2] = c(z, nz, ny, j, f[2]);
+                g[j] = F4::new([c(x, nx, nz * ny, j, f[0]), c(y, ny, 1, j, f[1]), c(z, nz, ny, j, f[2]), 0.0]);
             }
         }
     }

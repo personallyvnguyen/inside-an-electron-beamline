@@ -50,6 +50,7 @@
     "what-is-known-and-how-sure": "Beam size is well checked, but emittance is still open.",
     "what-was-tried-and-did-not-work": "RF-Track cannot run in the browser, so we wrote our own.",
     "open-questions-the-most-useful-first": "First of all: does the real beam agree?",
+    "data-and-3d-models": ["55,000", "simulated runs, with programs and 3D models"],
     "set-it-up": ["2 minutes", "to set up the small tracker"],
     "how-to-add-something": "A new knob takes a few lines and one comparison.",
     "where-the-tracker-ends": "Never publish a number from the small tracker alone.",
@@ -75,7 +76,7 @@
     "after": "From here each magnet is one formula, so it is fast.",
     "screen": "The spot is all dots together, where they hit the screen.",
     "ways": "We use no neural network, because it can fail without a sign.",
-    "good": ["1.4 %", "typical size difference, 7.8 at worst"],
+    "good": ["3 to 4 %", "typical size difference, 6.3 at worst"],
     "out": "A simulated beam is a very good guess, not a measurement.",
     "files": "These links lead to the code of every step."
   },
@@ -95,7 +96,7 @@
     "source": "Ten sizes at one setting tell only two things.",
     "linac-solenoids": "Such a large factor is more likely a mix-up of units.",
     "zero": "A leftover field would make the round beam flat.",
-    "finer": ["30 %", "finer in papers, reason unknown"],
+    "finer": ["10 to 11 %", "finer here than in papers"],
     "push": "For a narrow beam the push matters: 0.95 mm becomes 1.20.",
     "waist": ["420 to 480 A", "best current, 500 to 3,000 pC"]
   },
@@ -133,14 +134,14 @@
     "sources": "Two open data sets of the laboratory, from 2021 and 2024."
   },
   "report": {
-    "top": ["0.5 %", "apart in size, 4.6 in emittance"],
+    "top": ["3 to 4 %", "apart in size, 2 to 3 in emittance"],
     "an-electron-beamline-in-the-browser-simulation-c": "We built a faster model and asked how far to trust it.",
     "sec-check": ["1 of 9", "checks is done"],
     "machine": ["44.6 MeV", "with four of six cavities on"],
     "loop": "Fields, magnets and the electrons' own push act on every electron.",
     "formulas": ["4 %", "too weak a push, usual grid"],
     "settling": ["6.3 %", "emittance change with a finer grid"],
-    "comparison": ["1.6 %", "or less apart in size, usually"],
+    "comparison": ["4.3 %", "or less apart in size, usually"],
     "sec-magnets": ["3.71 to 0.079", "mm spot, with four magnets"],
     "errors": "Errors of 0.1 percent do no harm, but 1 percent does.",
     "phase": "One steering magnet's push can show the gun's timing.",

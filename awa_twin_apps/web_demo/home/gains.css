@@ -9,6 +9,8 @@
 
 #gains { grid-column: 1 / -1; position: relative; z-index: 1; list-style: none; margin: 0; padding: 22px var(--gap) 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 30px; background: linear-gradient(rgba(var(--floor), 0), rgba(var(--floor), .92) 26px); transition: opacity .35s, visibility .35s; }
 .busy #gains { opacity: 0; visibility: hidden; }
+/* while the machine is being turned or zoomed, its buttons lie at the window's lower edge */
+@media (min-width: 861px) { #film.busy #hands { position: absolute; right: 0; bottom: 0; padding-bottom: 20px; } }
 #gains li { display: flex; gap: 16px; align-items: center; }
 #gains figure { flex: none; position: relative; margin: 0; width: 132px; }
 #gains :is(img, figure svg) { display: block; width: 100%; height: auto; aspect-ratio: 1; } #gains img { border-radius: 50%; } #gains img + svg { position: absolute; inset: 0; }

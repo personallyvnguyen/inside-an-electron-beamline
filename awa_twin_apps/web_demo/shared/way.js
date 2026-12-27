@@ -90,7 +90,7 @@ const Way = {
   // The 3D machine, real or drawn, for all pages (theme.js)
   machine() {
     const box = document.getElementById("machine-set"), note = box.querySelector("p"), buttons = [...box.querySelectorAll("button")];
-    const show = () => { for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.machine === Machine3D.now())); note.textContent = Machine3D.why(); note.hidden = !note.textContent; };
+    const show = () => { for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.machine === Machine3D.now())); note.textContent = Machine3D.now() === "real" ? Machine3D.slow() : ""; note.hidden = !note.textContent; };
     for (const b of buttons) b.addEventListener("click", () => Machine3D.choose(b.dataset.machine));
     document.addEventListener("machine-choice", show);
     show();

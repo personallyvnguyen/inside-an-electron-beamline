@@ -9,16 +9,17 @@ export const SCREENS = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"], FRONT =
 export const LINE = ["rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev", "emit_x_um", "emit_y_um", "length_ps", "spread_kev", "charge_pc"];
 const POINTS = 90, END = 17.7927, SOME = 1500; // points along the line behind YAG4, the last [m], particles for them
 
-// The name of a front: every changed setting before YAG4 (all of them where the electrons push each other behind it too)
-export function keyOf(values, push) {
+// The name of a front: its gun, and every changed setting before YAG4 (all of them where the electrons push each other
+// behind it too)
+export function keyOf({ values, push, gun = "today" }) {
   const base = Runs.index.base;
-  return JSON.stringify(Object.entries(values).filter(([k, v]) => (push || !behind(k)) && Math.abs(v - base[k]) > 1e-9 * Math.max(1, Math.abs(v))).map(([k, v]) => [k, Number(v.toPrecision(9))]).concat(push ? [["push", 1]] : []).sort());
+  return JSON.stringify(Object.entries(values).filter(([k, v]) => (push || !behind(k)) && Math.abs(v - base[k]) > 1e-9 * Math.max(1, Math.abs(v))).map(([k, v]) => [k, Number(v.toPrecision(9))]).concat(push ? [["push", 1]] : [], gun === "today" ? [] : [["gun", gun]]).sort());
 }
 
 const about = (v) => { let s = 0; for (const a of v) s += a; const m = s / (v.length || 1); return v.map((a) => a - m); };
 
 // What ../../live/live.js gives
-export function fromRun(r, { values, push, level, count }) {
+export function fromRun(r, { values, push, gun = "today", level, count }) {
   const screens = {}, stats = {};
   for (const s of SCREENS) {
     const p = r.screens[s];
@@ -29,14 +30,14 @@ export function fromRun(r, { values, push, level, count }) {
   for (const k of LINE) line[k] = r.z1[k];
   whole.z = Float32Array.from([...r.z1.z, ...r.z2.z]);
   for (const k of LINE) whole[k] = Float32Array.from([...r.z1[k], ...r.z2[k]]);
-  const front = { values, push, level, count, seconds: r.seconds, screens: Object.fromEntries(FRONT.map((s) => [s, screens[s]])), stats: Object.fromEntries(FRONT.map((s) => [s, stats[s]])), line };
+  const front = { values, push, gun, level, count, seconds: r.seconds, screens: Object.fromEntries(FRONT.map((s) => [s, screens[s]])), stats: Object.fromEntries(FRONT.map((s) => [s, stats[s]])), line };
   if (push) front.whole = { level, count, seconds: r.seconds, screens, stats, line: whole };
   return front;
 }
 
 // Some of the particles, the same ones each time and drawn by lot: they were laid out evenly, so every third would be a pattern
 export const lot = (i) => { let h = Math.imul(i + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const few = (s, most) => { const part = most / s.x.length; return part >= 1 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => lot(i) < part)])); };
+export const few = (s, most) => { const part = most / s.x.length; return part >= 1 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => lot(i) < part)])); };
 
 // The whole beam: `front`, and from its particles on YAG4 the way to the end with the magnets of `values`
 export function behindYag4(front, values, quick) {

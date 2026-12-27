@@ -36,7 +36,7 @@ const OTHERS = {
   push: ["Push after YAG4", "apart", "Electrons push there too. The twin ignores it.", "The digital twin leaves out the electrons' push behind YAG4, and so do the numbers here until you tick this. With it, every change of a magnet there is computed anew, which takes seconds."],
   fit: ["Fit each picture", "frame", "Gives every picture a scale of its own.", ""],
 };
-const EXACT = "Everything here is computed in your browser by Pocketbeam, our own small tracker, not measured. Until 27 December its version stayed within 6 % of RF-Track in size and 7 % in emittance in 95 of 100 comparisons with 2,000 particles. The new version is being compared.";
+const EXACT = "Everything here is computed in your browser by Pocketbeam, our own small tracker, not measured. In 95 of 100 comparisons with 2,000 particles in both it stayed within 8 % of RF-Track in size and 7 % in emittance.";
 
 let terms = {};
 fetch("../terms.json").then((r) => r.json()).then((d) => { terms = d; }).catch(() => {});
@@ -50,9 +50,9 @@ export function told(key, { level, unsure, steer }) {
   }
   const rule = SETTINGS.find(([p]) => p.test(key));
   if (!rule || !Settings.list[key]) return null;
-  const a = Setting.about(key), unit = unitOf(key);
+  const a = Setting.about(key), unit = unitOf(key), [lo, hi] = Setting.range(key);
   return {
-    name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(a.lo)} to ${withUnit(key, a.hi)}`,
+    name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(lo)} to ${withUnit(key, hi)}`,
     more: () => [make("p", { textContent: Settings.list[key].plain }), make("p", { textContent: `One arrow key: ${brief(Setting.step(key))}${unit && ` ${unit}`}. With Shift ten times that.` }), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
   };
 }

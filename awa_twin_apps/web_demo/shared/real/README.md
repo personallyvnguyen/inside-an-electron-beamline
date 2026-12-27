@@ -31,3 +31,14 @@ The insides (cells, coils) are not modelled yet: one looks through the outsides.
 shows; `make/lineexport.py` packs it. The ring-shaped quadrupoles with cream coils, the stripe on the wall, the silver duct and the hanging leads
 follow photographs of 2017 that may not be shown (list: PHOTOS.md of the working folder). Cells of the tanks: IPAC10 THPD016, table 1.
 Ours: steering magnets, SolM's housing, coils' windings, wall thicknesses, what stands between 14.5 and 16 m, all supplies and the cables' ways.
+
+## The names of all things (`names.js`, `names.json`, `names.css`)
+
+`make/names.py` holds every thing in the room with its place, its name and a card of at most 12 words, and writes `names.json`. `sure` says
+where the name comes from: `photo`, `paper`, `probably` (inferred: the name or the card says "probably") or `ours` (we put it there). The
+expert's word behind a name is the one of `terms.json`. How to call it stands at the top of `names.js`. A thing hidden behind another gets no name:
+a small picture of the distances is drawn about four times a second while the view moves. No camera is drawn at the screens, only its window.
+
+`measures.js` lays the lengths over the same scene: the floor line of 17.79 m with a mark at each metre, the distances between cavities,
+screens and the first magnets of each group (all from `index.json`), the beam's height ("about 1.2 m": from the fit to the photograph of
+2012, the lattice does not say it) and a bar of one metre. While it is on, only the main parts keep their names.
