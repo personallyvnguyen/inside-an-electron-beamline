@@ -19,8 +19,8 @@
   <h1 class="unseen">Simulator: turn a magnet, see the beam</h1>
 
   <section id="line" aria-label="The machine, and the beam along it">
-    <div id="names" aria-hidden="true"><b id="named"></b></div>
-    <div id="machine"><i id="frame"></i></div>
+    <div id="marks" role="group" aria-label="Where the shape of the beam changes most"></div>
+    <div id="machine"><i id="frame"></i><b id="named" aria-hidden="true"></b></div>
     <canvas id="mini" aria-hidden="true"></canvas>
     <div id="along" tabindex="0" role="slider" aria-label="Place of the bunch on the line, in metres" aria-valuemin="0" aria-valuemax="17.79"><canvas></canvas><i id="here"></i></div>
   </section>
@@ -36,8 +36,14 @@
       <button type="button" data-view="one">One setting</button>
       <button type="button" data-view="many">Compare in 3D</button>
     </div>
-    <p id="place"><b></b><b></b><span></span></p>
   </div>
+
+  <section id="happens" aria-label="What is happening here">
+    <div><p id="place"><b></b><b></b><span></span></p>
+      <div id="whole"><button type="button" id="tour">Explain the whole flight</button><button type="button" id="before">Back</button><button type="button" id="next">Next</button><span id="count"></span><button type="button" id="done">Close</button></div></div>
+    <div id="told"><h2></h2><p></p></div>
+    <table><thead><tr><th scope="col"></th><th scope="col">before</th><th scope="col">after</th><th scope="col"></th></tr></thead><tbody></tbody></table>
+  </section>
 
   <section id="one" aria-label="The controls and the beam">
     <div id="desk">
@@ -48,7 +54,7 @@
       <figure id="flat"><figcaption><span id="kinds" role="group" aria-label="What the picture shows"></span></figcaption><canvas role="img"></canvas><button type="button" id="zoom" aria-pressed="false">Zoom in</button></figure>
       <figure id="deep"><figcaption><b>The bunch in 3D</b> <span>drag it to turn it</span></figcaption><div class="hole"></div></figure>
       <dl id="numbers"></dl>
-      <div id="foot"><p id="say" role="status"></p><button type="button" id="keep">Keep this setting to compare</button></div>
+      <div id="foot"><p id="say"></p><p id="source" role="status"></p><button type="button" id="keep">Keep this setting to compare</button></div>
     </div>
   </section>
 

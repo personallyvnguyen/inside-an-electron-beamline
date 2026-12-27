@@ -4,6 +4,7 @@
 // (setting.js), `z`, `picture`, `compare`, `keep`; older links' `screen`, `hold` and `task` work.
 import { Beams } from "./beam.js";
 import { Why } from "./why.js";
+import { Happens } from "../happens.js";
 import { KINDS, along, small, spot, step } from "./pictures.js";
 import { Bunches, LONGER } from "./bunches.js";
 
@@ -37,7 +38,7 @@ const TASKS = {
 };
 const MOST = 7, FROM = -0.45, TO = 18.25;
 const page = window.sim = { z: 17.7927, view: "one", kind: "shape", zoom: false, part: "Gun", set: "charge", kept: [], tiles: [], lit: 0, turn: { az: 38, el: 20, near: 1 }, flying: false, rest: 0, stale: true, frames: 0 };
-let data, beams, sets, beam, first, deep, wall, why, half = 10, wide = 10, last = 0, source = "";
+let data, beams, sets, beam, first, deep, wall, why, story, half = 10, wide = 10, last = 0, source = "";
 
 // --- the beam: `beam` is what every view draws; `asked` is the newest wish
 
@@ -50,16 +51,16 @@ async function resolve(values, moving) {
 }
 let job = null, mod = null; const tracker = async () => mod ||= await import("../live/live.js"), drop = () => { if (job) { job.cancel(); job = null; } };
 async function compute(values, turn) {
-  drop(); beams.hush(); page.busy = true; tell("Computing this setting in your browser.");
-  try { const m = await tracker(); if (turn !== page.asked) return; job = m.run(values, { particles: 2000, planes: true }, ({ progress }) => { if (turn === page.asked) tell(`Computing this setting in your browser, ${String(Math.round(progress * 100)).padStart(2, "\u2007")} %.`); }); const r = await job; job = null; beams.keep(values, r); if (turn !== page.asked) return; page.busy = false; put(await beams.at(values, false), values); want(); }
-  catch (e) { if (e.name !== "AbortError" && turn === page.asked) { page.busy = false; tell(`This setting could not be computed here. ${e.message}`); } } finally { if (turn === page.asked) page.busy = false; }
+  drop(); beams.hush(); page.busy = true; text($("source"), "Computing this setting in your browser.");
+  try { const m = await tracker(); if (turn !== page.asked) return; job = m.run(values, { particles: 2000, planes: true }, ({ progress }) => { if (turn === page.asked) text($("source"), `Computing this setting in your browser, ${String(Math.round(progress * 100)).padStart(2, "\u2007")} %.`); }); const r = await job; job = null; beams.keep(values, r); if (turn !== page.asked) return; page.busy = false; put(await beams.at(values, false), values); want(); }
+  catch (e) { if (e.name !== "AbortError" && turn === page.asked) { page.busy = false; text($("source"), `This setting could not be computed here. ${e.message}`); } } finally { if (turn === page.asked) page.busy = false; }
 }
 // Off the stored grid in more than one control: rough runs, one after another, while it is dragged
 async function rough(values, turn) { if (job) return; beams.hush(); try { const m = await tracker(); job = m.run(values, { particles: 2000, rough: true, planes: true }); const r = await job; job = null; beams.keep(values, r); const b = await beams.at(values, true); if (b) put(b, values); if (turn !== page.asked) resolve(Setting.state(), page.held); } catch (e) { job = null; if (e.name !== "AbortError") console.error(e); } }
 function put(b, values) {
-  if (!b.arrives) { tell("Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
+  if (!b.arrives) { text($("source"), "Almost no electron gets through at this setting. The picture still shows the last setting where they did."); return; }
   beam = page.beam = b; page.values = values; source = b.live ? FROM_LIVE : `${b.mixed ? "Between two stored runs of RF-Track; let go to compute it." : "Sizes: a stored run of RF-Track."}${b.ready ? " Dots: 2,000 of our own tracker, fitted to it." : ""}`;
-  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); for (const k of Object.keys(KNOBS)) effect(k); tell(); page.stale = true; explain();
+  const w = Math.max(reach(b), 5); half = page.held ? Math.max(half, step(w)) : step(w); for (const k of Object.keys(KNOBS)) effect(k); tell(); page.stale = true; explain(); if (!page.held) marks();
 }
 function explain() { why.show(beam, page.values, $("along").clientHeight && ($("along").clientHeight - 24) / (2 * half / 1000) / (page.W / (TO - FROM))); }
 // The macroparticles that are likely to be wanted next: of this setting, then of the stored values beside it on the control in hand
@@ -68,18 +69,41 @@ function want() {
   if (page.view === "many") list.push(now); if (!beams.known(now)) return beams.want(list); list.push(...near(order[0], 3), ...near(order[1], 3), ...near(order[0], 9), ...near(order[1], 9)); beams.want(list.filter((v) => beams.known(v)));
 }
 function tell(t) {
-  if (Terms.before) return; const task = TASKS[page.task], s = beam?.stats.YAG7; if (!t && page.busy) return; if (!t && task) { t = s && task[1](s) ? task[2] : task[0]; if (s && task[1](s)) page.done = true; }
-  text($("say"), t || `${KINDS[page.kind][3]} ${source}`);
+  if (!page.busy) text($("source"), source); if (Terms.before || !beam) return; const task = TASKS[page.task], s = beam.stats.YAG7; if (!t && task) { t = s && task[1](s) ? task[2] : task[0]; if (s && task[1](s)) page.done = true; }
+  text($("say"), t || flight().reads(page.z, page.kind));
 }
+
+// --- what happens to the beam at the place shown (../shared/happens.js)
+
+const shownBeam = () => (page.view === "many" && page.tiles[page.lit]?.beam) || beam, flights = new WeakMap();
+// The flight of the beam that is shown, made again when its macroparticles have come
+function flight() { const b = shownBeam(), had = flights.get(b); if (had && had.ready === b.ready) return had.flight; const v = b === beam ? page.values : page.tiles[page.lit].values, f = story.flight(b, (k) => v[k] ?? data.index.base[k]); flights.set(b, { ready: b.ready, flight: f }); return f; }
+// While the bunch flies or is dragged the words change once a second at most, so that they can be read
+function happens(now) {
+  const moving = page.flying || page.grab || page.glide; if (now - (page.said || 0) < (moving ? page.flying ? 1000 : 250 : 0)) return true; page.said = now;
+  const f = flight(), t = f.at(page.z), [title, words] = $("told").children; text(title, t.title); text(words, `${t.text} ${f.shape(page.z)}`); const T = $("happens").querySelector("tbody"); if (!T.children.length) T.append(...t.rows.map(() => el("tr", {}, el("th", { scope: "row" }), el("td"), el("td"), el("td")))); t.rows.forEach((r, i) => r.forEach((x, j) => text(T.children[i].children[j], x))); tell(); return false;
+}
+// The numbered marks over the machine, at the main changes of the shape; they never cover each other
+function marks() {
+  if (!page.W || !beam) return; const stops = page.stops = flight().stops, size = innerWidth < 700 ? 25 : 28; let last = -99; const at = stops.map((s) => last = Math.max(X(s.z) - size / 2, last + size + 2, 2)); for (let i = at.length - 1, edge = page.W - 2; i >= 0; i--) { at[i] = Math.min(at[i], edge - size); edge = at[i] - 2; }
+  while ($("marks").children.length > stops.length) $("marks").lastChild.remove(); while ($("marks").children.length < stops.length) { const i = $("marks").children.length, b = el("button", { type: "button", textContent: String(i + 1) }); b.addEventListener("click", () => tour(i)); $("marks").append(b); }
+  stops.forEach((s, i) => { const b = $("marks").children[i]; b.style.left = `${at[i]}px`; b.style.setProperty("--to", `${X(s.z) - at[i]}px`); b.title = s.title; b.setAttribute("aria-label", `${i + 1}: ${s.title}, at ${s.z.toFixed(1)} m`); }); if (page.tour != null) tour(Math.min(page.tour, stops.length - 1), true); touring(); tallest();
+}
+// The words keep the height of the longest ones of this flight, so that nothing under them moves
+function tallest() { const f = flight(), box = $("told"), twin = el("div", { id: "told", className: "unseen twin", "aria-hidden": "true" }, el("h2"), el("p")); twin.style.width = `${box.clientWidth}px`; box.parentNode.append(twin); let most = 0; for (const p of f.parts) { const z = (p.from + p.to) / 2, t = f.at(z); twin.firstChild.textContent = t.title; twin.lastChild.textContent = `${t.text} ${f.shape(z)}`; most = Math.max(most, twin.offsetHeight); } twin.remove(); box.style.minHeight = `${most}px`; }
+// The way through all marks: `i` the one to go to, null ends it
+function tour(i, stay) { page.tour = i; if (i != null && !stay) { fly(false); glide(page.stops[i].z); if (page.stops[i].name) choose(page.stops[i].name); } touring(); }
+function touring() { const i = page.tour, n = page.stops?.length || 0, on = i != null; $("happens").classList.toggle("touring", on); text($("count"), on ? `${i + 1} of ${n}` : ""); $("before").disabled = !i; $("next").disabled = !on || i >= n - 1; [...$("marks").children].forEach((b, j) => b.classList.toggle("on", j === i)); }
+function glide(z) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { go(z, "step"); return; } page.glide = { from: page.z, to: z, t: 0, whole: clamp(Math.abs(z - page.z) * 0.35, 0.5, 2.2) }; page.stale = true; }
 
 // --- the place
 
 const inside = (z) => data.index.elements.find((e) => Math.abs(e.z_m - z) <= Math.max(e.width_m / 2, 0.03) + 0.001), screenAt = (z) => data.stops.find((n) => Math.abs(data.where[n] - z) < 0.012), X = (z) => (z - FROM) / (TO - FROM) * page.W;
-function go(z, by) { z = clamp(z, 0, data.end); if (by === "hand") for (const n of data.stops) if (Math.abs(X(data.where[n]) - X(z)) < 7) z = data.where[n]; page.z = z; page.stale = true; if (by) later(); }
+function go(z, by) { z = clamp(z, 0, data.end); if (by === "hand") for (const n of data.stops) if (Math.abs(X(data.where[n]) - X(z)) < 7) z = data.where[n]; page.z = z; page.stale = true; if (by) { page.glide = null; if (by !== "step") { page.tour = null; touring(); } later(); } }
 // [its button, ns there for each second here]
 const SPEEDS = { "very slow": 0.5, slow: 2, normal: 5, fast: 15 }, clock = () => (page.view === "many" && page.tiles[page.lit]?.beam || beam).clock;
 // Play goes on from where the bunch is; only from the end of the line it starts again
-function fly(yes) { page.flying = yes; page.rest = 0; $("play").classList.toggle("on", yes); text($("play").lastChild, yes ? "Stop" : "Play"); if (yes && page.z > data.end - 0.001) go(0); page.stale = true; if (!yes) later(); }
+function fly(yes) { page.flying = yes; page.glide = null; if (yes) { page.tour = null; touring(); } page.rest = 0; $("play").classList.toggle("on", yes); text($("play").lastChild, yes ? "Stop" : "Play"); if (yes && page.z > data.end - 0.001) go(0); page.stale = true; if (!yes) later(); }
 function pace(k) { page.speed = k; for (const b of $("speeds").children) press(b, b.textContent === k); text($("rate"), `1 second here is ${SPEEDS[k]} ns there`); }
 function onward(d) { fly(false); const e = data.order.filter((x) => d > 0 ? x.z_m > page.z + 0.02 : x.z_m < page.z - 0.02); if (e.length) { const x = d > 0 ? e[0] : e.at(-1); go(x.z_m, "step"); choose(x.name); } }
 function whereabouts() { const e = inside(page.z); if (page.flying) return "flying along the line"; if (page.z < 0.01) return "at the metal plate of the gun"; return e ? e.name === "Gun" ? "in the electron gun" : `${e.kind === "screen" ? "at" : "in the"} ${KIND[e.kind][0]} ${e.name}` : "in the pipe between two parts"; }
@@ -88,7 +112,7 @@ function whereabouts() { const e = inside(page.z); if (page.flying) return "flyi
 
 function choose(name) {
   const e = data.index.elements.find((x) => x.name === name); if (!e) return; page.part = name; const k = Object.keys(KNOBS).find((x) => KNOBS[x][2] === name), [plain, css] = name === "Gun" ? ["electron gun", "copper"] : KIND[e.kind], x = X(e.z_m), w = Math.max(14, X(e.z_m + e.width_m / 2) - X(e.z_m - e.width_m / 2) + 8);
-  text($("named"), `${name === "Gun" ? "" : `${name}, `}${plain}`); $("line").style.setProperty("--c", `var(--${css})`); $("frame").style.cssText = `left:${x - w / 2}px;width:${w}px`; const n = $("named").offsetWidth; $("named").style.left = `${clamp(x - n / 2, 8, Math.max(8, page.W - n - 8))}px`;
+  $("named").style.bottom = "0"; text($("named"), `${name === "Gun" ? "" : `${name}, `}${plain}`); $("line").style.setProperty("--c", `var(--${css})`); $("frame").style.cssText = `left:${x - w / 2}px;width:${w}px`; const n = $("named").offsetWidth; $("named").style.left = `${clamp(x - n / 2, 8, Math.max(8, page.W - n - 8))}px`;
   for (const b of document.querySelectorAll(".knob")) b.classList.toggle("mine", b.dataset.knob === k); const m = $("machine"), P = m.clientWidth; if (page.W < 700) { const f = page.W / 4.2 * (TO - FROM); m.style.backgroundSize = `${f}px auto`; m.style.backgroundPositionX = `${clamp(P / 2 - (e.z_m - FROM) / (TO - FROM) * f, P - f, 0)}px`; const fw = Math.max(16, e.width_m / (TO - FROM) * f + 10), fx = parseFloat(m.style.backgroundPositionX) + (e.z_m - FROM) / (TO - FROM) * f; $("frame").style.cssText = `left:${fx - fw / 2}px;width:${fw}px`; $("named").style.left = `${clamp(fx - n / 2, 8, P - n - 8)}px`; } else m.removeAttribute("style");
 }
 
@@ -140,7 +164,7 @@ async function compare(name) {
 }
 function scale() { const bad = page.tiles.filter((t) => t.failed); $("scale").replaceChildren(`All pictures have the same scale: the ring round the middle of the pipe is ${ringOf(wide)} mm across. Each bunch is drawn ${LONGER} times longer than it is. Drag one to turn all, use the wheel or pinch to go nearer. In the line above, the one you point at is filled.`, ...(bad.length ? [` ${bad.map((t) => t.title).join(", ")} could not be computed.`] : [])); }
 function buttons() { $("sets").replaceChildren(...Object.entries(sets).filter(([k]) => k !== "mine" || page.kept.length).map(([k, [name]]) => { const b = el("button", { type: "button", textContent: k === "mine" ? `${name} (${page.kept.length})` : name }); press(b, k === page.set); b.addEventListener("click", () => compare(k)); return b; })); }
-function show(view) { page.view = view; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
+function show(view) { page.view = view; page.owed = true; $("sim").dataset.view = view; for (const b of $("views").children) press(b, b.dataset.view === view); if (view === "many" && !page.tiles.length) compare(page.kept.length ? "mine" : page.set); else if (view === "many") want(); page.stale = true; later(); }
 function keep() { const v = Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])), same = (a) => JSON.stringify(a) === JSON.stringify(v); if (page.kept.some(same)) return said("Already kept"); if (page.kept.length >= MOST - 1) return said("Six are kept, take one out first"); page.kept.push(v); page.tiles = []; page.set = "mine"; said(`Kept, ${page.kept.length} now`); text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); later(); }
 function said(t) { text($("keep"), t); clearTimeout(said.t); said.t = setTimeout(() => text($("keep"), "Keep this setting to compare"), 2200); }
 
@@ -151,7 +175,7 @@ function paint() {
   const many = page.view === "many", shown = many ? page.tiles.filter((t) => t.beam) : [{ beam }]; if (!page.W || !beam) return;
   const focus = data.index.elements.filter((e) => e.kind === "solenoid" || e.kind === "quadrupole").map((e) => [e.z_m, e.width_m, e.kind === "solenoid" ? "#4a86ec" : "#e0503f", many ? e.name === "SolM" || e.name === "SolBF" : strength(e)]);
   if (shown.length) along($("along").firstChild, { lines: shown.map((t) => t.beam.line()), lit: many ? Math.max(0, shown.indexOf(page.tiles[page.lit])) : 0, start: !many && Setting.changes().length ? first.line() : null, X, half: many ? wide : half, focus, screens: data.stops.map((n) => [n, data.where[n]]), end: data.end, clock: clock() });
-  $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; text($("place").children[0], `${page.z.toFixed(2)} m`); text($("place").children[1], `${ns.toFixed(1)} ns`); text($("place").lastChild, `after the laser flash, ${whereabouts()}. The bunch is ${ps.toFixed(2)} ps long (rms). Light needs about the same time, only ${C.behind(page.z).toFixed(3)} ns less.`); $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
+  $("here").style.transform = `translateX(${X(page.z)}px)`; $("here").style.setProperty("--in", `${clamp(X(page.z), 14, page.W - 14) - X(page.z)}px`); const C = clock(), ns = C.at(page.z), ps = (many ? page.tiles[page.lit]?.beam || beam : beam).numbers(page.z).length_ps; text($("place").children[0], `${page.z.toFixed(2)} m`); text($("place").children[1], `${ns.toFixed(1)} ns`); text($("place").lastChild, `after the laser flash, ${C.behind(page.z).toFixed(3)} ns behind light. The bunch is ${ps.toFixed(2)} ps long (rms).`); $("along").setAttribute("aria-valuenow", page.z.toFixed(2)); $("along").setAttribute("aria-valuetext", `${page.z.toFixed(2)} metres, ${ns.toFixed(1)} nanoseconds, ${whereabouts()}`);
   if (many) { wall.draw(page.tiles.map((t) => t.beam ? t.beam.at(page.z) : null), { half: wide, ring: ringOf(wide), ...page.turn }); for (const x of page.tiles) if (x.beam) { const q = x.beam.numbers(page.z), b = x.nums ||= x.box.querySelectorAll("dd b"); ["rms_x_mm", "rms_y_mm", "emit_x_um"].forEach((k, i) => text(b[i], few(q[k]))); } const t = page.tiles[page.lit]; if ($("mini").offsetWidth && t?.beam) small($("mini"), t.beam.at(page.z), wide); return; }
   const at = beam.at(page.z), q = at.numbers, was = first.numbers(page.z), near = page.zoom ? step(2.4 * Math.max(q.rms_x_mm + Math.abs(q.x_mm) / 2.4, q.rms_y_mm + Math.abs(q.y_mm) / 2.4)) : half;
   spot(document.querySelector("#flat canvas"), at, page.kind, near); deep.draw([at], { half: near, ring: ringOf(near), ...page.turn }); if ($("mini").offsetWidth) small($("mini"), at, half);
@@ -160,7 +184,8 @@ function paint() {
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (page.flying && !page.grab && beam) { if (page.z >= data.end) { page.rest += dt; if (page.rest > 1.4) { page.rest = 0; go(0); } } else go(clock().place(clock().at(page.z) + dt * SPEEDS[page.speed])); }
-  if (page.stale) { page.stale = false; paint(); page.frames++; }
+  if (page.glide && beam) { const g = page.glide; g.t = Math.min(1, g.t + dt / g.whole); const e = g.t * g.t * (3 - 2 * g.t); go(g.from + (g.to - g.from) * e); if (g.t >= 1) { page.glide = null; later(); } }
+  if (page.stale) { page.stale = false; paint(); page.frames++; page.owed = true; } if (page.owed && beam && page.W) page.owed = happens(now);
 }
 let timer; function later() { clearTimeout(timer); timer = setTimeout(address, 250); }
 function address() {
@@ -185,10 +210,10 @@ async function begin() {
   if (q.has("z")) page.z = clamp(Number(q.get("z")) || 0, 0, data.end); if (data.stops.includes(q.get("screen"))) page.z = data.where[q.get("screen")]; if (KINDS[q.get("picture")]) page.kind = q.get("picture"); if (q.get("task") in TASKS) page.task = q.get("task");
   for (const s of (q.get("keep") || "").split(";").filter(Boolean).slice(0, MOST - 1)) page.kept.push(s === "start" ? {} : Object.fromEntries(s.split(",").map((x) => x.split(":")).filter(([k, v]) => Setting.known(k) && v && !Setting.refused(k, Number(v))).map(([k, v]) => [k, Number(v)]))); if (q.get("compare") in sets && (q.get("compare") !== "mine" || page.kept.length)) page.set = q.get("compare");
   $("knobs").append(...Object.keys(KNOBS).map(knob)); $("numbers").append(...NUMBERS.map(([a, b, u, , term]) => el("div", {}, el("dt", {}, a, el("small", {}, el("span", { "data-term": term, tabIndex: 0, textContent: b }))), el("dd", {}, el("b"), ` ${u}`), el("em"))));
-  for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; for (const o of $("kinds").children) press(o, o === b); $("zoom").classList.toggle("off", k !== "shape"); page.stale = true; tell(); later(); }); $("kinds").append(b); } $("zoom").classList.toggle("off", page.kind !== "shape");
+  for (const [k, [name]] of Object.entries(KINDS)) { const b = el("button", { type: "button", textContent: name }); if (k === "y") { b.textContent = "and y"; b.setAttribute("aria-label", name); } press(b, k === page.kind); b.addEventListener("click", () => { page.kind = k; for (const o of $("kinds").children) press(o, o === b); page.owed = true; $("zoom").classList.toggle("off", k !== "shape"); page.stale = true; tell(); later(); }); $("kinds").append(b); } $("zoom").classList.toggle("off", page.kind !== "shape");
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
-  first = await beams.at(data.start(), false); why = new Why($("why"), beams); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); } page.stale = true; }; Terms.open("../", () => $("say")); turnable($("deep")); turnable($("many")); Setting.share($("link"));
-  $("play").append(el("span", { textContent: "Play" })); $("play").children[1].remove(); $("play").addEventListener("click", () => fly(!page.flying)); $("back").addEventListener("click", () => onward(-1)); $("on").addEventListener("click", () => onward(1)); $("speeds").append(...Object.keys(SPEEDS).map((k) => { const b = el("button", { type: "button", textContent: k }); b.addEventListener("click", () => pace(k)); return b; })); pace("normal"); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
+  first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; Terms.open("../", () => $("say")); turnable($("deep")); turnable($("many")); Setting.share($("link"));
+  $("play").append(el("span", { textContent: "Play" })); $("play").children[1].remove(); $("play").addEventListener("click", () => fly(!page.flying)); $("back").addEventListener("click", () => onward(-1)); $("on").addEventListener("click", () => onward(1)); $("speeds").append(...Object.keys(SPEEDS).map((k) => { const b = el("button", { type: "button", textContent: k }); b.addEventListener("click", () => pace(k)); return b; })); pace("normal"); $("tour").addEventListener("click", () => { tour(0); if (innerWidth < 700) $("happens").scrollIntoView({ block: "start", behavior: "smooth" }); }); $("before").addEventListener("click", () => tour(page.tour - 1)); $("next").addEventListener("click", () => tour(page.tour + 1)); $("done").addEventListener("click", () => tour(null)); $("reset").addEventListener("click", () => { Setting.reset(); changed(); Setting.go(); }); $("keep").addEventListener("click", keep); $("zoom").addEventListener("click", () => { page.zoom = !page.zoom; press($("zoom"), page.zoom); text($("zoom"), page.zoom ? "Zoom out" : "Zoom in"); page.stale = true; }); for (const b of $("views").children) b.addEventListener("click", () => show(b.dataset.view));
   const line = $("along"), to = (ev) => go(FROM + (ev.clientX - line.getBoundingClientRect().left) / page.W * (TO - FROM), "hand"); line.addEventListener("contextmenu", (ev) => ev.preventDefault());
   // the bunch is held by one pointer; if it was flying it flies on when that one lets go, however it lets go
   line.addEventListener("pointerdown", (ev) => { if (ev.button || page.grab) return; page.grab = ev.pointerId; page.rest = 0; try { line.setPointerCapture(ev.pointerId); } catch { /* it is gone already */ } to(ev); });
@@ -197,7 +222,7 @@ async function begin() {
   line.addEventListener("keydown", (ev) => { const d = { ArrowLeft: -0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowUp: 0.05, PageDown: -1, PageUp: 1, Home: -99, End: 99 }[ev.key]; if (d) { ev.preventDefault(); go(page.z + d * (ev.shiftKey ? 10 : 1), "keys"); } });
   $("machine").addEventListener("click", (ev) => { const m = $("machine"), f = page.W < 700 ? page.W / 4.2 * (TO - FROM) : page.W, off = page.W < 700 ? parseFloat(m.style.backgroundPositionX) || 0 : 0, z = FROM + (ev.clientX - m.getBoundingClientRect().left - off) / f * (TO - FROM), gap = (e) => Math.max(0, Math.abs(e.z_m - z) - e.width_m / 2) + (e.kind === "solenoid" ? 0 : 0.001), e = data.index.elements.reduce((a, b) => gap(b) < gap(a) ? b : a); go(e.z_m, "hand"); choose(e.name); });
   document.addEventListener("keydown", (ev) => { if (ev.key === " " && !ev.target.closest("button, input, a, dialog")) { ev.preventDefault(); fly(!page.flying); } }); document.addEventListener("mode", () => { page.stale = true; });
-  const size = () => { page.W = $("line").clientWidth; choose(page.part); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); const hold = q.get("hold"); if (KNOBS[hold]) { choose(KNOBS[hold][2]); document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
+  const size = () => { page.W = $("line").clientWidth; choose(page.part); marks(); page.stale = true; }; new ResizeObserver(() => { size(); why.draw(); }).observe($("sim")); size(); const hold = q.get("hold"); if (KNOBS[hold]) { choose(KNOBS[hold][2]); document.querySelector(`[data-knob="${hold}"] input[type=range]`).focus({ preventScroll: innerWidth > 860 }); }
   if (page.kept.length) text($("views").lastElementChild, `Compare in 3D (${page.kept.length} kept)`); changed(); await resolve(Setting.state(), false); show(q.has("compare") ? "many" : "one"); requestAnimationFrame(tick); page.ready = true;
 }
 begin().catch((e) => { console.error(e); $("say").textContent = `The simulator did not start. ${e.message}`; });
