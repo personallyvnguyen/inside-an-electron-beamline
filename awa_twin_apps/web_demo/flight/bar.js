@@ -1,5 +1,4 @@
 // The transport bar, as in a film editor: play, the line with its parts, the speed. Nothing else.
-import { which } from "../machine-view.js";
 
 const COLOURS = { screen: "screen" };
 const HEIGHTS = { cavity: 14, solenoid: 24, quadrupole: 20, corrector: 10, screen: 28 };
@@ -9,10 +8,10 @@ export class Bar {
   // `turned`: the beam in the picture runs from right to left, so the line does too
   // `on`: {play(), go(z), pick(name), speed(factor)}
   constructor(box, machine, on) {
-    Object.assign(this, { box, machine, on, end: machine.end, speed: 1, turned: which() === "real" });
+    Object.assign(this, { box, machine, on, end: machine.end, speed: 1, turned: true });
     box.classList.toggle("turned", this.turned);
     box.innerHTML = `<button type="button" class="btn main round" id="play" aria-label="Fly the beam"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="go" d="M5 2.5v15l12.5-7.5z"/><path class="hold" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
-      <div id="line" tabindex="0" role="slider" aria-label="Place of the beam on the line, in metres" aria-valuemin="0" aria-valuemax="${this.end.toFixed(1)}"><svg preserveAspectRatio="none" viewBox="0 0 1000 44" aria-hidden="true"></svg><i id="passed"></i><i id="head"></i></div>
+      <div id="line" tabindex="0" role="slider" aria-label="Place of the beam on the line, in metres" aria-valuemin="0" aria-valuemax="${this.end.toFixed(1)}"><svg preserveAspectRatio="none" viewBox="0 0 1000 44" aria-hidden="true"></svg><i id="passed"></i><i id="head"></i><svg id="way-of-beam" viewBox="0 0 34 12" aria-hidden="true"><path d="M33 6H2M7 1 2 6l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
       <output id="place"></output><button type="button" class="btn plain" id="speed" title="How fast the beam flies"></button>`;
     this.play = box.querySelector("#play");
     this.line = box.querySelector("#line");
@@ -26,12 +25,11 @@ export class Bar {
     say();
     this._hands();
     this.parts();
-    document.addEventListener("machine-view", (e) => { this.turned = e.detail === "real"; box.classList.toggle("turned", this.turned); this.parts(this.line.querySelector(".now")?.dataset.part); this.show(this.z, this.playing, true); });
   }
 
   parts(now) {
     const { machine, end } = this, x = (z) => z / end * 1000, put = (z) => this.turned ? 1000 - x(z) : x(z);
-    this.line.querySelector("svg").innerHTML = machine.elements.filter((e) => e.name !== "SolBF" && HEIGHTS[e.kind] && e.z_m <= end + 0.01).map((e) => {
+    this.line.querySelector("svg:not(#way-of-beam)").innerHTML = machine.elements.filter((e) => e.name !== "SolBF" && HEIGHTS[e.kind] && e.z_m <= end + 0.01).map((e) => {
       const w = e.kind === "screen" ? 1.8 : Math.max(3.4, x(e.width_m)), h = HEIGHTS[e.kind];
       return `<rect data-part="${e.name}" class="${COLOURS[e.kind] || "part"}${e.name === now ? " now" : ""}" x="${Math.max(0, Math.min(1000 - w, put(e.z_m) - w / 2))}" y="${22 - h / 2}" width="${w}" height="${h}"/>`;
     }).join("");

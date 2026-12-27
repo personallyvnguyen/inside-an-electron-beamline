@@ -8,7 +8,7 @@
 <script src="{{root}}theme.js"></script>
 <link rel="stylesheet" href="{{root}}site.css">
 <style>
-  .sizes-of-type p { margin: 0 0 14px; } .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: var(--column); margin: 0 auto 16px; }
+  .sizes-of-type p { margin: 0 0 14px; } .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; }
   .paint { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; } .paint div { height: 72px; border-radius: 6px; border: 1px solid var(--edge); }
   .paint p { margin-top: 6px; font-size: var(--t2); } .view { position: relative; height: 260px; background: var(--vacuum); }
 </style>
@@ -26,10 +26,10 @@
 <p style="font-size:var(--t2)">Buttons, tables, words under a picture.</p>
 <p style="font-size:var(--t1)">Units and marks on a scale.</p></section>
 <section><h2>Buttons</h2>
-<div class="row"><button class="btn main">Fly the beam</button><button class="btn">Copy the link</button><button class="btn plain">Put back</button><button class="btn" disabled>Not now</button></div>
-<div class="row"><div class="tabs"><button aria-pressed="true">Shape</button><button aria-pressed="false">Phase space</button><button aria-pressed="false">Energy</button></div></div>
-<div class="row"><label class="switch">Draw the beam in its real size <input type="checkbox" checked></label></div>
-<div class="row"><label class="slide" style="flex:1"><span>Speed</span><output>Slow</output><input type="range"></label></div></section>
+<div class="row col"><button class="btn main">Fly the beam</button><button class="btn">Copy the link</button><button class="btn plain">Put back</button><button class="btn" disabled>Not now</button></div>
+<div class="row col"><div class="tabs"><button aria-pressed="true">Shape</button><button aria-pressed="false">Phase space</button><button aria-pressed="false">Energy</button></div></div>
+<div class="row col"><label class="switch">Draw the beam in its real size <input type="checkbox" checked></label></div>
+<div class="row col"><label class="slide" style="flex:1"><span>Speed</span><output>Slow</output><input type="range"></label></div></section>
 <section><h2>Two sizes for every view</h2><figure class="view" id="view"></figure></section>
 <section><h2>Colours</h2><p>Green is the beam. The magnets have their own paint. Everything else is ink on the room.</p>
 <div class="paint"><div style="background:var(--room)"></div><div style="background:var(--panel)"></div><div style="background:var(--raised)"></div><div style="background:var(--ink)"></div><div style="background:var(--ink-2)"></div><div style="background:var(--glow)"></div></div></section>

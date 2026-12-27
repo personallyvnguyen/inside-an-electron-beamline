@@ -59,7 +59,7 @@ class N:
             prev=q.outputs[0]
         if prev: s.l(prev,i['Normal'])
         return s.m
-WEAR=dict(alu=1.,alu_cut=.8,milled=.75,cast=1.2,zinc=1.2,galv=1.3,sheet=.55,steel=.35,bolt=1.)
+WEAR=dict(alu=.42,alu_cut=.4,milled=.35,cast=.7,zinc=.8,galv=.7,sheet=.35,steel=.25,bolt=.7)
 def metal(name,col,rough,var=.08,grain=.05,grainsc=(900,14),finger=.12,grime=.55,tint=None,dust=.25,bump=1e-5,wav=0,spots=0):
     n=N(name); g=n.noise(1,3,.6,grainsc); big=n.noise(9,4,.6); r=n.add(n.add(n.mul(n.math('SUBTRACT',g,.5),grain*2),n.mul(n.math('SUBTRACT',big,.5),var*2)),rough); r=n.add(r,n.mul(n.img('finger',.16),finger)); r=n.add(r,n.mul(n.img('smear',.35),finger*.8))
     pr=n.add(n.mul(n.rnd,.10),.93); c=n.mix(1.0,col,col); q=n.n('HueSaturation'); q.inputs['Color'].default_value=(*col,1); n.l(pr,q.inputs['Value']); c=q.outputs[0]
@@ -103,7 +103,7 @@ def make():
     n=N('stripes'); q=n.n('SeparateXYZ'); n.l(n.pos,q.inputs[0]); w=n.math('FRACT',n.mul(n.add(q.outputs[0],q.outputs[1]),5.5)); A('stripes',n.end(n.mix(n.ramp(w,.49,.51),(.62,.46,.02),(.02,.02,.02)),.5))
     # painted concrete: roller texture, the cast's own waves, stains running down, scuffs low on the wall
     n=N('wall'); w=n.pos; q=n.n('SeparateXYZ'); n.l(w,q.inputs[0]); cxz=n.n('CombineXYZ'); n.l(n.add(q.outputs[0],n.mul(q.outputs[1],1.)),cxz.inputs[0]); n.l(q.outputs[2],cxz.inputs[1]); w=cxz.outputs[0]
-    big=n.noise(1.1,5,.6,(1,1),w); c=n.mix(n.ramp(big,.3,.7),(.66,.68,.64),(.73,.75,.71)); st=n.ramp(n.noise(1,6,.62,(7,.55),w),.56,.80); c=n.mix(n.mul(st,.30),c,(.47,.45,.37)); lowz=n.ramp(q.outputs[2],-1.2,-.55,1,0); c=n.mix(n.mul(n.mul(lowz,n.ramp(n.noise(5,7,.7,(1,2),w),.42,.72)),.55),c,(.33,.32,.28)); c=n.mix(n.mul(n.ramp(n.img('spots',1.3,vec=w),.25,.8),.22),c,(.42,.41,.36)); a=n.ramp(n.ao(.05),.3,.9,1,0); c=n.mix(n.mul(a,.75),c,(.16,.155,.13)); 
+    big=n.noise(1.1,5,.6,(1,1),w); c=n.mix(n.ramp(big,.3,.7),(.66,.68,.64),(.73,.75,.71)); st=n.ramp(n.noise(1,6,.62,(7,.55),w),.56,.80); c=n.mix(n.mul(st,.20),c,(.50,.48,.41)); lowz=n.ramp(q.outputs[2],-1.2,-.55,1,0); c=n.mix(n.mul(n.mul(lowz,n.ramp(n.noise(5,7,.7,(1,2),w),.42,.72)),.55),c,(.33,.32,.28)); c=n.mix(n.mul(n.ramp(n.img('spots',1.3,vec=w),.25,.8),.22),c,(.42,.41,.36)); a=n.ramp(n.ao(.05),.3,.9,1,0); c=n.mix(n.mul(a,.75),c,(.16,.155,.13)); 
     chip=n.ramp(n.noise(9,8,.72,(1,1),w),.695,.705); c=n.mix(chip,c,(.40,.385,.35)); n.bump(n.img('plaster_h',.7,vec=w),.0011); n.bump(n.img('conc_h',2.1,vec=w),.0035); n.bump(n.math('SUBTRACT',1.,chip),.0006); A('wall',n.end(c,n.add(.52,n.mul(n.noise(3,4,.6,(1,1),w),.2)),0.,Specular_IOR_Level=.4))
     n=N('ceil'); big=n.noise(1.,5,.6,(1,1),n.pos); A('ceil',n.end(n.mix(n.ramp(big,.3,.7),(.50,.50,.47),(.62,.62,.58)),.7))
     # grey floor paint: glossy, scuffed, dusty along the wall and under the table
