@@ -841,7 +841,7 @@ def _code(page: str) -> str:
             return f'<a class="code-at" href="{u}">Open {name} on GitHub</a>'
         c = html.escape(textwrap.dedent("\n".join(t[a : b + 1])), quote=False)
         return (
-            f'<pre class="code" tabindex="0"><code>{c}</code></pre>'
+            f'<pre class="code-lines" tabindex="0"><code>{c}</code></pre>'
             f'<a class="code-at" href="{u}#L{a + 1}-L{b + 1}">Open these lines of {name} on GitHub</a>'
         )
 
