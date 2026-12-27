@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141210">
+<title>The beamline in 3D: turn it, take it apart, change it</title>
+<meta name="description" content="The Argonne Wakefield Accelerator's beamline in 3D. Fly along it, take a magnet apart, change its strength and see the bunch of electrons change. Simulated.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
+<script src="{{root}}theme.js"></script>
+<link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}site.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+{{header}}
+<main>
+  <h1 class="unseen">The beamline in 3D</h1>
+  <div id="stage">
+    <canvas id="scene" tabindex="0" role="application" aria-label="The beamline in 3D. Arrow keys turn it, plus and minus go nearer and away"></canvas>
+    <section id="card" aria-live="polite"></section>
+    <fieldset id="bunch"><legend>The bunch</legend>
+      <button type="button" id="see">Look at it</button>
+      <div role="group" aria-label="Colour the electrons by"><span>Colour</span> <button type="button" data-by="place">place</button> <button type="button" data-by="energy">energy</button> <button type="button" data-by="angle">angle</button></div>
+      <label><input type="checkbox" id="slice"> One slice only <input type="range" id="cut" min="0" max="100" value="50" aria-label="Which slice, from the bunch's end to its front" disabled></label>
+      <label><input type="checkbox" id="real"> Its real size</label>
+    </fieldset>
+    <p id="numbers"></p>
+  </div>
+  <div id="way">
+    <button type="button" id="play" aria-label="Let the bunch fly"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <div id="line"><div id="parts" role="group" aria-label="Parts of the machine"></div><input type="range" id="z" min="0" max="17.79" step="0.01" aria-label="Place of the bunch on the line, in metres"></div>
+    <button type="button" id="whole">Whole machine</button>
+  </div>
+  <p id="true">Computed, not measured. Positions and lengths are the machine's; the shapes are drawn. The beam is drawn 8 times wider and the bunch 60 times longer than they are. Between two screens the single electrons' paths are filled in, at the simulated size of the bunch.</p>
+</main>
+{{footer}}
+<noscript><p>The 3D scene needs JavaScript.</p></noscript>
+<script src="{{root}}runs.js"></script>
+<script type="module" src="explore.js"></script>
+</body>
+</html>
