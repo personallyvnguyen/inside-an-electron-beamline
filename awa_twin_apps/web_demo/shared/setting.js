@@ -100,10 +100,11 @@ const RANGE = {
   EEX_D1_P_MeV: [60, 60],
   pipe_front_mm: [10, 60],
   pipe_back_mm: [10, 60],
+  laser_shape: [0, 5],
 };
 const DEAD = { EEX_D1_P_MeV: "Bends the beam into the side branch to screen EYG1, which this page does not have." };
 const PLAINLY = {
-  pipe_front_mm: "Radius of the beam pipe up to YAG4, assumed", pipe_back_mm: "Radius of the beam pipe behind YAG4, assumed",
+  pipe_front_mm: "Radius of the beam pipe up to YAG4, assumed", pipe_back_mm: "Radius of the beam pipe behind YAG4, assumed", laser_shape: "How the laser spot is filled with light",
   laser_sigma_mm: "Size of the laser spot on the metal plate", laser_scale_x: "Stretches the laser spot sideways", laser_scale_y: "Stretches the laser spot up and down", laser_thin: "Takes light away from one side of the spot", laser_thin_deg: "Which side is thinned",
   laser_x_mm: "Moves the laser spot sideways", laser_y_mm: "Moves the laser spot up and down", laser_length_ps: "How long the flash lasts", laser_rise_ps: "How fast the flash comes up", work_function_eV: "Energy needed to free an electron from the metal",
   Gun_P_actual: "Radio power in the gun", Gun_phid: "Moment of the flash on the radio wave", gun_pitch_mrad: "Gun tilted up or down", gun_yaw_mrad: "Gun turned sideways", charge_pC: "Electrons in the bunch",
@@ -157,7 +158,7 @@ const range = (k) => {
   return s > 0 ? [lo > 0 ? Math.min(lo, s / 2) : lo, Math.max(hi, s * 1.5)] : [lo, hi];
 };
 // A knob's fine step
-const step = (k) => { const [lo, hi] = range(k); return hi > lo ? nice((hi - lo) / 200) : 1; };
+const step = (k) => { const [lo, hi] = range(k); return k === "laser_shape" ? 1 : hi > lo ? nice((hi - lo) / 200) : 1; };
 // A sum of steps without the computer's rounding dust, and a value as it is typed
 const clean = (v) => Number(v.toPrecision(10));
 const typed = (v) => String(Number(Number(v).toPrecision(7)));
@@ -167,6 +168,7 @@ function refused(k, v) {
   if (!Number.isFinite(v)) return "That is not a number.";
   if (/^charge_pC$|_P_actual$|^laser_(rise_ps|thin)$/.test(k) && v < 0) return "It must be 0 or more.";
   if (/^pipe_/.test(k) && v <= 0) return "It must be more than 0.";
+  if (k === "laser_shape" && !(Number.isInteger(v) && v >= 0 && v <= 5)) return "It is a whole number from 0 to 5.";
   if (/^laser_(sigma_mm|length_ps|scale_[xy])$/.test(k) && v <= 0) return "It must be more than 0.";
   if (k === "laser_thin" && v > 1) return "It is a part of the light: at most 1.";
   if (k === "work_function_eV" && v >= 4.73) return "It must be less than the photons' 4.73 eV.";

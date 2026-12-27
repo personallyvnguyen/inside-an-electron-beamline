@@ -10,6 +10,8 @@ const SCREENS = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"];
 // The pipe's radius [mm] where nothing else is said (rust/src/line.rs, APERTURE); the knobs pipe_front_mm, up to YAG4, and
 // pipe_back_mm, behind it, set another. The machine's true widths are not known to us
 export const PIPE_MM = 60;
+// How the laser spot on the cathode is filled: the knob laser_shape, by its place here. start.js makes all but the first
+export const SHAPES = ["even", "Gaussian", "cut Gaussian", "ring", "one-sided", "patches"];
 // The columns of runs.py: STATS, ENVELOPE, PARTICLE
 const STATS = ["macroparticles", "charge_pc", "x_mm", "y_mm", "rms_x_mm", "rms_y_mm", "emit_x_um", "emit_y_um", "length_ps", "energy_mev", "spread_kev"];
 const ENVELOPE = ["rms_x_mm", "rms_y_mm", "x_mm", "y_mm", "energy_mev", "emit_x_um", "emit_y_um", "length_ps", "spread_kev", "charge_pc"];
@@ -27,6 +29,7 @@ const MISALIGNMENT = ["dx_mm", "dy_mm", "dz_mm", "roll_mrad", "pitch_mrad", "yaw
 // What a knob cannot be, beyond being a number: [test, what it must be]
 const RULES = [
   [/^pipe_(front|back)_mm$/, (v) => v > 0, "more than 0"],
+  [/^laser_shape$/, (v) => Number.isInteger(v) && v >= 0 && v < SHAPES.length, "a whole number from 0 to 5"],
   [/^charge_pC$|_P_actual$|^laser_(rise_ps|thin)$/, (v) => v >= 0, "0 or more"],
   [/^laser_(sigma_mm|length_ps|scale_[xy])$/, (v) => v > 0, "more than 0"],
   [/^work_function_eV$/, (v) => v < 4.73, "less than the photons' 4.73 eV"],
@@ -56,11 +59,13 @@ export function run(state, options = {}, onProgress = () => {}) {
     settle.reject(new DOMException("the run was cancelled", "AbortError"));
   };
   try {
-    // the pipe is not a knob of the tracker's: the worker takes it as two lines of a machine file
-    const { pipe_front_mm: front = PIPE_MM, pipe_back_mm: back = PIPE_MM, ...knobs } = checked(state);
+    // the pipe is not a knob of the tracker's: the worker takes it as two lines of a machine file; nor is the way the laser
+    // spot is filled: the worker makes those electrons itself
+    const { pipe_front_mm: front = PIPE_MM, pipe_back_mm: back = PIPE_MM, laser_shape: shape = 0, ...knobs } = checked(state);
     const job = {
       id,
       state: knobs,
+      shape,
       pipe: front === PIPE_MM && back === PIPE_MM ? null : [front, back],
       particles: Math.min(20000, Math.max(50, Math.round(options.particles || usual()))),
       rough: !!options.rough,
@@ -185,4 +190,5 @@ export const KNOBS = new Set([
   "DT7_strength_x", "DT7_strength_y", "DT8_strength_x", "DT8_strength_y", "DQ1_K1", "DQ2_K1", "DQ3_K1",
   "DT9_strength_x", "DT9_strength_y", "DT10_strength_x", "DT10_strength_y", "DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1",
   "DT12_strength_x", "DT12_strength_y", "DQ8_K1", "DQ9_K1", "ET2_strength_x", "ET2_strength_y", "DQ10_K1", "EEX_D1_P_MeV", "pipe_front_mm", "pipe_back_mm",
+  "laser_shape",
 ]);

@@ -14,13 +14,13 @@ export const PIPES = [["60 and 60 mm", { pipe_front_mm: 60, pipe_back_mm: 60 }],
 // What matters most: we assume that an operator turns the focusing coil behind the gun first, then the steering magnets, then the
 // four-pole magnets, and that SolBF stays at 550 A, so that it is not among them. After them the
 // charge and the laser spot, which decide how hard the electrons push each other
-export const FIRST = ["SolM_current", "SolL1_current", "DT1_strength_x", "DT1_strength_y", "DT8_strength_x", "DT8_strength_y", "DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1", "charge_pC", "laser_sigma_mm"];
+export const FIRST = ["SolM_current", "SolL1_current", "DT1_strength_x", "DT1_strength_y", "DT8_strength_x", "DT8_strength_y", "DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1", "charge_pC", "laser_sigma_mm", "laser_shape"];
 
 export const GROUPS = [
   ["Focusing coils", ["SolBF_current", "SolM_current", "SolL1_current", "SolL2_current", "SolL4_current"]],
   ["Steering magnets", STEERERS.flatMap(steer)],
   ["Four-pole magnets", QUADS.map((n) => `${n}_K1`)],
-  ["Laser and charge", ["charge_pC", "laser_sigma_mm", "laser_length_ps", "laser_rise_ps", "laser_x_mm", "laser_y_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "work_function_eV"]],
+  ["Laser and charge", ["charge_pC", "laser_sigma_mm", "laser_shape", "laser_length_ps", "laser_rise_ps", "laser_x_mm", "laser_y_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "work_function_eV"]],
   ["Electron gun", ["Gun_P_actual", "Gun_phid", "gun_pitch_mrad", "gun_yaw_mrad"]],
   ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
   ["Pipe", ["pipe_front_mm", "pipe_back_mm"]],
@@ -28,7 +28,7 @@ export const GROUPS = [
 
 export const NAMES = {
   pipe_front_mm: ["Pipe to YAG4", ""], pipe_back_mm: ["Pipe behind YAG4", ""],
-  charge_pC: ["Bunch charge", ""], laser_sigma_mm: ["Laser spot size", "rms"], laser_length_ps: ["Laser pulse length", ""], laser_rise_ps: ["Laser pulse rise", ""],
+  charge_pC: ["Bunch charge", ""], laser_sigma_mm: ["Laser spot size", "rms"], laser_shape: ["Laser spot shape", ""], laser_length_ps: ["Laser pulse length", ""], laser_rise_ps: ["Laser pulse rise", ""],
   laser_x_mm: ["Laser off centre", "x"], laser_y_mm: ["Laser off centre", "y"], laser_scale_x: ["Laser spot stretch", "x"], laser_scale_y: ["Laser spot stretch", "y"],
   laser_thin: ["Laser spot thinned", ""], laser_thin_deg: ["Thinned towards", ""], work_function_eV: ["Cathode work function", ""],
   Gun_P_actual: ["Gun power", ""], Gun_phid: ["Gun phase", ""], gun_pitch_mrad: ["Gun tilt", "pitch"], gun_yaw_mrad: ["Gun tilt", "yaw"],
@@ -45,7 +45,7 @@ const WIDE = { charge_pC: [100, 60000], laser_sigma_mm: [1, 5] };
 export const rangeOf = (k) => WIDE[k] && !(k === "laser_sigma_mm" && Setting.range(k)[1] > 5) ? WIDE[k] : Setting.range(k);
 const byFactors = (k) => k === "charge_pC";
 export const placeIn = (k, v) => { const [lo, hi] = rangeOf(k); return Math.min(1, Math.max(0, byFactors(k) ? Math.log(Math.max(v, 1) / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo))); };
-export const valueAt = (k, part) => { const [lo, hi] = rangeOf(k), q = Setting.step(k) / 5; return byFactors(k) ? Number((lo * (hi / lo) ** part).toPrecision(2)) : Setting.clean(Math.round((lo + part * (hi - lo)) / q) * q); };
+export const valueAt = (k, part) => { const [lo, hi] = rangeOf(k), q = k === "laser_shape" ? 1 : Setting.step(k) / 5; return byFactors(k) ? Number((lo * (hi / lo) ** part).toPrecision(2)) : Setting.clean(Math.round((lo + part * (hi - lo)) / q) * q); };
 export const stepOf = (k) => { const v = Setting.get(k); return byFactors(k) && v > 3000 ? 10 ** Math.floor(Math.log10(v / 30)) : Setting.step(k); };
 
 // Two charges to begin with, a small and a large one: we assume that the machine runs with both. So many electrons as 50 nC cannot leave the metal within today's spot of 1.875 mm
@@ -61,7 +61,10 @@ export const brief = (v) => minus(Number(Number(v).toPrecision(Math.abs(v) >= 10
 // A result: three digits
 export const three = (v) => { if (!Number.isFinite(v)) return ""; const a = Math.abs(v); return minus(a >= 999.5 ? Math.round(v).toString() : a >= 99.95 ? v.toFixed(0) : a >= 9.995 ? v.toFixed(1) : a >= 0.0995 || a < 5e-4 ? v.toFixed(2) : v.toFixed(3)); };
 export const unitOf = (k) => Settings.list[k.replace(".steering", "")].unit;
-export const withUnit = (k, v) => { const u = unitOf(k); return brief(v) + (u === "\u00b0" ? u : u && ` ${u}`); };
+// A setting that is a choice has names for its values
+export const namesOf = (k) => Settings.list[k.replace(".steering", "")].names;
+export const written = (k, v) => namesOf(k)?.[v] ?? brief(v);
+export const withUnit = (k, v) => { if (namesOf(k)) return written(k, v); const u = unitOf(k); return brief(v) + (u === "\u00b0" ? u : u && ` ${u}`); };
 
 // The numbers at a screen: [the key in a beam's stats, name, unit, of terms.json, "part" of the old value or a "step" in its unit]
 export const NUMBERS = [

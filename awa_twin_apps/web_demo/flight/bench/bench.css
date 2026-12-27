@@ -50,7 +50,8 @@
 .wb .set:is(:hover, :focus-within, .scrubbed, .changed) .span { opacity: 1; }
 .wb .unit { padding-left: 2px; font-size: var(--t1); color: var(--ink-2); white-space: nowrap; }
 .wb .was { height: 100%; text-align: right; color: var(--ink-2); font-size: var(--t1); font-variant-numeric: tabular-nums; }
-.wb .set.changed .value { font-weight: 600; }
+.wb .set.chosen { grid-template-columns: minmax(0, 1fr) 128px 60px; } .wb .choice { width: 100%; height: calc(100% - 2px); padding: 0 2px; border: 0; border-radius: 4px; background: var(--room); color: inherit; font: inherit; }
+.wb .set.changed :is(.value, .choice) { font-weight: 600; }
 .wb .set.changed .name::before { content: ""; position: absolute; left: 1px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .wb .set.changed .was { color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
 .wb .none { padding: 14px 0; color: var(--ink-2); }

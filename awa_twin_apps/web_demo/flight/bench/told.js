@@ -1,10 +1,11 @@
 // What the cards say: one line of at most nine words each, and what stands behind "More" (../../settings.json, ../../terms.json).
-import { CHECKED, brief, make, nameOf, rangeOf, stepOf, unitOf, withUnit } from "./words.js";
+import { CHECKED, brief, make, nameOf, namesOf, rangeOf, stepOf, unitOf, withUnit } from "./words.js";
 
 // [the picture of signs.js, the line], by the first pattern a setting's key fits
 const SETTINGS = [
   [/^charge/, "apart", "More electrons push each other apart harder."],
   [/^laser_sigma/, "spot", "A larger spot gives the electrons more room."],
+  [/^laser_shape/, "spot", "An uneven spot makes the beam less orderly."],
   [/^pipe_/, "wide", "An electron that reaches the wall is lost."],
   [/^laser_length/, "long", "A longer flash makes a longer bunch."],
   [/^laser_rise/, "rise", "How fast the flash reaches full strength."],
@@ -56,7 +57,7 @@ export function told(key, { level, unsure, steer }) {
   if (!rule || !Settings.list[key]) return null;
   const a = Setting.about(key), unit = unitOf(key), [lo, hi] = rangeOf(key);
   return {
-    name: nameOf(key), sign: rule[1], line: rule[2], usual: `Usual ${brief(lo)} to ${withUnit(key, hi)}`,
-    more: () => [make("p", { textContent: Settings.list[key].plain }), make("p", { textContent: `One arrow key: ${brief(stepOf(key))}${unit && ` ${unit}`}. With Shift ten times that.` }), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
+    name: nameOf(key), sign: rule[1], line: rule[2], usual: namesOf(key) ? "" : `Usual ${brief(lo)} to ${withUnit(key, hi)}`,
+    more: () => [make("p", { textContent: Settings.list[key].plain }), ...(namesOf(key) ? [make("a", { href: "../not-perfect/", textContent: "What each shape does" })] : [make("p", { textContent: `One arrow key: ${brief(stepOf(key))}${unit && ` ${unit}`}. With Shift ten times that.` })]), ...(Setting.isKick(key) ? [steer(key)] : []), ...(a.part ? [make("a", { href: Setting.source(a.part), textContent: "Its line in the lattice" })] : [])],
   };
 }

@@ -8,7 +8,7 @@ import { warnings } from "../warn.js";
 const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const GROUPS = [
   ["Electron gun", ["charge_pC", "Gun_P_actual", "Gun_phid", "work_function_eV", "gun_pitch_mrad", "gun_yaw_mrad"]],
-  ["Laser", ["laser_sigma_mm", "laser_scale_x", "laser_scale_y", "laser_x_mm", "laser_y_mm", "laser_thin", "laser_thin_deg", "laser_length_ps", "laser_rise_ps"]],
+  ["Laser", ["laser_sigma_mm", "laser_shape", "laser_scale_x", "laser_scale_y", "laser_x_mm", "laser_y_mm", "laser_thin", "laser_thin_deg", "laser_length_ps", "laser_rise_ps"]],
   ["Focusing coils", ["SolBF_current", "SolM_current", "SolL1_current", "SolL2_current", "SolL4_current"]],
   ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
   ["Steering magnets", ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"].flatMap(steer)],
@@ -60,6 +60,12 @@ export class SettingsDoor {
     const name = make("button", { type: "button", className: "row-name", title: `Look at ${partOf(k)}` }, make("b", { textContent: s.label }), make("span", { textContent: s.called }));
     name.addEventListener("click", () => { if (!k.startsWith("pipe_")) this.on.look(partOf(k), k); });
     const value = make("input", { type: "text", inputMode: "decimal", className: "row-value" }), slide = make("input", { type: "range", className: "slider", step: "any", min: lo, max: hi });
+    if (s.names) {
+      const choice = make("select", { className: "row-value row-choice" }, ...s.names.map((n, i) => make("option", { value: i, textContent: n }))), row = make("div", { className: "row" }, name, choice);
+      choice.setAttribute("aria-label", s.label); choice.addEventListener("change", () => m.turn(k, Number(choice.value)));
+      this.rows.set(k, { row, value: choice, slide: make("input"), words: `${s.label} ${s.called} ${k} ${s.plain}`.toLowerCase() });
+      return row;
+    }
     value.setAttribute("aria-label", `${s.label}, value`);
     slide.setAttribute("aria-label", s.label);
     slide.addEventListener("input", () => m.turn(k, at(), true));

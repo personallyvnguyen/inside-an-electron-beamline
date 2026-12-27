@@ -19,7 +19,7 @@ function table() {
 }
 
 function show() {
-  for (const e of $("div[data-charge]")) e.hidden = e.dataset.charge !== charge;
+  for (const e of $(":is(div, p)[data-charge]")) e.hidden = e.dataset.charge !== charge;
   for (const b of $(".charge button")) b.setAttribute("aria-pressed", b.dataset.charge === charge);
   for (const b of values.children) b.setAttribute("aria-pressed", b.dataset.value === value);
   if (data) table();

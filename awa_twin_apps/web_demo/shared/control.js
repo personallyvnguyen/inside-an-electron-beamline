@@ -20,6 +20,7 @@ const Control = (() => {
   };
   const CANNOT = [
     [/^charge_pC$/, "The laser's energy sets the charge, and no control value for it is listed. Compare with the charge meter AWAVXI11ICT:Ch1; the project took its reading times 1 on 19 November and times 1.8 on 3 December."],
+    [/^laser_shape$/, "This is how the laser's light is spread, not a control value. A camera at the laser would show it."],
     [/^laser_|^work_function/, "No control value for it is listed in the project."],
     [/_P_actual$/, "The klystrons' readings are not calibrated to a field; the project reads only on or off from them. One klystron feeds two cavities."],
     [/_phid$/, "The phase readings are not calibrated to the crest."],

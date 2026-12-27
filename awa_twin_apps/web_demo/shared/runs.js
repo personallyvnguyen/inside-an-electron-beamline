@@ -15,6 +15,8 @@ const Runs = {
     this.index = await r.json();
     // the pipe's radius, not a knob of the stored runs: they were computed with 60 mm
     for (const [k, name] of [["pipe_front_mm", "Pipe radius to YAG4"], ["pipe_back_mm", "Pipe radius behind YAG4"]]) { this.index.knobs[k] = [name, "mm", "assumed"]; this.index.base[k] = 60; }
+    // nor how the laser spot is filled: evenly in all of them
+    this.index.knobs.laser_shape = ["Laser spot, how it is filled", "", "0 even"]; this.index.base.laser_shape = 0;
     return this.index;
   },
 

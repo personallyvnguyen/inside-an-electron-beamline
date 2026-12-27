@@ -11,6 +11,7 @@ A small particle tracker of this beamline, written from the physics. It is not R
 | `rust/src/capi.rs`, `main.rs` | the way in from a browser and from Python, and the command line |
 | `fast_twin.wasm`, `fast_twin_plain.wasm` | built from `rust/` by `build.sh`, with and without vector instructions: build them again after a change |
 | `live.js`, `worker.js` | the tracker in a page |
+| `start.js` | the electrons at the cathode for a laser spot that is not evenly filled |
 | `python/fast_twin.py` | the tracker from Python |
 
 ```bash

@@ -1,5 +1,7 @@
 "use strict";
 
+importScripts("start.js");
+
 // The Web Worker of live.js: loads the tracker's WebAssembly and runs one setting after another, in short pieces, so that
 // a cancel is heard between them. Our own tracker, not RF-Track.
 
@@ -90,9 +92,16 @@ function names() {
 }
 
 async function track(job, n, rough, from, to) {
-  const all = names(), k = wasm.ft_alloc(all.length);
-  numbers(k, all.length).set(all.map((x, i) => job.state[x] ?? job.start[x] ?? wasm.ft_start(i)));
-  const r = wasm.ft_new(k, n, rough ? 1 : 0);
+  const all = names(), k = wasm.ft_alloc(all.length), value = all.map((x, i) => job.state[x] ?? job.start[x] ?? wasm.ft_start(i));
+  numbers(k, all.length).set(value);
+  let r;
+  if (job.shape) {
+    // a laser spot that is not evenly filled: the bunch is made here, start.js
+    const rows = startBunch(job.shape, (x) => value[all.indexOf(x)], n), p = wasm.ft_alloc(rows.length);
+    numbers(p, rows.length).set(rows);
+    r = wasm.ft_new_from(k, p, n, rough ? 1 : 0);
+    wasm.ft_release(p, rows.length);
+  } else r = wasm.ft_new(k, n, rough ? 1 : 0);
   wasm.ft_release(k, all.length);
   try {
     wasm.ft_own_field(r, rough ? 1 : job.grid, job.after ? 1 : 0);

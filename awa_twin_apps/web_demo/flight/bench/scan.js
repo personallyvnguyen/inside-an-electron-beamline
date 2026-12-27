@@ -1,6 +1,6 @@
 // A scan: one setting in eleven steps as a curve, or two against each other as a map of eight by eight. It is computed in the
 // background, first rough, then with 2,000 particles; a press on a point takes its setting.
-import { GROUPS, brief, make, nameOf, put, rangeOf, three, unitOf, withUnit } from "./words.js";
+import { GROUPS, brief, make, nameOf, namesOf, put, rangeOf, three, unitOf, withUnit } from "./words.js";
 import { keyOf } from "./beam.js";
 
 const ALONE = 11, MAP = 8;
@@ -12,7 +12,7 @@ export class Scan {
   // on: engine, now() {values, push, gun}, screen(), hand(): the setting in hand, take({key: value}), told(part or null)
   constructor(box, on) {
     Object.assign(this, { box, on, points: [], keys: [] });
-    const settings = (label, none) => { const s = make("select", {}, ...(none ? [make("option", { value: "", textContent: none })] : []), ...GROUPS.map(([name, keys]) => { const g = document.createElement("optgroup"); g.label = name; g.append(...keys.map((k) => make("option", { value: k, textContent: nameOf(k) }))); return g; })); s.setAttribute("aria-label", label); return s; };
+    const settings = (label, none) => { const s = make("select", {}, ...(none ? [make("option", { value: "", textContent: none })] : []), ...GROUPS.map(([name, keys]) => { const g = document.createElement("optgroup"); g.label = name; g.append(...keys.filter((k) => !namesOf(k)).map((k) => make("option", { value: k, textContent: nameOf(k) }))); return g; })); s.setAttribute("aria-label", label); return s; };
     const ends = () => ["From", "To"].map((n) => { const e = make("input", { type: "text", inputMode: "decimal" }); e.setAttribute("aria-label", n); return e; });
     this.picks = [settings("Setting to scan"), settings("Against a second setting", "nothing else")];
     this.ends = [ends(), ends()];

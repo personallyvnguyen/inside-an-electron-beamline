@@ -66,7 +66,7 @@ class Analyse {
   }
 
   _name() {
-    const m = this.shared.machine, set = m.changed.map((k) => `${Settings.list[k].label} ${shown(m.get(k))} ${Settings.list[k].unit}`.trim()).join(", ");
+    const m = this.shared.machine, set = m.changed.map((k) => `${Settings.list[k].label} ${Settings.list[k].names?.[m.get(k)] ?? shown(m.get(k))} ${Settings.list[k].unit}`.trim()).join(", ");
     return [m.gun.id === "today" ? "" : m.gun.name, set || (m.gun.id === "today" ? "As it ran" : "its start setting")].filter(Boolean).join(": ");
   }
   _keep() {

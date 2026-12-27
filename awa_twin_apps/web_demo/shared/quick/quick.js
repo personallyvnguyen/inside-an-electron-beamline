@@ -81,6 +81,7 @@ export function make(about, bytes) {
     const last = after(c[3], parts[3].C, parts[3].K, parts[3].dK, v), out = [...parts.map((p, j) => numbers(c[j], p)), ...last.map(([m, C]) => numbers(m, { ...parts[3], C }))];
     const s4 = all.map((a) => a.Y[3][2]), spread = Math.sqrt(mean((a) => (a.Y[3][2] - s4.reduce((x, y) => x + y) / s4.length) ** 2)), why = [];
     about.round.forEach((k, i) => { if (Math.abs(r[i]) > 1.001) why.push(`${k} is outside the values it learned`); });
+    if (v.laser_shape) why.push("the shape of the laser spot is outside the values it learned");
     if (crowding(v) > about.limit) why.push("there is so much charge on so small a laser spot that electrons are lost at the cathode, which it has not learned");
     if (spread > about.spread_warn) why.push("its own copies disagree here");
     return { screens: Object.fromEntries(SCREENS.map((s, i) => [s, out[i]])), spread, unsure: why.length ? `Unsure: ${why.join("; ")}.` : null };

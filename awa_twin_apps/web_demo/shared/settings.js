@@ -25,6 +25,9 @@ const Settings = {
         plain: `How far the wall of the beam pipe is from the middle, ${where}. An electron that reaches it is lost. Assumed: the machine's true widths are not known to us.`,
         more: "A wider pipe loses fewer electrons.", less: "A narrower pipe loses more of a wide beam.", bands: [[20, "a narrow pipe, a wide beam loses electrons"], [null, "a wide pipe"]] };
     }
+    d.settings.laser_shape = { label: "Laser spot shape", name: "Laser spot shape", called: "How the laser spot is filled", unit: "", element: "Gun", z_m: 0, start: 0, used: [0, 0], cols: "size", tried: [], part: "gun", lesson: "",
+      plain: "How the light is spread over the laser spot: 0 even, 1 Gaussian, 2 a Gaussian cut at 1 sigma, 3 a ring, 4 one side brighter by half at the edge, 5 patches, 20 percent uneven. The first four are equally wide (rms); the last two have the edge of the even spot.",
+      more: "Every spot but the even one makes the beam less orderly.", less: "An even spot gives the most orderly beam here.", bands: [[0, "the laser spot is even"], [null, "the laser spot is not even"]], names: ["even", "Gaussian", "cut Gaussian", "ring", "one-sided", "patches"] };
     this.list = d.settings; this.notes = d.notes; this.terms = d.terms; this.at = d.at; this.end = d.end_m;
     return this.list;
   },
@@ -32,7 +35,8 @@ const Settings = {
   number(v) { return String(Number(Number(v).toPrecision(4))).replace("-", "\u2212"); },
 
   value(key, v) {
-    const u = this.list[key].unit;
+    const { unit: u, names } = this.list[key];
+    if (names) return names[v] ?? String(v);
     return this.number(v) + (u === "\u00b0" ? u : u && ` ${u}`);
   },
 

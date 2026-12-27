@@ -2,7 +2,7 @@
 // with the arrow keys (Shift ten, Alt a tenth), drags across the number to scrub it, or pastes a column.
 //
 //   new Table(box, { turn(key, value, moving), add({key: value}, what), back(key), tell(key), point(key | null) }); table.show()
-import { CHARGES, FIRST, GROUPS, NAMES, PIPES, brief, make, nameOf, placeIn, put, stepOf, unitOf } from "./words.js";
+import { CHARGES, FIRST, GROUPS, NAMES, PIPES, brief, make, nameOf, namesOf, placeIn, put, stepOf, unitOf, written } from "./words.js";
 
 const PULL = 3; // pixels before a press on a number becomes a scrub
 const read = (text) => { const t = text.trim().replace(/\u2212/g, "-").replace(/^(-?\d+),(\d+)$/, "$1.$2"); return t === "" ? null : Number(t); };
@@ -34,6 +34,7 @@ export class Table {
     const equal = !alone && short && /magnets|cavities|coils/.test(group), axis = equal && k.match(/_strength_([xy])$/)?.[1], first = equal ? (/cavities/.test(group) ? `${short} ${what.replace("Cavity ", "")}` : axis ? `${a.part} ${axis === "x" ? "sideways" : "up, down"}` : short) : what, second = equal ? (z !== undefined && z !== null ? `at ${z.toFixed(1)} m` : "") : short;
     const name = make("span", { className: "name" }, k === "charge_pC" ? "Charge" : first, second && make("small", { textContent: second }));
     if (k === "charge_pC") name.append(make("span", { className: "usual" }, ...CHARGES.map(([label, set]) => { const b = make("button", { type: "button", textContent: label, title: set.laser_sigma_mm ? "With a laser spot of 9 mm in radius" : "With today's laser spot" }); b.addEventListener("click", (e) => { e.stopPropagation(); this.on.charge(set, label); }); return b; })));
+    if (namesOf(k)) return this._choice(k, group, name, a);
     const value = make("input", { type: "text", inputMode: "decimal", autocomplete: "off", spellcheck: false, className: "value" }), mark = make("i", { className: "span" }, make("s")), was = make("button", { type: "button", className: "was", tabIndex: -1 });
     value.setAttribute("aria-label", `${nameOf(k)}${unitOf(k) ? `, ${unitOf(k)}` : ""}`);
     const row = make("div", { className: "set" }, name, make("span", { className: "cell" }, value, mark), make("span", { className: "unit", textContent: unitOf(k) }), was);
@@ -46,6 +47,17 @@ export class Table {
     this._scrub(k, value);
     const r = { k, row, value, mark, was, group, words: `${nameOf(k)} ${k} ${a.name} ${a.plain} ${Settings.list[k].called}`.toLowerCase() };
     return r;
+  }
+
+  // A setting that is a choice: its names in a list
+  _choice(k, group, name, a) {
+    const value = make("select", { className: "choice" }, ...namesOf(k).map((n, i) => make("option", { value: i, textContent: n }))), was = make("button", { type: "button", className: "was", tabIndex: -1 }), row = make("div", { className: "set chosen" }, name, value, was);
+    value.setAttribute("aria-label", nameOf(k)); was.setAttribute("aria-label", `${nameOf(k)}: back to today's value`);
+    row.dataset.key = row.dataset.card = k;
+    value.addEventListener("change", () => this.on.turn(k, Number(value.value), false));
+    value.addEventListener("focus", () => this.on.tell(k));
+    was.addEventListener("click", () => this.on.back(k));
+    return { k, row, value, mark: make("i"), was, group, words: `${nameOf(k)} ${k} ${a.plain} ${Settings.list[k].plain}`.toLowerCase() };
   }
 
   // What stands in the field, to the machine; false if it cannot be
@@ -156,9 +168,10 @@ export class Table {
   _changed(k) { return Setting.edited(k) || (Setting.isKick(k) && Setting.edited(Setting.steeringOf(k))); }
   _write(r) {
     const { k } = r, v = Setting.get(k) + (Setting.isKick(k) ? Setting.get(Setting.steeringOf(k)) : 0);
-    if (document.activeElement !== r.value) r.value.value = brief(v);
+    if (namesOf(k)) r.value.value = String(v);
+    else if (document.activeElement !== r.value) r.value.value = brief(v);
     else if (!r.value.dataset.typed) { const t = Setting.typed(Setting.get(k)); if (r.value.value !== t) r.value.value = t; }
-    put(r.was, brief(Setting.start(k)));
+    put(r.was, written(k, Setting.start(k)));
     const changed = this._changed(k), at = (x) => `${100 * placeIn(k, x)}%`;
     r.row.classList.toggle("changed", changed);
     r.mark.style.setProperty("--at", at(v));

@@ -5,7 +5,7 @@
 //   list.add({ values, push, what }) -> run;  list.better(run, beam, shape);  list.now = run
 import { lostAlong, twissAlong } from "../../twiss.js";
 import { LINE, SCREENS } from "./beam.js";
-import { NUMBERS, brief, make, nameOf, put, three, withUnit } from "./words.js";
+import { NUMBERS, brief, make, nameOf, put, three, withUnit, written } from "./words.js";
 
 const KEY = "pocketbeam-runs-3", MOST = 150;
 export const COLORS = ["#ffb454", "#6db7ff", "#ff8fb8", "#c9a6ff"]; // of the runs that are laid over, in the order they were ticked
@@ -16,7 +16,7 @@ const all = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f
 // What differs between two settings, in words
 export function said(from, to) {
   const keys = [...new Set([...Object.keys(from), ...Object.keys(to)])].filter((k) => Math.abs((from[k] ?? Setting.start(k)) - (to[k] ?? Setting.start(k))) > 1e-9);
-  const one = (k) => `${nameOf(k)} ${brief(from[k] ?? Setting.start(k))} \u2192 ${withUnit(k, to[k] ?? Setting.start(k))}`;
+  const one = (k) => `${nameOf(k)} ${written(k, from[k] ?? Setting.start(k))} \u2192 ${withUnit(k, to[k] ?? Setting.start(k))}`;
   if (!keys.length) return "Nothing changed";
   if (keys.length === 1) return one(keys[0]);
   const short = (k) => `${nameOf(k).replace(/^(Four-pole magnet|Focusing coil|Steering|Cavity power|Cavity phase) /, "")} ${withUnit(k, to[k] ?? Setting.start(k))}`;

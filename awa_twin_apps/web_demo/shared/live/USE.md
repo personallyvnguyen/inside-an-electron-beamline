@@ -30,7 +30,9 @@ RF-Track**: written from the physics in Rust (`rust/`), compiled to WebAssembly,
 ## `run(state, options, onProgress)`
 
 `state`: any of the twin's knobs (`KNOBS`) and their values, numbers or what a visitor typed; the rest are at the web
-demo's start state. An unknown knob, no number or an impossible value rejects with a `RangeError` that can be shown.
+demo's start state. Some of them are ours and not the twin's: `pipe_front_mm`, `pipe_back_mm` (the pipe's radius up to YAG4 and behind
+it) and `laser_shape` (how the laser spot is filled: 0 even, 1 Gaussian, 2 cut Gaussian, 3 ring, 4 one side brighter,
+5 patches). An unknown knob, no number or an impossible value rejects with a `RangeError` that can be shown.
 
 | option | |
 |---|---|

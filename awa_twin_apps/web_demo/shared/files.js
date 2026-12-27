@@ -12,8 +12,8 @@
 const Files = (() => {
   const FORMAT = "awa-web-demo-setting-1";
   const LINACS = { L1: "K2", L2: "K2", L3: "K3", L4: "K4", L5: "K3", L6: "K4" };
-  // the pipe's radius only where it is changed: the twin has no such knob
-  const knobs = () => Object.keys(Runs.index.knobs).filter((k) => !/^pipe_/.test(k) || Setting.edited(k));
+  // the pipe's radius and the shape of the laser spot only where they are changed: the twin has no such knobs
+  const knobs = () => Object.keys(Runs.index.knobs).filter((k) => !/^pipe_|^laser_shape$/.test(k) || Setting.edited(k));
   const quoted = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   const table = (rows) => `${rows.map((r) => r.map((v) => quoted(v ?? "")).join(",")).join("\n")}\n`;
   // Each knob's value as the twin takes it: a kick's two parts added
