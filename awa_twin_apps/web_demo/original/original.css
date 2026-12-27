@@ -1,0 +1,9 @@
+/* The original viewer in the rest of the window: it scrolls inside its frame, the page does not. On a phone the frame is
+   as tall as the viewer (original.js), so that there too only one thing scrolls. */
+#original { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 22px; padding: 5px var(--side) 9px; }
+#about h1 { font-size: 18px; }
+#carried { padding: 0 var(--side) 9px; }
+#viewer { flex: 1; display: block; width: 100%; min-height: 0; border: 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+@media (min-width: 861px) { body { height: 100vh; height: 100dvh; min-height: 460px; } }
+@media (max-width: 860px) { #viewer { flex: none; min-height: 60vh; } }
