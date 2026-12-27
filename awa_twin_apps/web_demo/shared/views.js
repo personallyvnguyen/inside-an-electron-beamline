@@ -8,7 +8,7 @@
 const VIEWS = [
   { id: "watch", name: "Watch", page: "simulator/", place: "at", more: { way: "watch" } },
   { id: "bench", name: "Workbench", page: "simulator-before/", place: "z" },
-  { id: "room", name: "The room", page: "room/", place: "at", off: true },
+  { id: "room", name: "The room", page: "room/", place: "z" },
   { id: "side", name: "Side by side", page: "simulator-before/", place: "z", more: { compare: "solenoid", full: "1" }, off: true },
 ];
 const KEPT = "simulator-view", ROOT = new URL(".", import.meta.url);
