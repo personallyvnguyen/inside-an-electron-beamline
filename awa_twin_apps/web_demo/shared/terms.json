@@ -2,7 +2,7 @@
  "rms": {
   "term": "rms",
   "plain": "root mean square",
-  "text": "The typical distance from the middle: about two of three electrons are nearer than this. The whole spot is about four times as wide.",
+  "text": "The typical distance to one side of the middle: about two of three electrons are less than this to the left or right, or up or down. The whole spot is about four times as wide.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle style=\"stroke:var(--glow)\" cx=\"24\" cy=\"20\" r=\"13\"/><path d=\"M11 41h26m-22-4-4 4 4 4M33 37l4 4-4 4\"/></svg>",
   "lesson": "numbers"
  },
@@ -37,7 +37,7 @@
  "charge": {
   "term": "bunch charge",
   "plain": "how many electrons fly together",
-  "text": "What is missing at a screen hit the wall of the pipe on the way.",
+  "text": "What is missing at a screen got lost on the way, here nearly always right at the metal plate.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h32M4 36h32\"/><path d=\"M41 8v32\" style=\"stroke:var(--glow)\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"12\" cy=\"24\" r=\"2\"/><circle cx=\"20\" cy=\"20\" r=\"2\"/><circle cx=\"20\" cy=\"28\" r=\"2\"/><circle cx=\"28\" cy=\"24\" r=\"2\"/></g><g style=\"stroke:var(--edge)\"><path d=\"m27 6 4 4m0-4-4 4\"/></g></svg>",
   "lesson": "electron-bunch"
  },
@@ -142,7 +142,7 @@
  "cavity": {
   "term": "RF cavity",
   "plain": "an accelerator",
-  "text": "Radio waves fill its copper cells, and the electrons gain energy on them as a surfer does on a wave.",
+  "text": "Radio waves fill its copper cells, and at the right moment they push the electrons on in every cell, like a swing.",
   "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path style=\"stroke:var(--copper)\" d=\"M4 6h40v11h-7V11h-7v6h-3v-6h-7v6h-3v-6h-6v6H4zM4 42h40V31h-7v6h-7v-6h-3v6h-7v-6h-3v6h-6v-6H4z\"/><g style=\"fill:var(--glow);stroke:none\"><circle cx=\"24\" cy=\"24\" r=\"3\"/></g></svg>",
   "lesson": "cavity"
  },
