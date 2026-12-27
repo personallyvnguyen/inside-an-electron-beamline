@@ -256,6 +256,29 @@ fn plan() -> &'static Plan {
     })
 }
 
+/// The plan in words of a file (JSON), for the same calculation elsewhere, such as on a graphics card
+pub fn plan_text() -> String {
+    let (p, m) = (plan(), machine());
+    let steps: Vec<String> = p.steps.iter().map(|s| format!(
+        "{{\"z0\":{},\"z1\":{},\"push\":{},\"screen\":{},\"trim\":{},\"pairs\":[{}],\"turns\":[{}],\"linacs\":[{}]}}",
+        s.z0, s.z1, s.push, s.screen.map_or(-1, |i| i as i32), s.trim.map_or(-1, |i| i as i32),
+        s.pairs.iter().map(|p| format!("[{},{},{:e},{:e}]", p.0, p.1, p.2, p.3)).collect::<Vec<_>>().join(","),
+        s.turns.iter().map(|t| format!("[{},{:e}]", t.0, t.1)).collect::<Vec<_>>().join(","),
+        s.linacs.iter().map(|l| format!("[{},{:?}]", l.0, l.1)).collect::<Vec<_>>().join(","),
+    )).collect();
+    format!(
+        "{{\"gun\":{:?},\"gun_per\":{},\"from\":{},\"near_pairs\":[{}],\"near_turns\":[{}],\"cathode\":{:?},\"crests\":{:?},\"cavities\":{:?},\"solenoids\":{:?},\"trims\":{:?},\"steps\":[{}]}}",
+        p.gun, p.gun_per, p.from,
+        p.pairs.iter().map(|(i, j, v)| format!("[{i},{j},{v:?}]")).collect::<Vec<_>>().join(","),
+        p.turns.iter().map(|(i, v)| format!("[{i},{v:?}]")).collect::<Vec<_>>().join(","),
+        p.cathode, crests(),
+        m.cavities.iter().zip(m.peak).map(|(c, p)| (-FIELD * p, c.2, if c.3 < COUNT { c.3 as i32 } else { -1 })).map(|c| [c.0, c.1 as f64, c.2 as f64]).collect::<Vec<_>>(),
+        m.solenoids.iter().zip(m.amperes).map(|(s, a)| [-FIELD * C_MM_NS / a, s.3 as f64]).collect::<Vec<_>>(),
+        m.trims.iter().map(|t| [t.1, t.2 as f64]).collect::<Vec<_>>(),
+        steps.join(",")
+    )
+}
+
 /// How many steps in place there are, and how many of them ask for the push
 pub fn steps() -> (usize, usize) {
     let s = &plan().steps;

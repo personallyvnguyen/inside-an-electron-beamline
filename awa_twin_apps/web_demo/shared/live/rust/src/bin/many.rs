@@ -1,4 +1,4 @@
-//! many test|count|beams ranges=FILE [fronts=N] [first=N] [second=N] [threads=N] [seed=N] out=NAME
+//! many test|count|beams|plan ranges=FILE [fronts=N] [first=N] [second=N] [threads=N] [seed=N] out=NAME
 //!
 //! `test`: the matrix product against the quick Pocketbeam's own way behind the fourth screen, and settings a second.
 //! `count`: for each beam at the fourth screen drawn evenly, first x second magnet settings; counts of the spot without the push,
@@ -57,6 +57,10 @@ fn main() {
     let o = Options { after_yag4: true, pipe: 15.0, ..Default::default() };
     track::crests();
     front::<f64, S>(&knobs::START, o);
+    if a[0] == "plan" {
+        println!("{}", fast_twin::envelope::plan_text());
+        return;
+    }
     let test = a[0] == "test";
     if a[0] == "beams" {
         // beams that keep their electrons, for a graphics card: the moments at the fourth screen, weighted, then each slice's slope
