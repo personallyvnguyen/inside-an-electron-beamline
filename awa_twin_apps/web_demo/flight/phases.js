@@ -1,7 +1,7 @@
 // The flight as a row of phases: each part that acts on the beam, each screen, and the long empty stretches. What a phase is
 // called, which settings it has, what it does (a sign), and how strong its setting is.
 const NAMES = {
-  Gun: ["Electron gun", "A laser flash frees the electrons, a radio wave throws them forward."],
+  Gun: ["Electron gun", "A laser flash frees the electrons, a radio wave pulls them away."],
   solenoid: ["Focusing coil", "It squeezes the beam from all sides."],
   cavity: ["Accelerating cavity", "A radio wave pushes the electrons on."],
   quadrupole: ["Four-pole magnet", "It squeezes one way and stretches the other."],
@@ -94,7 +94,7 @@ export function verdict(p, knob, machine) {
     const power = machine.get(`${p.name}_P_actual`);
     return power === 0 ? { word: "off", more: "Now it is switched off.", band } : { word: power < 0.6 ? "weak" : power < 1.05 ? "full" : "above full", more: "", band };
   }
-  if (knob === "charge_pC") return { word: v < 700 ? "few electrons" : v < 2300 ? "many electrons" : "very many", more: "The more electrons, the harder they push each other apart.", band };
+  if (knob === "charge_pC") return { word: v < 700 ? "few electrons" : v < 2300 ? "many electrons" : "very many", more: "More of them push each other apart harder.", band };
   return { word: "", more: "", band };
 }
 

@@ -2,6 +2,7 @@
 // is set and what becomes of the beam. The state is in the address: changed settings (../setting.js), `at` [m], `door`, `expand`.
 import { recenter } from "../recenter.js";
 import { sizes } from "../size.js";
+import { address, chosen, views } from "../views.js";
 import { Bar } from "./bar.js";
 import { Eye } from "./eye.js";
 import { Gauge, shown } from "./gauge.js";
@@ -47,13 +48,13 @@ export const shared = window.flight.shared = {
   on(name, f) { hears[name].push(f); return shared; }, // "place": f(z), in each frame in which it changed; "way": f(way)
   half: () => scale.now,                    // from the middle to the edge of a round picture of the beam [mm], for an Eye
 };
-let bench;
+let bench, ways;
 function show(way) {
   if (way === page.way) return;
   page.way = way;
   $("flight").dataset.way = way;
   $("bench").hidden = way !== "bench";
-  for (const b of $("ways").children) b.setAttribute("aria-pressed", String(b.dataset.way === way));
+  ways?.mark(way);
   if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; }
   for (const f of hears.way) f(way);
   remember();
@@ -284,6 +285,14 @@ function next(way) {
 }
 
 async function begin() {
+  Runs.root = "../";
+  // whoever took the workbench last time gets it again, unless the link is one into the machine
+  if (!READY && chosen() === "bench" && !["way", "task", "door", "compare", "hold", "at", "screen", "expand"].some((k) => query.has(k))) {
+    await Runs.open();
+    Setting.read(query);
+    location.replace(address("bench"));
+    return;
+  }
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -341,9 +350,8 @@ async function begin() {
   if (open) door(open.textContent);
   // links to a task, a door, a comparison or a control are links into the machine
   const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k));
-  $("ways").hidden = !READY;
-  for (const b of $("ways").children) b.addEventListener("click", () => show(b.dataset.way));
-  show(READY && !watch ? "bench" : "watch");
+  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch") { show(id); return true; } return false; } });
+  show(READY && !watch && chosen() !== "watch" ? "bench" : "watch");
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;
   $("flight").classList.add("ready");

@@ -2,6 +2,7 @@
 // place, and two to seven settings beside each other in 3D. Everything on the page is drawn from the same beam in the same
 // frame (`paint()`), also while a control is dragged and while the bunch flies. The state is the address: changed knobs
 // (setting.js), `z`, `picture`, `compare`, `keep`; older links' `screen`, `hold` and `task` work.
+import { views } from "../views.js";
 import { Beams } from "./beam.js";
 import { Why } from "./why.js";
 import { Happens } from "../happens.js";
@@ -379,7 +380,7 @@ async function begin() {
   scales = new Scales(data.end); press($("zoom"), page.zoom = q.has("fit"));
   press($("marking"), page.marks = q.get("marks") !== "0"); $("marking").addEventListener("click", () => { page.marks = !page.marks; press($("marking"), page.marks); page.stale = true; later(); });
   deep = page.deep = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); wall = page.wall = new Bunches(el("canvas", { className: "light", "aria-hidden": "true" })); $("deep").append(deep.canvas); $("many").append(wall.canvas); for (const b of [deep, wall]) b.again = () => { page.stale = true; }; if (!deep.ok) document.body.classList.add("no3d");
-  first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link"));
+  first = await beams.at(data.start(), false); why = new Why($("why"), beams); story = new Happens({ elements: data.index.elements, stops: data.stops, end: data.end }); beams.wait = () => page.busy; deep.set([document.querySelector("#deep .hole")]); beams.come = () => { if (beam?.ready) { for (const t of page.tiles) t.beam && (t.beam.last = null); } if (beam && !beam.live && !beam.mixed && !page.busy && !page.held && beam.ready && !source.includes("Dots")) { source += " Dots: 2,000 of our own tracker, fitted to it."; tell(); marks(); } page.stale = true; }; words.axes($("flat"), page.kind); turnable($("deep")); turnable($("many")); Setting.share($("link")); views($("ways"), { here: "bench", place: () => page.z });
   big = page.bigView = new Big(page, data.end); page.to = data.end; stations = new Stations(data.index.elements);
   sizes = page.sizes = new Sizes($("sizes"), {
     beam: beamOf, named, sets: () => sets, now: () => Object.fromEntries(Setting.changes().map((k) => [k, Setting.get(k)])),
