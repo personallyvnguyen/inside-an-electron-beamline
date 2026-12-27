@@ -38,11 +38,12 @@
 <main>
 <section id="questions" aria-labelledby="questions-h">
 <h2 id="questions-h">Questions for you</h2>
-<p class="lead">What only you can answer. The first four are ours, the others you have written down yourselves.</p>
+<p class="lead">What only you can answer. The first four are ours, the others you have written down yourselves. Somebody who works at the machine answered most of them on 27 December 2026.</p>
 <figure class="where"><figcaption>Where the machine's questions sit. Press a number. Questions 1 to 4 are about this website and its pictures.</figcaption><svg viewBox="0 0 1190 210" role="group" aria-label="The beamline from the gun to the last screen, with questions 5 to 10 at their places"><path class="pipe" d="M26 160H1160"/><path class="screen" d="M216 150v20"/><text x="216" y="194" text-anchor="middle">YAG1</text><path class="screen" d="M425 150v20"/><text x="425" y="194" text-anchor="middle">YAG2</text><path class="screen" d="M631 150v20"/><text x="631" y="194" text-anchor="middle">YAG3</text><path class="screen" d="M748 150v20"/><text x="748" y="194" text-anchor="middle">YAG4</text><path class="screen" d="M1067 150v20"/><text x="1067" y="194" text-anchor="middle">YAG5</text><path class="screen" d="M1153 150v20"/><text x="1153" y="194" text-anchor="middle">YAG7</text><text x="26" y="194">Gun</text><a href="#q-phase" aria-label="Question 7: field and phase"><path class="lead" d="M26 156V100"/><circle cx="26" cy="82" r="17"/><text class="n" x="26" y="88" text-anchor="middle">7</text><text class="t" x="51" y="88">field and phase</text></a><a href="#q-charge" aria-label="Question 5: charge"><path class="lead" d="M26 156V144"/><circle cx="26" cy="126" r="17"/><text class="n" x="26" y="132" text-anchor="middle">5</text><text class="t" x="51" y="132">charge</text></a><a href="#q-solenoid" aria-label="Question 6: solenoids"><path class="lead" d="M157 156V144"/><circle cx="157" cy="126" r="17"/><text class="n" x="157" y="132" text-anchor="middle">6</text><text class="t" x="182" y="132">solenoids</text></a><a href="#q-quads" aria-label="Question 8: left-over field"><path class="lead" d="M883 156V144"/><circle cx="883" cy="126" r="17"/><text class="n" x="883" y="132" text-anchor="middle">8</text><text class="t" x="908" y="132">left-over field</text></a><path class="lead" d="M26 42V30H1160V42"/><a href="#q-wiring" aria-label="Question 9: wiring of the magnets"><circle cx="470" cy="30" r="17"/><text class="n" x="470" y="36" text-anchor="middle">9</text><text class="t" x="495" y="24">wiring of the magnets</text></a><a href="#q-aperture" aria-label="Question 10: width of the pipe"><circle cx="830" cy="30" r="17"/><text class="n" x="830" y="36" text-anchor="middle">10</text><text class="t" x="855" y="24">width of the pipe</text></a></svg></figure>
 <article id="q-useful">
 <details><summary><h3>Which settings would you want to turn on a page like this?</h3></summary>
 <div class="more"><p>The simulator has stored runs of your twin for four of its 63 knobs: the bunch charge, SolM, DQ4 and DT8. They were picked because they moved the simulated beam most in a quick scan, not because an operator would reach for them first. On the page <a href="{{root}}data/">Every setting, and the data</a> 62 of the 63 can be set to any value, and a small tracker of our own computes the beam in the browser. The 63rd, the first dipole of the EEX branch, only acts on EYG1, which the site does not show.</p><h4>Why it matters</h4><p>Every knob can be turned now, but a visitor cannot tell which of the 62 matter. A few well chosen ones at the front are worth more than a long table.</p><h4>What we are doing about it</h4><p>We are ranking all of them by how much each moves the simulated beam on each screen, within a range an operator could set. Your word on those ranges, and on the knobs you reach for first, counts for more than our ranking.</p></div></details>
+<p class="answered"><b>Answered.</b> The magnets: solenoids, steering magnets and four-pole magnets. The steering magnets first bring the beam to the end of the line, then into the middle of each magnet. After that the four-pole magnets focus it.</p>
 <a class="link" href="#q-useful" aria-label="Link to: Which settings would you want to turn on a page like this?">Link</a>
 </article>
 <article id="q-wrong">
@@ -53,41 +54,49 @@
 <article id="q-size">
 <details><summary><h3>Which beam size do you compare between the twin and a screen?</h3></summary>
 <div class="more"><p>We show the rms of all macroparticles. For the camera, <code>image_stats()</code> takes moments inside a window of 4 rms sizes (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py#L804-L842">twin.py</a>), and the size fits use the beam's core.</p><h4>Why it matters</h4><p>For a beam with tails these are different numbers. The page should show the one you use.</p></div></details>
+<p class="answered"><b>Answered.</b> The size about midway between the edge and the centre of the spot. For an evenly filled round spot that is the rms size we show.</p>
 <a class="link" href="#q-size" aria-label="Link to: Which beam size do you compare between the twin and a screen?">Link</a>
 </article>
 <article id="q-measured">
 <details><summary><h3>Could one measured image, with its settings, ever be shown beside the twin's?</h3></summary>
 <div class="more"><p>One step you consider good would do. If the answer is no, that is fine, and the page keeps saying that everything on it is simulated.</p><h4>Why it matters</h4><p>It is the first thing a visitor asks: how close is it to the real one?</p></div></details>
+<p class="answered"><b>Answered in part.</b> No image yet, but how one would test it: change settings upstream and compare size and trend on the last screen. The usual proof is a scan of one four-pole magnet with a screen behind it, fitted for emittance and Twiss parameters and laid beside the simulation.</p>
 <a class="link" href="#q-measured" aria-label="Link to: Could one measured image, with its settings, ever be shown beside the twin&#x27;s?">Link</a>
 </article>
 <article id="q-charge">
 <details><summary><h3>Is the charge really 1.8 times what the ICT reads?</h3></summary>
 <div class="more"><p>The twin runs 2026-12-03 at 1.8 times the logged charge, because at the logged one its beams are about half as large as the camera's. The hints say the ICT's accuracy is not known (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L234-L253">hints.yaml</a>).</p><h4>Why it matters</h4><p>Charge sets how strongly the bunch pushes itself apart, so an error here moves into every other fitted size.</p><h4>What would settle it</h4><p>One comparison of the ICT with a second charge measurement.</p></div></details>
+<p class="answered"><b>Answered in part.</b> The machine runs from 100 pC to 60 nC, mostly at 1 nC or 50 nC. Whether the ICT reads too little is still open.</p>
 <a class="link" href="#q-charge" aria-label="Link to: Is the charge really 1.8 times what the ICT reads?">Link</a>
 </article>
 <article id="q-solenoid">
 <details><summary><h3>Why do the linac solenoids need 2.7 times their field map?</h3></summary>
 <div class="more"><p>Positions and sizes both prefer a factor near 2.7 (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L324-L338">hints.yaml</a>), but the measured waists stay about three times wider than the twin's.</p><h4>Why it matters</h4><p>A factor that large is more likely a unit or a normalization than a calibration, and the page shows these magnets by their current.</p><h4>What would settle it</h4><p>Which current, in the units of the logged readback, gives the field map's 0.49 T?</p></div></details>
+<p class="answered"><b>Answered in part.</b> There is a normalization error that has to be taken into account. How large it is, is still open.</p>
 <a class="link" href="#q-solenoid" aria-label="Link to: Why do the linac solenoids need 2.7 times their field map?">Link</a>
 </article>
 <article id="q-phase">
 <details><summary><h3>What is the gun's field, apart from its phase?</h3></summary>
 <div class="more"><p>Your solenoid scans fit almost equally well with the gun 21.2 degrees before its crest and a field of 1.17, or 1.5 degrees past it and a field of 1.01 (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L298-L312">hints.yaml</a>).</p><h4>Why it matters</h4><p>In our runs at 2000 pC the beam on YAG7 is 3.5 mm rms at 1.5 degrees and 2.2 mm at -20. The choice of phase decides what a visitor sees.</p><h4>What would settle it</h4><p>An energy measurement right after the gun, or AWA's calibration of the klystron's amplitude.</p></div></details>
+<p class="answered"><b>Answered in part.</b> The exact field of the gun is not known. With everything on, the beam has about 65 MeV.</p>
 <a class="link" href="#q-phase" aria-label="Link to: What is the gun&#x27;s field, apart from its phase?">Link</a>
 </article>
 <article id="q-quads">
 <details><summary><h3>Is there field left in DQ4 to DQ7 when they are set to zero?</h3></summary>
 <div class="more"><p>The beam on YAG5 is flatter than on YAG4, and your notes estimate a leftover of about -0.35 1/m² in all (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L234-L241">hints.yaml</a>). The gradient per unit is marked provisional too (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/pv_map.py#L190-L195">pv_map.py</a>).</p><h4>Why it matters</h4><p>DQ4 is one of the four controls, and the page calls its zero "off".</p><h4>What would settle it</h4><p>A field reading at zero current, or a scan through zero from both sides.</p></div></details>
+<p class="answered"><b>Answered.</b> No. There is no field when the magnets are set to zero. So the flatter beam on YAG5 must have another cause.</p>
 <a class="link" href="#q-quads" aria-label="Link to: Is there field left in DQ4 to DQ7 when they are set to zero?">Link</a>
 </article>
 <article id="q-wiring">
 <details><summary><h3>Which trims and quads are wired the other way round?</h3></summary>
 <div class="more"><p>Several trims move the beam in the plane their name does not say, and some signs come from fits: trims' <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L48-L56">planes</a> and <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L117-L127">signs</a>, quads' <a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/hints.yaml#L150-L156">signs</a>. ET2 and DQ8 to DQ10 have no data.</p><h4>Why it matters</h4><p>DT8 is a control on the page. In its x and y the fitted sign is reversed.</p><h4>What would settle it</h4><p>The coils' connection list, or one small step of each magnet with the beam on a screen.</p></div></details>
+<p class="answered"><b>Still open.</b> People at the machine are not sure either.</p>
 <a class="link" href="#q-wiring" aria-label="Link to: Which trims and quads are wired the other way round?">Link</a>
 </article>
 <article id="q-aperture">
 <details><summary><h3>How wide is the pipe really?</h3></summary>
 <div class="more"><p>The twin uses 60 mm everywhere, on purpose wider than the machine, so that it never loses a beam the machine keeps (<a href="https://github.com/radiasoft/awa-twin-apps/blob/093de36eb3c9bacb2ad2639d16c392b6b25a55be/awa_twin_apps/twin.py#L37-L41">twin.py</a>).</p><h4>Why it matters</h4><p>With it, the twin cannot say when a badly steered beam hits something. The page therefore shows no losses on the wall.</p></div></details>
+<p class="answered"><b>Answered in part.</b> It is wider at the start and narrower after the linacs. The numbers are still missing.</p>
 <a class="link" href="#q-aperture" aria-label="Link to: How wide is the pipe really?">Link</a>
 </article>
 </section>

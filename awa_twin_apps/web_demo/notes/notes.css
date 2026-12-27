@@ -62,3 +62,6 @@ tbody tr { border-top: 1px solid var(--raised); }
 .where .t { paint-order: stroke; stroke: var(--room); stroke-width: 6px; }
 .compare i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border: 2px solid var(--ink-2); border-radius: 50%; } .compare .yes { background: var(--ink); border-color: var(--ink); }
 @media (max-width: 860px) { .where { display: none; } }
+
+/* what somebody at the machine answered, always in sight under its question */
+.answered { margin: 2px 0 12px; max-width: 44em; line-height: 1.4; } .answered b { margin-right: 4px; }
