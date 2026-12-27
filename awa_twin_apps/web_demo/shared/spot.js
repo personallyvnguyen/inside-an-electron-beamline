@@ -8,6 +8,7 @@
 //                                             // left out: fitted to the cloud (Spot.fit)
 //     same: true,                             // x and y have one scale, as in a picture of the screen
 //     labels: ["x, mm", "y, mm"],
+//     size: [600, 500], ratio: 2,             // for a canvas that is not on the page
 //     ellipse: true })                        // the rms ellipse of the cloud
 //
 // returns { half, outside: how many macroparticles lie beyond the picture, smooth: [x, y], the smoothing's rms }. The canvas
@@ -30,7 +31,7 @@ const Spot = (() => {
   }
 
   function draw(canvas, o) {
-    const r = Math.min(3, globalThis.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight, w = W - EDGE.left - EDGE.right, h = H - EDGE.top - EDGE.bottom, c = canvas.getContext("2d");
+    const r = o.ratio || Math.min(3, globalThis.devicePixelRatio || 1), [W, H] = o.size || [canvas.clientWidth, canvas.clientHeight], w = W - EDGE.left - EDGE.right, h = H - EDGE.top - EDGE.bottom, c = canvas.getContext("2d");
     if (w < 20 || h < 20) return null;
     canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); c.setTransform(r, 0, 0, r, 0, 0);
     const [fx, fy] = [fit(o.x), fit(o.y)], mid = o.mid || [fx[0], fy[0]], half = [...(o.half || [fx[1], fy[1]])];
@@ -99,7 +100,7 @@ const Spot = (() => {
   }
 
   function axes(c, o, X, Y, mid, half, w, h) {
-    const color = (n) => getComputedStyle(c.canvas).getPropertyValue(n).trim(), F = EDGE.top + h;
+    const color = (n) => getComputedStyle(c.canvas.isConnected ? c.canvas : document.documentElement).getPropertyValue(n).trim(), F = EDGE.top + h;
     c.font = "16px Barlow, sans-serif"; c.fillStyle = color("--ink-2"); c.strokeStyle = color("--edge"); c.lineWidth = 1; c.strokeRect(EDGE.left + 0.5, EDGE.top + 0.5, w - 1, h - 1);
     const [qx, qy] = o.same ? [nice(2 * half[0] / (w / 40)), nice(2 * half[0] / (w / 40))] : [nice(2 * half[0] / (w / 42)), nice(2 * half[1] / (h / 32))], text = (v, q) => (Math.abs(v) < q / 1e6 ? "0" : v.toFixed(Math.max(0, -Math.floor(Math.log10(q) + 1e-9))).replace("-", "\u2212"));
     c.beginPath(); c.textAlign = "center";
