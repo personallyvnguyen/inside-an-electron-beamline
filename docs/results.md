@@ -2,7 +2,7 @@
 
 Simulated, not measured. We do not know whether the team of the machine knows these settings already.
 
-With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.9 mm to let 95 of 100 electrons through. Switching on only the four four-pole magnets DQ4 to DQ7 brings that to 0.59 mm, which is 13 times narrower in RF-Track, in a run that is being repeated more exactly. Laser, gun and solenoids stay as they are.
+With 2,000 pC, about 12 billion electrons in one bunch, the simulated machine as it was set on 19 November 2026 needs a tube with a radius of 7.9 mm to let 95 of 100 electrons through. The best setting we found needs 0.24 mm, which is 32 times narrower and confirmed by RF-Track. Switching on only four-pole magnets gives 0.59 mm; the rest of the gain needs the laser, the solenoids and the phases too.
 
 The page with pictures, all knobs and the settings to try: `/results/` of the web demo. The same as files:
 [cases.csv](../awa_twin_apps/web_demo/results/cases.csv), [cases.yaml](../awa_twin_apps/web_demo/results/cases.yaml),
@@ -12,14 +12,14 @@ The page with pictures, all knobs and the settings to try: `/results/` of the we
 
 | Goal | Charge, pC | Unit | 19 Nov 2026 setting | Best, RF-Track | Best, our fast program | Only the quadrupoles changed |
 |---|---|---|---|---|---|---|
-| As many electrons as possible through a narrow tube | 500 | mm | 1.01 | 0.292 | not run | not run |
-| The smallest spot on the last screen | 500 | mm | 0.367 | 0.204 | not run | not run |
-| As many electrons as possible through a narrow tube | 1000 | mm | 3.64 | 0.333 | not run | not run |
-| The smallest spot on the last screen | 1000 | mm | 1.6 | 0.0836 | not run | not run |
-| As many electrons as possible through a narrow tube | 2000 | mm | 7.87 | 0.593 | 0.564 | not run |
-| The smallest spot on the last screen | 2000 | mm | 3.71 | 0.0736 | not run | not run |
-| As many electrons as possible through a narrow tube | 3000 | mm | 11.2 | 0.87 | not run | not run |
-| The smallest spot on the last screen | 3000 | mm | 5.35 | 0.087 | not run | not run |
+| As many electrons as possible through a narrow tube | 500 | mm | 1.01 | 0.292 | 0.337 | not run |
+| The smallest spot on the last screen | 500 | mm | 0.367 | 0.204 | 0.228 | not run |
+| As many electrons as possible through a narrow tube | 1000 | mm | 3.64 | 0.333 | 0.326 | not run |
+| The smallest spot on the last screen | 1000 | mm | 1.6 | 0.0836 | 0.101 | not run |
+| As many electrons as possible through a narrow tube | 2000 | mm | 7.87 | 0.244 | not run | 0.593 |
+| The smallest spot on the last screen | 2000 | mm | 3.7 | 0.0737 | not run | not run |
+| As many electrons as possible through a narrow tube | 3000 | mm | 11.2 | 0.87 | 0.82 | not run |
+| The smallest spot on the last screen | 3000 | mm | 5.35 | 0.087 | 0.0952 | not run |
 | The most orderly beam (lowest emittance) | 3000 | mm mrad | 7.67 | not run | 1.89 | not run |
 
 10,000 macroparticles each. "Through a narrow tube" is the radius that 95 % of the particles stay within over 30 cm, 4.6 m
