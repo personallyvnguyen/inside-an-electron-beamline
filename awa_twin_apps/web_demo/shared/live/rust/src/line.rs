@@ -59,6 +59,12 @@ pub struct Machine {
     pub screens: [(&'static str, f64); 6],
     pub two: Vec<Two>,
     pub side: Side,
+    /// {where it begins [mm], its radius [mm]}: an electron farther from the axis is lost
+    pub pipe: Vec<(f64, f64)>,
+    /// parts that are not in their places: {`part()`'s number, x, y, z [mm], roll, pitch, yaw [rad]}
+    pub offsets: Vec<(usize, [f64; 6])>,
+    /// how each screen shows the beam: its middle's x and y [mm], and what it shows for 1 mm across and up
+    pub shown: [[f64; 4]; 6],
     /// in place of the usual maps {which, map}
     maps: Vec<(usize, Vec<f64>, f64)>,
 }
@@ -66,6 +72,22 @@ pub struct Machine {
 /// The maps' names in a machine file, in the order of `maps()`; the linacs' fields are fits to a 2D map and stay
 const MAP_NAMES: [&str; 5] = ["Gun", "SolBF", "SolM", "SolL1", "SolL2"];
 const QUADS: [&str; 10] = ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9", "DQ10"];
+const STEERS: [&str; 12] = ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"];
+const TUBES: [&str; 11] = ["L1", "L2", "L3", "L4", "L5", "L6", "SolBF", "SolM", "SolL1", "SolL2", "SolL4"];
+/// The pipe's radius if nothing else is said [mm] (the twin's `APERTURE_MM`)
+pub const APERTURE: f64 = 60.0;
+
+/// The number of a part that can be moved: 1 to 11 the linacs and solenoids, 101 to 110 the four-pole magnets, 201 to 212 the
+/// steering magnets, 301 to 306 the screens
+pub fn part(name: &str) -> Option<usize> {
+    let at = |a: &[&str], first: usize| a.iter().position(|x| *x == name).map(|i| first + i);
+    at(&TUBES, 1).or(at(&QUADS, 101)).or(at(&STEERS, 201)).or(at(&SCREENS.map(|s| s.0), 301))
+}
+
+/// The linac or solenoid of the number `i`
+pub fn tube(i: usize) -> Option<&'static str> {
+    TUBES.get(i.wrapping_sub(1)).copied()
+}
 
 impl Machine {
     /// The beamline as it is now
@@ -81,6 +103,9 @@ impl Machine {
             screens: SCREENS,
             two: TWO.to_vec(),
             side: SIDE,
+            pipe: vec![(f64::MIN, APERTURE)],
+            offsets: vec![],
+            shown: [[0.0, 0.0, 1.0, 1.0]; 6],
             maps: vec![],
         }
     }
@@ -98,6 +123,10 @@ impl Machine {
     /// map SolM step 1 values 0.01 0.02 ...     the field on the axis, from the map's start: the gun's over its value at
     ///                                          the cathode times its peak, a solenoid's in T at the map's current
     ///                                          (below 0, as today's solenoids are)
+    /// offset SolM x 0.3 y -0.1 z 0 roll 0 pitch 0.1 yaw -0.2     the part is not in its place [mm] and turned [mrad]: a linac
+    ///                                          or solenoid about the start of its map, a magnet behind YAG4 about its middle
+    /// offset YAG7 x 0.3 y 0 scale 1.02         a screen's middle, and what it shows for 1 mm (`scale_x`, `scale_y`: each way)
+    /// pipe at 11372.85 radius 15               the pipe's radius from there on [mm]
     /// ```
     pub fn read(text: &str) -> Result<Self, String> {
         let mut m = Machine::today();
@@ -105,7 +134,7 @@ impl Machine {
             let bad = |what: &str| format!("machine file, line {}: {what}", n + 1);
             let w: Vec<&str> = line.split('#').next().unwrap_or("").split_whitespace().collect();
             let Some(&kind) = w.first() else { continue };
-            let named = kind != "bend";
+            let named = kind != "bend" && kind != "pipe";
             let name = if named { *w.get(1).ok_or_else(|| bad("no name"))? } else { "" };
             let mut rest = w[if named { 2 } else { 1 }..].iter();
             let mut v: Vec<(&str, f64)> = vec![];
@@ -131,12 +160,15 @@ impl Machine {
                 "trim" | "quad" => &["at", "length"],
                 "bend" => &["at", "length", "angle", "half_gap", "fringe", "to_screen"],
                 "map" => &["step"],
+                "offset" if name.contains("YAG") => &["x", "y", "scale", "scale_x", "scale_y"],
+                "offset" => &["x", "y", "z", "roll", "pitch", "yaw"],
+                "pipe" => &["at", "radius"],
                 _ => return Err(bad(&format!("{kind} is not known"))),
             };
             if let Some((k, _)) = v.iter().find(|(k, _)| !known.contains(k)) {
                 return Err(bad(&format!("{k} does not belong to a {kind}")));
             }
-            if let Some((k, _)) = v.iter().find(|(k, x)| matches!(*k, "peak" | "amperes" | "length" | "step" | "half_gap" | "to_screen") && *x <= 0.0) {
+            if let Some((k, _)) = v.iter().find(|(k, x)| matches!(*k, "peak" | "amperes" | "length" | "step" | "half_gap" | "to_screen" | "radius" | "scale" | "scale_x" | "scale_y") && *x <= 0.0) {
                 return Err(bad(&format!("{k} must be more than 0")));
             }
             let put = |k: &str, to: &mut f64| {
@@ -146,6 +178,42 @@ impl Machine {
             };
             let none = || bad(&format!("there is no {kind} {name}"));
             match kind {
+                "offset" => {
+                    let i = part(name).ok_or_else(none)?;
+                    if i > 300 {
+                        let s = &mut m.shown[i - 301];
+                        put("x", &mut s[0]);
+                        put("y", &mut s[1]);
+                        put("scale", &mut s[2]);
+                        put("scale", &mut s[3]);
+                        put("scale_x", &mut s[2]);
+                        put("scale_y", &mut s[3]);
+                    } else {
+                        let mut o = [0.0; 6];
+                        for (o, k) in o.iter_mut().zip(["x", "y", "z", "roll", "pitch", "yaw"]) {
+                            put(k, o);
+                        }
+                        for a in &mut o[3..] {
+                            *a *= 1e-3;
+                        }
+                        m.offsets.retain(|x| x.0 != i);
+                        m.offsets.push((i, o));
+                    }
+                }
+                "pipe" => {
+                    let (mut at, mut r) = (0.0, f64::NAN);
+                    put("at", &mut at);
+                    put("radius", &mut r);
+                    if !(r > 0.0) {
+                        return Err(bad("the pipe has no radius"));
+                    }
+                    if at <= 0.0 {
+                        at = f64::MIN;
+                    }
+                    m.pipe.retain(|p| p.0 != at);
+                    m.pipe.push((at, r));
+                    m.pipe.sort_by(|a, b| a.0.total_cmp(&b.0));
+                }
                 "cavity" => {
                     let i = m.cavities.iter().position(|c| c.0 == name).ok_or_else(none)?;
                     put("at", &mut m.cavities[i].1);
@@ -233,6 +301,12 @@ impl Machine {
             return Err("machine file: the elements after the fourth screen overlap or have changed places".into());
         }
         Ok(m)
+    }
+
+    /// The pipe's radius at `z` [mm]
+    #[inline]
+    pub fn radius(&self, z: f64) -> f64 {
+        self.pipe.iter().rev().find(|p| p.0 <= z).map_or(APERTURE, |p| p.1)
     }
 
     /// Where zone 2 starts: the fourth screen
@@ -331,6 +405,8 @@ pub struct Field {
 /// A steering magnet: from `z0`, `length` [mm]; its field on an electron [1/mm]
 #[derive(Clone)]
 pub struct Trim {
+    /// the x kick's knob
+    pub knob: usize,
     pub z0: f64,
     pub length: f64,
     pub kick: [f64; 2],
@@ -488,7 +564,7 @@ pub fn trims(k: &[f64]) -> Vec<Trim> {
         .trims
         .iter()
         .filter(|t| k[t.2] != 0.0 || k[t.2 + 1] != 0.0)
-        .map(|&(z0, length, i)| Trim { z0, length, kick: kick(k, i, length) })
+        .map(|&(z0, length, i)| Trim { knob: i, z0, length, kick: kick(k, i, length) })
         .collect()
 }
 
@@ -499,9 +575,26 @@ pub fn kick(k: &[f64], i: usize, length: f64) -> [f64; 2] {
     [f * k[i], -f * k[i + 1]]
 }
 
+/// The x kick's knob of the steering magnet of the number `i` (`part()`)
+pub fn steer(i: usize) -> Option<usize> {
+    let name = STEERS.get(i.wrapping_sub(201))?;
+    NAMES.iter().position(|x| x.strip_suffix("_strength_x") == Some(name))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_crooked_machine() {
+        let m = Machine::read("offset SolM x 0.3 yaw -0.2\noffset YAG7 x 1 scale 1.02\npipe at 0 radius 20\npipe at 11372.85 radius 15\noffset ET2 roll 1").unwrap();
+        assert!(m.offsets == vec![(8, [0.3, 0.0, 0.0, 0.0, 0.0, -0.2e-3]), (212, [0.0, 0.0, 0.0, 1e-3, 0.0, 0.0])]);
+        assert!(m.shown[5] == [1.0, 0.0, 1.02, 1.02] && m.radius(-1.0) == 20.0 && m.radius(12000.0) == 15.0);
+        assert!(steer(212) == Some(ET2_X) && steer(201) == Some(DT1_X) && part("DQ10") == Some(110) && tube(8) == Some("SolM"));
+        for bad in ["offset Gun x 1", "offset YAG1 z 1", "offset SolM scale 2", "pipe at 3", "pipe radius -1", "offset DT11 x 1"] {
+            assert!(Machine::read(bad).is_err(), "{bad}");
+        }
+    }
 
     /// Where the twin's RF-Track 2.7.3 puts single electrons on EYG1, [x mm, x' mrad, y, y', pc MeV] -> [x, y]; near the
     /// design momentum both are exact, further off its magnet is an expansion

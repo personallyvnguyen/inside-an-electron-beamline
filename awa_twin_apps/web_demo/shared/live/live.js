@@ -17,6 +17,8 @@ const RANGE = { z1: [0, 11.37285], z2: [11.37285, 17.7927] };
 const MOVED = {
   L1: 1, L2: 2, L3: 3, L4: 4, L5: 5, L6: 6, SolBF: 7, SolM: 8, SolL1: 9, SolL2: 10, SolL4: 11,
   ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`DQ${i + 1}`, 101 + i])),
+  // the steering magnets: only their roll and their place along the line matter
+  ...Object.fromEntries(["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"].map((n, i) => [n, 201 + i])),
 };
 const MISALIGNMENT = ["dx_mm", "dy_mm", "dz_mm", "roll_mrad", "pitch_mrad", "yaw_mrad"];
 // What a knob cannot be, beyond being a number: [test, what it must be]

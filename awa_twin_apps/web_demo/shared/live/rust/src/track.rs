@@ -20,8 +20,6 @@ mod flock;
 
 /// What a charge of 1 pC does to an electron 1 mm away, over m c^2 [1/mm]
 const COULOMB: f64 = 8.9875517923e-6 / MASS_MEV;
-/// A macroparticle this far from the axis is lost [mm] (the twin's `APERTURE_MM`)
-const APERTURE: f64 = 60.0;
 /// Zone 2's design momentum, which its K1s are for [m c]
 const TWO_P: f64 = 60.0 / MASS_MEV;
 /// The envelope's columns
@@ -110,8 +108,10 @@ pub struct Run {
     k: Vec<f64>,
     fields: Vec<Field>,
     trims: Vec<Trim>,
-    /// DQ1's to DQ10's x and y [mm] and roll [rad] from their places
-    quads: [[f64; 3]; 10],
+    /// how far the parts behind YAG4 are from their places, in the order of `Machine::two`: x, y, z [mm], roll, pitch, yaw [rad]
+    off: Vec<[f64; 6]>,
+    /// where each was lost [mm]; NaN for one that was not
+    lost: Vec<f64>,
     steps: Steps,
     /// each macroparticle's charge [pC]
     charge: f64,
@@ -297,10 +297,11 @@ impl Run {
         let first = p.t0.iter().cloned().fold(f64::MAX, f64::min);
         let last = p.t0.iter().cloned().fold(f64::MIN, f64::max);
         let z = || vec![0.0; n];
-        Run {
+        let mut r = Run {
             fields: line::fields(k, crests()).into_iter().filter(|f| f.strength != 0.0).collect(),
             trims: line::trims(k),
-            quads: [[0.0; 3]; 10],
+            off: vec![[0.0; 6]; machine().two.len()],
+            lost: vec![f64::NAN; n],
             k: k.to_vec(),
             steps,
             charge: k[CHARGE] / n as f64,
@@ -332,23 +333,41 @@ impl Run {
             done: n == 0,
             count: 0,
             p,
+        };
+        for (i, o) in &machine().offsets {
+            r.misalign(*i, [o[0], o[1], o[2]], [o[3], o[4], o[5]]);
         }
+        r
     }
 
     /// Moves an element by `m` [mm] and turns it by `t` (roll, pitch, yaw [rad]); `element` as `capi::ft_misalign`. False if
     /// there is none
     pub fn misalign(&mut self, element: usize, m: [f64; 3], t: [f64; 3]) -> bool {
-        const NAMES: [&str; 11] = ["L1", "L2", "L3", "L4", "L5", "L6", "SolBF", "SolM", "SolL1", "SolL2", "SolL4"];
+        let o = [m[0], m[1], m[2], t[0], t[1], t[2]];
         match element {
             1..=11 => {
-                for f in self.fields.iter_mut().filter(|f| f.name == NAMES[element - 1]) {
+                for f in self.fields.iter_mut().filter(|f| Some(f.name) == line::tube(element)) {
                     f.moved = m;
                     f.turned = [t[1], t[2]];
                 }
                 true
             }
             101..=110 => {
-                self.quads[element - 101] = [m[0], m[1], t[0]];
+                let two = machine().two.iter().zip(&mut self.off).filter(|(e, _)| matches!(e, Two::Quad(..)));
+                two.map(|(_, o)| o).nth(element - 101).map(|x| *x = o).is_some()
+            }
+            // a steering magnet's field is the same everywhere across: only its roll and its place along the line count
+            201..=212 => {
+                let i = line::steer(element).unwrap();
+                for x in machine().two.iter().zip(&mut self.off).filter(|(e, _)| matches!(e, Two::Kick(_, _, j) if *j == i)) {
+                    *x.1 = o;
+                }
+                if let Some(at) = machine().trims.iter().find(|x| x.2 == i) {
+                    for x in self.trims.iter_mut().filter(|x| x.knob == i) {
+                        x.z0 = at.0 + m[2];
+                        x.kick = rolled(line::kick(&self.k, i, x.length), t[0]);
+                    }
+                }
                 true
             }
             _ => false,
@@ -602,8 +621,9 @@ impl Run {
         let (mut left, mut z, mut m) = (false, 0.0, 0.0);
         for i in 0..self.is.len() {
             if self.is[i] == 1 {
-                if self.p.z[i] < 0.0 || self.p.x[i].hypot(self.p.y[i]) > APERTURE {
+                if self.p.z[i] < 0.0 || self.p.x[i].hypot(self.p.y[i]) > machine().radius(self.p.z[i]) {
                     self.is[i] = 2;
+                    self.lost[i] = self.p.z[i];
                     for o in self.own.iter_mut().chain(&mut self.before) {
                         o[i] = 0.0;
                     }
@@ -763,13 +783,14 @@ impl Run {
         stops.extend((0..=128).map(|i| (end * i as f64 / 128.0, 9)));
         stops.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut z = 0.0;
-        let mut el = machine().two.iter().peekable();
+        let off = self.off.clone();
+        let mut el = machine().two.iter().zip(&off).peekable();
         for (s, what) in stops {
             while z < s - 1e-9 {
                 // the element here, or the drift to the next one
                 let (kind, z1) = match el.peek() {
                     None => (None, s),
-                    Some(e) => {
+                    Some((e, off)) => {
                         let (Two::Quad(b, l, _) | Two::Kick(b, l, _)) = e;
                         if z < b - 1e-9 {
                             (None, *b)
@@ -777,16 +798,23 @@ impl Run {
                             el.next();
                             continue;
                         } else {
-                            (Some(*e), b + l)
+                            (Some((*e, *off, z - b)), b + l)
                         }
                     }
                 };
                 let l = z1.min(s) - z;
                 for (_, v) in a.iter_mut() {
-                    self::two(kind, &self.k, &self.quads, l, v);
+                    self::two(kind, &self.k, l, v);
                 }
-                a.retain(|(_, v)| v[0].hypot(v[1]) < APERTURE);
                 z += l;
+                let radius = machine().radius(machine().zone2() + z);
+                a.retain(|(i, v)| {
+                    let stays = v[0].hypot(v[1]) < radius;
+                    if !stays {
+                        self.lost[*i] = machine().zone2() + z;
+                    }
+                    stays
+                });
             }
             if what == 9 && self.steps.space_charge && self.steps.after_yag4 && z < end - 1.0 {
                 self.push_at_one_place(&mut a, if z == 0.0 { 0.5 } else { 1.0 } * end / 128.0);
@@ -863,6 +891,17 @@ impl Run {
         [n, m[10], m[3], m[4], m[1], m[2], m[6], m[7], m[8], m[5], m[9]]
     }
 
+    /// What an eye on screen `i` sees: the spot's middle x, y and its rms sizes [mm] on the screen's own scale, whose middle is off
+    pub fn seen(&self, i: usize) -> [f64; 4] {
+        let (s, [x, y, a, b]) = (self.stats(i), machine().shown[i]);
+        [(s[2] - x) * a, (s[3] - y) * b, s[4] * a, s[5] * b]
+    }
+
+    /// Where each macroparticle was lost [mm]; NaN for one that was not
+    pub fn lost(&self) -> &[f64] {
+        &self.lost
+    }
+
     /// The Twiss parameters at screen `i` of all its macroparticles, from their positions and slopes: alpha x, y, beta x,
     /// y [m]
     pub fn twiss(&self, i: usize) -> [f64; 4] {
@@ -905,26 +944,35 @@ impl Run {
     }
 }
 
-/// One macroparticle, x, y [mm], its slopes, uz and t, through `l` [mm] of an element of zone 2 or a drift
-fn two(e: Option<&Two>, k: &[f64], quads: &[[f64; 3]; 10], l: f64, v: &mut [f64; 6]) {
+/// A steering magnet's push, the magnet turned by `roll` [rad] about the axis
+fn rolled(q: [f64; 2], roll: f64) -> [f64; 2] {
+    let (s, c) = roll.sin_cos();
+    [c * q[0] - s * q[1], c * q[1] + s * q[0]]
+}
+
+/// One macroparticle, x, y [mm], its slopes, uz and t, through `l` [mm] of an element of zone 2 or a drift. The element: how far
+/// it is from its place (`Run::off`), and how far into it the way begins [mm]
+fn two(e: Option<(&Two, &[f64; 6], f64)>, k: &[f64], l: f64, v: &mut [f64; 6]) {
     let u = v[4] * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt();
     let b = u / (1.0 + u * u).sqrt();
     let u0 = u;
     let path = l * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt() / b;
     match e {
-        Some(Two::Quad(_, _, i)) => {
+        Some((Two::Quad(_, length, i), [dx, dy, dz, roll, pitch, yaw], from)) => {
             // K1 is for the design momentum; positive focuses in x
             let q = k[*i] * 1e-6 * TWO_P / u;
-            let n = machine().two.iter().filter(|e| matches!(e, Two::Quad(_, _, j) if j < i)).count();
-            let [dx, dy, roll] = quads[n];
             let (s, c) = roll.sin_cos();
             // into the magnet's own axes, and back
             let turn = |v: &mut [f64; 6], s: f64| {
                 (v[0], v[1]) = (c * v[0] + s * v[1], c * v[1] - s * v[0]);
                 (v[2], v[3]) = (c * v[2] + s * v[3], c * v[3] - s * v[2]);
             };
-            v[0] -= dx;
-            v[1] -= dy;
+            // its axis leans this much toward x and y a mm, about its middle
+            let (ax, ay, s0) = (*yaw, -pitch, from - 0.5 * length);
+            v[0] += dz * v[2] - dx - ax * s0;
+            v[1] += dz * v[3] - dy - ay * s0;
+            v[2] -= ax;
+            v[3] -= ay;
             turn(v, s);
             for (a, q) in [(0, q), (1, -q)] {
                 let (x, s) = (v[a], v[a + 2]);
@@ -940,15 +988,19 @@ fn two(e: Option<&Two>, k: &[f64], quads: &[[f64; 3]; 10], l: f64, v: &mut [f64;
                 v[a + 2] = g * x + c * s;
             }
             turn(v, -s);
-            v[0] += dx;
-            v[1] += dy;
+            v[2] += ax;
+            v[3] += ay;
+            v[0] += dx + ax * (s0 + l) - dz * v[2];
+            v[1] += dy + ay * (s0 + l) - dz * v[3];
         }
-        Some(Two::Kick(_, m, i)) => {
-            let q = line::kick(k, *i, *m);
+        Some((Two::Kick(_, m, i), off, _)) => {
+            let q = rolled(line::kick(k, *i, *m), off[3]);
             for a in 0..2 {
+                v[a] += off[2] * v[a + 2];
                 let d = q[a] * l / u;
                 v[a] += l * (v[a + 2] + 0.5 * d);
                 v[a + 2] += d;
+                v[a] -= off[2] * v[a + 2];
             }
         }
         None => {
@@ -1246,25 +1298,25 @@ mod analytic {
     #[test]
     fn drift_and_quadrupole() {
         let k = START;
-        let none = [[0.0; 3]; 10];
+        let none = [0.0; 6];
         let mut v = [1.0, 2.0, 1e-3, -2e-3, 87.0, 0.0];
-        two(None, &k, &none, 3000.0, &mut v);
+        two(None, &k, 3000.0, &mut v);
         check("drift of 3 m, x [mm]", v[0], 1.0 + 3.0, 1e-9);
         // u is a quad's design momentum times 1.5: a K1 of 2 is 2 / 1.5
         let u = 1.5 * TWO_P;
         let mut k = START;
         k[DQ4_K1] = 2.0;
-        let q = TWO.iter().find(|e| matches!(e, Two::Quad(_, _, i) if *i == DQ4_K1));
+        let q = TWO.iter().find(|e| matches!(e, Two::Quad(_, _, i) if *i == DQ4_K1)).map(|e| (e, &none, 0.0));
         let (s, l) = ((2e-6f64 / 1.5).sqrt(), 168.402);
         let mut v = [1.0, 1.0, 0.0, 0.0, u, 0.0];
-        two(q, &k, &none, l, &mut v);
+        two(q, &k, l, &mut v);
         check("thick quadrupole, x after [mm]", v[0], (s * l).cos(), 1e-6);
         check("thick quadrupole, x' after [mrad]", v[2] * 1e3, -s * (s * l).sin() * 1e3, 1e-6);
         check("thick quadrupole, y after [mm]", v[1], (s * l).cosh(), 1e-6);
         // thin: x' = - K1 L x, to order K1 L^2 / 6
         k[DQ4_K1] = 0.02;
         let mut v = [1.0, 0.0, 0.0, 0.0, u, 0.0];
-        two(q, &k, &none, l, &mut v);
+        two(q, &k, l, &mut v);
         check("thin quadrupole's focal length [m]", -1e-3 / v[2], 1e-3 / (0.02e-6 / 1.5 * l), 0.05);
     }
 
@@ -1419,9 +1471,34 @@ mod review {
             let mut v = [10.0, -10.0, 1e-3, 2e-3, 88.0, 0.0];
             let u = |v: &[f64; 6]| v[4] * (1.0 + v[2] * v[2] + v[3] * v[3]).sqrt();
             let u0 = u(&v);
-            super::two(Some(e), &k, &[[0.0; 3]; 10], 85.852, &mut v);
+            super::two(Some((e, &[0.0; 6], 0.0)), &k, 85.852, &mut v);
             assert!((u(&v) / u0 - 1.0).abs() < 1e-12);
         }
+    }
+
+    #[test]
+    fn a_magnet_out_of_its_place() {
+        let mut k = START;
+        k[DQ4_K1] = 2.0;
+        k[DT8_X] = 0.3;
+        let (u, start) = (1.5 * TWO_P, [1.0, -0.5, 1e-3, 2e-3, 1.5 * TWO_P, 0.0]);
+        let off = [0.3, -0.2, 4.0, 0.05, 1e-3, -2e-3];
+        for e in [&TWO[0], &TWO[6]] {
+            let (Two::Quad(_, l, _) | Two::Kick(_, l, _)) = *e;
+            // in one way or in three pieces
+            let (mut a, mut b) = (start, start);
+            super::two(Some((e, &off, 0.0)), &k, l, &mut a);
+            for i in 0..3 {
+                super::two(Some((e, &off, l * i as f64 / 3.0)), &k, l / 3.0, &mut b);
+            }
+            assert!((0..5).all(|i| (a[i] - b[i]).abs() < 1e-9), "{a:?} {b:?}");
+        }
+        // one moved by 1 mm pushes an electron on the axis as its place at the edge would
+        let l = 168.402;
+        let mut v = [0.0, 0.0, 0.0, 0.0, u, 0.0];
+        super::two(Some((&TWO[6], &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0], 0.0)), &k, l, &mut v);
+        let w = (2e-6f64 / 1.5).sqrt();
+        assert!((v[2] - w * (w * l).sin()).abs() < 1e-9 && (v[0] - (1.0 - (w * l).cos())).abs() < 1e-9);
     }
 
     #[test]

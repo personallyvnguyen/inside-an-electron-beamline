@@ -175,10 +175,10 @@ impl Flock {
     }
 
     /// Takes out those too far from the axis or back at the cathode, whose numbers it gives
-    fn lose(&mut self) -> Vec<u32> {
+    fn lose(&mut self, radius: f64) -> Vec<u32> {
         let far = |i: usize| {
             let v = |v: &[F4]| v[i / 4].get()[i % 4] as f64;
-            !(v(&self.x).powi(2) + v(&self.y).powi(2) <= APERTURE * APERTURE) || self.young && v(&self.s) < 0.0
+            !(v(&self.x).powi(2) + v(&self.y).powi(2) <= radius * radius) || self.young && v(&self.s) < 0.0
         };
         let (gone, kept): (Vec<usize>, Vec<usize>) = (0..self.n).partition(|&i| far(i));
         let res = gone.iter().map(|&i| self.id[i]).collect();
@@ -389,9 +389,12 @@ impl Run {
             _ => self.fly::<true, 2, false>(&mut f, end, h, on as f32, &tables, &trims),
         };
         self.time = end;
-        if !(far as f64 <= APERTURE * APERTURE) || f.young && f.lo < 0.0 {
-            for i in f.lose() {
+        let radius = machine().radius(if f.young { 0.0 } else { f.z });
+        if !(far as f64 <= radius * radius) || f.young && f.lo < 0.0 {
+            let at = f.z + 0.5 * (f.lo + f.hi);
+            for i in f.lose(radius) {
                 self.is[i as usize] = 2;
+                self.lost[i as usize] = at;
             }
         }
         if !f.young {
