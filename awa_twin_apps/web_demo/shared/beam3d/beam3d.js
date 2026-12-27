@@ -168,7 +168,7 @@ class Beam3D {
     this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }
   // Where a place of the machine [m] is on the canvas [CSS px]; null behind the camera
-  project(x, y, z) { const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
+  project(x, y, z) { this._place(); const v = new T.Vector3(x, y, z).project(this.eye); return v.z > 1 ? null : [(v.x + 1) / 2 * this.cssw, (1 - v.y) / 2 * this.cssh]; }
   // The part under a place on the canvas [CSS px], or null
   pick(px, py) {
     const r = this.ray ||= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.cssw * 2 - 1, 1 - py / this.cssh * 2), this.eye);
