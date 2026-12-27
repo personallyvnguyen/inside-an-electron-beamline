@@ -70,6 +70,7 @@ PAGES = {
     "": ("home", "Front page", "Start"),
     "story": ("story", "The film", "Start"),
     "simulator": ("flight", "Simulator", "Simulate"),
+    "room": ("real", "The real room, rebuilt in 3D", "Simulate"),
     "data": ("table", "Every setting, and the data", "Simulate"),
     "compare": ("compare", "Compare with your measurement", "Simulate"),
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
