@@ -935,6 +935,8 @@ def _counts(here: dict, index: dict) -> dict:
         "pages": str(len(here)),
         "lines": f"{sum(len(x.read_text().splitlines()) for x in f):,}",
         "runs": str(sum(len(x) for x in index["stats2"])),
+        # RF-Track beside Pocketbeam on the real beam: more runs come, the page takes their number from the file
+        **json.loads((STATIC / "measured" / "numbers.json").read_text()),
     }
 
 
@@ -946,14 +948,14 @@ ERRORS = (
     ("Pocketbeam, coarse", "Visible at times", "1", (2.7, 8.4), (4.7, 24), "0.1 s"),
     ("RF-Track", "3 percent apart: we do not know who is right", "3", (2.9, 4.2), (0.8, 6.4), "3 min"),
     ("The trained emulator", "Clearly off", "4", (6.9, 24), (7.9, 19), "0.5 ms"),
-    ("The real beam of 2021 beside ours", "Clearly off", "5", (None, 34), None, ""),
+    ("The real beam of 2021 beside ours", "Clearly off", "5", (None, 26), None, ""),
 )
 ERROR_NOTES = {
     "1": "Nine settings and four screens, against 50,000 particles of the same program. The line ends at the worst.",
     "2": "415 new settings, at YAG4, against Pocketbeam, fine. 90 of 100 lie within the line.",
     "3": "130 settings, at YAG7, both programs with 10,000 particles. The line ends at the worst.",
     "4": "1,672 new runs, at YAG4, against the coarse Pocketbeam it learned from. 90 of 100 lie within the line.",
-    "5": "Beam heights in published measurements with the older gun: 17 to 34 percent away.",
+    "5": "Beam heights at 37 published settings with the older gun: 12.5 percent away after a fit to other settings, 26 before it.",
 }
 
 
@@ -964,7 +966,7 @@ def _errors(page: str) -> str:
     most, rows, table = 35, "", ""
     for name, words, sign, size, emit, time in ERRORS:
         real = size[0] is None
-        low, r = 17 if real else size[0], 30
+        low, r = 12.5 if real else size[0], 30
         band = "".join(
             f'<circle class="{c}" cx="44" cy="44" r="{r}" stroke-width="{max(0.4, 2 * r * e / 100):.2f}"/>'
             for c, e in (("far", size[1]), ("near", low))
@@ -972,14 +974,14 @@ def _errors(page: str) -> str:
         marks = ""
         for c, e in (("size", size), ("emit", emit)):
             if e:
-                a = 17 if e[0] is None else 0
+                a = 12.5 if e[0] is None else 0
                 dot = "" if e[0] is None else f'<b style="left:{100 * e[0] / most:.2f}%"></b>'
                 marks += f'<div class="{c}"><i style="left:{100 * a / most:.2f}%;width:{100 * (e[1] - a) / most:.2f}%"></i>{dot}</div>'
         rows += (
             f'<li{" class=real" if real else ""}><svg viewBox="0 0 88 88" aria-hidden="true">{band}<circle class="true" cx="44" cy="44" r="{r}"/></svg>'
             f'<div class="who"><b>{name}<sup>{sign}</sup></b><span>{words}</span></div><div class="far-off">{marks}</div><span class="took">{time}</span></li>'
         )
-        say = lambda e: "not compared" if not e else "17 to 34 %" if e[0] is None else f"usually {e[0]} %, up to {e[1]} %"
+        say = lambda e: "not compared" if not e else "12.5 to 26 %" if e[0] is None else f"usually {e[0]} %, up to {e[1]} %"
         table += f'<tr><th scope="row">{name}</th><td data-of="Beam size">{say(size)}</td><td data-of="Emittance">{say(emit)}</td><td data-of="Compared with">{ERROR_NOTES[sign]}</td></tr>'
     axis = "".join(f'<i style="left:{100 * x / most:.2f}%">{x} %</i>' for x in (0, 10, 20, 30))
     notes = "".join(f"<li><sup>{k}</sup> {v}</li>" for k, v in ERROR_NOTES.items())

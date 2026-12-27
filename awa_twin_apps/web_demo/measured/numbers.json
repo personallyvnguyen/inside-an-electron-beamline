@@ -1,0 +1,12 @@
+{
+ "real-first-n": "23",
+ "real-first-heights-rftrack": "25",
+ "real-first-heights-ours": "25",
+ "real-first-directions-rftrack": "55",
+ "real-first-directions-ours": "53",
+ "real-best-n": "7",
+ "real-best-heights-rftrack": "5",
+ "real-best-heights-ours": "4",
+ "real-best-directions-rftrack": "59",
+ "real-best-directions-ours": "59"
+}

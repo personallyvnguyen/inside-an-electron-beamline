@@ -70,7 +70,7 @@ The first four are this beamline, the others another one.
 | Wakefields could make accelerators shorter | Supported as an aim, not yet as a machine | The people who work on it list what is still missing, among it many stages one after another and a better share of the energy [24]. Two stages have been shown [22]. Most of these authors build such accelerators, so they are not neutral. |
 | There are about 30,000 accelerators | Out of date | A 2024 lecture for the CERN Accelerator School says over 50,000, most of them not for physics [25]. The 30,000 is an older count. |
 | The beam reaches about 45 MeV with four cavities | Near | Papers give 40 to 43 MeV for this way of running it, or near it, and 63 to 65 MeV with all six cavities [6] [8] [5] [4] [3]. |
-| The digital twin is close to the real machine | Open for beam quality | Beside open measurements of 2021, made with the older gun, our beam heights are [17 to 34 percent off](https://pocketbeam.pages.dev/real-beam/), even after fitting two numbers. We found no published emittance of today's beamline at settings one could repeat. The two published values at 1 nC are 5 and 17 times ours [6] [7]. |
+| The digital twin is close to the real machine | Open for beam quality | Beside open measurements of 2021, made with the older gun, our beam heights are [12.5 percent off](https://pocketbeam.pages.dev/real-beam/) at settings the fit had not seen, and our beam lacks about 23 mm mrad of emittance. We found no published emittance of today's beamline at settings one could repeat. The two published values at 1 nC are 5 and 17 times ours [6] [7]. |
 
 ## Sources
 

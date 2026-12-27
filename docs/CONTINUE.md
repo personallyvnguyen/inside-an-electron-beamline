@@ -51,7 +51,7 @@ More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 
 ## Open questions, the most useful first
 
-1. **Does the real beam agree?** The project's notes say that measured spots are larger than the twin's. Beside [open measurements of 2021](https://pocketbeam.pages.dev/real-beam/), made with the older gun, our beam heights are 17 to 34 percent off.
+1. **Does the real beam agree?** The project's notes say that measured spots are larger than the twin's. Beside [open measurements of 2021](https://pocketbeam.pages.dev/real-beam/), made with the older gun, our beam heights are 12.5 percent off at settings the fit had not seen, and the real beam's directions spread more than in either program.
 2. Why is our emittance about 10 percent lower than the published one at 1 nC? The same case in RF-Track with 50,000 or more macroparticles would tell whose fault it is.
 3. Is RF-Track's own emittance converged at its usual steps? Its answer sets how good any copy of it can be.
 4. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8
