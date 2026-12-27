@@ -65,7 +65,9 @@ def test_fixed():
 
     def _names(d):
         return {
-            f.basename.split(".v-")[0]: f.basename for f in d.visit("*.v-*") if f.check(file=1)
+            f.basename.split(".v-")[0]: f.basename
+            for f in d.visit("*.v-*")
+            if f.check(file=1)
         }
 
     d = pkunit.empty_work_dir()
@@ -122,9 +124,7 @@ def test_packed():
     f.join("z2_0_0.bin").write(b"abcd" b"1234", mode="wb")
     export._packed(pathlib.Path(d))
     p = d.join(json.loads(f.join("index.json").read())["packed"])
-    pkunit.pkeq(
-        b"aAbBcCdD1324", gzip.decompress(p.join("z1_0.pack").read(mode="rb"))
-    )
+    pkunit.pkeq(b"aAbBcCdD1324", gzip.decompress(p.join("z1_0.pack").read(mode="rb")))
     pkunit.pkeq(b"abcd1324", gzip.decompress(p.join("z2_0_0.pack").read(mode="rb")))
 
 

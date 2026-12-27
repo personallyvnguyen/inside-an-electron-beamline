@@ -1,0 +1,46 @@
+/* The comparison page: a result in a sentence, its chart, and everything else closed below it */
+html { scroll-padding-top: 16px; }
+main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 28px var(--side) 72px; font-size: 18px; line-height: 1.5; }
+h1 { font-size: 40px; line-height: 1.1; margin-bottom: 14px; }
+h2 { font-size: 28px; line-height: 1.2; margin-bottom: 8px; max-width: 34em; text-wrap: balance; }
+h3 { font-size: 19px; line-height: 1.3; }
+p { max-width: 68ch; }
+section { margin-top: 60px; }
+.jump { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; max-width: none; }
+.jump a { padding: 4px 0; }
+.src { font-size: 13px; line-height: 1; padding: 0 1px; margin-left: 2px; vertical-align: 4px; color: var(--ink-2); }
+.chart { margin: 18px 0 12px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 15px; paint-order: stroke; stroke: var(--room); stroke-width: 5px; stroke-linejoin: round; } .chart .name { fill: var(--ink); } .chart .strong { font-weight: 600; fill: var(--ink); }
+.chart .grid { stroke: var(--edge); stroke-width: 1; opacity: .45; }
+.chart [role="button"] { cursor: pointer; outline: none; }
+.chart [role="button"]:hover .ring, .chart [role="button"]:focus-visible .ring, .chart .on .ring { stroke: var(--ink); stroke-width: 2; }
+.ring { fill: transparent; stroke: none; }
+.say { min-height: 3.1em; margin-top: 10px; padding: 9px 14px; background: var(--raised); max-width: none; font-size: 17px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 10px; font-size: 16px; color: var(--ink-2); max-width: none; }
+.key span { display: inline-flex; align-items: center; gap: 7px; } .key svg { width: 18px; height: 18px; flex: none; }
+.lab { fill: var(--steel); stroke: var(--steel); } .cut { fill: var(--room); stroke: var(--steel); }
+.awa { fill: var(--copper); stroke: var(--copper); } .other { fill: var(--room); stroke: var(--copper); }
+.best { fill: var(--solenoid); stroke: var(--solenoid); } .start { fill: var(--room); stroke: var(--solenoid); }
+.mark { stroke-width: 2.5; } line.awa { stroke-width: 2.5; } path.best, path.start { fill: none; stroke-width: 2; } path.start { stroke-dasharray: 5 5; }
+.most { stroke-width: 2.5; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 17px; }
+summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.expert p { margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--edge); }
+th { color: var(--ink-2); font-weight: 600; }
+.plain { margin: 14px 0 8px; }
+.claims article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2px 36px; padding: 16px 0; border-top: 1px solid var(--edge); }
+.claims .verdict { font-weight: 600; } .claims h3 { grid-row: span 2; font-weight: 400; }
+.reading, .sources { padding-left: 1.5em; } .reading li { margin-top: 12px; }
+.sources { font-size: 16px; margin-top: 14px; } @media (min-width: 861px) { .sources { columns: 2; column-gap: 48px; } .sources li { break-inside: avoid; } } .sources li { margin-top: 9px; } .sources li:target { background: var(--raised); } .sources span { color: var(--ink-2); }
+@media (max-width: 860px) {
+  main { font-size: 17px; padding-top: 18px; }
+  h1 { font-size: 32px; } h2 { font-size: 24px; } section { margin-top: 48px; }
+  .claims article { grid-template-columns: minmax(0, 1fr); }
+  /* a table becomes one block a row, so that nothing scrolls sideways */
+  .wide table, .wide tbody, .wide tr, .wide td { display: block; } .wide thead { display: none; }
+  .wide tr { padding: 9px 0; border-bottom: 1px solid var(--edge); } .wide td { border: 0; padding: 0; }
+  .wide td:first-child { font-weight: 600; } .wide td[data-head]::before { content: attr(data-head) ": "; color: var(--ink-2); }
+}

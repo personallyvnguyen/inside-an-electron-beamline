@@ -61,10 +61,13 @@ PAGES = {
     "how-it-computes": ("computes", "How it computes", "Understand"),
     "argonne": ("argonne", "Argonne", "Understand"),
     "words": ("words", "Words", "Understand"),
+    "results": ("results", "What is it for, and the best beam", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
+    "research": ("research", "Other research", "Results"),
     "notes": ("notes", "Notes", "For the team"),
     "changes": ("changes", "What changed", "For the team"),
+    "how-it-was-made": ("made", "How it was made", "For the team"),
 }
 # The pages with the sidebar beside the text; on the others, which need their whole width, it is a sheet
 READING = (
@@ -72,10 +75,13 @@ READING = (
     "how-it-computes",
     "argonne",
     "words",
+    "results",
     "best-settings",
     "findings",
+    "research",
     "notes",
     "changes",
+    "how-it-was-made",
 )
 # The pages that fill the window: without next and back, which would make them longer
 WHOLE = ("story", "simulator", "explore")
@@ -84,7 +90,7 @@ OUTSIDE = {
     "simulator": (
         ("https://awa-twin-old.funplannrweb.workers.dev/", "Original viewer"),
     ),
-    "changes": (
+    "how-it-was-made": (
         (
             "https://github.com/personallyvnguyen/awa-twin-apps/tree/website",
             "Code on GitHub",
@@ -152,7 +158,7 @@ def export(runs, out) -> list:
                 shutil.copyfile(f, d / f.name)
             shutil.copyfile(STATIC / "shared" / "runs.js", d / "runs.js")
         else:
-            _pages(d)
+            _pages(d, json.loads((runs / "index.json").read_text()))
         shutil.copyfile(LICENSE, d / "LICENSE.txt")
         for f in (runs / "index.json", *sorted(runs.glob("*.bin"))):
             shutil.copyfile(f, d / "data" / f.name)
@@ -187,8 +193,8 @@ def _old_page(page: str) -> str:
     return page
 
 
-def _pages(out):
-    """The new site's `PAGES` and what they share, in `out`."""
+def _pages(out, index):
+    """The new site's `PAGES` and what they share, in `out`; `index` is the stored runs' index."""
     s = STATIC / "shared"
     for f in s.iterdir():
         if f.is_dir():
@@ -198,7 +204,7 @@ def _pages(out):
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
     if "" not in here:
         (out / "index.html").write_text(_FORWARD)
-    found = []
+    found, counts = [], _counts(here, index)
     for k, (n, name, _) in here.items():
         shutil.copytree(STATIC / n, out / k, dirs_exist_ok=True)
         root = "../" if k else "./"
@@ -211,6 +217,7 @@ def _pages(out):
             ("way", _way(k, here)),
             ("beside", " data-beside open" if k in READING else ""),
             ("root", root),
+            *(("count-" + a, b) for a, b in counts.items()),
         ):
             p = p.replace("{{" + x + "}}", t)
         # a link to a page that is not there is left out: <a data-needs="its address" ...>
@@ -230,13 +237,12 @@ def _fixed(out):
     """Every file of the new site in `out` that others name gets a second name with its content's hash, `x.v-<hash>.js`,
     and is named by that, so that a browser can keep it for good: a changed file has a new name. The hash is of the file
     and of all it names. The plain name stays, for what a script puts together itself. Each page gets its small style
-    sheets and its first script in itself, and asks at once for all it needs (`_ahead()`)."""
+    sheets and its first script in itself, and asks at once for all it needs (`_ahead()`).
+    """
     # those of an earlier export
     for f in list(out.rglob("*.v-*")):
         f.unlink()
-    raw = {
-        f: f.read_bytes() for f in sorted(out.rglob("*")) if f.suffix in _FIXED
-    }
+    raw = {f: f.read_bytes() for f in sorted(out.rglob("*")) if f.suffix in _FIXED}
 
     def target(at, m):
         # beside the file that names it, or, for a place that a script puts in, in the site's first directory
@@ -289,7 +295,8 @@ def _fixed(out):
 def _ahead(out, page, needs: set, text: str) -> str:
     """The links in the head of the page `text` for what it needs before it can be used, so that all of it is asked for
     at once and not one after another: the modules, what the scripts read first (`needs` is all the page can name) and
-    the runs it starts with: `{{run}}`, or `{{run:KNOB=VALUE,...}}` for others than the grid's own start."""
+    the runs it starts with: `{{run}}`, or `{{run:KNOB=VALUE,...}}` for others than the grid's own start.
+    """
 
     def at(f):
         return os.path.relpath(f, page.parent)
@@ -314,8 +321,14 @@ def _ahead(out, page, needs: set, text: str) -> str:
             for x in (f"z1_{n[0]}", f"z2_{n[0]}_{n[1]}")
         ]
     # the font of the text beside the one of the headings, which the page asks for itself
-    if 'barlow-600.woff2" as="font"' in text and 'barlow-400.woff2" as="font"' not in text:
-        a.insert(0, f'<link rel="preload" href="{at(out / "barlow-400.woff2")}" as="font" type="font/woff2" crossorigin>')
+    if (
+        'barlow-600.woff2" as="font"' in text
+        and 'barlow-400.woff2" as="font"' not in text
+    ):
+        a.insert(
+            0,
+            f'<link rel="preload" href="{at(out / "barlow-400.woff2")}" as="font" type="font/woff2" crossorigin>',
+        )
     return "".join(x + "\n" for x in a)
 
 
@@ -338,7 +351,9 @@ def _within(out, page, text: str) -> str:
             return m[0]
         d = os.path.relpath(f.parent, page.parent)
         t = re.sub(
-            r"url\((?!data:|https?:|[\"'#/])", f"url({d}/" if d != "." else "url(", f.read_text()
+            r"url\((?!data:|https?:|[\"'#/])",
+            f"url({d}/" if d != "." else "url(",
+            f.read_text(),
         )
         return f"<style>\n{t.strip()}\n</style>"
 
@@ -367,12 +382,30 @@ def _packed(out):
     shutil.rmtree(out / "packed", ignore_errors=True)
     (out / d["packed"]).mkdir(parents=True)
     for k, b in raw.items():
-        n = 4 * len(d["envelope"]) * d["points"]["z2" if re.search("^z2|_z2$", k) else "z1"]
+        n = (
+            4
+            * len(d["envelope"])
+            * d["points"]["z2" if re.search("^z2|_z2$", k) else "z1"]
+        )
         s = [b[i:n:4] for i in range(4)] + [b[n + i :: 2] for i in range(2)]
         (out / d["packed"] / f"{k}.pack").write_bytes(
             gzip.compress(b"".join(s), 9, mtime=0)
         )
     p.write_text(json.dumps(d, separators=(",", ":")))
+
+
+def _counts(here: dict, index: dict) -> dict:
+    """What the page on how it was made says of the site, counted when it is written: {name: number in words}."""
+    f = [
+        x
+        for x in STATIC.rglob("*")
+        if x.suffix in (".py", ".js", ".css", ".html") and x.name != "three.js"
+    ]
+    return {
+        "pages": str(len(here)),
+        "lines": f"{sum(len(x.read_text().splitlines()) for x in f):,}",
+        "runs": str(sum(len(x) for x in index["stats2"])),
+    }
 
 
 def _groups(page: str, here: dict) -> str:

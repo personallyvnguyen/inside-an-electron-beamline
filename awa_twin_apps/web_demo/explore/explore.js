@@ -1,6 +1,7 @@
 // The machine to hold in one's hands: the scene of ../beam3d/, with a card for the chosen part, its strength where the
 // stored runs vary it, and the bunch to look at from all sides. The address has the same settings as the simulator's.
 import { open, possible } from "../beam3d/beam3d.js";
+import { values } from "./values.js";
 
 const $ = (id) => document.getElementById(id), el = (tag, more = {}, ...inside) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(more)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...inside); return e; };
 const COLOR = { cavity: "var(--copper)", solenoid: "var(--solenoid)", corrector: "var(--corrector)", quadrupole: "var(--quadrupole)", screen: "var(--steel)" };
@@ -17,8 +18,8 @@ const KNOBS = {
   SolM_current: ["SolM", "Current in the coil", (v) => [`${Math.round(v)}`, "A"], (v) => v / 490], charge_pC: ["Gun", "Electrons in the bunch", (v) => [`${(v * 6.2415e-3).toFixed(1)}`, "billion"], (v) => 0.4 + v / 5000],
   Gun_phid: ["Gun", "Moment of the start", (v) => [`${v}`, "° of the wave"], () => 1], DT8_strength_x: ["DT8", "Push to the side", (v) => [v.toFixed(2), "T·mm"], (v) => Math.abs(v) / 0.3], DQ4_K1: ["DQ4", "Strength", (v) => [v.toFixed(1), "1/m²"], (v) => Math.abs(v)],
 };
-const page = { values: {}, part: null, apart: false, field: true, by: "place" };
-let s;
+const page = { values: {}, part: null, apart: false, field: true };
+let s, more;
 
 const mm = (v) => v.toFixed(2);
 Runs.root = "../";
@@ -33,7 +34,7 @@ function lines() { s.field(null); const p = page.part; if (p && page.field && !(
 
 let asked = 0;
 async function change(name, value) {
-  page.values[name] = value; const id = ++asked; address(); lines();
+  page.values[name] = value; page.live = null; const id = ++asked; address(); lines(); if (more.needs()) { more.forget(); more.full(); return; }
   try { const b = await Runs.beam(Runs.find(page.values)); if (id === asked) s.change(b); } catch (e) { $("numbers").textContent = `This setting did not load. ${e.message}`; }
 }
 
@@ -57,10 +58,12 @@ function card() {
   c.append(acts);
 }
 function choose(p, fly = true) {
+  if (fly && more.state.space !== "shape") more.back();
   if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
 }
 function hold(yes) { yes ? s.pause() : s.play(1.4); $("play").classList.toggle("on", !yes); $("play").setAttribute("aria-label", yes ? "Let the bunch fly" : "Hold the bunch still"); }
 function show() {
+  more.draw();
   const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
   $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>`;
 }
@@ -74,12 +77,11 @@ async function begin() {
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode }), Runs.beam(Runs.find(page.values))]);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of Runs.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.width_m) / end * 100}%`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
-  const raw = Object.values(beam.screens)[0]; document.querySelector('[data-by="energy"]').hidden = !raw.K; document.querySelector('[data-by="angle"]').hidden = !raw.xp; if (!raw.K && !raw.xp) document.querySelector("[data-by]").parentElement.hidden = true;
-  const by = (k) => { s.shade(k); for (const b of document.querySelectorAll("[data-by]")) b.setAttribute("aria-pressed", String(b.dataset.by === k)); }; by("place"); for (const b of document.querySelectorAll("[data-by]")) b.addEventListener("click", () => by(b.dataset.by));
+  more = values(s, page, hold);
   s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
-  $("play").addEventListener("click", () => hold(s.flying)); $("z").addEventListener("input", () => { hold(true); s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.16 : 0.48, fov: 34 }); });
+  $("play").addEventListener("click", () => { if (!s.flying) more.back(); hold(s.flying); }); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 13, d: 8.6, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera({ ...s.view, x: s.halo.position.x, y: s.halo.position.y, z: s.halo.position.z, az: 24, el: 12, d: $("real").checked ? 0.16 : 0.48, fov: 34 }); });
   const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
   $("real").addEventListener("change", () => { s.real($("real").checked); if ($("real").checked) $("see").click(); });
   $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
