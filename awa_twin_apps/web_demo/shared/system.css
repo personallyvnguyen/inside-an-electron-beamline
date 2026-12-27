@@ -79,6 +79,7 @@
 
 /* a word that explains itself: there when one looks for it, quiet when one reads */
 [data-term] { text-decoration: underline dotted 1px color-mix(in srgb, var(--ink-2) 55%, transparent); text-underline-offset: 5px; }
+[data-kind="read"] main p [data-term] { white-space: nowrap; }
 
 /* one slider: name and value above, a wide track one can catch, a thumb in the ink */
 .slide { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s3); font-size: var(--t2); }
