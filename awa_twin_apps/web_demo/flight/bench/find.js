@@ -8,7 +8,7 @@
 import { behind } from "../../lab/carry.js";
 import { Cma } from "./cma.js";
 import { GOALS, measure, measured, needs, thin } from "./goals.js";
-import { make, nameOf, put, three } from "./words.js";
+import { make, nameOf, put, rangeOf, three } from "./words.js";
 
 // Which settings may move. DQ1 to DQ3 and DQ8 to DQ10 are left out: papers have them turned, or in the side line (/results/)
 const MAY = [
@@ -24,7 +24,7 @@ const STRONG = 10; // the four-pole magnets' reach here [1/m\u00b2]: the setting
 const STEPS = 14, STARTS = 8, SOME = 700; // computed steps, starts of a search with magnets only, particles for a trial
 
 // A cavity goes up to its usual full power, 1, and not above
-const reach = (k) => { if (/_K1$/.test(k)) return [-STRONG, STRONG]; const [lo, hi] = Setting.range(k); return [/^L[1235]_P/.test(k) ? 0.7 : lo, /_P_actual$/.test(k) ? 1 : hi]; };
+const reach = (k) => { if (/_K1$/.test(k)) return [-STRONG, STRONG]; const [lo, hi] = rangeOf(k); return [/^L[1235]_P/.test(k) ? 0.7 : lo, /_P_actual$/.test(k) ? 1 : hi]; };
 const placeOf = (k) => (/^(laser|Gun)/.test(k) ? 0 : Runs.index.positions[k.split("_")[0]]);
 const pause = () => new Promise((r) => setTimeout(r));
 

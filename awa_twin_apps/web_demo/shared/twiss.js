@@ -54,6 +54,9 @@ export function lostAlong(line, charge) {
   return out.map((v) => (v < 5e-5 ? 0 : v));
 }
 
+// The part of the charge that was asked for and really left the cathode, 0 to 1: what flies a hand's breadth behind it
+export const leftCathode = (line, lost) => 1 - (lost[Math.max(0, line.z.findIndex((z) => z >= 0.06))] || 0);
+
 // Where up to `end` [m] half of the loss has happened: {z, part: an element of the line or null, behind: it is past that part}
 export function lostAt(z, lost, end, elements) {
   let last = 0;

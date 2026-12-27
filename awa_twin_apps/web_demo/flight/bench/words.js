@@ -32,6 +32,22 @@ export const NAMES = {
 };
 export const nameOf = (k) => { const [what, short] = NAMES[k.replace(".steering", "")] || [k, ""]; return (short ? `${what} ${short}` : what) + (k.endsWith(".steering") ? ", steering part" : ""); };
 
+// The charge goes from 100 pC to 60 nC here, the laser spot up to 10 mm in radius: wider than the sliders of the other pages. Over so
+// wide a range the charge's slider counts in factors, and its step grows with it
+const WIDE = { charge_pC: [100, 60000], laser_sigma_mm: [1, 5] };
+export const rangeOf = (k) => WIDE[k] && !(k === "laser_sigma_mm" && Setting.range(k)[1] > 5) ? WIDE[k] : Setting.range(k);
+const byFactors = (k) => k === "charge_pC";
+export const placeIn = (k, v) => { const [lo, hi] = rangeOf(k); return Math.min(1, Math.max(0, byFactors(k) ? Math.log(Math.max(v, 1) / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo))); };
+export const valueAt = (k, part) => { const [lo, hi] = rangeOf(k), q = Setting.step(k) / 5; return byFactors(k) ? Number((lo * (hi / lo) ** part).toPrecision(2)) : Setting.clean(Math.round((lo + part * (hi - lo)) / q) * q); };
+export const stepOf = (k) => { const v = Setting.get(k); return byFactors(k) && v > 3000 ? 10 ** Math.floor(Math.log10(v / 30)) : Setting.step(k); };
+
+// The two charges the machine mostly runs with. So many electrons as 50 nC cannot leave the metal within today's spot of 1.875 mm
+// rms: it comes with one of 9 mm in radius, which Neveu and others (Phys. Rev. Accel. Beams 22, 054602, 2019) used for 40 nC
+export const CHARGES = [["1 nC", { charge_pC: 1000 }], ["50 nC", { charge_pC: 50000, laser_sigma_mm: 4.5 }]];
+export const LARGE_SPOT = 4.5;
+// The tracker was compared with RF-Track up to this charge [pC]
+export const CHECKED = 3000;
+
 export const minus = (s) => String(s).replace("-", "\u2212");
 // A setting's value in the table: four or five digits; the field has all of them once it is opened
 export const brief = (v) => minus(Number(Number(v).toPrecision(Math.abs(v) >= 1000 ? 5 : 4)));

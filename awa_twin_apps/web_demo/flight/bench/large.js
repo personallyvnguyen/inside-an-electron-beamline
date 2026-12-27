@@ -2,6 +2,7 @@
 // stay beside it, so one goes on changing. Left and right: the next screen. Esc or the same press: back.
 import { SCREENS } from "./beam.js";
 import { ring } from "./glow.js";
+import { EDGE_MM, onScreen } from "../../screen.js";
 import { SPACES } from "./space.js";
 import { make, put, three } from "./words.js";
 
@@ -28,8 +29,8 @@ export class Large {
     put(this.title, `${space ? space[0] : "The beam"} at ${this.picked}`);
     for (const e of this.hows.children) e.setAttribute("aria-pressed", String(e.dataset.how === this.how));
     if (n < 3) { put(this.say, "No electrons arrive here."); return; }
-    const seen = Spot.draw(this.canvas, { x: q[a], y: q[b], how: this.how, same: !space, labels, over: (c, X, Y) => { for (const o of this.over) ring(c, { ...o, e: o.shape[this.picked]?.[key] }, X, Y); } });
+    const seen = Spot.draw(this.canvas, { x: q[a], y: q[b], how: this.how, same: !space, labels, over: (c, X, Y) => { if (!space) { c.save(); c.strokeStyle = "#aebab2"; c.lineWidth = 1.5; c.beginPath(); c.arc(X(0), Y(0), X(EDGE_MM) - X(0), 0, 2 * Math.PI); c.stroke(); c.restore(); } for (const o of this.over) ring(c, { ...o, e: o.shape[this.picked]?.[key] }, X, Y); } });
     if (!seen) return;
-    put(this.say, `${n.toLocaleString("en-US")} particles${seen.outside ? `, ${seen.outside} outside the picture` : ""}${seen.smooth ? `, smoothed over ${three(Math.max(...seen.smooth))} ${space ? space[3] : "mm"}` : ""}`);
+    put(this.say, `${n.toLocaleString("en-US")} particles${!space && onScreen(q) < 0.995 ? `, ${three(100 * (1 - onScreen(q)))} % beside the screen, which ends 25 mm from its middle` : ""}${seen.outside ? `, ${seen.outside} outside the picture` : ""}${seen.smooth ? `, smoothed over ${three(Math.max(...seen.smooth))} ${space ? space[3] : "mm"}` : ""}`);
   }
 }

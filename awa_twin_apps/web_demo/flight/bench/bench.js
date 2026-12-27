@@ -18,7 +18,8 @@ import { Spaces } from "./space.js";
 import { Table } from "./table.js";
 import { today } from "./today.js";
 import { told } from "./told.js";
-import { NUMBERS, make, nameOf, put, withUnit } from "./words.js";
+import { leftCathode } from "../../twiss.js";
+import { CHECKED, LARGE_SPOT, NUMBERS, brief, make, nameOf, placeIn, put, three, valueAt, withUnit } from "./words.js";
 import "../../cloud.js"; // Spot draws its dots with it
 
 const FRAME = `
@@ -32,6 +33,7 @@ const FRAME = `
   </aside>
   <section class="results" aria-label="Results">
     <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><span class="holds"><button type="button" class="gun">The gun of today</button></span><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
+    <p class="left" data-card="left" hidden><span></span><button type="button">Take a larger laser spot</button></p>
     <div class="six"></div>
     <div class="lower"><div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
@@ -52,13 +54,16 @@ export function mount(box, shared) {
   let start = null; // today's beam: {stats, shape, line}
 
   const slider = $(".hand .slider"), card = new Card(wb, $(".settings"), (key) => told(key, { level: page.beam?.level, unsure: page.beam?.unsure, steer }));
-  slider.addEventListener("input", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), true));
-  slider.addEventListener("change", () => turn($(".hand").dataset.of, Setting.clean(Number(slider.value)), false));
+  slider.addEventListener("input", () => turn($(".hand").dataset.of, valueAt($(".hand").dataset.of, Number(slider.value)), true));
+  slider.addEventListener("change", () => turn($(".hand").dataset.of, valueAt($(".hand").dataset.of, Number(slider.value)), false));
+  $(".left button").addEventListener("click", () => turn("laser_sigma_mm", LARGE_SPOT, false));
 
   const gunOf = (id) => machine.guns.find((g) => g.id === (id || "today")) || machine.guns[0], gun = () => machine.gun.id;
 
   // --- the views
-  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true), paste: (text) => { try { load(text); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
+  const table = new Table($(".table"), { turn, back: (k) => { delete Setting.values[Setting.steeringOf(k)]; turn(k, Setting.start(k), false); }, add: (set, what) => many(set, what, page.push, true),
+    // one of the usual charges, with its laser spot; so many electrons push each other behind YAG4 too
+    charge: (set, name) => { if (!("laser_sigma_mm" in set)) delete Setting.values.laser_sigma_mm; many({ laser_sigma_mm: Setting.start("laser_sigma_mm"), ...set }, name, true, true); }, paste: (text) => { try { load(text); } catch (e) { card.wrong("This cannot be pasted", e.message); } }, tell, point: (k) => line.mark(k ? partOf(k) : null) });
   const pictures = new Pictures($(".six"), { pick, large: (s) => { pick(s); large.show("beam"); } });
   const line = new Line($(".along"), { on: { part: (n) => { side("settings"); table.go({ Gun: "Gun_P_actual" }[n] || Object.keys(Runs.index.knobs).find((k) => k.startsWith(`${n}_`))); } }, ties: () => { const left = $(".along").getBoundingClientRect().left; return innerWidth < 861 ? [] : pictures.all.map((p) => { const r = p.figure.getBoundingClientRect(); return r.width ? r.left + r.width / 2 - left : undefined; }); } });
   const spaces = new Spaces($(".spaces"), { large: (i) => large.show(i) });
@@ -199,7 +204,12 @@ export function mount(box, shared) {
     const { beam } = page, e = $(".sure");
     if (!beam) return;
     [...e.querySelectorAll("i")].forEach((x, i) => { x.classList.toggle("on", !page.waiting && i < beam.level); x.style.setProperty("--part", !page.how?.moving && page.part && i === beam.level ? page.part : 0); });
-    put(e.querySelector("span"), page.waiting ? "Computing" : LEVELS[beam.level].name);
+    put(e.querySelector("span"), page.waiting ? "Computing" : Setting.get("charge_pC") > CHECKED ? "Not checked at this charge" : LEVELS[beam.level].name);
+    // how much of the charge came out of the metal at all, when it is not all of it
+    const part = leftCathode(beam.line, beam.line.lost), asked = Setting.get("charge_pC"), few = !page.waiting && !page.how?.moving ? part < 0.99 : !$(".left").hidden;
+    $(".left").hidden = !few;
+    if (few) put($(".left span"), `Only ${asked >= 1000 ? `${three(part * asked / 1000)} of ${brief(asked / 1000)} nC` : `${brief(Math.round(part * asked))} of ${brief(asked)} pC`} left the cathode.`);
+    $(".left button").hidden = Setting.get("laser_sigma_mm") >= LARGE_SPOT;
     wb.classList.toggle("waiting", Boolean(page.waiting));
   }
   const thumb = make("canvas", { width: 48, height: 48 });
@@ -216,10 +226,10 @@ export function mount(box, shared) {
   // --- words and buttons
   // The slider at the foot of the list is for the setting in hand; its place and size never change
   function tell(k) {
-    const n = k.replace(".steering", ""), [lo, hi] = Setting.range(n), e = $(".hand");
+    const n = k.replace(".steering", ""), e = $(".hand");
     if (e.dataset.of === n) return;
     e.dataset.of = e.dataset.card = n;
-    Object.assign(slider, { min: lo, max: hi, step: Setting.step(n) / 5 });
+    Object.assign(slider, { min: 0, max: 1, step: "any" });
     slider.setAttribute("aria-label", nameOf(n));
     put(e.querySelector("b"), nameOf(n));
     slide();
@@ -227,7 +237,8 @@ export function mount(box, shared) {
   function slide() {
     const n = $(".hand").dataset.of;
     if (!n) return;
-    slider.value = Setting.get(n);
+    slider.value = placeIn(n, Setting.get(n));
+    slider.setAttribute("aria-valuetext", withUnit(n, Setting.get(n)));
     put($(".hand output"), withUnit(n, Setting.get(n)));
   }
   // A kick's second part, added to it

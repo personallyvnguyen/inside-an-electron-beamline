@@ -1,6 +1,6 @@
 // A scan: one setting in eleven steps as a curve, or two against each other as a map of eight by eight. It is computed in the
 // background, first rough, then with 2,000 particles; a press on a point takes its setting.
-import { GROUPS, brief, make, nameOf, put, three, unitOf, withUnit } from "./words.js";
+import { GROUPS, brief, make, nameOf, put, rangeOf, three, unitOf, withUnit } from "./words.js";
 import { keyOf } from "./beam.js";
 
 const ALONE = 11, MAP = 8;
@@ -35,7 +35,7 @@ export class Scan {
     this._range(1);
   }
   show() { if (!this.points.length && !this.runs) { this.picks[0].value = this.on.hand(); this._range(0); } this.draw(); }
-  _range(i) { const k = this.picks[i].value; if (i) this.second.hidden = !k; if (k) Setting.range(k).forEach((v, j) => { this.ends[i][j].value = Setting.typed(v); }); }
+  _range(i) { const k = this.picks[i].value; if (i) this.second.hidden = !k; if (k) rangeOf(k).forEach((v, j) => { this.ends[i][j].value = Setting.typed(v); }); }
 
   async start() {
     const keys = this.picks.map((p) => p.value).filter((k, i, a) => k && a.indexOf(k) === i), read = (e) => Number(e.value.replace(",", ".").replace("\u2212", "-")), n = keys.length > 1 ? MAP : ALONE;
