@@ -75,24 +75,18 @@ export class Stage {
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }
 
-  // The part of the window that is free for the machine: right of an open door (or left of it), under the head, above the console
-  _free() {
-    const box = this.scene.canvas.parentElement.getBoundingClientRect(), door = document.getElementById("panel").getBoundingClientRect();
-    const head = document.querySelector("body > .head")?.offsetHeight || 0, low = document.getElementById("console").getBoundingClientRect();
-    const open = door.width > 0 && door.width < box.width * 0.8, left = open && door.left + door.right < box.left + box.right;
-    return { w: box.width, h: box.height, open, from: open && left ? door.right - box.left : 0, to: open && !left ? door.left - box.left : box.width, top: head, low: low.height ? low.top - box.top : box.height };
-  }
-  // Where the beam stands in the picture: in the middle of the free part; without a door a little left, clear of the round window
+  // The stage is the free part of the window, beside an open door and the console (flight.css). The beam stands in the middle
+  // of what the head leaves of it, a little left where the round window reaches into the picture
   layout() {
-    const f = this._free(), wide = innerWidth > 860;
-    this.free_w = (f.to - f.from) / f.h;
-    this.scene.shift = wide ? 0.5 - (f.top + f.low) / 2 / f.h : 0.5 * document.getElementById("console").offsetHeight / f.h;
-    this.aside = !wide ? 0 : f.open ? 0.5 - (f.from + f.to) / 2 / f.w : 0.07;
+    const box = this.scene.canvas.parentElement.getBoundingClientRect(), eye = document.getElementById("here").getBoundingClientRect(), wide = innerWidth > 860;
+    this.free_w = box.width / Math.max(1, box.height);
+    this.scene.shift = wide ? -(document.querySelector("body > .head")?.offsetHeight || 0) / 2 / Math.max(1, box.height) : 0;
+    this.aside = wide && eye.left < box.right && eye.top < box.bottom ? 0.06 : 0;
     if (this.scene.side === undefined || !this.phase) this.scene.side = this.aside;
     this.scene.dirty = true;
     const style = this.scene.canvas.parentElement.style;
-    style.setProperty("--mv-left", `${f.from + (wide ? 20 : 8)}px`);
-    style.setProperty("--mv-bottom", `${f.h - f.low + 12}px`);
+    style.setProperty("--mv-left", `${wide ? 20 : 8}px`);
+    style.setProperty("--mv-bottom", "12px");
   }
 
   // The electrons of the machine's beam, each at its own place all along the line
