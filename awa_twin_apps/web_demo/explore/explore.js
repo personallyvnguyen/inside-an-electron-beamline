@@ -25,7 +25,7 @@ const mm = (v) => v.toFixed(2);
 Runs.root = "../";
 function address() {
   const q = new URLSearchParams(), first = Runs.start(); for (const [k, v] of Object.entries(page.values)) if (v !== first[k]) q.set(k, v);
-  const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); const mode = new URLSearchParams(location.search).get("mode"); if (mode) q.set("mode", mode);
+  const sim = new URLSearchParams(q); sim.set("screen", "YAG7"); page.sim = `../simulator/?${sim}`; if (page.part) q.set("part", page.part.name); q.set("z", s.z.toFixed(2)); if (s.opened < 1) q.set("open", s.opened.toFixed(2)); const mode = new URLSearchParams(location.search).get("mode"); if (mode) q.set("mode", mode);
   history.replaceState(null, "", `?${q}`);
 }
 const knobs = (name) => Object.entries(KNOBS).filter(([k, v]) => v[0] === name && Runs.axes()[k]);
@@ -45,7 +45,7 @@ async function change(name, value) {
 function card() {
   const p = page.part, c = $("card"); c.replaceChildren();
   for (const b of $("parts").children) b.setAttribute("aria-pressed", String(b.dataset.name === p?.name));
-  if (!p) { c.append(el("h2", { textContent: "Press a part" }), el("p", { textContent: "Drag to turn the machine, scroll or pinch to come nearer. Every magnet and chamber can be taken apart, and four of them can be turned up and down." })); return; }
+  if (!p) { c.append(el("h2", { textContent: "Press a part" }), el("p", { textContent: "Drag to turn the machine, scroll or pinch to come nearer. Drag with two fingers, the right mouse button or Shift to move the picture. Every magnet and chamber can be taken apart, and four of them can be turned up and down." })); return; }
   const [plain, term, text] = WORDS[p.name] || WORDS[p.kind], mine = knobs(p.name), off = !strength(p.name) && p.kind !== "screen";
   c.append(el("h2", { textContent: plain }, el("small", { textContent: `${p.name}, ${term}, at ${p.z_m.toFixed(2)} m` })), el("p", { textContent: text }));
   for (const [k, [, label, say]] of mine) {
@@ -58,7 +58,7 @@ function card() {
   if (!mine.length && p.kind !== "screen") c.append(el("p", { className: "calm", textContent: off ? "It is off, or very weak, in all stored runs." : "Its strength is the same in all stored runs." }));
   const acts = el("div", { className: "acts" }), toggle = (label, on, f) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(v)); f(v); }); acts.append(b); };
   if (p.kind !== "screen") toggle("Take it apart", page.apart, (v) => { page.apart = v; lines(); s.apart(v ? p.name : null); s.camera(v ? { x: p.z_m, y: 0, z: 0, az: 32, el: 20, d: p.kind === "cavity" ? 1.9 : 1.15, fov: 34 } : p.name); });
-  else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.42, fov: 34 }); } });
+  else toggle("Put it in the beam", s.inserted === p.name, (v) => { s.screen(v ? p.name : null); if (v) { if (s.opened < 0.7) saw(1); hold(true); s.at(p.z_m + 0.25); s.camera({ x: p.z_m, y: 0, z: 0, az: 62, el: 10, d: 0.42, fov: 34 }); } });
   if (p.kind !== "screen" && !off || mine.length) toggle(p.kind === "cavity" ? "The wave's push" : "Field lines", page.field, (v) => { page.field = v; lines(); });
   c.append(acts);
 }
@@ -66,11 +66,12 @@ function choose(p, fly = true) {
   if (fly && more.state.space !== "shape") more.back();
   if (page.apart) s.apart(null); page.apart = false; page.part = p; if (p) { if (fly) s.camera(p.name); if (!s.flying) { s.at(p.kind === "screen" ? p.z_m - 0.12 : p.z_m); } } card(); lines(); address(); s.start();
 }
+function saw(k) { s.cut(k); $("open").value = k; address(); }
 function hold(yes) { yes ? s.pause() : s.play(1.4); $("play").classList.toggle("on", !yes); $("play").setAttribute("aria-label", yes ? "Let the bunch fly" : "Hold the bunch still"); }
 function show() {
   more.draw(); ruler();
   const z = Math.min(17.79, Math.max(0, s.z)), n = s.numbers(z); if (document.activeElement !== $("z") || s.flying) $("z").value = z;
-  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
+  $("numbers").innerHTML = `<span><b>${z.toFixed(2)}</b> m from the start</span><span><b>${mm(n.rms_x_mm)}</b> mm wide, <b>${mm(n.rms_y_mm)}</b> mm high (rms)</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span>${s.opened < 0.35 ? `<span class="why">The closed machine hides the bunch</span>` : ""}${(Math.max(Math.abs(n.x_mm) + 2 * n.rms_x_mm, Math.abs(n.y_mm) + 2 * n.rms_y_mm)) * s.wide > 25.4 && s.opened > 0.35 ? `<span class="why">Only the enlarged drawing puts it outside the pipe: in the run it stays inside</span>` : ""}`;
 }
 
 // How large the bunch is, once in words and as two rulers beside it: across the beam and along the flight
@@ -93,14 +94,15 @@ async function begin() {
   const [scene, beam] = await Promise.all([open($("scene"), { index: Runs.index, mode: document.documentElement.dataset.mode, sharp: true }), Runs.beam(Runs.find(page.values))]); beam.length_mm = long(page.values.charge_pC);
   s = window.scene3d = scene; s.change(beam, 0); s.tube.material.uniforms.k.value = 0.5; s.at(Number(q.get("z")) || 1.0);
   const end = 17.79; for (const e of s.index.elements) { const b = el("button", { type: "button" }); b.dataset.name = e.name; b.setAttribute("aria-label", `${e.name}, ${(WORDS[e.name] || WORDS[e.kind])[1]}`); b.style.cssText = `--c:${COLOR[e.kind]};left:${Math.max(0, (e.z_m - e.width_m / 2) / end * 100)}%;width:${(e.name === "SolBF" ? 0.09 : e.width_m) / end * 100}%${e.name === "SolBF" ? ";margin-left:-6px" : ""}`; b.addEventListener("click", () => choose(e)); $("parts").append(b); }
+  $("open").addEventListener("input", () => s.cut(Number($("open").value))); $("open").addEventListener("change", address); if (q.has("open")) { s.cut(Number(q.get("open")) || 0); $("open").value = s.opened; }
   more = values(s, page, hold);
   s.on("press", (p) => p && choose(p)).on("frame", show).on("lost", () => fail("The graphics stopped. Load the page again."));
   document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
   $("play").addEventListener("click", () => { if (!s.flying) more.back(); hold(s.flying); }); $("z").addEventListener("input", () => { hold(true); if (more.move(Number($("z").value))) return; s.at(Number($("z").value)); if (!page.apart) s.camera("bunch", 0.35); }); $("z").addEventListener("change", address);
-  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
+  $("whole").addEventListener("click", () => { more.back(); choose(null, false); s.camera({ x: 8.3, y: -0.3, z: 0, az: -32, el: 6, d: 7.4, fov: 48 }, 1.6); }); $("see").addEventListener("click", () => { hold(true); if (s.opened < 0.7) saw(1); more.back(); if (s.z < 0.1 || s.z > 17.7) s.at(1); s.camera("bunch", 1.6); });
   const cut = () => { const on = $("slice").checked, [a, b] = s.span, m = a + (b - a) * $("cut").value / 100; $("cut").disabled = !on; s.points.material.uniforms.slice.value.set(on ? m - 0.16 : -9, on ? m + 0.16 : 9); s.dirty = true; }; $("slice").addEventListener("change", cut); $("cut").addEventListener("input", cut);
   $("real").addEventListener("change", () => { s.real($("real").checked); $("see").click(); });
-  $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
+  $("scene").addEventListener("keydown", (e) => { const a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (a) e.shiftKey ? s.slide(-a[0] * 8, a[1] * 9) : s.turn(...a); else if ("+=".includes(e.key)) s.nearer(0.9); else if (e.key === "-") s.nearer(1.1); else if (e.key === " ") hold(s.flying); else return; e.preventDefault(); });
   const wide = () => { s.side = s.cssw > 860 ? -0.06 : 0; s.shift = s.cssw > 860 ? 0 : 0.1; s.dirty = true; }; wide(); addEventListener("resize", wide);
   const first = s.index.elements.find((e) => e.name === q.get("part")); if (first) { s.camera(first.name, 0); choose(first, false); } else { s.camera({ x: 2.1, y: -0.12, z: 0, az: -34, el: 9, d: 2.9, fov: 40 }, 0); card(); address(); hold(matchMedia("(prefers-reduced-motion: reduce)").matches); }
   if (q.has("z")) s.at(Number(q.get("z"))); s.start(); page.ready = true; window.page3d = page;

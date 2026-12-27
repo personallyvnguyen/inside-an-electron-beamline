@@ -109,7 +109,7 @@ export async function mount(box, options = {}) {
   const next = (d) => { const i = clamp(chapter() + d, 0, CHAPTERS.length - 1); seek(calm ? CHAPTERS[i][6] : CHAPTERS[i][0] + 0.02); };
   (options.embed ? box : document).addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key, on = e.target === canvas, a = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[k];
-    if (on && a && scene) { turned(); scene.turn(...a); scene.start(); } else if (on && scene && "+=-".includes(k)) { turned(); scene.nearer(k === "-" ? 1.1 : 0.9); scene.start(); }
+    if (on && a && scene) { turned(); e.shiftKey ? scene.slide(-a[0] * 8, a[1] * 9) : scene.turn(...a); scene.start(); } else if (on && scene && "+=-".includes(k)) { turned(); scene.nearer(k === "-" ? 1.1 : 0.9); scene.start(); }
     else if ((k === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") || k === "k") film.on ? pause() : run();
     else if (!on && k === "ArrowLeft") next(-1); else if (!on && k === "ArrowRight") next(1); else if (k === "f" && box.requestFullscreen) full.click(); else return;
     e.preventDefault();

@@ -41,7 +41,7 @@ export async function open(canvas, options = {}) {
 
 class Beam3D {
   constructor(canvas, index, fields, options, M, m) {
-    Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1 }, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
+    Object.assign(this, { canvas, index, fields, options, z: 0, mode: "dark", inserted: null, turned: { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }, opened: 1, listeners: {}, wide: WIDER, long: LONGER, light: 1, power: 1, running: false, shift: 0, dirty: true });
     const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(options.keep) });
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace;
     const small = Math.min(screen.width, screen.height) < 600;
@@ -187,8 +187,15 @@ class Beam3D {
     const f = this.lines.get(name); if (f) { f.material.uniforms.on.value = Math.abs(strength); f.material.uniforms.way.value = strength < 0 ? -1 : 1; f.visible = Math.abs(strength) > 0.002; this.dirty = true; } return this;
   }
 
+  // The machine from closed (0) to cut open (1). Closed, its parts are whole and hide the bunch, as they do in the hall
+  cut(k) {
+    const { plane, covers, cut } = this.machine.sawn, a = mix(230, 45, (1 - (this.opened = clamp(k, 0, 1))) ** 1.7) * RAD, shut = this.opened < 0.004, open = this.opened > 0.996;
+    plane.normal.set(0, Math.cos(a), Math.sin(a)); plane.constant = shut ? 9 : 0; for (const o of covers) o.visible = !open; for (const o of cut) o.visible = !shut;
+    this.renderer.shadowMap.needsUpdate = this.dirty = true; return this;
+  }
+
   theme(mode) {
-    this.mode = mode; const l = this.tone = LOOKS[mode], c = this.scene.background.setHex(l.room, T.SRGBColorSpace);
+    this.machine.sawn.lit.value = mode === "dark" ? 0.4 : 0.85; this.mode = mode; const l = this.tone = LOOKS[mode], c = this.scene.background.setHex(l.room, T.SRGBColorSpace);
     this.scene.fog.color.copy(c); this.floor.material.color.setHex(l.floor, T.SRGBColorSpace); this.wall.material.color.setHex(l.wall, T.SRGBColorSpace);
     this._rule(l.mark); for (const m of this.glowing) { m.uniforms.cover.value = l.cover; }
     this.dirty = true; return this;
@@ -205,14 +212,16 @@ class Beam3D {
       along: { ...here, az: -68, el: 9, d: 0.8, fov: 44 }, screen: { x: this.stops ? this.stops[this.stops.length - 1].z : 17.79, y: 0, z: 0, az: 90, el: 0, d: 0.17, fov: 34 },
     }[to];
     if (!v) throw new Error(`no camera called ${to}`);
-    const full = { ...this.view, ...v }; this.turned = { az: 0, el: 0, d: 1 }; this.dirty = true;
-    if (!seconds) { this.view = full; this.fly = null; } else this.fly = { from: { ...this.view }, to: full, t0: performance.now(), ms: seconds * 1000 };
+    const full = { ...this.view, ...v }, from = this._held(); from.az = full.az + ((from.az - full.az + 180) % 360 + 360) % 360 - 180; this.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; this.dirty = true;
+    if (!seconds) { this.view = full; this.fly = null; } else { this.view = from; this.fly = { from: { ...from }, to: full, t0: performance.now(), ms: seconds * 1000 }; }
     return this;
   }
+  // The view as it is held now: the scene's own with what the hands have added
+  _held() { const v = this.view, t = this.turned; return { ...v, x: v.x + (t.x || 0), y: v.y + (t.y || 0), z: v.z + (t.z || 0), az: v.az + t.az, el: clamp(v.el + t.el, -80, 89), d: v.d * t.d }; }
   look(view) { this.view = view; this.fly = null; this.dirty = true; return this; }
   _place() {
     const v = this.view, t = this.turned, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, tall = clamp(1.25 / this.eye.aspect, 1, 1.9), d = clamp(v.d * t.d * (v.d < 8 ? mix(1, tall, 0.62) : tall), 0.008, 48);
-    const e = this.eye; e.fov = v.fov; e.position.set(v.x + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, v.y + d * Math.sin(el)), v.z + d * Math.cos(az) * Math.cos(el)); e.lookAt(v.x, v.y, v.z);
+    const e = this.eye, X = v.x + (t.x || 0), Y = v.y + (t.y || 0), Z = v.z + (t.z || 0); e.fov = v.fov; e.position.set(X + d * Math.sin(az) * Math.cos(el), Math.max(FLOOR + 0.08, Y + d * Math.sin(el)), Z + d * Math.cos(az) * Math.cos(el)); e.lookAt(X, Y, Z);
     e.near = clamp(d * 0.04, 0.0004, 0.3); e.far = 90; const w = this.w, h = this.h; e.setViewOffset(w, h, Math.round((this.side || 0) * w), Math.round(this.shift * h), w, h); e.updateProjectionMatrix(); e.updateMatrixWorld();
     this.machine.roof.visible = e.position.y < 1.05; this.focus = d; this.scene.fog.near = d + 5; this.scene.fog.far = d + 30; return d;
   }
@@ -225,25 +234,34 @@ class Beam3D {
   }
 
   _hands() {
-    const c = this.canvas, held = new Map(); let gap = 0;
+    const c = this.canvas, held = new Map(); let gap = 0, mid = null, sliding = false;
     c.style.touchAction = this.options.scrolls ? "pan-y" : "none"; if (this.options.hands === false) return;
     const start = () => { this.fly = null; this.emit("turn"); };
-    c.addEventListener("pointerdown", (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; c.setPointerCapture(e.pointerId); this.moved = 0; });
+    c.addEventListener("contextmenu", (e) => e.preventDefault());
+    c.addEventListener("pointerdown", (e) => { if (e.button === 1) e.preventDefault(); held.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; sliding = e.button > 0 || e.shiftKey; c.setPointerCapture(e.pointerId); this.moved = 0; });
     c.addEventListener("pointermove", (e) => {
       const p = held.get(e.pointerId); if (!p) return;
       const dx = e.clientX - p[0], dy = e.clientY - p[1]; this.moved += Math.abs(dx) + Math.abs(dy); if (this.moved < 4) return;
       held.set(e.pointerId, [e.clientX, e.clientY]); start();
-      if (held.size === 1) this.turn(-dx * 0.32, dy * 0.26);
-      else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) this.nearer(gap / g); gap = g; }
+      if (held.size === 1) sliding ? this.slide(dx, dy) : this.turn(-dx * 0.32, dy * 0.26);
+      else { const [a, b] = [...held.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap) { this.nearer(gap / g); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = g; mid = m; }
     });
     const end = (e) => { if (held.delete(e.pointerId) && e.type === "pointerup" && this.moved < 4) this.emit("press", this.pick(e.offsetX, e.offsetY)); gap = 0; };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     if (!this.options.scrolls) c.addEventListener("wheel", (e) => { e.preventDefault(); start(); this.nearer(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); }, { passive: false });
   }
   turn(az, el) { const t = this.turned; t.az += az; t.el = clamp(t.el + el, -80 - this.view.el, 88 - this.view.el); this.dirty = true; }
+  // Moves the picture by so many CSS px: what one looks at goes with the hand, and one turns round the new middle.
+  // Not further than the hall
+  slide(dx, dy) {
+    const v = this.view, t = this.turned, k = 2 * (this.focus || v.d) * Math.tan(v.fov * RAD / 2) / this.cssh, az = (v.az + t.az) * RAD, el = clamp(v.el + t.el, -80, 89) * RAD, s = Math.sin(az), c = Math.cos(az);
+    const go = { x: -dx * k * c - dy * k * s * Math.sin(el), y: dy * k * Math.cos(el), z: dx * k * s - dy * k * c * Math.sin(el) };
+    for (const [n, lo, hi] of [["x", -1.5, 19.5], ["y", FLOOR, 1.2], ["z", -1.5, 2]]) t[n] = clamp(v[n] + (t[n] || 0) + go[n], Math.min(lo, v[n]), Math.max(hi, v[n])) - v[n];
+    this.dirty = true;
+  }
   nearer(f) { this.turned.d = clamp(this.turned.d * f, 0.06, 8); this.dirty = true; }
   // Gives the turned camera back, by `k` of what is left; true when it is there
-  settle(k) { const t = this.turned; t.az = ((t.az + 180) % 360 + 360) % 360 - 180; t.az *= 1 - k; t.el *= 1 - k; t.d = Math.exp(Math.log(t.d) * (1 - k)); this.dirty = true; if (Math.abs(t.az) + Math.abs(t.el) + Math.abs(Math.log(t.d)) * 40 < 0.15) { this.turned = { az: 0, el: 0, d: 1 }; return true; } return false; }
+  settle(k) { const t = this.turned; t.az = ((t.az + 180) % 360 + 360) % 360 - 180; t.az *= 1 - k; t.el *= 1 - k; t.d = Math.exp(Math.log(t.d) * (1 - k)); for (const n of ["x", "y", "z"]) t[n] = (t[n] || 0) * (1 - k); this.dirty = true; if (Math.abs(t.az) + Math.abs(t.el) + Math.abs(Math.log(t.d)) * 40 + Math.hypot(t.x, t.y, t.z) / (this.focus || 1) * 60 < 0.15) { this.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; return true; } return false; }
 
   // --- running by itself: the bunch flies down the line, again and again
 
@@ -446,7 +464,7 @@ class Beam3D {
     const u = this.points.material.uniforms; u.px.value = px; const small = this.wide / WIDER; // a point is as large in the bunch at every scale, and stays as large on the canvas when one comes nearer
     const near = d / small; u.dot.value = Math.min(0.0024 * small, 0.0088 * d); u.gain.value = this.light * clamp(0.52 / Math.sqrt(near), 0.4, 1.3) * clamp(near / 0.32, 0.3, 1) * (this.options.sharp && this.eye.aspect < 1 ? 0.4 : 1); this.halo.material.uniforms.s.value = small; this.halo.material.uniforms.px.value = px;
     const plain = 1 - u.own.value * clamp(1 - (d - 2) / 3, 0, 1), m = u.m.value; this.back.position.set(this.z, -0.006, 0); this.back.quaternion.copy(this.eye.quaternion);
-    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = 0.05 * this.light * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
+    this.halo.material.uniforms.k.value = (1 - m) * plain * this.light; this.glow.intensity = 0.05 * this.light * clamp(this.opened * 2 - 0.4, 0, 1) * small ** 2 * (1 - m) * (1 - 0.8 * u.own.value);
     this.spots.material.uniforms.px.value = px; this.spots.material.uniforms.k.value = this.mode === "dark" ? 0.42 : 1.1; this.spots.material.uniforms.z.value = this.z; this.spots.material.uniforms.len.value = u.len.value; this.tube.material.uniforms.z.value = this.z + u.len.value * 1.7;
     for (const f of this.lines.values()) if (f.visible) { const q = f.material.uniforms; q.view.value.set(this.w, this.h); q.flow.value = this.flow ?? seconds * 0.09; q.phase.value = this.phase(this.z); if (!q.width.px) q.width.px = q.width.value; q.width.value = q.width.px * Math.max(1, this.ratio) * clamp(this.cssh / 800, 0.7, 1.6); }
     if (!this.ready) { // every shader now, or the film would halt at the first use of each
