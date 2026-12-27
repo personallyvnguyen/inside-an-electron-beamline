@@ -33,6 +33,7 @@ PAGES = {
     "": ("home", None),
     "simulator": ("new", "Simulator"),
     "how-it-works": ("how", "How it works"),
+    "parts": ("parts", "Piece by piece"),
     "notes": ("notes", "Notes for the team"),
 }
 # At the first address, while it has no page of its own: on to the simulator, with the settings in the address
@@ -133,7 +134,9 @@ def _pages(out):
     """The new site's `PAGES` and what they share, in `out`."""
     s = STATIC / "shared"
     for f in s.iterdir():
-        if f.suffix != ".html":
+        if f.is_dir():
+            shutil.copytree(f, out / f.name, dirs_exist_ok=True)
+        elif f.suffix != ".html":
             shutil.copyfile(f, out / f.name)
     here = {k: v for k, v in PAGES.items() if (STATIC / v[0]).is_dir()}
     if "" not in here:
