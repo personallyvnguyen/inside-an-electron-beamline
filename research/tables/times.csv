@@ -1,0 +1,10 @@
+program,macroparticles,grid,threads,processor,seconds_a_run,runs,what
+our tracker,2000,16x16x32,1,Intel Core Ultra 9 275HX,1.48,5824,training runs
+our tracker,2000,16x16x32,1,Intel Core Ultra 9 275HX,1.41,1280,all knobs together
+our tracker,1e+04,32x32x64,1,Intel Core Ultra 9 275HX,8.96,316,"each knob alone, fine"
+our tracker,1e+04,32x32x64,1,Intel Core i7-13700KF,18.39,592,"training runs, fine"
+RF-Track through the twin,2000,16x16x32,not recorded,Intel Core Ultra 9 275HX,56,3,the twin's usual numerics
+RF-Track through the twin,1e+04,16x16x32,not recorded,Intel Core Ultra 9 275HX,184.7,3,the twin's usual numerics
+RF-Track through the twin,5e+04,16x16x32,not recorded,Intel Core Ultra 9 275HX,769.4,3,the twin's usual numerics
+RF-Track through the twin,1e+04,32x32x64,2,Intel Core Ultra 9 275HX,194,1,"strict: rk2 0.05 mm, 100 emission steps, space-charge step 4 mm"
+RF-Track through the twin,5e+04,32x32x64,3,Intel Core i7-13700KF,579.4,1,"the same with 50,000"
