@@ -99,3 +99,8 @@ html[data-kind="read"][data-kind] main > section:has(> .all-answers, > table) > 
 .sizes .btn:hover { background: var(--hover); }
 .expanded { position: fixed !important; inset: 0 !important; z-index: 60; width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; margin: 0 !important; background: var(--room); }
 html.one-view { overflow: hidden; }
+
+/* the switch between the views of the machine (views.js), in the head */
+.views { position: fixed; z-index: 30; right: 190px; top: 3px; gap: 0 20px; }
+@media (max-width: 1100px) { .views { right: 150px; gap: 0 14px; } }
+@media (max-width: 860px) { .views { position: static; padding: 0 var(--side); } }

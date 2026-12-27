@@ -13,10 +13,10 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 .ready #stage canvas { opacity: 1; }
 
 /* two ways of working with one state: the workbench lies over the stage below the head */
-#ways { position: fixed; z-index: 30; right: 190px; top: 3px; gap: 0 20px; }
 #bench { position: absolute; z-index: 10; inset: 50px 0 0; overflow: auto; background: var(--room); }
 [data-way="bench"] :is(#stage, #doors, #panel, #corner, #console, #here, #bar, #simulated, #task) { visibility: hidden; }
-@media (max-width: 860px) { #ways { position: absolute; right: 12px; top: 104px; padding: 0 14px; border-radius: 20px; background: var(--panel); } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
+@media (max-width: 860px) { #ways { position: absolute; right: 8px; top: 104px; padding: 0 14px; border-radius: 20px; background: var(--panel); } #ways button { min-height: 38px; } .open #ways { display: none; } [data-way="bench"] #ways { top: 52px; } #bench { top: 100px; } }
+.expanded #ways { display: none; }
 
 /* --- the console */
 #console {
@@ -159,7 +159,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
   #seek { margin: 0; } #invite { margin-top: 4px; font-size: var(--t2); }
   #back-to-start { font-size: var(--t2); }
   #end { position: absolute; right: var(--side); top: 170px; display: flex; align-items: center; gap: 8px; text-align: left; } #end-eye { width: 40px; height: 40px; } #end figcaption { margin: 0; font-size: var(--t1); line-height: 1.2; } #end b { font-size: var(--t2); }
-  #back-to-start { display: none; }
+  #back-to-start { display: none; } #what p { font-size: 15px; }
   #here { right: 10px; bottom: calc(var(--bar) + var(--console) - 128px); box-shadow: 0 0 0 7px var(--panel); } #here figcaption { top: calc(100% + 6px); font-size: var(--t1); color: var(--ink-2); } #here b { font-size: var(--t2); color: var(--ink); }
   #flight:not(.open) #doors { gap: 6px; } #flight:not(.open) #doors button { padding: 0 13px; }
   #bar { padding: 0 var(--side) 8px; gap: 12px; } #place { width: 56px; } #speed { width: 56px; font-size: var(--t2); } #simulated { display: none; }
