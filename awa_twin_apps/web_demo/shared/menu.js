@@ -22,7 +22,7 @@
     let col = null;
     for (const e of parts.get(a.textContent.trim())) {
       if (e.tagName === "UL" && !e.children.length) continue;
-      if (e.tagName === "H3" || !col) { col = document.createElement("section"); many.append(col); }
+      if (e.tagName === "H3" || !col) { col = document.createElement("div"); many.append(col); }
       const c = e.cloneNode(true); c.querySelectorAll(".own").forEach((x) => x.remove()); if (c.tagName !== "UL" || c.children.length) col.append(c);
     }
     box.replaceChildren(many);
