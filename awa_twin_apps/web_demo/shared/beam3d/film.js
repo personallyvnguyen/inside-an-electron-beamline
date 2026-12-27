@@ -1,6 +1,7 @@
 // The film of one bunch's flight, from the laser's flash to the glowing screen, in the 3D scene: `mount()` puts it in any
 // element, on /story/ and on the front page. Every picture of it depends only on the time, so it can be moved about in.
 import * as Scene from "./beam3d.js";
+import { Clock } from "../clock.js";
 
 export const SETTING = { SolM_current: 460, charge_pC: 2000, DQ4_K1: 1, DT8_strength_x: 0.15 }, LENGTH = 96;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, during = (a, b, t, f = 0.8) => step(a, a + f, t) * (1 - step(b - f, b, t));
@@ -79,7 +80,7 @@ export async function mount(box, options = {}) {
   const top = el("div", { className: "film-top" }, el("a", { className: "film-straight", href: sim(), textContent: "Straight to the simulator" })); if (options.embed) { const b = el("button", { type: "button", textContent: "Skip the film" }); b.addEventListener("click", () => { leave(); options.onskip?.(); }); top.append(b); }
   const desk = el("div", { className: "film-desk" }, play, bar, el("div", { className: "film-more" }, slower, rate, faster, again2, box.requestFullscreen ? full : "")), foot = el("div", { className: "film-foot" }, el("div", { className: "film-row" }, words, live), desk);
   box.append(canvas, tag, top, go, foot);
-  let scene, now = -1; const PACES = [0.5, 1, 1.5, 2];
+  let scene, ns = () => 0, now = -1; const PACES = [0.5, 1, 1.5, 2];
 
   function chapter() { let i = CHAPTERS.length - 1; while (i && film.t < CHAPTERS[i][0]) i--; return i; }
   function show() {
@@ -94,7 +95,7 @@ export async function mount(box, options = {}) {
     words.style.opacity = calm || film.free ? 1 : i === CHAPTERS.length - 1 ? step(c[0], c[0] + 0.7, film.t) : Math.min(i ? step(c[0], c[0] + 0.6, film.t) : step(0.6, 1.6, film.t), 1 - step(to - 0.45, to, film.t));
     if (!scene) return;
     const z = clamp(place(film.t), 0, 17.79), n = scene.numbers(z), far = film.t > 77.5 && film.t < 90; live.style.visibility = film.t < 13 || far ? "hidden" : "";
-    live.innerHTML = `<span><b>${z.toFixed(2)}</b> m</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span><span><b>${n.rms_x_mm.toFixed(2)} × ${n.rms_y_mm.toFixed(2)}</b> mm rms</span>`;
+    live.innerHTML = `<span><b>${z.toFixed(2)}</b> m</span><span title="after the laser flash"><b>${ns(z).toFixed(1)}</b> ns</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span><span><b>${n.rms_x_mm.toFixed(2)} × ${n.rms_y_mm.toFixed(2)}</b> mm rms</span>`;
     const l = LABELS.find((x) => film.t > x[0] && film.t < x[1]), at = l && scene.project(l[4], l[5], 0);
     if (at && at[1] > 34 && at[0] > 30 && at[0] < scene.cssw - 90) { tag.style.opacity = film.free ? 1 : during(l[0], l[1], film.t, 0.6); tag.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`; tag.firstChild.textContent = l[2]; tag.lastChild.textContent = l[3]; } else tag.style.opacity = 0;
   }
@@ -122,7 +123,7 @@ export async function mount(box, options = {}) {
   try {
     const { Runs } = options; if (!Runs.index) await Runs.open();
     const [s, beam] = await Promise.all([Scene.open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode || "dark", scrolls: options.embed, ...options.scene }), Runs.beam(Runs.find(SETTING))]);
-    scene = film.scene = s; s.show(beam); s.shift = 0.07; const wide = () => { s.shift = s.cssw < s.cssh ? 0.13 : 0.075; }; wide(); addEventListener("resize", () => { wide(); draw(); });
+    scene = film.scene = s; s.show(beam); const clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); ns = (z) => clock.at(z); s.shift = 0.07; const wide = () => { s.shift = s.cssw < s.cssh ? 0.13 : 0.075; }; wide(); addEventListener("resize", () => { wide(); draw(); });
     s.on("turn", turned).on("lost", () => instead("the graphics stopped"));
     s.on("frame", (dt) => {
       if (film.back && s.settle(1 - Math.exp(-dt * 3.4))) film.back = false;

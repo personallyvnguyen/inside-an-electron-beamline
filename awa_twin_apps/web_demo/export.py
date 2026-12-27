@@ -102,6 +102,7 @@ READING = (
     "how-it-computes",
     "argonne",
     "words",
+    "next",
     "results",
     "best-settings",
     "findings",
