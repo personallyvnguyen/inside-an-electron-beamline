@@ -177,7 +177,7 @@ function reveal() {
   g.scale(r, r); g.font = `${W < 500 ? 14 : 16}px ${css.fontFamily}`;
   [["Seen from above", "x", "dx_mm", 0], ["Seen from the side", "y", "dy_mm", 1]].forEach(([name, u, d, i]) => {
     const top = i * H / 2 + 24, h = H / 2 - 34, mid = top + h / 2, most = Math.max(3, ...page.path[u].map(Math.abs)) * 1.1, Y = (v) => mid - v / most * h / 2;
-    g.fillStyle = color("--ink-2"); g.textAlign = "left"; g.fillText(`${name}, ${mm(most)} mm${W < 500 ? "" : " up and down"}. ${i ? "White: each part's middle" : "Green: your beam"}`, 8, top - 8);
+    g.fillStyle = color("--ink-2"); g.textAlign = "left"; g.fillText(`${name}, ${mm(most)} mm${W < 500 ? "" : " up and down"}. ${i ? "Lines: each part's middle" : "Green: your beam"}`, 8, top - 8);
     g.strokeStyle = color("--edge"); g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(0), mid); g.lineTo(X(17.7927), mid); g.stroke(); g.setLineDash([]);
     for (const e of Runs.index.elements) {
       const off = away.parts[e.name], w = Math.max(5, X(e.width_m) - 8);
