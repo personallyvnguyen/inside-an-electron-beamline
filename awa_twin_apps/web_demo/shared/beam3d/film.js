@@ -2,6 +2,7 @@
 // element, on /story/ and on the front page. Every picture of it depends only on the time, so it can be moved about in.
 import * as Scene from "./beam3d.js";
 import { Clock } from "../clock.js";
+import { machineView, over, which } from "../machine-view.js";
 
 export const SETTING = { SolM_current: 460, charge_pC: 2000, DQ4_K1: 1, DT8_strength_x: 0.15 }, LENGTH = 96;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, during = (a, b, t, f = 0.8) => step(a, a + f, t) * (1 - step(b - f, b, t));
@@ -47,7 +48,7 @@ export const place = (t) => t < 83.6 ? flight(t) : again(t);
 export function pose(s, t) {
   const z = place(t), [f, x, y, az, el, d, fov] = eye.map((g) => g(t)), q = s.numbers(clamp(z, 0, 17.79)), k = s.wide / 1000;
   s.light = t < 83.6 ? 1 : 1.15; s.at(z);
-  s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k, az, el, d, fov });
+  s.look({ x: x + f * z, y: y + f * q.y_mm * k, z: -f * q.x_mm * k * (s.hand || 1), az, el, d, fov });
   const dusk = during(84.2, 91.8, t, 1.6), dawn = step(0.2, 4.5, t);
   s.power = (0.10 + 0.90 * dawn) * (1 - (s.mode === "dark" ? 0.84 : 0.55) * dusk); s.black = 1 - step(0, 1.2, t);
   s.sweep.position.x = -0.6 + 19 * step(0.4, 6.4, t); s.sweep.intensity = 5 * during(0.1, 6.6, t, 1.2);
@@ -57,6 +58,8 @@ export function pose(s, t) {
   s.field("Gun", 0.85 * during(13.2, 22, t, 1.5)); s.field("SolM", during(27.6, 36, t, 1.4)); s.field("SolM current", 0.95 * during(27.2, 35, t, 1.2));
   s.field("DT8", during(51.6, 57.6, t, 1)); s.field("DQ4", 1.1 * during(60.4, 66.6, t, 1));
   if (t < 83.6) for (const e of s.index.elements) if (e.kind === "cavity" && e.name !== "Gun" && e.name !== "L4" && e.name !== "L6") { const a = Math.abs(z - e.z_m); if (a < 1.3) { s.field(e.name, 0.95 * (1 - step(0.42, 1.0, a))); } }
+  // the last screen is seen from behind: the housing of the real machine that stands before it is taken away, as by a saw
+  if (s.baked) s.machine.shared.end.value = 18.12 - 0.325 * Math.max(step(69.4, 71.6, t) * (1 - step(77.6, 79.4, t)), step(89.6, 91.8, t));
   const u = s.tube.material.uniforms; u.k.value = 0.5 * step(30, 36, t) * (1 - step(73.5, 76, t)) + 1.5 * during(80, 93.5, t, 3); u.all.value = during(80, 93.5, t, 3);
 }
 
@@ -71,7 +74,7 @@ export async function mount(box, options = {}) {
   const q = new URLSearchParams(Object.entries(SETTING).filter(([k]) => k !== "charge_pC")), lessons = Boolean(document.querySelector('a[href*="how-it-works"]'));
   const sim = (hold) => `${root}simulator/?${q}&screen=YAG7${hold ? `&hold=${hold}` : ""}`;
   box.classList.add("film"); if (options.embed) box.classList.add("embed");
-  const canvas = el("canvas", { tabIndex: 0, role: "img", ariaLabel: "The beamline in 3D. Drag, or use the arrow keys, to turn it" }), tag = el("p", { className: "film-tag", ariaHidden: "true" }, el("b"), el("span")), head = el("h2"), sub = el("p"), links = el("p", { className: "film-links" }), words = el("div", { className: "film-words" }, head, sub, links);
+  let canvas = el("canvas", { tabIndex: 0, role: "img", ariaLabel: "The beamline in 3D. Drag, or use the arrow keys, to turn it" }), tag = el("p", { className: "film-tag", ariaHidden: "true" }, el("b"), el("span")), head = el("h2"), sub = el("p"), links = el("p", { className: "film-links" }), words = el("div", { className: "film-words" }, head, sub, links);
   const live = el("p", { className: "film-live", ariaHidden: "true" }), button = (label, icon, f) => { const b = el("button", { type: "button", innerHTML: icon, title: "" }); b.setAttribute("aria-label", label); b.removeAttribute("title"); b.addEventListener("click", f); return b; };
   const play = button("Play", '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>', () => film.on ? pause() : run()); play.className = "film-play";
   const bar = el("div", { className: "film-bar", role: "group", ariaLabel: "Chapters" }), parts = CHAPTERS.map((c, i) => { const b = el("button", { type: "button" }, el("i"), el("span", { textContent: c[1] })); b.setAttribute("aria-label", `Chapter ${i + 1}: ${c[1]}`); b.addEventListener("click", () => seek(calm ? c[6] : c[0] + (i ? 0.02 : 0))); bar.append(b); return b; });
@@ -79,8 +82,10 @@ export async function mount(box, options = {}) {
   const go = el("button", { type: "button", className: "film-go", textContent: "Go on with the story", hidden: true }); go.addEventListener("click", () => run());
   const top = el("div", { className: "film-top" }, el("a", { className: "film-straight", href: sim(), textContent: "Straight to the simulator" })); if (options.embed) { const b = el("button", { type: "button", textContent: "Skip the film" }); b.addEventListener("click", () => { leave(); options.onskip?.(); }); top.append(b); }
   const desk = el("div", { className: "film-desk" }, play, bar, el("div", { className: "film-more" }, slower, rate, faster, again2, box.requestFullscreen ? full : "")), foot = el("div", { className: "film-foot" }, el("div", { className: "film-row" }, words, live), desk);
-  box.append(canvas, tag, top, go, foot);
-  let scene, ns = () => 0, now = -1; const PACES = [0.5, 1, 1.5, 2];
+  // the still picture stands there until the scene does (film.css), and a thin line says how far that is
+  const load = el("p", { className: "film-load", role: "status" }, el("i", {}, el("b")), el("span")), loaded = (k) => { const n = Math.round(100 * k); load.lastChild.textContent = `Loading the machine, ${n} %`; load.querySelector("b").style.width = `${n}%`; };
+  box.append(canvas, tag, load, top, go, foot);
+  let scene, ns = () => 0, now = -1, view = null, slow = 0; const PACES = [0.5, 1, 1.5, 2];
 
   function chapter() { let i = CHAPTERS.length - 1; while (i && film.t < CHAPTERS[i][0]) i--; return i; }
   function show() {
@@ -92,14 +97,14 @@ export async function mount(box, options = {}) {
       parts.forEach((b, k) => { b.className = k < i ? "past" : ""; k === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); b.firstChild.style.transform = ""; });
     }
     parts[i].firstChild.style.transform = `scaleX(${clamp((film.t - c[0]) / (to - c[0]), 0, 1)})`;
-    words.style.opacity = calm || film.free ? 1 : i === CHAPTERS.length - 1 ? step(c[0], c[0] + 0.7, film.t) : Math.min(i ? step(c[0], c[0] + 0.6, film.t) : step(0.6, 1.6, film.t), 1 - step(to - 0.45, to, film.t));
+    words.style.opacity = calm || film.free ? 1 : i === CHAPTERS.length - 1 ? step(c[0], c[0] + 0.7, film.t) : Math.min(i ? step(c[0], c[0] + 0.6, film.t) : 1, 1 - step(to - 0.45, to, film.t));
     if (!scene) return;
     const z = clamp(place(film.t), 0, 17.79), n = scene.numbers(z), far = film.t > 77.5 && film.t < 90; live.style.visibility = film.t < 13 || far ? "hidden" : "";
     live.innerHTML = `<span><b>${z.toFixed(2)}</b> m</span><span title="after the laser flash"><b>${ns(z).toFixed(1)}</b> ns</span><span><b>${n.energy_mev.toFixed(1)}</b> MeV</span><span><b>${n.rms_x_mm.toFixed(2)} × ${n.rms_y_mm.toFixed(2)}</b> mm rms</span>`;
     const l = LABELS.find((x) => film.t > x[0] && film.t < x[1]), at = l && scene.project(l[4], l[5], 0);
-    if (at && at[1] > 34 && at[0] > 30 && at[0] < scene.cssw - 90) { tag.style.opacity = film.free ? 1 : during(l[0], l[1], film.t, 0.6); tag.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`; tag.firstChild.textContent = l[2]; tag.lastChild.textContent = l[3]; } else tag.style.opacity = 0;
+    if (at && at[1] > (scene.cssw <= 700 ? 146 : at[0] < 330 || at[0] > scene.cssw - 400 ? 100 : 34) && at[0] > 30 && at[0] < scene.cssw - 90) { tag.style.opacity = film.free ? 1 : during(l[0], l[1], film.t, 0.6); tag.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`; tag.firstChild.textContent = l[2]; tag.lastChild.textContent = l[3]; } else tag.style.opacity = 0;
   }
-  function draw() { if (scene) { scene.screen(film.t > 60 ? "YAG7" : null); pose(scene, film.t); } show(); }
+  function draw() { if (scene) { scene.screen(film.t > 60 ? "YAG7" : null); pose(scene, film.t); if (film.t < 6) { scene.black = 0; scene.power = 1; } } show(); } // it begins lit, as the still picture before it
   function mark() { play.classList.toggle("on", film.on); play.setAttribute("aria-label", film.on ? "Pause" : "Play"); go.hidden = !(film.free && !film.on); box.classList.toggle("free", film.free); }
   function run() { if (film.ended) { film.t = 0; film.ended = false; } film.on = true; film.back = film.free; film.free = false; scene?.start(); mark(); }
   function pause() { film.on = false; mark(); }
@@ -118,20 +123,33 @@ export async function mount(box, options = {}) {
 
   film.t = calm && !film.t ? CHAPTERS[0][6] : film.t; show(); mark(); if (calm) box.classList.add("calm");
   Object.assign(film, { run, pause, seek, leave, canvas });
-  const instead = (why) => { box.classList.add("flat"); const v = el("video", { src: new URL("story.mp4", import.meta.url).href, poster: new URL("story.jpg", import.meta.url).href, controls: true, muted: true, playsInline: true, autoplay: !calm }); v.setAttribute("aria-label", "The film of the bunch's flight"); canvas.replaceWith(v); for (const e of [tag, live, desk, go]) e.remove(); head.textContent = "One bunch of electrons, from the flash to the screen"; sub.textContent = `This browser cannot draw the scene in 3D (${why}), so here it is as a film.`; words.style.opacity = 1; links.replaceChildren(el("a", { className: "film-take", href: sim("DT8_strength_x"), textContent: "Take the controls" })); film.flat = true; };
+  const instead = (why) => { box.classList.add("flat"); const v = el("video", { src: new URL("story.mp4", import.meta.url).href, poster: new URL("story.jpg", import.meta.url).href, controls: true, muted: true, playsInline: true, autoplay: !calm }); v.setAttribute("aria-label", "The film of the bunch's flight"); canvas.replaceWith(v); view?.element.remove(); for (const e of [load, tag, live, desk, go]) e.remove(); head.textContent = "One bunch of electrons, from the flash to the screen"; sub.textContent = `This browser cannot draw the scene in 3D (${why}), so here it is as a film.`; words.style.opacity = 1; links.replaceChildren(el("a", { className: "film-take", href: sim("DT8_strength_x"), textContent: "Take the controls" })); film.flat = true; };
   if (!Scene.possible()) { instead("no WebGL 2"); return film; }
   try {
-    const { Runs } = options; if (!Runs.index) await Runs.open();
-    const [s, beam] = await Promise.all([Scene.open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode || "dark", scrolls: options.embed, ...options.scene }), Runs.beam(Runs.find(SETTING))]);
-    scene = film.scene = s; s.show(beam); const clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); ns = (z) => clock.at(z); s.shift = 0.07; const wide = () => { s.shift = s.cssw < s.cssh ? 0.13 : 0.075; }; wide(); addEventListener("resize", () => { wide(); draw(); });
-    s.on("turn", turned).on("lost", () => instead("the graphics stopped"));
-    s.on("frame", (dt) => {
-      if (film.back && s.settle(1 - Math.exp(-dt * 3.4))) film.back = false;
-      if (film.on) { film.t += dt * film.speed; if (film.t >= LENGTH) { film.t = LENGTH; film.ended = true; film.on = false; mark(); try { localStorage.setItem("film-seen", "1"); } catch { /* shown again then */ } options.onend?.(); } }
-      if (film.on || film.back) draw(); else if (film.free && s.dirty) show();
-    });
-    document.addEventListener("mode", () => { s.theme(document.documentElement.dataset.mode); draw(); });
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting) { film.held = film.on; pause(); s.stop(); } else { s.start(); if (film.held) run(); film.held = false; } }).observe(box);
+    const { Runs } = options; loaded(0.02); if (!Runs.index) await Runs.open();
+    const beam = Runs.beam(Runs.find(SETTING)), wide = () => { scene.shift = scene.cssw < scene.cssh ? 0.13 : 0.075; };
+    // the real machine (the standard) or the simple drawing (../machine-view.js): the same flight at the same time
+    const stand = async (c, real) => {
+      const s = await Scene.open(c, { index: Runs.index, mode: document.documentElement.dataset.mode || "dark", scrolls: options.embed, real, first: clamp(place(film.t), 1, 17), progress: (k) => loaded(0.1 + 0.85 * k), ...options.scene });
+      s.show(await beam);
+      s.on("turn", turned).on("lost", () => { if (s === scene) instead("the graphics stopped"); });
+      s.on("frame", (dt) => {
+        if (s !== scene) return;
+        // too slow for five seconds, although it already draws as little as it can: the simple drawing
+        slow = real && s.took > 0.11 && !document.hidden ? slow + dt : 0; if (slow > 5) { slow = 0; view?.weak(); }
+        if (film.back && s.settle(1 - Math.exp(-dt * 3.4))) film.back = false;
+        if (film.on) { film.t += dt * film.speed; if (film.t >= LENGTH) { film.t = LENGTH; film.ended = true; film.on = false; mark(); try { localStorage.setItem("film-seen", "1"); } catch { /* shown again then */ } options.onend?.(); } }
+        if (film.on || film.back) draw(); else if (film.free && s.dirty) show();
+      });
+      s.deep = -2.25; const was = scene; scene = film.scene = s; // the camera stays before the cabinets on the other side of the aisle
+      if (was) s.turned = { ...was.turned }; wide(); draw(); s.render();
+      return s;
+    };
+    const shows = which(), s = await stand(canvas, shows === "real"), clock = new Clock({ z: s.way.z, energy_mev: s.way.energy_mev }); ns = (z) => clock.at(z); load.remove();
+    addEventListener("resize", () => { wide(); draw(); });
+    view = film.view = machineView(box, { shows, change: async (id) => { const was = scene; await over(canvas, (c) => stand(c, id === "real")); canvas = film.canvas = scene.canvas; if (was.running) scene.start(); was.end(); was.renderer.forceContextLoss(); } });
+    document.addEventListener("mode", () => { scene.theme(document.documentElement.dataset.mode); draw(); });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) { film.held = film.on; pause(); scene.stop(); } else { scene.start(); if (film.held) run(); film.held = false; } }).observe(box);
     draw(); s.render(); s.start(); if (!calm && options.play !== false) run(); box.classList.add("ready");
   } catch (e) { console.error(e); instead("it did not load"); }
   return film;

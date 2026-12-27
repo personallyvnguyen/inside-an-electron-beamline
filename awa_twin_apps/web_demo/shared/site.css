@@ -101,6 +101,9 @@ svg [data-term] { stroke: none; text-decoration: underline dotted 1.5px; outline
 #way form { margin: 0; padding: 0; } #find { flex: 1; min-width: 0; margin: 0; height: 40px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 0; background: none; appearance: none; -webkit-appearance: none; }
 #find::placeholder { color: var(--ink-2); opacity: 1; }
 #way-close { min-height: 40px; }
+html[data-machine="real"] .for-simple, html[data-machine="simple"] .for-real { display: none; }
+#machine-set { margin: 12px 0 2px; } #machine-set b { display: block; margin-bottom: 4px; font-size: var(--t2); line-height: 22px; font-weight: 600; color: var(--ink-2); } #machine-set div { display: flex; width: fit-content; border: 1px solid var(--edge); }
+#machine-set button { min-height: 38px; padding: 0 13px; white-space: nowrap; } #machine-set button:hover { text-decoration: underline; text-underline-offset: 3px; } #machine-set button[aria-pressed="true"] { background: var(--ink); color: var(--room); text-decoration: none; } #machine-set p { margin-top: 6px; font-size: var(--t2); line-height: 20px; color: var(--ink-2); } #machine-set p[hidden] { display: none; }
 #way h2 { margin: 20px 0 3px; font-size: var(--t2); line-height: 22px; color: var(--ink-2); }
 #way ul { list-style: none; padding: 0; }
 #way li a { display: block; padding: 5px 0; line-height: 22px; text-decoration: none; } #way li a:hover { text-decoration: underline; }

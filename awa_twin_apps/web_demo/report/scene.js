@@ -3,9 +3,12 @@
 // Nothing moves by itself: the picture changes when one scrolls to the next place, drags it or presses a part.
 import { open, possible } from "../beam3d/beam3d.js";
 import { el } from "./chart.js";
+import { machineView, over, which } from "../machine-view.js";
 
 // Along the line from the gun's side: the whole of it, 18 m long and thin, would be a thread
 const MACHINE = { x: 4.2, y: 0, z: 0, az: 58, el: 13, d: 6.5, fov: 32 };
+// In the real room cables hang there: from beside the gun
+const ROOM = { x: 1.45, y: -0.04, z: 0, az: -56, el: 8, d: 3.3, fov: 36 }, machine = () => (scene?.baked ? ROOM : MACHINE);
 // {place: what is shown}: camera, where the bunch is [m], the part whose field is drawn and how strong, the screen in the beam
 const VIEWS = {
   machine: { camera: MACHINE, z: 3 },
@@ -23,27 +26,37 @@ let scene = null, opening = null, wrap = null, now = null, gone = false;
 async function begin() {
   Runs.root = "../"; if (!Runs.index) await Runs.open();
   wrap = el("div", { className: "scene" }); const canvas = el("canvas"); canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "The beamline in 3D, cut open. Drag to turn it."); wrap.append(canvas); places[0].append(wrap);
-  const s = await open(canvas, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true });
-  s.show(await Runs.beam(Runs.find({}))); s.on("lost", stay);
-  s.on("press", (part) => part && now?.dataset.view === "machine" && showPart(part.name)); document.addEventListener("mode", () => s.theme(document.documentElement.dataset.mode));
+  const beam = await Runs.beam(Runs.find({}));
+  // the real machine (the standard) or the simple drawing, as the visitor chose for the website
+  const stand = async (c, real) => {
+    const s = await open(c, { index: Runs.index, mode: document.documentElement.dataset.mode, scrolls: true, real, first: VIEWS[now?.dataset.view]?.z ?? 1.5 });
+    s.show(beam); s.on("lost", () => s === scene && stay()); s.on("press", (part) => part && now?.dataset.view === "machine" && showPart(part.name));
+    return s;
+  };
+  document.addEventListener("mode", () => scene?.theme(document.documentElement.dataset.mode));
+  const shows = which(), s = await stand(canvas, shows === "real");
+  machineView(wrap, { shows, change: async (id) => { const was = scene; await over(wrap.querySelector("canvas"), async (c) => { scene = await stand(c, id === "real"); }); look(now); was.end(); was.renderer.forceContextLoss(); } });
   return s;
 }
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function showPart(name) {
   const e = scene.index.elements.find((x) => x.name === name), say = document.getElementById("part-says");
   scene.field(null); scene.screen(null); if (e) { scene.at(e.z_m - (e.kind === "screen" ? 0.12 : 0)); if (e.kind === "screen") scene.screen(name); }
-  scene.camera(name === "machine" ? MACHINE : name, calm.matches ? 0 : 0.8); scene.start();
+  scene.camera(name === "machine" ? machine() : name, calm.matches ? 0 : 0.8); scene.start();
   document.querySelectorAll("#parts button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
-  say.textContent = e ? `${name}, at ${e.z_m.toFixed(2)} m, is ${e.name === "Gun" ? "where the electrons start" : KINDS[e.kind] || "a part of the line"}.` : "Drag to turn it, or press a part. The outsides are drawn by us after photographs; the bunch is drawn 4 times wider and 30 times longer than it is.";
+  say.textContent = e ? `${name}, at ${e.z_m.toFixed(2)} m, is ${e.name === "Gun" ? "where the electrons start" : KINDS[e.kind] || "a part of the line"}.` : `Drag to turn it, or press a part. ${which() === "real" ? "The machine is rebuilt in 3D after photographs and mirrored, so that the beam flies from left to right" : "The outsides are drawn by us after photographs"}; the bunch is drawn 4 times wider and 30 times longer than it is.`;
 }
 /** The scene is taken away for good, and the stills below it are seen: the graphics chip gave up, or it did not load */
 function stay() { gone = true; scene?.stop(); wrap?.remove(); document.getElementById("parts").hidden = true; document.getElementById("part-says").textContent = ""; }
 async function move(place) {
   if (gone || place === now) return; now = place;
-  try { scene ??= await (opening ??= begin()); } catch (e) { console.warn(`The pictures stay still: ${e.message}`); stay(); return; }
+  try { scene ??= await (opening ??= begin()); window.reportScene = scene; } catch (e) { console.warn(`The pictures stay still: ${e.message}`); stay(); return; }
   if (gone || now !== place) return;
-  const v = VIEWS[place.dataset.view]; place.append(wrap); wrap.hidden = false; scene.size?.();
-  scene.field(null); scene.screen(v.screen || null); if (v.field) scene.field(...v.field); scene.at(v.z); scene.camera(v.camera, 0); scene.start();
+  place.append(wrap); wrap.hidden = false; look(place);
+}
+function look(place) {
+  const v = VIEWS[place.dataset.view]; scene.size?.();
+  scene.field(null); scene.screen(v.screen || null); if (v.field) scene.field(...v.field); scene.at(v.z); scene.camera(v.camera === MACHINE ? machine() : v.camera, 0); scene.start();
   if (place.dataset.view === "machine" && place.id === "stage-machine") showPart("machine");
 }
 

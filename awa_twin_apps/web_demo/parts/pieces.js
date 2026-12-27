@@ -3,6 +3,7 @@
 import * as T from "../beam3d/three.js";
 import { Stage, possible } from "./stage.js";
 import { piece } from "../models/models.js";
+import { machineView, which } from "../machine-view.js";
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -31,13 +32,25 @@ const NAMES = {
   "gun-solenoids": [["pushes back", "bucking_whole", -0.065, 0.26, 0.05, -1], ["the gun sits in here", null, 0.11, 0.05, -0.08, 1], ["focuses", "focusing_whole", 0.111, 0.05, 0.19, 1], ["aluminium cradle", "cradle", -0.08, -0.22, 0.2, -1]],
 };
 
+// The same for the real pieces: [text, x along the beam from the piece's middle, y, z towards the viewer from the beam (m), side, "cut" or "shut": only then]
+const REAL = {
+  "steering-magnet": [["iron frame", -0.03, 0.078, -0.03, -1], ["copper wire", 0.03, -0.045, 0.02, 1], ["beam pipe", 0.13, 0.015, 0.02, 1]],
+  quadrupole: [["iron ring", -0.04, 0.17, -0.03, -1], ["coil around a pole", 0.09, 0.075, 0.075, 1], ["beam pipe", 0.19, 0.01, 0.02, 1]],
+  solenoid: [["iron drum", -0.05, 0.19, -0.03, -1], ["cooling water", 0.09, 0.1, 0.1, 1], ["beam pipe", 0.19, 0.03, 0.04, 1], ["hollow copper", -0.02, 0.13, 0, -1, "cut"]],
+  "gun-solenoids": [["pushes back", -0.17, 0.27, 0.05, -1], ["focuses", 0.0, 0.29, 0.03, 1], ["SolM, one more lens", 0.22, 0.15, 0.03, 1], ["aluminium cradle", -0.08, -0.2, 0.27, -1]],
+  gun: [["copper body", 0.0, 0.11, 0.05, 1], ["cathode", -0.105, 0, 0, -1, "cut"], ["cell", -0.02, 0.05, -0.03, 1, "cut"]],
+  cavity: [["cover", -0.1, 0.165, -0.03, -1], ["copper body", 0.42, 0.1, 0.07, 1], ["cell", 0, 0.03, -0.03, -1, "cut"]],
+  screen: [["moves the plate", 0, 0.5, 0, 1], ["glass window", -0.01, 0, 0.13, -1, "shut"], ["steel cross", 0.06, 0, 0.05, 1]],
+};
+
 function names(stage, g, k) {
   const c = stage.canvas, w = c.clientWidth, h = c.clientHeight, v = stage.view, a = v.az * Math.PI / 180, b = v.el * Math.PI / 180, d = stage.size() / 2 / Math.tan(12 * Math.PI / 180), q = stage.scale();
   g.save(); g.scale(k, k);
   if (stage.home.ruler && !window.bare) { const [x, y] = stage.home.ruler; ruler(g, w * x, h * y, q); g.fillStyle = css("--ink-2"); g.font = "400 16px Barlow, sans-serif"; g.textAlign = "center"; g.fillText("20 cm", w * x, h * y + 19); }
   g.font = `600 ${w < 500 ? 14 : 17}px Barlow, sans-serif`; g.lineWidth = 1.5; const row = { "-1": 26, 1: 26 };
-  for (const [text, node, x, y, z, side, only, at] of NAMES[stage.name] || []) {
-    if (window.bare || ((only === "cut") !== stage.cut && only)) continue;
+  const real = Boolean(stage.real), list = real ? (REAL[stage.name] || []).map(([t, x, y, z, side, only]) => [t, null, x, y - stage.real.mid.y, z, side, only]) : NAMES[stage.name] || [], cut = real ? stage.sawn > 0.5 : stage.cut;
+  for (const [text, node, x, y, z, side, only, at] of list) {
+    if (window.bare || (only && (only === "cut") !== cut)) continue;
     const e = node && stage.model.children.find((n) => n.name === node), p = e ? [x + e.position.x, y + e.position.y, z + e.position.z] : [x, y, z];
     const sx = p[0] * Math.cos(a) - p[2] * Math.sin(a), f = p[0] * Math.sin(a) + p[2] * Math.cos(a), sy = p[1] * Math.cos(b) - f * Math.sin(b), near = d / (d - (p[1] * Math.sin(b) + f * Math.cos(b)));
     const px = w / 2 + sx * q * near, py = h / 2 - sy * q * near, tx = side < 0 ? 4 : w - 4, ty = at ? h * at : row[side]; if (!at) row[side] += 30;
@@ -52,8 +65,31 @@ function stages() {
     const c = $("canvas", f), s = new Stage(c, f.dataset.model, JSON.parse(f.dataset.view), names); f.stage = s;
     // a piece that is not on view has no width yet
     if (innerWidth <= 860) { s.view.size *= 1.12; s.home.size = s.view.size; }
+    // the real piece is the standard; one that is not on the line, or that is just taken apart, is the drawing
+    const button = $("[data-do]", f), row = document.createElement("div"), can = f.dataset.model !== "pump" && f.dataset.model !== "klystron";
+    row.className = "acts"; f.append(row); if (button) row.append(button);
+    let real = null, view = null, sawn = null, shows = can ? which() : "simple";
+    const dress = () => { const r = shows === "real"; f.classList.toggle("is-real", r); if (button) { button.hidden = r && !can; if (r) { button.textContent = "Take it apart as a drawing"; button.className = "btn plain"; } else { button.className = "btn main"; button.textContent = button.getAttribute("aria-pressed") === "true" ? button.dataset.on : button.dataset.off; } } if (sawn) sawn.hidden = !r; };
+    const draw = async (id) => {
+      await new Promise((ok) => setTimeout(ok)); // the button first says what it is now
+      if (id === "real") { real ||= await (await import("./real.js")).real(f.dataset.model); s.show(real); } else { await s.load(); s.show(null); }
+      shows = id; dress(); f.classList.add("ready");
+    };
+    if (can) {
+      sawn = Object.assign(document.createElement("button"), { type: "button", className: "btn main", textContent: "Cut it open" }); sawn.setAttribute("aria-pressed", "false"); row.prepend(sawn);
+      sawn.addEventListener("click", () => { const on = sawn.getAttribute("aria-pressed") !== "true"; sawn.setAttribute("aria-pressed", String(on)); sawn.textContent = on ? "Close it" : "Cut it open"; s.saw(on ? 1 : 0); });
+      // taken apart there is only the drawing: this one picture changes over, and back when it is put together
+      button?.addEventListener("click", async () => {
+        const on = button.getAttribute("aria-pressed") !== "true";
+        if (on && shows === "real") { s.back = true; await draw("simple"); } else if (!on && s.back) { s.back = false; await draw(which()); }
+      });
+    } else row.append(Object.assign(document.createElement("p"), { textContent: "Of this piece there is only our drawing." }));
+    dress();
     // a piece is fetched when the visitor comes near it
-    new IntersectionObserver((e, o) => { if (e[e.length - 1].isIntersecting) { o.disconnect(); s.load().then(() => f.classList.add("ready"), (x) => console.warn(x.message)); } }, { rootMargin: "1200px" }).observe(c);
+    s.near.then(async () => {
+      try { await draw(shows); } catch (x) { console.warn(x.message); if (shows === "real") await draw("simple").catch((y) => console.warn(y.message)); }
+      if (can) { view = machineView(row, { shows, change: (id) => { s.back = false; if (button) { button.setAttribute("aria-pressed", "false"); s.open(false); s.apart(0); } return draw(id); } }); void view; }
+    });
     const r = $("input", f); r?.addEventListener("input", () => { if (f.dataset.how === "cut") s.open(r.value > 50); else s.apart(r.value / 100); });
     for (const b of $$("[data-do]", f)) b.addEventListener("click", () => {
       const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);

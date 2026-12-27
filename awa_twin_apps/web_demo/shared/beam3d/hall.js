@@ -1,6 +1,7 @@
 // The machine and its bunker with light computed ahead of time (path tracing; how: ../real/README.md), in six pieces along the
 // beam that are loaded one after the other, the nearest first. It takes the place of parts.js's machine() and of the hall:
 // `await baked(index, renderer, { light })` gives { all, parts, sawn, shown, near(x), size, uniforms }.
+// `shared.end`: what is round the beam beyond this place [m] is not drawn, so that one can look at the last screen from behind.
 // The light in the texture is right from one direction (`from`); from others the change of the reflections is added, read from a
 // round picture of the room taken in the middle of each piece.
 import * as T from "./three.js";
@@ -9,13 +10,14 @@ const DATA = new URL("../real/line/", import.meta.url);
 const VERT = `attribute vec2 mr; varying vec3 at, nor; varying vec2 u, m; void main() { at = position; nor = normal; u = uv; m = mr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); at = (modelMatrix * vec4(position, 1.0)).xyz; }`;
 // a wire that is followed is drawn a little thicker, so that it is found among the others
 const WIDER = VERT.replaceAll("vec4(position, 1.0)", "vec4(position + normalize(normal) * 0.006, 1.0)");
-const FRAG = `uniform sampler2D light, room; uniform vec3 mid, from, bunch, tint; uniform float gain, glow, ghost; uniform vec3 hot; varying vec3 at, nor; varying vec2 u, m;
+const FRAG = `uniform sampler2D light, room; uniform vec3 mid, from, bunch, tint; uniform float gain, glow, ghost, end; uniform vec3 hot; varying vec3 at, nor; varying vec2 u, m;
 vec3 lin(vec3 c) { vec3 x = pow(c, vec3(2.2)); return x / max(1.0 - x, 0.004); }
 vec3 look(vec3 d, float rough) { vec3 a = (vec3(20.6, 1.38, 1.15) - at) / d, b = (vec3(-6.2, -1.2, -3.1) - at) / d, f = max(a, b); d = normalize(at + d * clamp(min(f.x, min(f.y, f.z)), 0.05, 9.0) - mid);
   return lin(textureLod(room, vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989), rough * 6.5).rgb); }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 void main() {
+  if (at.x > end - (at.z > 0.09 ? 0.16 : 0.0) && abs(at.y) < 0.3 && abs(at.z) < 0.9) discard;
   vec3 c = lin(texture2D(light, u).rgb), n = normalize(nor), v1 = normalize(at - cameraPosition); float far = distance(at, cameraPosition), metal = smoothstep(0.2, 0.45, m.x);
   // near by, the texture's grains are larger than the screen's: the grain of the turned or milled metal is drawn here
   float close = 1.0 - smoothstep(0.35, 1.1, far), r = length(at.yz), turned = noise(vec2(at.x * 1400.0, r * 1500.0)) - 0.5, spots = noise(vec2(at.x * 160.0, atan(at.y, at.z) * 24.0)) - 0.5;
@@ -29,7 +31,7 @@ void main() {
   if (ghost > 0.0) { float e = 1.0 - abs(dot(n, v1)); c = (c * 0.05 + vec3(0.16, 0.22, 0.26) * e * e * e * 0.22) * ghost; }
   gl_FragColor = vec4(c, 1.0);
 }`;
-const GLASS = `uniform sampler2D room; uniform vec3 mid; uniform float gain; varying vec3 at, nor; varying vec2 u, m; void main() { vec3 n = normalize(nor), v = normalize(at - cameraPosition); if (dot(n, v) > 0.0) n = -n; vec3 d = reflect(v, n); float k = 0.05 + 0.95 * pow(1.0 - abs(dot(n, v)), 5.0); vec3 x = pow(textureLod(room, vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989), 0.5).rgb, vec3(2.2)); gl_FragColor = vec4(x / max(1.0 - x, 0.004) * k * gain * 0.8, k * 0.8); }`;
+const GLASS = `uniform sampler2D room; uniform vec3 mid; uniform float gain, end; varying vec3 at, nor; varying vec2 u, m; void main() { if (at.x > end - (at.z > 0.09 ? 0.16 : 0.0) && abs(at.y) < 0.3 && abs(at.z) < 0.9) discard; vec3 n = normalize(nor), v = normalize(at - cameraPosition); if (dot(n, v) > 0.0) n = -n; vec3 d = reflect(v, n); float k = 0.05 + 0.95 * pow(1.0 - abs(dot(n, v)), 5.0); vec3 x = pow(textureLod(room, vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 1.0 - acos(clamp(d.y, -1.0, 1.0)) * 0.31830989), 0.5).rgb, vec3(2.2)); gl_FragColor = vec4(x / max(1.0 - x, 0.004) * k * gain * 0.8, k * 0.8); }`;
 
 // a file, told to `got` as it comes in
 async function whole(url, got) {
@@ -53,7 +55,7 @@ function undo(b, at, n, k, half) {
 
 export async function baked(index, options = {}) {
   const info = await (await fetch(new URL("line.json", DATA))).json(), all = new T.Group(), parts = new Map(), light = Boolean(options.light);
-  const shared = { from: { value: new T.Vector3(...info.from) }, bunch: { value: new T.Vector3() }, glow: { value: 0 }, ghost: { value: 0 }, hot: { value: new T.Color(0, 0, 0) }, gain: { value: 1.7 }, tint: { value: new T.Color(1, 1, 1) } };
+  const shared = { from: { value: new T.Vector3(...info.from) }, bunch: { value: new T.Vector3() }, glow: { value: 0 }, ghost: { value: 0 }, end: { value: 99 }, hot: { value: new T.Color(0, 0, 0) }, gain: { value: 1.7 }, tint: { value: new T.Color(1, 1, 1) } };
   const lids = [], cables = [], wires = new Map(), glassy = [], hot = { value: new T.Color(1.5, 0.62, 0.08) }, through = { value: new T.Color(0.42, 0.17, 0.02) };
   const start = options.first ?? 1.5;
   for (const e of index.elements) { const g = new T.Group(); g.name = e.name; g.userData = { element: e }; parts.set(e.name, g); all.add(g); }
@@ -100,7 +102,16 @@ export async function baked(index, options = {}) {
     },
     sawn: { lit: { value: 1 } } };
   api.close = (k) => { api.closed = k; edge.value = (-40 + 131 * k) * Math.PI / 180; for (const o of lids) o.visible = k > 0.001 || (o.parent?.userData.apart > 0); };
-  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); await load(line[0], got);
+  const line = [...pieces].sort((a, b) => Math.abs((a.from + a.to) / 2 - start) - Math.abs((b.from + b.to) / 2 - start)); 
+  // `ask`: a page that shows single parts loads only the pieces it needs, api.need(0 to 5), and their finer textures, api.fine(id, 2048 or 4096)
+  if (options.ask) {
+    const asked = new Map(), of = (id) => pieces.find((p) => p.i === id);
+    api.need = (id) => { if (!asked.has(id)) asked.set(id, load(of(id), options.progress && got).then(() => of(id), (e) => { asked.delete(id); throw e; })); return asked.get(id); };
+    api.fine = async (id, size) => { const p = await api.need(id); if (light || p.want >= size || p.size >= size) return; p.want = size; const t = await picture(`${id}-${size}.webp`, 8), u = p.uniforms.light; if (p.size > size) { t.dispose(); return; } u.value.dispose(); u.value = t; p.size = size; api.on?.(); };
+    api.rest = Promise.resolve();
+    return api;
+  }
+  await load(line[0], got);
   api.rest = (async () => { for (const p of line.slice(1)) { try { await load(p); } catch (e) { console.error(e); } } })();
   return api;
 }

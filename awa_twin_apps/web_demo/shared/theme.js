@@ -31,6 +31,33 @@ const Theme = {
   },
 };
 
+// The 3D machine of the whole website: "real" (rebuilt after photographs; everybody's at first, on every visit) or "simple"
+// (our drawing). Chosen in the sheet of all pages (way.js) it holds for every visit, at a picture (machine-view.js) for this
+// tab, by `machine` in the address for this page. Each choice is told by "machine-choice" on the document.
+const Machine3D = {
+  names: { photo: "real", drawn: "simple", real: "real", simple: "simple" },
+  asked() { return this.names[new URLSearchParams(location.search).get("machine")]; },
+  kept() { try { return this.names[sessionStorage.getItem("machine-view")] || this.names[localStorage.getItem("machine-default")]; } catch { return undefined; } },
+  now(first = "real") { return this.asked() || this.kept() || first; },
+  // one line for a device on which the real machine takes long: little memory, few cores, a line that is paid by the byte
+  slow() { return (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2 || navigator.connection?.saveData ? "The real machine loads slowly on this device. The simple drawing is quicker." : ""; },
+  _tell(id) {
+    const u = new URL(location.href);
+    if (u.searchParams.has("machine")) { u.searchParams.delete("machine"); history.replaceState(history.state, "", u); }
+    document.dispatchEvent(new CustomEvent("machine-choice", { detail: id }));
+  },
+  hold(id) { try { sessionStorage.setItem("machine-view", id); } catch { /* not kept then */ } this._tell(id); },
+  choose(id) {
+    try { localStorage.setItem("machine-default", id); sessionStorage.removeItem("machine-view"); } catch { /* not kept then */ }
+    this._tell(id);
+  },
+};
+// chosen for all visits in another window of the browser
+addEventListener("storage", (e) => { if (e.key === "machine-default" && !Machine3D.asked()) document.dispatchEvent(new CustomEvent("machine-choice", { detail: Machine3D.now() })); });
+
+// a sentence that holds for one of the two only has the class `for-real` or `for-simple` (site.css)
+document.documentElement.dataset.machine = Machine3D.now();
+document.addEventListener("machine-choice", (e) => { document.documentElement.dataset.machine = e.detail; });
 document.documentElement.dataset.mode = Theme.now();
 // the sidebar as it was left (way.js), before the first picture too
 try { if (localStorage.getItem("way") === "folded") document.documentElement.dataset.way = "folded"; } catch { /* open then */ }

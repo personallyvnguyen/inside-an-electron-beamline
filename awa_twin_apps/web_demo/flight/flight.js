@@ -317,6 +317,8 @@ const open3d = () => made ||= (async () => {
   if (made3d) {
     stage = made3d;
     window.flight.stage = stage;
+    // ?ride=behind or inside: along with the bunch from the start
+    if (["behind", "inside"].includes(query.get("ride"))) stage.look(query.get("ride"));
     stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
@@ -372,7 +374,7 @@ async function begin() {
   machine.tell("setting");
 
   // links to a task, a door, a comparison or a control are links into the machine
-  const into = ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
+  const into = ["task", "door", "compare", "hold", "at", "ride"].some((k) => query.has(k)), known = (w) => (WAYS.includes(w) ? w : null);
   const first = !READY ? "watch" : known(query.get("way")) || (into ? "watch" : known(chosen()) || "bench");
   page.still = query.has("at");
   edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
