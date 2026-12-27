@@ -7,7 +7,11 @@ html:not(:has(.draft)) { scroll-padding-top: 66px; }
 h2[data-term] { text-decoration: none; }
 h2[data-term]:is(:hover, :focus-visible), h2[data-term].is-first { text-decoration: underline dotted 1.5px color-mix(in srgb, var(--ink-2) 70%, transparent); text-underline-offset: 6px; }
 @media (hover: none) { h2[data-term] { cursor: pointer; } }
-.term-card .after { color: var(--ink-2); }
+/* its card: a number set large, a few words, and the time small */
+.term-card.of-section { width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 18px 22px; border: 0; border-radius: 12px; box-shadow: 0 6px 28px var(--dusk); font-size: var(--t3); line-height: 1.35; pointer-events: none; }
+.of-section b { display: block; font-size: var(--t5); font-weight: 600; line-height: 1.15; }
+.of-section p { margin: 0; text-wrap: balance; }
+.of-section .after { margin-top: 10px; font-size: var(--t1); color: var(--ink-2); }
 
 /* the progress at the lower edge of the bar: moved by the browser itself, or by reading-aid.js where it cannot */
 #read-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink-2); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
@@ -44,10 +48,9 @@ h2[data-term]:is(:hover, :focus-visible), h2[data-term].is-first { text-decorati
 .read-parts { list-style: none; margin: 0; padding: 0; max-width: none; }
 .read-parts li { margin: 0; padding: 0; max-width: none; }
 .read-parts a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 0 var(--s3); min-height: var(--press); padding: 6px var(--s2); margin: 0 calc(-1 * var(--s2)); border-radius: 8px; font-size: var(--t2); line-height: 1.3; text-decoration: none; }
-.read-parts small { display: none; grid-column: 1 / -1; padding: 2px 0 4px; font-size: var(--t1); font-weight: 400; line-height: 1.4; color: var(--ink-2); }
-/* a line that is pointed at says its section's conclusion; a finger cannot point, so there each one does */
-.read-parts a:is(:hover, :focus-visible) small { display: block; }
-@media (hover: none) { .read-parts small { display: block; } }
+.read-parts small { grid-column: 1 / -1; padding: 1px 0 4px; font-size: var(--t1); font-weight: 400; line-height: 1.4; color: var(--ink-2); }
+.read-parts small b { color: var(--ink); font-weight: 600; }
+#read-margin small { display: none; } #read-margin a { cursor: pointer; }
 .read-parts a:hover { background: var(--hover); }
 .read-parts a[aria-current] { font-weight: 600; background: var(--raised); }
 .read-parts span { flex: none; color: var(--ink-2); font-weight: 400; white-space: nowrap; }

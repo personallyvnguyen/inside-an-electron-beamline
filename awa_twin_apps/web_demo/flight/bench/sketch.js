@@ -23,7 +23,7 @@ export class Sketch {
       stats[s] = { ...one.numbers(n), charge_pc: n.charge_pc * charge(values, from.values) };
       ratios[s] = one.ratio;
     }
-    return { values, push: from.push, level: 1, count: from.count, screens, stats, line: along(from, ratios, stats, values), unsure: b.unsure };
+    return { values, push: from.push, gun: from.gun, level: 1, count: from.count, screens, stats, line: along(from, ratios, stats, values), unsure: b.unsure };
   }
 }
 

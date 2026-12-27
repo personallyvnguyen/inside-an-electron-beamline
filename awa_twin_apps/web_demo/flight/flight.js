@@ -9,8 +9,9 @@ import { Gauge, shown } from "./gauge.js";
 import { Machine } from "./machine.js";
 import { called, isOff, phaseAt, phaseOf, phases, sign, verdict } from "./phases.js";
 import { Stage } from "./stage.js";
-import { BeamDoor } from "./doors/beam.js";
+import { BeamDoor, NUMBERS, few } from "./doors/beam.js";
 import { CompareDoor } from "./doors/compare.js";
+import { edge } from "./doors/edge.js";
 import { SettingsDoor } from "./doors/settings.js";
 import { READY, mount } from "./bench/bench.js";
 
@@ -146,6 +147,7 @@ function story() {
     put($("verdict"), v.word);
     $("verdict").classList.toggle("good", Boolean(v.good));
   }
+  $("facts").hidden = Boolean(knob);
   $("back-to-start").hidden = !knob || !machine.changed.includes(knob);
   gauge.show(p, knob, machine);
   $("seek").hidden = !(p.kind === "solenoid" && !machine.spots(knob));
@@ -160,6 +162,14 @@ function drift(p) {
 function idle(z) {
   const e = machine.elements.find((q) => ["cavity", "solenoid", "quadrupole", "corrector"].includes(q.kind) && q.name !== "SolBF" && Math.abs(q.z_m - z) <= q.width_m / 2);
   return e ? `Through the ${EXPERT[e.kind]} ${e.name}, which is switched off.` : "";
+}
+// Where there is nothing to turn the console has the numbers of the beam instead
+const FACTS = ["Width, rms", "Height, rms", "Emittance x", "Energy", "Energy spread", "Charge"].map((name) => NUMBERS.find(([n]) => n === name));
+function facts(n) {
+  const box = $("facts");
+  if (box.hidden) return;
+  if (!box.children.length) box.append(...FACTS.map(([name, , unit]) => { const d = document.createElement("div"); d.innerHTML = `<dt>${name}</dt><dd><b></b> ${unit}</dd>`; return d; }));
+  box.querySelectorAll("b").forEach((b, i) => put(b, few(FACTS[i][1](n))));
 }
 // What came into the part and what is there now
 function effect(now) {
@@ -188,6 +198,7 @@ function draw(now) {
     const [change, unit] = effect(at.numbers || beam.numbers(page.z));
     put($("change"), change);
     put($("change-unit"), unit);
+    facts(beam.numbers(page.z));
     if (p.kind === "free") put($("now"), idle(page.z) || drift(p));
     bar.show(page.z, page.playing, true);
   } else bar.show(page.z, page.playing, false);
@@ -235,6 +246,7 @@ function door(name) {
   $("panel").scrollTop = 0;
   if (page.door) doors[page.door].show(page.z, true);
   stage?.layout();
+  page.stale = page.ended = true;
   remember();
 }
 
@@ -287,14 +299,16 @@ function next(way) {
 // The 3D machine: made when Watch is first shown, so that the workbench does not wait for it
 let made = null;
 const open3d = () => made ||= (async () => {
-  if (Stage.possible()) {
-    stage = await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark");
+  // no WebGL 2, or the files do not come: the picture of the stage stays, all else works
+  const made3d = Stage.possible() && await new Stage(machine).open(document.querySelector("#stage canvas"), document.documentElement.dataset.mode || "dark").catch((e) => { console.warn("the 3D machine:", e.message); return null; });
+  if (made3d) {
+    stage = made3d;
     window.flight.stage = stage;
     stage.on("press", (part) => { if (part) { touched(); look(part.name); } });
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
     stage.moved = () => middle.show();
-  } else { $("flight").classList.add("flat"); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
+  } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
 })();
 
 async function begin() {
@@ -306,6 +320,7 @@ async function begin() {
     location.replace(address("bench"));
     return;
   }
+  if (chosen() !== "bench" || query.has("at")) Stage.ahead();
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -344,7 +359,7 @@ async function begin() {
 
   // links to a task, a door, a comparison or a control are links into the machine
   const watch = query.get("way") === "watch" || ["task", "door", "compare", "hold", "at"].some((k) => query.has(k)), first = READY && !watch && (query.get("way") === "bench" || chosen() !== "watch") ? "bench" : "watch";
-  if (first === "watch") await open3d();
+  edge($("flight"), $("panel"), () => { stage?.layout(); page.stale = page.ended = true; });
   sizes($("flight"), { name: "simulator", put: $("corner") });
   new ResizeObserver(() => { stage?.layout(); page.stale = page.ended = true; }).observe($("flight"));
 

@@ -30,6 +30,6 @@ export class Large {
     if (n < 3) { put(this.say, "No electrons arrive here."); return; }
     const seen = Spot.draw(this.canvas, { x: q[a], y: q[b], how: this.how, same: !space, labels, over: (c, X, Y) => { for (const o of this.over) ring(c, { ...o, e: o.shape[this.picked]?.[key] }, X, Y); } });
     if (!seen) return;
-    put(this.say, `${n.toLocaleString("en-US")} particles stand for ${three(this.beam.stats[this.picked].charge_pc * 6.2415e-3)} billion electrons.${seen.outside ? ` ${seen.outside} of them lie outside the picture.` : ""}${seen.smooth ? ` Smoothed over ${three(Math.max(...seen.smooth))} ${space ? space[3] : "mm"}.` : ""}${this.over.length ? " Each outline holds about 86 of 100 electrons of another run; the dashed one is today's." : ""}`);
+    put(this.say, `${n.toLocaleString("en-US")} particles${seen.outside ? `, ${seen.outside} outside the picture` : ""}${seen.smooth ? `, smoothed over ${three(Math.max(...seen.smooth))} ${space ? space[3] : "mm"}` : ""}`);
   }
 }

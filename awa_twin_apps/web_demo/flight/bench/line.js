@@ -85,7 +85,7 @@ export class Line {
     // the scale
     c.font = `14px ${css.fontFamily}`; c.fillStyle = color("--ink-2"); c.strokeStyle = color("--slot"); c.lineWidth = 1; c.textAlign = "right"; c.textBaseline = "middle";
     for (const v of zero ? [0, this.top / 2, this.top] : [-this.top, 0, this.top]) { const y = Math.round(Y(v)) + 0.5; c.beginPath(); c.moveTo(LEFT, y); c.lineTo(W - RIGHT, y); c.stroke(); c.fillText(three(v), LEFT - 6, y + (v === this.top ? 4 : v === 0 && zero ? -3 : 0)); }
-    c.textBaseline = "alphabetic"; c.textAlign = "center";
+    c.textBaseline = "alphabetic"; c.fillText(unit, LEFT - 6, T - 12); c.textAlign = "center";
     for (let z = 0; z <= 16; z += 2) c.fillText(z ? String(z) : "0 m", X(z) + (z ? 0 : 6), H - 4);
     c.save(); c.beginPath(); c.rect(LEFT, T - 3, W - LEFT - RIGHT, F - T + 6); c.clip();
     const draw = (z, v, style, width, dash) => { c.strokeStyle = style; c.lineWidth = width; c.setLineDash(dash); c.beginPath(); for (let i = 0; i < z.length; i++) i ? c.lineTo(X(z[i]), Y(v[i])) : c.moveTo(X(z[i]), Y(v[i])); c.stroke(); c.setLineDash([]); };
