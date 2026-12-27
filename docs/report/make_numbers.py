@@ -49,14 +49,14 @@ row = lambda l, c, f, k=1: l + " & " + " & ".join(f.format(o[y][c] * k).replace(
 co = D("comparison")["rows"]; er = {}
 for r in co:
     for y, o in r["at"].items():
-        a, b = o["rf"], o["pb"]; f = lambda c: 100 * (math.sqrt(b[c + "x"] * b[c + "y"] / a[c + "x"] / a[c + "y"]) - 1)
-        for c, v in (("size", f("s")), ("emit", f("e")), ("energy", 100 * (b["K"] / a["K"] - 1)), ("pos", max(abs(b["x"] - a["x"]), abs(b["y"] - a["y"])))): er.setdefault((r["kind"], y, c), []).append(v)
+        a, b = o["rf"], o["pb"]; f = lambda c: [100 * (b[c + w] / a[c + w] - 1) for w in "xy"]  # the two directions apart: a mean of both would hide differences
+        for c, v in (("size", f("s")), ("emit", f("e")), ("energy", [100 * (b["K"] / a["K"] - 1)]), ("pos", [max(abs(b["x"] - a["x"]), abs(b["y"] - a["y"]))])): er.setdefault((r["kind"], y, c), []).extend(v)
 q = lambda k, p: float(np.quantile(np.abs(er[k]), p)); t = [r"\begin{tabular}{@{}llrrrrrr@{}}", r"\toprule", r" & & \multicolumn{3}{c}{Size (\%)} & \multicolumn{3}{c}{Emittance (\%)}\\", r"Settings & Screen & med. & 95\,\% & worst & med. & 95\,\% & worst\\", r"\midrule"]
 for kind, l in (("knob", "131, one knob"), ("off", "24, many knobs")):
     for y in ("YAG1", "YAG4", "YAG7"): t.append((l if y == "YAG1" else "") + f" & {y} & " + " & ".join(f"{q((kind, y, c), p):.1f}" for c in ("size", "emit") for p in (.5, .95, 1)) + r"\\")
     if kind == "knob": t.append(r"\midrule")
 (H / "tables/comparison.tex").write_text("\n".join(t + [r"\bottomrule", r"\end{tabular}"]) + "\n")
-put("CmpEmitMed", q(("knob", "YAG4", "emit"), .5), "{:.1f}"); put("CmpSizeMed", q(("knob", "YAG1", "size"), .5), "{:.1f}"); put("CmpOffEmitWorst", max(q(("off", y, "emit"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpOffSizeWorst", max(q(("off", y, "size"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpEnergyWorst", max(q((k, y, "energy"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}"); put("CmpPosWorst", max(q((k, y, "pos"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}")
+put("CmpEmitMed", q(("knob", "YAG7", "emit"), .5), "{:.1f}"); put("CmpSizeMed", q(("knob", "YAG7", "size"), .5), "{:.1f}"); put("CmpOffEmitWorst", max(q(("off", y, "emit"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpOffSizeWorst", max(q(("off", y, "size"), 1) for y in ("YAG1", "YAG4", "YAG7")), "{:.0f}"); put("CmpEnergyWorst", max(q((k, y, "energy"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}"); put("CmpPosWorst", max(q((k, y, "pos"), 1) for k in ("knob", "off") for y in ("YAG1", "YAG4", "YAG7")), "{:.2f}")
 put("CrowdMax", max(r["crowding"] for r in co), "{:.2f}")
 # where the largest difference in emittance comes from, step by step
 ac = D("accuracy")["steps"]; ch = lambda i, c: sg(100 * (ac[i][c] / ac[i - 1][c] - 1)) if i else ""

@@ -43,8 +43,8 @@ HEADERS = {
     ),
 }
 # How long one run takes in the visitor's browser, with 2,000 macroparticles, in whole seconds: `{{seconds}}` on the pages.
-# Measured on an Apple M5 Pro (2.6 to 3.0 s, 27 Dec 2026); to be measured again when shared/live gets faster
-SECONDS = "0.5"
+# Measured on an Apple M5 Pro on the live page, 27 Dec 2026; to be measured again when shared/live gets faster
+SECONDS = "0.2"
 # The files named by their content (`_fixed()`), and those a page's scripts read as soon as they run (`_ahead()`)
 _FIXED = (
     ".js",
@@ -494,7 +494,8 @@ def _pages(out, index):
 
 
 def _best(data) -> dict:
-    """The numbers of a narrow tube at 2,000 pC when only the four magnets change, out of the results page's own data."""
+    """The radius of the narrow tube at 2,000 pC, out of the results page's own data: with everything changed (RF-Track, and
+    our own program), and with only the four magnets."""
     if not data.is_file():
         return {}
     c = next(
@@ -502,14 +503,10 @@ def _best(data) -> dict:
         for x in json.loads(data.read_text())["cases"]
         if x["goal"] == "structure" and x["q"] == 2000
     )
-    now, best = c["now"]["r95"], c["quads"] or c["best"]["r95"]
     return {
-        "tube-now": f"{now:.1f}",
-        "tube-best": f"{best:.1f}",
-        "tube-reached": f"{c['best']['r95']:.2f}",
-        "tube-times": f"{now / best:.0f}",
-        "tube-state": "is-sure" if c["fine"] else "is-again",
-        "tube-sure": "Confirmed" if c["fine"] else "Being checked again",
+        "tube-best": f"{c['rft']:.2f}",
+        "tube-four": f"{c['quads']:.2f}",
+        "tube-ours": f"{c['fast']:.2f}",
     }
 
 

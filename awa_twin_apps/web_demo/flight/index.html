@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="flight.css">
 <link rel="stylesheet" href="bench/bench.css">
+<link rel="stylesheet" href="analyse/analyse.css">
 </head>
 <body>
 {{header}}
@@ -23,6 +24,7 @@
   <aside id="panel" hidden><div id="settings" hidden></div><div id="beam" hidden></div><div id="compare" hidden></div></aside>
   <div id="corner"></div>
   <p id="say"><span></span><b></b></p>
+  <p id="aisle" hidden>You stand in the aisle, so the beam flies from right to left.</p>
   <p id="task" hidden><b id="task-text"></b></p>
   <p id="work" role="status" hidden></p>
 
@@ -45,6 +47,7 @@
   <figure id="here"><canvas id="eye" aria-label="The beam here, looking down the pipe"></canvas><figcaption><b id="change"></b> <span id="change-unit"></span></figcaption></figure>
 
   <footer id="bar"></footer>
+  <section id="analyse" aria-label="Analyse" hidden></section>
   <section id="bench" aria-label="Workbench" hidden></section>
   <a id="simulated" href="{{root}}how-it-computes/">Simulated, not measured</a>
 </main>

@@ -15,6 +15,7 @@ import { CompareDoor } from "./doors/compare.js";
 import { edge } from "./doors/edge.js";
 import { SettingsDoor } from "./doors/settings.js";
 import { READY, mount } from "./bench/bench.js";
+import { mount as analysis } from "./analyse/analyse.js";
 
 const $ = (id) => document.getElementById(id);
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
@@ -35,7 +36,7 @@ const query = new URLSearchParams(location.search);
 const page = window.flight = { z: 0, playing: false, speed: 1, phase: null, picked: null, knob: "", door: "", ready: false };
 let machine, stage, bar, gauge, eye, end, row, doors, scale, task;
 
-// --- three ways of working with one state: "bench" (./bench/bench.js), "watch" and "show" (this page's stage; ./show.js)
+// --- four ways of working with one state: "bench" (./bench/bench.js), "analyse" (./analyse/analyse.js), "watch" and "show" (this page's stage; ./show.js)
 
 const hears = { place: [], way: [] };
 export const shared = window.flight.shared = {
@@ -50,8 +51,8 @@ export const shared = window.flight.shared = {
   on(name, f) { hears[name].push(f); return shared; }, // "place": f(z), in each frame in which it changed; "way": f(way)
   half: () => scale.now,                    // from the middle to the edge of a round picture of the beam [mm], for an Eye
 };
-let bench, ways, showing;
-const WAYS = ["show", "watch", "bench"];
+let bench, analyse, ways, showing;
+const WAYS = ["show", "watch", "analyse", "bench"];
 function show(way) {
   if (way === page.way) return;
   page.way = way;
@@ -59,8 +60,11 @@ function show(way) {
   $("flight").dataset.way = way;
   if (way === "show") { if (from === "bench" && page.z > machine.end - 0.02) go(0); showing.begin(); showing.say(page.phase); if (!calm && !page.playing && !page.still) fly(true); } else showing.end();
   $("bench").hidden = way !== "bench";
+  $("analyse").hidden = way !== "analyse";
+  // the graphs run from left to right, and the line below them with them
+  bar.turn(way !== "analyse");
   ways?.mark(way);
-  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
+  if (way === "bench") { stage?.scene.stop(); bench ||= mount($("bench"), shared); bench.show(); } else if (way === "analyse") { bench?.hide(); stage?.scene.stop(); analyse ||= analysis($("analyse"), shared); page.stale = true; } else { bench?.hide(); stage?.scene.start(); page.stale = page.ended = true; open3d().then(() => { stage?.layout(); stage?.beam(); stage?.go(page.z, page.phase); stage?.shine(page.phase); }); }
   for (const f of hears.way) f(way);
   remember();
 }
@@ -226,6 +230,10 @@ function frame(now) {
   }
   if (Math.abs(scale.now - scale.to) > 0.02) { scale.now += (scale.to - scale.now) * (1 - Math.exp(-dt * 7)); page.stale = page.ended = true; } else if (scale.now !== scale.to) { scale.now = scale.to; page.stale = page.ended = true; }
   if (page.way === "bench") return;
+  if (page.way === "analyse") {
+    if (page.stale) { page.stale = false; const still = !page.playing && !page.gliding; analyse.show(page.z); bar.show(page.z, page.playing, true); doors.Beam.show(page.z, still); }
+    return;
+  }
   if (page.stale) { page.stale = false; draw(now); }
   if (page.ended) { page.ended = false; last(); }
 }
@@ -314,6 +322,10 @@ const open3d = () => made ||= (async () => {
     document.addEventListener("mode", () => { stage.theme(document.documentElement.dataset.mode); page.stale = page.ended = true; });
     const middle = recenter($("corner"), { moved: () => stage.free, back: () => stage.back() });
     stage.moved = () => middle.show();
+    // said once to each visitor, with an arrow at the start of the line
+    let said = false;
+    try { said = Boolean(localStorage.getItem("aisle-said")); localStorage.setItem("aisle-said", "1"); } catch { /* a browser that keeps nothing */ }
+    if (!said && !task) { $("aisle").hidden = false; $("flight").classList.add("tells-way"); setTimeout(() => { $("aisle").hidden = true; $("flight").classList.remove("tells-way"); }, 12000); }
   } else { $("flight").classList.add("flat"); document.querySelector(".stage-load")?.remove(); document.addEventListener("mode", () => { page.stale = page.ended = true; }); }
 })();
 
@@ -326,7 +338,7 @@ async function begin() {
     location.replace(address("bench"));
     return;
   }
-  if (["show", "watch"].includes(query.get("way") || chosen()) || query.has("at")) Stage.ahead();
+  if (["show", "watch"].includes(query.get("way") || chosen()) || (query.has("at") && !query.has("way"))) Stage.ahead();
   machine = await new Machine().open(query);
   row = phases(machine);
   page.phase = row[0];
@@ -385,7 +397,7 @@ async function begin() {
   if (compare) doors.Compare.first(compare);
   const open = [...$("doors").children].find((b) => b.textContent.toLowerCase() === wanted);
   if (open) door(open.textContent);
-  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show") { page.still = false; show(id); return true; } return false; } });
+  ways = views($("ways"), { here: "watch", place: () => (page.touched ? page.z : null), stay: (id) => { if (READY && id === "bench" || id === "watch" || id === "show" || id === "analyse") { page.still = false; show(id); return true; } return false; } });
   show(first);
   if (page.way === "bench") { fly(false); go(machine.end); }
   page.ready = page.ended = true;

@@ -37,7 +37,7 @@ export function fromRun(r, { values, push, gun = "today", level, count }) {
 
 // Some of the particles, the same ones each time and drawn by lot: they were laid out evenly, so every third would be a pattern
 export const lot = (i) => { let h = Math.imul(i + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const few = (s, most) => { const part = most / s.x.length; return part >= 1 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => lot(i) < part)])); };
+export const few = (s, most) => { const part = most / s.x.length; return part >= 1 ? s : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.filter((_, i) => lot(i) < part)])); };
 
 // The whole beam: `front`, and from its particles on YAG4 the way to the end with the magnets of `values`
 export function behindYag4(front, values, quick) {

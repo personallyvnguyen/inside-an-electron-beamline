@@ -5,10 +5,12 @@ export const READY = true; // the switch "Workbench" opens this page; false: the
 
 import { SCREENS } from "./beam.js";
 import { Card } from "./card.js";
+import { Find } from "./find.js";
+import { Scan } from "./scan.js";
 import { Engine, LEVELS } from "./engine.js";
 import { Large } from "./large.js";
 import { KINDS, Line } from "./line.js";
-import { begins, guns, menu, saves } from "./menus.js";
+import { begins, guns, menu, save, saves } from "./menus.js";
 import { Numbers } from "./numbers.js";
 import { Pictures, shapesOf } from "./pictures.js";
 import { RunList } from "./runs.js";
@@ -31,11 +33,12 @@ const FRAME = `
   <section class="results" aria-label="Results">
     <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><span class="holds"><button type="button" class="gun">The gun of today</button></span><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
     <div class="six"></div>
-    <div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
+    <div class="lower"><div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
+      <div class="tray scan" hidden></div><div class="tray search" hidden></div></div>
     <div class="large" hidden></div>
   </section>
-  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
+  <section class="runs" aria-label="Runs"><div class="tools"><h2>Runs</h2><p class="hint"></p><button type="button" class="open-scan" aria-pressed="false">Scan</button><button type="button" class="open-search" aria-pressed="false">Find it for me</button><button type="button" class="clear">Clear unnamed</button></div><div class="list" role="group" aria-label="Every run"></div></section>
   <div class="tabs sides" role="group" aria-label="Settings or results"><button type="button" data-side="settings" aria-pressed="true">Settings</button><button type="button" data-side="results" aria-pressed="false">Results</button></div>`;
 
 export function mount(box, shared) {
@@ -83,6 +86,7 @@ export function mount(box, shared) {
 
   // Every change goes through here. `moving`: while a number is scrubbed; "steps": the arrow keys, one line for all of them
   function turn(k, v, moving) {
+    find.stop();
     const no = Setting.known(k) ? Setting.refused(k, v) : "There is no such setting.";
     if (no) { card.wrong(nameOf(k), no); return false; }
     card.rest();
@@ -93,14 +97,28 @@ export function mount(box, shared) {
     return true;
   }
   function later() { if (page.waits) return; page.waits = requestAnimationFrame(() => { page.waits = 0; ask(true); }); }
+  // The scan and the search lie over the lower results; the six pictures stay in sight
+  const now = () => ({ values: Setting.state(), push: page.push, gun: gun() });
+  const only = (v) => Object.fromEntries(Object.entries(v).filter(([k, x]) => Math.abs(x - Setting.start(k)) > 1e-9 * Math.max(1, Math.abs(x))).map(([k, x]) => [k, Setting.clean(Number(x.toPrecision(6)))]));
+  const wrong = (name, text) => card.wrong(name, text), part = (button, name) => (p) => put($(button), p === null ? name : `${name} ${Math.round(100 * p)} %`);
+  const scan = new Scan($(".tray.scan"), { engine, now, wrong, screen: () => page.picked, hand: () => $(".hand").dataset.of, take: (v) => many(v, "", page.push, true), told: part(".open-scan", "Scan"), save: (text) => save("pocketbeam-scan.csv", text) });
+  const find = new Find($(".tray.search"), { engine, now, wrong,
+    place: (v, name) => { page.own = true; many(only(v), name, false, false, gun(), true); page.own = false; },
+    // the best one with all particles, and beside it with the electrons' push behind YAG4, which the search leaves out
+    end: (v, name, push) => { page.own = true; many(only(v), `${name}, found`, false); page.own = false; if (push && !list.find(only(v), true, gun())) { owe(list.add({ values: only(v), push: true, gun: gun(), name: `${name}, with push after YAG4`, what: "The same setting" })); list.show(); } } });
+  function tray(name) { for (const [n, one] of [["scan", scan], ["search", find]]) { const box = $(`.tray.${n}`), open = n === name && box.hidden; box.hidden = !open; $(`.open-${n}`).setAttribute("aria-pressed", String(open)); if (open) { one.show(); one.draw(); side("results"); } } }
+  $(".open-scan").addEventListener("click", () => tray("scan"));
+  $(".open-search").addEventListener("click", () => tray("search"));
+
   // Several at once, in place of the present setting or, with `more`, added to it
-  function many(set, what, push = page.push, more = false, by = gun()) {
+  function many(set, what, push = page.push, more = false, by = gun(), hold = false) {
+    if (!page.own) find.stop();
     page.wished = performance.now();
     page.push = push;
     if (by !== gun()) machine.setGun(by, {});
     if (!more) Setting.reset();
     for (const [k, v] of Object.entries(set)) Setting.set(k, v, true);
-    settle(what);
+    settle(what, hold);
   }
   // A setting from a file, a link or a table, with the gun it names
   function load(text) {
@@ -109,8 +127,8 @@ export function mount(box, shared) {
     many(r.values, `Loaded from ${r.from}`, page.push, false, id);
     return r;
   }
-  function ask(moving) { table.show(); slide(); engine.ask(Setting.state(), { moving, push: page.push, gun: gun() }); }
-  function settle(what) {
+  function ask(moving, hold) { table.show(); slide(); engine.ask(Setting.state(), { moving, push: page.push, gun: gun(), hold }); }
+  function settle(what, hold = false) {
     cancelAnimationFrame(page.waits); page.waits = 0;
     clearTimeout(page.late);
     const now = values(), known = list.find(now, page.push, gun()), run = known || list.add({ values: now, push: page.push, gun: gun(), name: typeof what === "string" && Object.keys(now).length ? what : "" });
@@ -119,9 +137,10 @@ export function mount(box, shared) {
     list.now = run;
     if (page.push !== Setting.live.push) { Setting.live.push = page.push; machine.tell("setting"); }
     $(".push input").checked = page.push;
-    ask(false);
+    ask(false, hold);
     list.show();
     buttons();
+    if (!$(".tray.scan").hidden) scan.draw();
   }
   // A line left behind before 2,000 particles were through gets them when there is time
   function owe(run) {
@@ -137,6 +156,7 @@ export function mount(box, shared) {
   // A run of the list, or a step back or forth
   function back(run, trail = true) {
     if (!run || run === list.now) return;
+    find.stop();
     page.wished = performance.now();
     if ((run.gun || "today") !== gun()) machine.setGun(run.gun || "today", {});
     Setting.reset();
@@ -157,7 +177,7 @@ export function mount(box, shared) {
   }
 
   // --- drawing
-  function pick(s) { page.picked = s; list.picked = s; list.show(); paint({ soft: true }); }
+  function pick(s) { page.picked = s; list.picked = s; list.show(); paint({ soft: true }); if (!$(".tray.scan").hidden) scan.draw(); }
   function paint({ soft = false } = {}) {
     const { beam } = page;
     if (!beam) return;
@@ -258,6 +278,7 @@ export function mount(box, shared) {
     if (box.hidden) return;
     const typing = e.target.matches?.("input:not([type=checkbox]), textarea, select"), own = e.target.matches?.(".value");
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && (!typing || own)) { e.preventDefault(); if (own) delete e.target.dataset.typed; step(e.shiftKey ? 1 : -1); return; }
+    if (e.key === "Escape" && !large.open && !typing && wb.querySelector(".tray:not([hidden])")) { e.preventDefault(); tray(""); return; }
     if (e.key === "Escape" && large.open) { e.preventDefault(); large.shut(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); $(".find").focus(); }
@@ -265,8 +286,8 @@ export function mount(box, shared) {
     if (large.open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); large.next(e.key === "ArrowLeft" ? -1 : 1); }
   };
   document.addEventListener("keydown", keys, true);
-  document.addEventListener("mode", () => paint());
-  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); }).observe(wb);
+  document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); });
+  new ResizeObserver(() => { pictures.again(); line.paint(); spaces.again(); large.draw(); scan.draw(); find.draw(); }).observe(wb);
 
   // --- the beginning: today's beam is there at once, stored
   const begin = (async () => {

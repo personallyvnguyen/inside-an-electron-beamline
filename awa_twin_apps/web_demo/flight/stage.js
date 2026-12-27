@@ -1,7 +1,6 @@
 // The machine over the whole window with the beam flying through it, and the camera that goes along. The visitor chooses
 // between the real machine (the standard) and the simple drawing (../machine-view.js); place, angle and setting stay. The
-// viewer of the real one stands in the aisle, as the photographers did: the beam runs from right to left there, and the
-// line below with it.
+// viewer stands in the aisle in both, as the photographers did: the beam runs from right to left, and the line below with it.
 // the 3D is asked for when the stage is opened, so that the panels do not wait for it
 const DRAWS = () => import("../beam3d/beam3d.js");
 import { machineView, over, which } from "../machine-view.js";
@@ -34,6 +33,7 @@ export class Stage {
     box.classList.add("stands");
     this.scene.camera({ x: 0.4, y: 0, z: 0, fov: 34, ...VIEWS.Gun }, 0).start();
     this.view = machineView(canvas.parentElement, { cut: (k) => this.scene.cut(k), change: (id) => this._change(box, id === "real") });
+    this._button(box);
     this.layout();
     return this;
   }
@@ -50,7 +50,7 @@ export class Stage {
     progress?.(0);
     const real = this.real && ({ full: "full", light: "light" }[asked.get("detail")] || true);
     // the lighter files where the screen is small or the device weak: beam3d.js chooses, ?detail=light and ?detail=full by hand
-    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, progress, first: this.z || Number(asked.get("at")) || 0.4 });
+    const scene = await open(canvas, { index: Runs.index, mode: this.mode, real, aisle: true, progress, first: this.z || Number(asked.get("at")) || 0.4 });
     scene.on("turn", () => { this.free = true; this.moved(true); });
     scene.on("frame", (dt) => { if (scene === this.scene) this._follow(dt); });
     for (const [name, f] of this.heard) scene.on(name, f);
@@ -69,8 +69,36 @@ export class Stage {
     s.cut(was.opened);
     if (this.phase) { this.go(this.z, this.phase); this.shine(this.phase); }
     s.start();
+    this.held = false;
+    this.names?.end();
+    this.names = null;
+    this.name.hidden = !real;
+    if (real && this.named) this.call(true);
     was.end();
     was.renderer.forceContextLoss();
+  }
+  // The button "Names": what everything in the real machine's room is called (../real/names.js)
+  _button(box) {
+    const b = this.name = Object.assign(document.createElement("button"), { type: "button", className: "names-button", textContent: "Names", hidden: !this.real, onclick: () => this.call(!this.named) });
+    b.setAttribute("aria-pressed", "false");
+    this.view.element.querySelector("label").append(b);
+    box.style.setProperty("--card-left", "20px");
+    box.style.setProperty("--card-bottom", "112px");
+  }
+  async call(yes) {
+    this.named = yes;
+    this.name.setAttribute("aria-pressed", String(yes));
+    const scene = this.scene, fly = (to, part) => {
+      if (part) { this.held = false; scene.emit("press", part); return; }
+      this.held = this.free = true; this.moved(true); scene.turned = { az: 0, el: 0, d: 1, x: 0, y: 0, z: 0 }; scene.camera(to, 1.4);
+    };
+    if (yes && !this.names) {
+      const { names } = await import("../real/names.js"), n = await names(scene, scene.canvas.parentElement, { root: "../", fly, free: () => [this.view.element, ...document.querySelectorAll("#here, #corner button, #doors button, #panel, #ways, body > .head")] });
+      if (scene !== this.scene || this.names) return n.end();
+      this.names = n;
+    }
+    this.names?.show(this.named);
+    if (!yes) this.names?.close();
   }
   on(name, f) { this.heard.push([name, f]); this.scene.on(name, f); return this; }
   theme(mode) { this.mode = mode; this.scene.theme(mode); }
@@ -127,9 +155,10 @@ export class Stage {
     if (this.slow > 5) { this.slow = 0; this.view?.weak(); }
     if (!p) return;
     if (Math.abs(s.side - this.aside) > 1e-4) { s.side = mix(s.side, this.aside, smooth(0.18, dt)); s.dirty = true; }
+    if (this.held) return;
     if (RIDES[this.ride]) return this._ride(RIDES[this.ride], dt);
     // behind the last screen there is only the wall: there the camera comes nearer and looks at the machine before it
-    const last = this.real && p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
+    const last = p.kind === "screen" && p.z > this.machine.end - 0.3, to = last ? LAST : VIEWS[p.kind], k = smooth(0.55, dt);
     // a part that is longer than the free part of the window is seen from further away
     const narrow = innerWidth <= 860 ? 1.12 : Math.min(1.5, Math.max(1, (LONG[p.kind] || 0.5) / (2 * Math.tan(17 * Math.PI / 180) * to.d * this.free_w)));
     // near a part the camera rests on it, between parts it goes with the bunch
@@ -156,7 +185,7 @@ export class Stage {
   }
   // The camera as it was before a hand moved it
   back() {
-    this.free = false;
+    this.free = this.held = false;
     this.moved(false);
     const f = () => { if (!this.free && !this.scene.settle(0.16)) requestAnimationFrame(f); };
     f();
