@@ -1652,5 +1652,13 @@
    "chirp"
   ],
   "group": "beam"
+ },
+ "look-marks": {
+  "term": "Marks",
+  "plain": "what the graph means, drawn into it",
+  "text": "Ten coloured electrons are the same ones in every graph and at every place. Arrows show where electrons go next. In phase space electrons in the orange corners head outwards, those in the blue ones back to the middle.",
+  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v35h35\"/><circle style=\"stroke:var(--glow)\" cx=\"17\" cy=\"29\" r=\"3\"/><path d=\"M22 26l13-9m-7 0h7v7\"/></svg>",
+  "lesson": "",
+  "group": "graphs"
  }
 }

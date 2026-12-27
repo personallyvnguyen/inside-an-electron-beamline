@@ -71,8 +71,8 @@ body { max-width: none; }
 
 #beam { background: #0b100e; color: #f0f4f0; --ink: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; padding: .8rem var(--side) .8rem 1rem; display: grid; grid-template: auto auto auto / 1fr 1fr; gap: .7rem 1rem; align-content: start; min-width: 0; position: sticky; top: var(--head); align-self: start; } #one { background: #0b100e; } #desk, #mixer { background: var(--desk); }
 #beam figure { position: relative; margin: 0; min-width: 0; display: flex; flex-direction: column; } figcaption { height: 2rem; white-space: nowrap; overflow: hidden; } figcaption > span { color: var(--ink-2); } #kinds { display: flex; gap: .95rem; } #kinds button { line-height: 1.7rem; color: #b9c4bd; border-bottom: 3px solid transparent; } #kinds button[aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; } #kinds button:hover { color: #fff; }
-#flat canvas, #deep .hole { width: 100%; aspect-ratio: 1; max-height: max(280px, calc(100vh - 30.6rem - 7.3vw - clamp(118px, 14vh, 230px) + 5.6rem)); display: block; } #zoom { position: absolute; right: 1.1rem; top: 2.9rem; padding: 0 .4rem; line-height: 1.7rem; background: #0b100e; text-decoration: underline; text-underline-offset: 4px; }
-.light { position: absolute; left: 0; pointer-events: none; } #deep .light { top: 2rem; width: 100%; height: calc(100% - 2rem); } .hole { cursor: grab; touch-action: none; } .hole:active { cursor: grabbing; } .no3d .hole::before { content: "This browser cannot draw in 3D."; }
+#flat canvas, #deep .hole { width: 100%; aspect-ratio: 1; max-height: max(280px, calc(100vh - 32.4rem - 7.3vw - clamp(118px, 14vh, 230px) + 5.6rem)); display: block; } 
+.light { position: absolute; left: 0; pointer-events: none; } #deep .light { top: var(--above); width: 100%; height: calc(100% - var(--above)); } .hole { cursor: grab; touch-action: none; } .hole:active { cursor: grabbing; } .no3d .hole::before { content: "This browser cannot draw in 3D."; }
 #numbers { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; } #numbers dt { line-height: 1.25rem; font-weight: 600; white-space: nowrap; } #numbers dt small { display: block; font-size: .95rem; font-weight: 400; color: var(--ink-2); } #numbers dd { white-space: nowrap; } #numbers dd b { font-size: clamp(1.5rem, 1.85vw, 2.1rem); line-height: 1.25; } #numbers em { display: block; font-style: normal; font-size: .95rem; line-height: 1.2rem; white-space: nowrap; color: var(--ink-2); }
 #foot { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; align-items: start; } #say { flex: 1 0 100%; min-height: 3.96rem; color: var(--ink); } #source { flex: 1; } #say, #source { line-height: 1.32rem; color: var(--ink-2); } #foot a { color: inherit; } #keep { width: 14rem; text-align: right; font-weight: 600; line-height: 1.32rem; } #foot .drawing { filter: none; }
 
@@ -83,9 +83,51 @@ body { max-width: none; }
 /* several settings */
 #many { position: relative; flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: .7rem var(--side) 1rem; background: #0b100e; color: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; }
 #sets { display: flex; flex-wrap: wrap; gap: .2rem 1.8rem; } #sets button { line-height: 1.9rem; color: var(--ink-2); border-bottom: 3px solid transparent; } #sets button:hover { color: #fff; } #sets button[aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
-#tiles { flex: 1; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: .9rem; } .tile { display: flex; flex-direction: column; min-width: 0; } .tile h2 { font-size: 1.35rem; line-height: 1.6rem; } .tile h2 small { display: block; font-size: .95rem; line-height: 1.2rem; min-height: 1.2rem; font-weight: 400; color: var(--ink-2); }
-.tile .hole { flex: 1; min-height: min(220px, 42vw); margin: .4rem 0; } .tile dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; line-height: 1.5rem; white-space: nowrap; } .tile dt small { color: var(--ink-2); font-size: .95rem; } .tile dd b { font-size: 1.15rem; } .acts { display: flex; gap: 1.2rem; } .tile .acts { line-height: 1.8rem; } .tile { position: relative; z-index: 1; } .tile.wait .hole::before { content: "This one is being computed."; color: var(--ink-2); } #many .light { top: 0; width: 100%; height: 100%; z-index: 0; }
-#scale { line-height: 1.32rem; color: var(--ink-2); position: relative; z-index: 1; } #sets { position: relative; z-index: 1; }
+#tiles { flex: none; display: grid; gap: 8px; min-height: 0; } .large #tiles { flex: 1; }
+.tile { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tile h2 { font-size: 1.1rem; line-height: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile h2 small { margin-left: .6rem; font-size: .92rem; font-weight: 400; color: var(--ink-2); }
+.tile .hole { flex: 1; min-height: 0; cursor: grab; }
+.tile .hole::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.tile dl { display: flex; flex-wrap: wrap; gap: 0 1.1rem; height: 1.5rem; overflow: hidden; line-height: 1.5rem; white-space: nowrap; padding-right: 6.4rem; }
+.tile dl div { display: flex; gap: .35rem; }
+.tile:not(.corner) h2 small { font-size: .88rem; }
+.tile dt, .tile dt small { font-size: .92rem; color: var(--ink-2); }
+.tile dt small { display: none; }
+.acts { display: flex; gap: 1.2rem; }
+.tile .acts { position: absolute; right: 0; bottom: 0; line-height: 1.5rem; font-size: .92rem; }
+.tile .ring { position: absolute; right: .4rem; top: 1.9rem; font-size: .92rem; color: var(--ink-2); }
+/* a wide picture has its words in the corners, beside the bunch */
+.tile.corner h2, .tile.corner dl { position: absolute; z-index: 1; left: .8rem; pointer-events: none; }
+.tile.corner h2 { top: .5rem; max-width: calc(50% - 8rem); white-space: normal; }
+.tile.corner h2 small { display: block; margin: 0; }
+.tile.corner dl { bottom: .5rem; flex-direction: column; height: auto; padding: 0; }
+.tile.corner dl > div > * { pointer-events: auto; }
+.tile.corner .acts { right: .8rem; bottom: .5rem; }
+.tile.wait .hole::before { content: "This one is being computed."; color: var(--ink-2); }
+#many .light { top: 0; width: 100%; height: 100%; z-index: 0; }
+#views3d { position: absolute; z-index: 2; right: var(--side); top: .7rem; display: flex; gap: 1.3rem; }
+#views3d button, #deep [data-large] { line-height: 1.9rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+#views3d button:hover { border-color: var(--edge); }
+#views3d [aria-pressed="true"] { font-weight: 600; border-color: #fff; }
+#views3d [data-large], #deep [data-large] { font-weight: 600; }
+#deep [data-large] { position: absolute; right: 0; top: 0; }
+#deep .says { display: none; }
+[data-view="many"] #happens { order: 2; }
+/* only the 3D pictures and the player */
+.large #line, .large #ride, .large #happens, .large #fold, .large #sets, .large #desk, .large #mixer { display: none !important; }
+.large[data-view="one"] #deep, .large #many { position: fixed; inset: 0 0 var(--bar); z-index: 5; margin: 0 !important; width: auto !important; background: #0b100e; }
+#sim.large[data-view="one"] #deep { align-self: stretch; justify-self: stretch; height: auto; display: flex !important; }
+.large #many { padding: 2.9rem 8px 0; gap: 0; }
+.large #many #scale { padding: .2rem .6rem; }
+#sim.large #deep figcaption { height: 2.6rem; padding: .3rem var(--side); }
+#sim.large #deep figcaption span { display: inline; }
+#sim.large #deep { --above: 2.6rem; }
+#sim.large #deep .hole { flex: 1; aspect-ratio: auto; max-height: none; }
+.large #deep [data-large] { right: var(--side); top: .3rem; }
+.large #deep .says { display: block; position: absolute; left: var(--side); bottom: .6rem; }
+.large #marks { visibility: hidden; }
+#scale { line-height: 1.32rem; color: var(--ink-2); position: relative; z-index: 1; } #sets { position: relative; z-index: 1; margin-right: 27rem; }
 
 /* while it plays: everything that changes is in view, the settings are one row */
 #fold { display: none; } .fly #desk, .fly #mixer { display: none; }
@@ -99,9 +141,9 @@ body { max-width: none; }
 .fly #numbers { grid-column: 3; grid-row: 5; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: .4rem; padding: .5rem var(--side) 0 0; } .fly #numbers em { display: none; } .fly #numbers dd { font-size: .85rem; letter-spacing: -.01em; } .fly #numbers dd b { font-size: 1.35rem; } .fly #numbers dt { font-size: .95rem; } .fly #foot { grid-column: 3; grid-row: 6; padding: .3rem var(--side) .5rem 0; } .fly #say { min-height: 0; line-height: 1.25rem; } .fly #source, .fly #keep, .fly #read { display: none; }
 
 @media (max-width: 1240px) { #one, .all #one { grid-template-columns: 1fr; } #beam { position: static !important; } #beam { order: -1; padding-left: var(--side); } #desk { padding-right: var(--side); } #flat canvas, #deep .hole { max-height: 56vh; } }
-@media (max-width: 1000px) { #tiles { grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr)); } }
+@media (max-width: 1100px) { #sets { margin: 0; } #views3d { position: relative; right: 0; top: 0; } .large #many { padding-top: .3rem; } }
 @media (max-width: 700px) {
-  #tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem .8rem; } .tile .hole { min-height: 168px; } #machine { aspect-ratio: auto; background-position-y: 58%; }
+  #tiles { grid-template-columns: 1fr; gap: 1.1rem; } .tile .hole { min-height: 62vw; } .large .tile .hole { min-height: 0; } #views3d { flex-wrap: wrap; gap: 0 1.1rem; } #views3d button { min-height: 44px; } #machine { aspect-ratio: auto; background-position-y: 58%; }
   #ride { flex-wrap: wrap; padding: .5rem var(--side); } #views { order: 4; width: 100%; } #views button { flex: 1; padding: 0 .4rem; } #ride button { min-height: 44px; }
   /* the line stays in view while one turns a control further down */
   #line { position: sticky; top: 53px; z-index: 5; } #machine { height: 78px; } #along { height: 112px; }
@@ -114,8 +156,20 @@ body { max-width: none; }
   #knobs { grid-template-columns: 1fr; } #foot { flex-direction: column; gap: .4rem; } #keep { width: auto; text-align: left; min-height: 44px; } #flat canvas, #deep .hole { max-height: none; aspect-ratio: 1.15; } #kinds { gap: .9rem; } #kinds button { font-size: .95rem; }
   #numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } #numbers em { font-size: .9rem; } .value .step { width: 44px; height: 44px; } #more a, #more button { line-height: 40px; }
 }
-/* how the beam is drawn: over the picture's lower corner, Zoom is at the upper one */
-#looks { position: absolute; left: 4.4rem; bottom: 50px; display: flex; background: rgba(9, 13, 12, .8); } #looks button { padding: 0 .4rem; min-height: 26px; color: #c9d2cc; } #looks [aria-pressed="true"] { color: #fff; } #looks [aria-pressed="true"] { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* how the beam is drawn: a row over the graph */
+#drawn { display: flex; align-items: center; gap: .9rem; height: 1.8rem; font-size: .95rem; }
+#drawn button { line-height: 1.5rem; color: #b9c4bd; border-bottom: 2px solid transparent; white-space: nowrap; }
+#drawn button:hover { color: #fff; }
+#drawn [aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff; }
+#looks { display: flex; gap: .7rem; }
+#drawn #zoom { margin-left: auto; color: #fff; font-weight: 400; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+#flat, #deep { --above: 3.8rem; }
+#deep figcaption { height: 3.8rem; }
+#deep figcaption span { display: block; }
+.fly #flat, .fly #deep { --above: 2rem; }
+.fly #drawn { display: none; }
+.fly #deep figcaption { height: 2rem; }
+.fly #deep figcaption span { display: inline; }
 
 /* names and units that explain themselves (words.js, ../terms.js) */
 [data-act] { text-decoration: none; cursor: pointer; }
@@ -133,7 +187,7 @@ body { max-width: none; }
   transform: translateX(-50%); border-bottom: 1.5px dotted var(--edge);
 }
 .axis.up {
-  left: 0; top: calc(2rem + 10px + (100% - 2rem - 54px) / 2); width: 21px; height: 3.4rem;
+  left: 0; top: calc(var(--above) + 10px + (100% - var(--above) - 54px) / 2); width: 21px; height: 3.4rem;
   transform: translateY(-50%); border-right: 1.5px dotted var(--edge);
 }
 /* the reading of a graph, unfolded */
