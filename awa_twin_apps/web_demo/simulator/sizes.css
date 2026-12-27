@@ -1,0 +1,100 @@
+/* runs beside each other by their size (sizes.js) */
+#sim:not([data-view="sizes"]) #sizes, [data-view="sizes"] #one, [data-view="sizes"] #many, [data-view="sizes"] #happens, [data-view="sizes"] #along, [data-view="sizes"] #names { display: none; }
+#sizes { flex: 1; display: flex; flex-direction: column; background: #0b100e; color: #f0f4f0; --ink: #f0f4f0; --ink-2: #b9c4bd; --edge: #7d8a83; }
+#sizes .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.4rem; }
+#sizes .choice, #sizes .offers, #sizes .files { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+#sizes button { line-height: 1.8rem; color: var(--ink-2); white-space: nowrap; }
+#sizes button:hover { color: #fff; }
+#sizes .row button { border-bottom: 3px solid transparent; }
+#sizes [aria-pressed="true"] { color: #fff; font-weight: 600; border-color: #fff !important; }
+#sizes .offers b { line-height: 1.8rem; }
+#sizes .offers button, #sizes .files button, #sizes td button { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+#sizes .files { margin-left: auto; }
+#sizes .graph .row { padding: .4rem var(--side) .2rem; }
+#sizes .title { margin-left: auto; color: var(--ink-2); }
+#sizes .graph svg { display: block; width: 100%; height: clamp(200px, 30vh, 420px); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#sizes svg text { fill: var(--ink-2); font: 15px Barlow, sans-serif; stroke: none; }
+#sizes svg .screen { text-anchor: middle; }
+#sizes svg .read { fill: #fff; paint-order: stroke; stroke: #0b100e; stroke-width: 4px; white-space: pre; }
+#sizes .grid { stroke: #fff; stroke-opacity: .16; }
+#sizes .here { stroke: #fff; stroke-width: 2; }
+#sizes .run { fill: none; stroke-width: 2.2; }
+#sizes .run.base { stroke-width: 4; }
+#sizes circle { stroke: #0b100e; stroke-width: 2; }
+#sizes .ring { stroke-width: 2.5; fill-opacity: .1; }
+#sizes .middle, #sizes .bar { stroke: var(--ink-2); fill: none; stroke-width: 1.5; }
+#sizes .under { flex: 1; display: grid; grid-template-columns: minmax(18rem, 27fr) minmax(0, 73fr); gap: 0 2rem; padding: .4rem var(--side) 1rem; }
+#sizes .spots svg { display: block; width: 100%; height: clamp(230px, 32vh, 460px); }
+#sizes .spots .row { justify-content: space-between; }
+#sizes .spots .choice { gap: 0 .7rem; }
+#sizes .spots p { line-height: 1.3rem; color: var(--ink-2); }
+#sizes .who { width: 30%; }
+#sizes table { width: 100%; border-collapse: collapse; line-height: 1.35rem; font-size: .95rem; }
+#sizes caption { text-align: left; color: var(--ink-2); padding: .2rem 0; }
+#sizes th { text-align: left; vertical-align: bottom; font-weight: 400; color: var(--ink-2); padding: 0 .6rem .2rem 0; line-height: 1.2rem; }
+#sizes th button { white-space: normal; line-height: 1.2rem; text-align: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+#sizes td { border-top: 1px solid #2b3531; padding: .3rem .6rem .3rem 0; vertical-align: top; }
+#sizes .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#sizes th.number { white-space: normal; }
+#sizes .number small { display: block; font-size: .85rem; line-height: 1rem; color: #8fdc6a; }
+#sizes .base td { background: #17201c; }
+#sizes td label { display: flex; align-items: center; gap: .4rem; }
+#sizes .swatch { width: 26px; height: 10px; }
+#sizes input[type="text"] { width: 100%; max-width: 16rem; background: none; border: 0; border-bottom: 1px solid var(--edge); padding: 0; font-weight: 600; color: #fff; text-overflow: ellipsis; }
+#sizes .what { color: var(--ink-2); line-height: 1.25rem; }
+#sizes .acts { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 .9rem; }
+#sizes .acts button { flex: none; width: auto; min-width: 0; }
+#sizes .acts .off { display: none; }
+#sizes .made { min-width: 5rem; }
+#sizes .tick { paint-order: stroke; stroke: #0b100e; stroke-width: 4px; }
+#sizes td button { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+#sizes .files { margin-left: auto; }
+#sizes .graph .row { padding: .4rem var(--side) .2rem; }
+#sizes .title { margin-left: auto; color: var(--ink-2); }
+#sizes .graph svg { display: block; width: 100%; height: clamp(200px, 30vh, 420px); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#sizes svg text { fill: var(--ink-2); font: 15px Barlow, sans-serif; stroke: none; }
+#sizes svg .screen { text-anchor: middle; }
+#sizes svg .read { fill: #fff; paint-order: stroke; stroke: #0b100e; stroke-width: 4px; white-space: pre; }
+#sizes .grid { stroke: #fff; stroke-opacity: .16; }
+#sizes .here { stroke: #fff; stroke-width: 2; }
+#sizes .run { fill: none; stroke-width: 2.2; }
+#sizes .run.base { stroke-width: 4; }
+#sizes circle { stroke: #0b100e; stroke-width: 2; }
+#sizes .ring { stroke-width: 2.5; fill-opacity: .1; }
+#sizes .middle, #sizes .bar { stroke: var(--ink-2); fill: none; stroke-width: 1.5; }
+#sizes .under { flex: 1; display: grid; grid-template-columns: minmax(18rem, 27fr) minmax(0, 73fr); gap: 0 2rem; padding: .4rem var(--side) 1rem; }
+#sizes .spots svg { display: block; width: 100%; height: clamp(230px, 32vh, 460px); }
+#sizes .spots .row { justify-content: space-between; }
+#sizes .spots .choice { gap: 0 .7rem; }
+#sizes .spots p { line-height: 1.3rem; color: var(--ink-2); }
+#sizes .who { width: 30%; }
+#sizes table { width: 100%; border-collapse: collapse; line-height: 1.35rem; font-size: .95rem; }
+#sizes caption { text-align: left; color: var(--ink-2); padding: .2rem 0; }
+#sizes th { text-align: left; vertical-align: bottom; font-weight: 400; color: var(--ink-2); padding: 0 .6rem .2rem 0; line-height: 1.2rem; }
+#sizes th button { white-space: normal; line-height: 1.2rem; text-align: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+#sizes td { border-top: 1px solid #2b3531; padding: .3rem .6rem .3rem 0; vertical-align: top; }
+#sizes .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#sizes th.number { white-space: normal; }
+#sizes .number small { display: block; font-size: .85rem; line-height: 1rem; color: #8fdc6a; }
+#sizes .base td { background: #17201c; }
+#sizes td label { display: flex; align-items: center; gap: .4rem; }
+#sizes .swatch { width: 26px; height: 10px; }
+#sizes input[type="text"] { width: 100%; max-width: 16rem; background: none; border: 0; border-bottom: 1px solid var(--edge); padding: 0; font-weight: 600; color: #fff; text-overflow: ellipsis; }
+#sizes .what { color: var(--ink-2); line-height: 1.25rem; }
+#sizes .acts { display: grid; grid-template-columns: auto auto; gap: 0 .8rem; }
+#sizes td button { line-height: 1.35rem; text-align: left; }
+.tile h2 .swatch { display: inline-block; width: 22px; height: 6px; margin-right: .5rem; vertical-align: 4px; }
+@media (max-width: 1240px) { #sizes .under { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+@media (max-width: 700px) {
+  [data-view="sizes"] #marks { display: none; }
+  #sizes .row button, #sizes td button { min-height: 40px; }
+  #sizes .files, #sizes .title { margin-left: 0; }
+  /* a table that would be wider than the phone: each run is a block of its own */
+  #sizes table, #sizes tbody, #sizes caption { display: block; } #sizes thead { display: none; }
+  #sizes tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem .8rem; border-top: 1px solid var(--edge); padding: .6rem 0; }
+  #sizes td { border: 0; padding: 0; }
+  #sizes .who { grid-column: 2 / 4; width: auto; }
+  #sizes .made { grid-column: 1 / 4; }
+  #sizes .number { text-align: left; white-space: normal; }
+  #sizes .number::before { content: attr(data-name); display: block; color: var(--ink-2); font-size: .85rem; }
+}

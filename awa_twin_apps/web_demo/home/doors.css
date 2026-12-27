@@ -1,0 +1,32 @@
+/* The picture doors: large moving pictures of what is on this site, the two main ones wider. Their films: doors.js */
+#doors { max-width: 2100px; padding-top: 22px; padding-bottom: 34px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 22px; }
+.door { grid-column: span 2; color: var(--ink); text-decoration: none; } .door.wide { grid-column: span 3; }
+.door .see { display: block; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--raised) center / cover; }
+.door video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; } .door video.on { opacity: 1; }
+.door .see::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--edge); } .door:hover .see::after, .door:focus-visible .see::after { box-shadow: inset 0 0 0 5px var(--glow); }
+.door b { display: block; margin-top: 10px; font-size: 27px; line-height: 1.1; font-weight: 600; } .door.wide b { font-size: 36px; }
+.door b + span { display: block; margin-top: 3px; font-size: 19px; line-height: 1.25; color: var(--ink-2); } .door.wide b + span { font-size: 21px; }
+.door:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; } .door:active .see { transform: translateY(2px); }
+.near[data-film="simulator"] .see, html:not(.js) [data-film="simulator"] .see { background-image: url(door-simulator-dark.webp); } [data-mode="light"] .near[data-film="simulator"] .see { background-image: url(door-simulator-light.webp); }
+.near[data-film="film"] .see, html:not(.js) [data-film="film"] .see { background-image: url(door-film-dark.webp); } [data-mode="light"] .near[data-film="film"] .see { background-image: url(door-film-light.webp); }
+.near[data-film="ride"] .see, html:not(.js) [data-film="ride"] .see { background-image: url(door-ride-dark.webp); } [data-mode="light"] .near[data-film="ride"] .see { background-image: url(door-ride-light.webp); }
+.near[data-film="compare"] .see, html:not(.js) [data-film="compare"] .see { background-image: url(door-compare-dark.webp); } [data-mode="light"] .near[data-film="compare"] .see { background-image: url(door-compare-light.webp); }
+.near[data-film="results"] .see, html:not(.js) [data-film="results"] .see { background-image: url(door-results-dark.webp); } [data-mode="light"] .near[data-film="results"] .see { background-image: url(door-results-light.webp); }
+.near[data-film="report"] .see, html:not(.js) [data-film="report"] .see { background-image: url(door-report-dark.webp); } [data-mode="light"] .near[data-film="report"] .see { background-image: url(door-report-light.webp); }
+.near[data-film="wakefield"] .see, html:not(.js) [data-film="wakefield"] .see { background-image: url(door-wakefield-dark.webp); } [data-mode="light"] .near[data-film="wakefield"] .see { background-image: url(door-wakefield-light.webp); }
+.near[data-film="learn"] .see, html:not(.js) [data-film="learn"] .see { background-image: url(door-learn-dark.webp); } [data-mode="light"] .near[data-film="learn"] .see { background-image: url(door-learn-light.webp); }
+
+/* the small ones on the first screen */
+#film .say .calm[data-film] { display: flex; align-items: center; gap: 11px; margin: 0; padding: 0 14px 0 0; height: 68px; font-size: 19px; line-height: 1.15; text-decoration: none; background: rgba(var(--floor), .85); box-shadow: inset 0 0 0 2px var(--ink); }
+@media (min-width: 861px) { #film .say .go { margin-right: -190px; } }
+.calm[data-film] i { width: 102px; height: 64px; margin: 2px 0 2px 2px; background: center / cover; } #film .say .calm[data-film]:hover { background: var(--ink); color: var(--room); }
+.calm[data-film="results"] i { background-image: url(door-results-dark-small.webp); } [data-mode="light"] .calm[data-film="results"] i { background-image: url(door-results-light-small.webp); }
+.calm[data-film="report"] i { background-image: url(door-report-dark-small.webp); } [data-mode="light"] .calm[data-film="report"] i { background-image: url(door-report-light-small.webp); }
+.calm[data-film="film"] i { background-image: url(door-film-dark-small.webp); } [data-mode="light"] .calm[data-film="film"] i { background-image: url(door-film-light-small.webp); }
+
+@media (min-width: 1900px) { .door b { font-size: 34px; } .door.wide b { font-size: 46px; } .door b + span { font-size: 23px; } .door.wide b + span { font-size: 26px; } #doors { gap: 42px 30px; max-width: none; } }
+@media (max-width: 860px) {
+  #doors { grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-top: 16px; } .door { grid-column: span 1; } .door.wide { grid-column: 1 / -1; }
+  .door b { font-size: 21px; } .door.wide b { font-size: 28px; } .door b + span { font-size: 16px; } .door.wide b + span { font-size: 18px; }
+  #film .say .calm[data-film] { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 5px; height: auto; padding: 0 0 6px; margin: 8px 0 0; font-size: 15px; text-align: center; } .calm[data-film] i { width: auto; height: 46px; margin: 2px 2px 0; }
+}

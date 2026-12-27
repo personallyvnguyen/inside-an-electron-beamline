@@ -86,9 +86,11 @@ PAGES = {
     "next": ("next", "What to investigate next", "Analysis"),
     "report": ("report", "The report", "Report"),
     "learn": ("learn", "Lessons and riddles", "Learn"),
+    "play": ("play", "Try each part", "Learn"),
     "accelerators": ("world", "What an accelerator is", "Learn"),
     "parts": ("parts", "Piece by piece", "Learn"),
     "how-it-computes": ("computes", "How it computes", "Learn"),
+    "from-pictures-to-twin": ("pictures", "From pictures to a twin", "Learn"),
     "argonne": ("argonne", "Argonne", "Learn"),
     "words": ("words", "Words", "Learn"),
     "notes": ("notes", "Notes for the team", "Resources"),
@@ -106,6 +108,7 @@ READING = (
     "accelerators",
     "parts",
     "how-it-computes",
+    "from-pictures-to-twin",
     "argonne",
     "words",
     "next",
@@ -141,7 +144,17 @@ ANSWERS = (
 )
 # The pages that fill the window: without next and back, which would make them longer
 # The reports, which say when they were written
-DATED = ("next", "research", "notes", "changes", "continue", "argonne", "results", "better-machine", "report")
+DATED = (
+    "next",
+    "research",
+    "notes",
+    "changes",
+    "continue",
+    "argonne",
+    "results",
+    "better-machine",
+    "report",
+)
 WHOLE = ("story", "simulator", "data", "explore", "original", "lab", "compare")
 # The pages with a place of their own for a word's explanation; on the others terms.js finds the words and shows a card
 OWN_PLACE = ("simulator", "data", "original", "lab", "words")
