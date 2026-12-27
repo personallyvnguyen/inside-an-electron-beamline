@@ -19,6 +19,12 @@ const Settings = {
     const r = await fetch(`${root}settings.json`);
     if (!r.ok) throw new Error(`the explanations did not load (${r.status})`);
     const d = await r.json();
+    for (const [k, where] of [["pipe_front_mm", "up to YAG4"], ["pipe_back_mm", "behind YAG4"]]) {
+      const name = `Pipe radius ${where}`;
+      d.settings[k] = { label: name, name, called: name, unit: "mm", element: "Pipe", z_m: k === "pipe_back_mm" ? 11.37 : 0, start: 60, used: [60, 60], cols: "size", tried: [], part: "pipe", lesson: "",
+        plain: `How far the wall of the beam pipe is from the middle, ${where}. An electron that reaches it is lost. Assumed: the machine's true widths are not known to us.`,
+        more: "A wider pipe loses fewer electrons.", less: "A narrower pipe loses more of a wide beam.", bands: [[20, "a narrow pipe, a wide beam loses electrons"], [null, "a wide pipe"]] };
+    }
     this.list = d.settings; this.notes = d.notes; this.terms = d.terms; this.at = d.at; this.end = d.end_m;
     return this.list;
   },

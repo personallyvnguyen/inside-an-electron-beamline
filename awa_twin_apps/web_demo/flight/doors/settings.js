@@ -2,6 +2,8 @@
 // top what is changed now, and whole settings to begin with. A search finds any of them.
 import { shown } from "../gauge.js";
 import { gunNotes } from "./gun.js";
+import { LARGE_SPOT, placeIn, rangeOf, valueAt } from "../bench/words.js";
+import { warnings } from "../warn.js";
 
 const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const GROUPS = [
@@ -11,6 +13,7 @@ const GROUPS = [
   ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
   ["Steering magnets", ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"].flatMap(steer)],
   ["Four-pole magnets", ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9", "DQ10"].map((n) => `${n}_K1`)],
+  ["Pipe, radius assumed", ["pipe_front_mm", "pipe_back_mm"]],
 ];
 const PRESETS = [
   ["As it ran on 19 November", {}],
@@ -37,9 +40,10 @@ export class SettingsDoor {
       return b;
     }));
     begin();
-    machine.on("gun", () => { begin(); for (const [k, r] of this.rows) [r.slide.min, r.slide.max] = Setting.range(k); this.show(); });
+    machine.on("gun", () => { begin(); for (const [k, r] of this.rows) if (k !== "charge_pC") [r.slide.min, r.slide.max] = rangeOf(k); this.show(); });
     this.presets = make("section", {}, make("h3", { textContent: "Begin with" }), presets);
     this.groups = GROUPS.map(([name, knobs]) => make("section", {}, make("h3", { textContent: name }), ...knobs.map((k) => this._row(k))));
+    this.rows.get("charge_pC").row.after(this.warn = make("div", { className: "door-warn", role: "status", hidden: true }));
     this.gun = make("section", {}, make("h3", { textContent: "Which electron gun" }), gunNotes(machine));
     this.empty = make("p", { textContent: "No setting has this name.", hidden: true });
     const share = make("button", { type: "button", className: "btn", textContent: "Copy a link to this setting" });
@@ -51,14 +55,15 @@ export class SettingsDoor {
   }
 
   _row(k) {
-    const s = Settings.list[k], [lo, hi] = Setting.range(k), m = this.machine;
+    // the charge and the laser spot as wide as on the workbench; the charge's slider counts in factors
+    const s = Settings.list[k], factors = k === "charge_pC", [lo, hi] = factors ? [0, 1] : rangeOf(k), m = this.machine, at = () => (factors ? valueAt(k, Number(slide.value)) : Number(Number(slide.value).toPrecision(4)));
     const name = make("button", { type: "button", className: "row-name", title: `Look at ${partOf(k)}` }, make("b", { textContent: s.label }), make("span", { textContent: s.called }));
-    name.addEventListener("click", () => this.on.look(partOf(k), k));
+    name.addEventListener("click", () => { if (!k.startsWith("pipe_")) this.on.look(partOf(k), k); });
     const value = make("input", { type: "text", inputMode: "decimal", className: "row-value" }), slide = make("input", { type: "range", className: "slider", step: "any", min: lo, max: hi });
     value.setAttribute("aria-label", `${s.label}, value`);
     slide.setAttribute("aria-label", s.label);
-    slide.addEventListener("input", () => m.turn(k, Number(Number(slide.value).toPrecision(4)), true));
-    slide.addEventListener("change", () => m.turn(k, Number(Number(slide.value).toPrecision(4))));
+    slide.addEventListener("input", () => m.turn(k, at(), true));
+    slide.addEventListener("change", () => m.turn(k, at()));
     const typed = () => { const v = Number(value.value.replace(",", ".").replace("\u2212", "-")); if (value.value.trim() && Number.isFinite(v)) m.turn(k, v); this.show(); };
     value.addEventListener("change", typed);
     value.addEventListener("focus", () => value.select());
@@ -73,9 +78,10 @@ export class SettingsDoor {
     for (const [k, r] of this.rows) {
       const v = machine.get(k);
       if (document.activeElement !== r.value) r.value.value = shown(v);
-      if (document.activeElement !== r.slide || !r.slide.matches(":active")) r.slide.value = v;
+      if (document.activeElement !== r.slide || !r.slide.matches(":active")) r.slide.value = k === "charge_pC" ? placeIn(k, v) : v;
       r.row.classList.toggle("changed", changed.includes(k));
     }
+    this._warn();
     const key = [machine.gun.id, ...changed].join();
     if (key === this.key) return;
     this.key = key;
@@ -85,6 +91,17 @@ export class SettingsDoor {
       ...changed.slice(0, 8).map((k) => back(`Put ${Settings.list[k].label} back`, () => machine.turn(k, machine.start(k)))),
       ...(changed.length > 1 ? [back("Put all back", () => machine.many({}))] : []),
     ] : []));
+  }
+
+  _warn() {
+    if (!this.machine.beam) return;
+    const w = warnings(this.machine), lines = [w.left, ...w.screens, w.left && w.lost.includes("at the cathode") ? "" : w.lost, w.checked].filter(Boolean), key = lines.join(" ");
+    this.warn.hidden = !lines.length;
+    if (key === this.warned) return;
+    this.warned = key;
+    const larger = make("button", { type: "button", className: "btn", textContent: "Take a larger laser spot" });
+    larger.addEventListener("click", () => this.machine.turn("laser_sigma_mm", LARGE_SPOT));
+    this.warn.replaceChildren(...lines.map((t) => make("p", { textContent: t })), ...(w.left && this.machine.get("laser_sigma_mm") < LARGE_SPOT ? [larger] : []));
   }
 
   _search() {

@@ -5,6 +5,7 @@ import { CHECKED, brief, make, nameOf, rangeOf, stepOf, unitOf, withUnit } from 
 const SETTINGS = [
   [/^charge/, "apart", "More electrons push each other apart harder."],
   [/^laser_sigma/, "spot", "A larger spot gives the electrons more room."],
+  [/^pipe_/, "wide", "An electron that reaches the wall is lost."],
   [/^laser_length/, "long", "A longer flash makes a longer bunch."],
   [/^laser_rise/, "rise", "How fast the flash reaches full strength."],
   [/^laser_x/, "side", "Starts the beam left or right of the middle."],
@@ -33,7 +34,7 @@ const OTHERS = {
   emit_x_um: ["Emittance", "mess", "How disorderly the beam is. Smaller is better.", "emittance"],
   alpha_x: ["Twiss alpha", "narrows", "Above 0 the beam narrows, below 0 it widens.", "twiss"], beta_x: ["Twiss beta", "wide", "How wide the beam is for its emittance.", "twiss"], gamma_x: ["Twiss gamma", "spray", "How far directions differ, for its emittance.", "Gamma belongs to alpha and beta: gamma = (1 + alpha\u00b2) / beta. The emittance times gamma is the spread of the electrons' directions, squared."],
   energy_mev: ["Energy", "forward", "The energy of an average electron.", "energy"], spread_kev: ["Energy spread", "unlike", "How much the electrons differ in energy.", "spread"],
-  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], lost: ["Lost", "arrive", "Electrons that do not reach this screen.", "The place is where half of them were gone. An electron counts as lost when it falls back to the cathode or is 60 mm from the middle, as in the digital twin. The real pipe is narrower and its size is not known to us, so more may be lost there."],
+  length_ps: ["Bunch length", "bunch", "How long the bunch takes to pass.", "length"], lost: ["Lost", "arrive", "Electrons that do not reach this screen.", "The place is where half of them were gone. An electron counts as lost when it falls back to the cathode or reaches the pipe's wall, 60 mm from the middle unless the pipe is set narrower, as in the digital twin. The real pipe is narrower and its size is not known to us, so more may be lost there."],
   push: ["Push after YAG4", "apart", "Electrons push there too. The twin ignores it.", "The digital twin leaves out the electrons' push behind YAG4, and so do the numbers here until you tick this. With it, every change of a magnet there is computed anew, which takes seconds."],
   fit: ["Fit each picture", "frame", "Gives every picture a scale of its own.", ""],
 };

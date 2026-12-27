@@ -6,6 +6,11 @@ const steer = (n) => [`${n}_strength_x`, `${n}_strength_y`];
 const STEERERS = ["DT1", "DT2", "DT3", "DT4", "DT5", "DT6", "DT7", "DT8", "DT9", "DT10", "DT12", "ET2"];
 const QUADS = Array.from({ length: 10 }, (_, i) => `DQ${i + 1}`);
 
+// The pipe's radius up to YAG4 and behind it: to begin with, and a narrower choice. Both are assumed, the machine's true widths are
+// not known to us. 60 mm stays the start: with 25 and 15 mm the start setting keeps its numbers, but 50 nC loses three quarters and
+// several stored settings lose too
+export const PIPES = [["60 and 60 mm", { pipe_front_mm: 60, pipe_back_mm: 60 }], ["25 and 15 mm", { pipe_front_mm: 25, pipe_back_mm: 15 }]];
+
 // What matters most: we assume that an operator turns the focusing coil behind the gun first, then the steering magnets, then the
 // four-pole magnets, and that SolBF stays at 550 A, so that it is not among them. After them the
 // charge and the laser spot, which decide how hard the electrons push each other
@@ -18,9 +23,11 @@ export const GROUPS = [
   ["Laser and charge", ["charge_pC", "laser_sigma_mm", "laser_length_ps", "laser_rise_ps", "laser_x_mm", "laser_y_mm", "laser_scale_x", "laser_scale_y", "laser_thin", "laser_thin_deg", "work_function_eV"]],
   ["Electron gun", ["Gun_P_actual", "Gun_phid", "gun_pitch_mrad", "gun_yaw_mrad"]],
   ["Accelerating cavities", ["L1_P_actual", "L1_phid", "L2_P_actual", "L2_phid", "L3_P_actual", "L4_P_actual", "L5_P_actual", "L6_P_actual"]],
+  ["Pipe", ["pipe_front_mm", "pipe_back_mm"]],
 ];
 
 export const NAMES = {
+  pipe_front_mm: ["Pipe to YAG4", ""], pipe_back_mm: ["Pipe behind YAG4", ""],
   charge_pC: ["Bunch charge", ""], laser_sigma_mm: ["Laser spot size", "rms"], laser_length_ps: ["Laser pulse length", ""], laser_rise_ps: ["Laser pulse rise", ""],
   laser_x_mm: ["Laser off centre", "x"], laser_y_mm: ["Laser off centre", "y"], laser_scale_x: ["Laser spot stretch", "x"], laser_scale_y: ["Laser spot stretch", "y"],
   laser_thin: ["Laser spot thinned", ""], laser_thin_deg: ["Thinned towards", ""], work_function_eV: ["Cathode work function", ""],

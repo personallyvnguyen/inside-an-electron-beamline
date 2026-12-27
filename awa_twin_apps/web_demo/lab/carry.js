@@ -5,6 +5,7 @@
 const MC2 = 0.51099895, C = 0.299792458, FROM = 11372.85, DESIGN = 60 / MC2, KICK = C / MC2;
 // Zone 2's magnets: [start from YAG4, length [mm], knob]; a corrector's knob goes on with _x and _y (line.rs, TWO)
 const TWO = [[598.424, 85.852, "DT8"], [831.85, 101.6, "DQ1"], [1076.452, 101.6, "DQ2"], [1460.5, 101.6, "DQ3"], [1696.974, 85.852, "DT9"], [1925.574, 85.852, "DT10"], [2135.251, 168.402, "DQ4"], [2398.649, 168.402, "DQ5"], [2652.649, 168.402, "DQ6"], [2925.699, 168.402, "DQ7"], [4732.274, 85.852, "DT12"], [5295.9, 76.2, "DQ8"], [5645.15, 76.2, "DQ9"], [5792.724, 85.852, "ET2"], [5953.252, 76.2, "DQ10"]];
+// the pipe's radius behind YAG4 [mm] where the setting says no other (the knob pipe_back_mm)
 const APERTURE = 60;
 export const START_M = FROM / 1000;
 export { DESIGN, TWO as MAGNETS };
@@ -25,6 +26,7 @@ export class Flight {
     for (const [at, l, name] of TWO) { if (at + l <= this.z + 1e-9) continue; if (at >= end) break; if (at > this.z) this._go(at - this.z); this._go(Math.min(end, at + l) - this.z, name, l); } if (end > this.z) this._go(end - this.z); return this;
   }
   _go(l, name, whole) {
+    const wall = this.values.pipe_back_mm || APERTURE;
     const { n, x, y, a, b, t, u } = this, v = this.values, quad = name?.startsWith("DQ") && (v[`${name}_K1`] || 0), kx = name && !quad ? -KICK * (v[`${name}_strength_x`] || 0) / whole : 0, ky = name && !quad ? KICK * (v[`${name}_strength_y`] || 0) / whole : 0;
     for (let i = 0; i < n; i++) {
       const g = u[i] / Math.sqrt(1 + u[i] * u[i]); t[i] += l * Math.sqrt(1 + a[i] * a[i] + b[i] * b[i]) / g;
@@ -32,7 +34,7 @@ export class Flight {
         const q = quad * 1e-6 * DESIGN / u[i], w = Math.sqrt(Math.abs(q)), c = Math.cos(w * l), s = Math.sin(w * l), ch = Math.cosh(w * l), sh = Math.sinh(w * l), X = x[i], Y = y[i], A = a[i], B = b[i];
         if (q > 0) { x[i] = c * X + s / w * A; a[i] = c * A - w * s * X; y[i] = ch * Y + sh / w * B; b[i] = ch * B + w * sh * Y; } else { x[i] = ch * X + sh / w * A; a[i] = ch * A + w * sh * X; y[i] = c * Y + s / w * B; b[i] = c * B - w * s * Y; }
       } else { const da = kx * l / u[i], db = ky * l / u[i]; x[i] += l * (a[i] + da / 2); y[i] += l * (b[i] + db / 2); a[i] += da; b[i] += db; }
-      if (x[i] * x[i] + y[i] * y[i] > APERTURE * APERTURE) this.there[i] = 0;
+      if (x[i] * x[i] + y[i] * y[i] > wall * wall) this.there[i] = 0;
     }
     this.z += l;
   }

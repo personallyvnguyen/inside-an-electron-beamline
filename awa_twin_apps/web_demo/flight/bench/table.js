@@ -2,7 +2,7 @@
 // with the arrow keys (Shift ten, Alt a tenth), drags across the number to scrub it, or pastes a column.
 //
 //   new Table(box, { turn(key, value, moving), add({key: value}, what), back(key), tell(key), point(key | null) }); table.show()
-import { CHARGES, FIRST, GROUPS, NAMES, brief, make, nameOf, placeIn, put, stepOf, unitOf } from "./words.js";
+import { CHARGES, FIRST, GROUPS, NAMES, PIPES, brief, make, nameOf, placeIn, put, stepOf, unitOf } from "./words.js";
 
 const PULL = 3; // pixels before a press on a number becomes a scrub
 const read = (text) => { const t = text.trim().replace(/\u2212/g, "-").replace(/^(-?\d+),(\d+)$/, "$1.$2"); return t === "" ? null : Number(t); };
@@ -21,6 +21,7 @@ export class Table {
 
   _group(name, keys) {
     const count = make("span"), head = make("button", { type: "button", className: "group" }, make("b", { textContent: name }), count), rows = keys.map((k) => this._row(k, name)), body = make("div", { className: "rows" }, ...rows.map((r) => r.row));
+    if (name === "Pipe") body.append(make("p", { className: "about-pipe" }, "Radius, assumed: the true widths are not known to us.", make("span", { className: "usual" }, ...PIPES.map(([label, set]) => { const b = make("button", { type: "button", textContent: label }); b.addEventListener("click", () => this.on.add(set, `Pipe ${label}`)); return b; }))));
     head.addEventListener("click", () => { this.open.has(name) ? this.open.delete(name) : this.open.add(name); this.lay(); });
     const g = make("section", {}, head, body);
     (this.groups ||= []).push({ name, g, head, count, body, rows });

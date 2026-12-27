@@ -6,8 +6,9 @@ import { BACK, FRONT, few } from "./beam.js";
 const TUBE = START_M + 4.6, HALF = 0.15; // the tube of ../../results/: 30 cm long, 4.6 m behind YAG4; our assumption
 const LOST = 0.03; // for the spot and the tube, a setting that loses more of the electrons than this does not count
 // The other goals ask for no loss. A setting that loses electrons is worth less, step by step, so that a search which begins with
-// a loss finds its way out; one electron in 500 is not counted
-const none = (lost) => 1 + 20 * Math.max(0, lost - 0.002);
+// a loss finds its way out; one electron in 500 is not counted. Beyond one in ten the worth falls faster and without end: in a narrow pipe the few electrons that
+// still arrive have a tiny emittance, and a setting that loses nearly all of them must never win
+const none = (lost) => (1 + 20 * Math.max(0, lost - 0.002)) * Math.max(1, 0.9 / Math.max(1e-6, 1 - lost)) ** 4;
 
 const SECTIONS = ["YAG1", "YAG4", "YAG7"]; // from the cathode, from YAG1, from YAG4: one works from screen to screen
 const COILS = { YAG1: ["SolM_current", "SolL1_current"], YAG4: ["SolL2_current", "SolL4_current"], YAG7: ["DQ4_K1", "DQ5_K1", "DQ6_K1", "DQ7_K1"] };

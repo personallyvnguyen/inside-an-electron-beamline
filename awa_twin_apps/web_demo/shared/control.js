@@ -24,6 +24,7 @@ const Control = (() => {
     [/_P_actual$/, "The klystrons' readings are not calibrated to a field; the project reads only on or off from them. One klystron feeds two cavities."],
     [/_phid$/, "The phase readings are not calibrated to the crest."],
     [/^gun_(pitch|yaw)/, "This is how the gun stands, not a setting."],
+    [/^pipe_/, "This is how the machine is built, not a setting."],
     [/^EEX_/, "The bending magnet's current is not calibrated to a momentum."],
   ];
   const tidy = (v, q) => { const n = Number((Math.round(v / q) * q).toFixed(4)); return n === 0 ? 0 : n; };
