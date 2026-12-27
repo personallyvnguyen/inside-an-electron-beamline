@@ -383,8 +383,22 @@ def _within(out, page, text: str) -> str:
 
 def _packed(out):
     """The runs of the new site in `out` once more, smaller, in `packed/<hash of all of them>/`, and their place in the
-    index: a file's bytes sorted by their place in a number, which are alike, then compressed (`Runs._unpack()`). The
-    plain ones stay for a browser that cannot unpack them."""
+    index: a file's bytes sorted by their place in a number, which are alike, then compressed (`Runs._unpack()`). The 3D
+    models are compressed as they are, and models.js is told where. The plain ones stay for a browser that cannot unpack
+    them."""
+    # those of an earlier export
+    shutil.rmtree(out / "packed", ignore_errors=True)
+    f = out / "models" / "models.js"
+    if f.is_file():
+        raw = {x.name: x.read_bytes() for x in sorted(f.parent.glob("*.glb"))}
+        h = hashlib.sha256(b"".join(k.encode() + b for k, b in raw.items())).hexdigest()
+        d = out / "packed" / f"models-{h[:12]}"
+        d.mkdir(parents=True)
+        for k, b in raw.items():
+            (d / f"{k}.pack").write_bytes(gzip.compress(b, 9, mtime=0))
+        f.write_text(
+            f.read_text().replace('PACKED = "";', f'PACKED = "../packed/{d.name}/";', 1)
+        )
     p = out / "data" / "index.json"
     d = json.loads(p.read_text())
     if "points" not in d:
@@ -394,8 +408,6 @@ def _packed(out):
     for k, b in raw.items():
         h.update(k.encode() + b)
     d["packed"] = f"packed/{h.hexdigest()[:12]}/"
-    # those of an earlier export
-    shutil.rmtree(out / "packed", ignore_errors=True)
     (out / d["packed"]).mkdir(parents=True)
     for k, b in raw.items():
         n = (
