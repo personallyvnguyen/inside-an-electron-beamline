@@ -99,6 +99,7 @@ body > .head { position: absolute; left: 0; right: 0; background: linear-gradien
 #bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); padding: 0 200px 8px var(--side); display: flex; align-items: center; gap: 20px; background: var(--panel); }
 #play { flex: none; } #play .hold, #play.on .go { display: none; } #play.on .hold { display: inline; }
 #line { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
+html[data-beam="rtl"] #line { scale: -1 1; }
 #line svg { display: block; width: 100%; height: 100%; }
 #line::before, #passed { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--edge); }
 #passed { background: var(--glow); transform-origin: 0 0; height: 3px; }

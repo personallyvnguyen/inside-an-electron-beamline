@@ -187,3 +187,4 @@
 
 /* the five views stand in two rows on a phone */
 @media (max-width: 480px) { [data-way="bench"] #ways { left: 8px; right: 8px; } #bench { top: 138px; } .wb .card { top: 146px !important; } }
+.wb .large .steps { display: flex; gap: 4px; }

@@ -14,6 +14,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 
 import make_numbers as N
 
@@ -172,8 +173,12 @@ def figure(name: str) -> str:
     c = words(_braces(t, r"\caption"))
     w, h = _still(name)
     plain = html.escape(html.unescape(re.sub("<[^>]*>", "", c)))
+    # the machine stands there twice: with the gun on the right (turn.py), and as it is printed (shared/direction.js)
+    ways = (("-rtl", " for-rtl"), ("", " for-ltr")) if name == "machine" else (("", ""),)
     img = "".join(
-        f'<img class="on-{m}" src="{name}-{m}.svg" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{plain}">' for m in ("light", "dark")
+        f'<img class="on-{m}{c}" src="{name}-{m}{x}.svg" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{plain}">'
+        for m in ("light", "dark")
+        for x, c in ways
     )
     data = f'<a href="{name}.csv" download>The numbers as a CSV file</a>' if (OUT / f"{name}.csv").exists() else ""
     return (
@@ -197,7 +202,7 @@ def there(view: str) -> str:
     """The still of a view of the 3D scene, taken once by a browser (there-VIEW-light.webp and -dark.webp)."""
     if not (OUT / f"there-{view}-dark.webp").exists():
         return ""
-    return "".join(f'<img class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="{SAYS.get(view, "")}">' for m in ("light", "dark"))
+    return "".join(f'<img data-flies="ltr" class="on-{m}" src="there-{view}-{m}.webp" loading="lazy" decoding="async" alt="{SAYS.get(view, "")}">' for m in ("light", "dark"))
 
 
 def _still(name: str) -> tuple:
@@ -275,6 +280,7 @@ def main():
     page = re.sub(r"\[\[(\w+):([\w:]+)\]\]", lambda m: does[m[1]](m[2]), page)
     page = re.sub(r"\[\[([\w-]+)\]\]", lambda m: lists[m[1]], page)
     (OUT / "index.html").write_text(page)
+    subprocess.run([sys.executable, HERE / "turn.py"], check=True)
     shutil.copyfile(HERE / "report.pdf", OUT / PDF)
     print(f"wrote {OUT}: {len(page):,} characters")
 

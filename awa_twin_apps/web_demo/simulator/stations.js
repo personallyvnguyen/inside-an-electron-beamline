@@ -102,6 +102,7 @@ export class Picture {
     this.box.classList.toggle("dark", !station.on);
     this.box.classList.toggle("works", station.on && station.sign !== "none");
     this.box.setAttribute("aria-label", sentence);
+    this.sign.dataset.sign = station.sign;
     this.sign.innerHTML = SIGNS[station.sign] ? `<svg viewBox="0 0 84 56" aria-hidden="true">${SIGNS[station.sign]}</svg>` : "";
   }
 }

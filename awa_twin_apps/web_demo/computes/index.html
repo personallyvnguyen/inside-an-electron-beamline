@@ -9,6 +9,7 @@
 <meta name="description" content="The same electron beam computed in five ways, from half a thousandth of a second to three minutes: how each one works, its real code, how far off it is, and how ours became fast.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="computes.css">
@@ -146,11 +147,11 @@
 <a class="stair" href="#step-5" style="--h:.0087"><b>0.02 s</b><i></i><span>A late setting</span></a>
 </div>
 <article id="step-1"><h3>1. Long steps where nothing happens</h3>
-<div class="two"><figure><svg data-draw="steps" data-new="0" aria-hidden="true"></svg><figcaption>Before: a step was at most 2 mm. A run took 5,869 steps.</figcaption></figure><figure><svg data-draw="steps" data-new="1" aria-hidden="true"></svg><figcaption>Now: up to 16 mm in empty pipe, short where a magnet is strong. A run takes 1,280 steps.</figcaption></figure></div>
+<div class="two"><figure><svg data-along data-draw="steps" data-new="0" aria-hidden="true"></svg><figcaption>Before: a step was at most 2 mm. A run took 5,869 steps.</figcaption></figure><figure><svg data-along data-draw="steps" data-new="1" aria-hidden="true"></svg><figcaption>Now: up to 16 mm in empty pipe, short where a magnet is strong. A run takes 1,280 steps.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/fast.rs|let l = s.turn * g|d = d.min(l.max}}<p>The stronger the magnet <code>b</code>, the shorter the step. The higher the energy <code>g</code>, the longer: a fast electron turns less.</p></div>
 </article>
 <article id="step-2"><h3>2. The bunch&rsquo;s own field is solved less often</h3>
-<div class="two"><figure><svg data-draw="solves" data-new="0" aria-hidden="true"></svg><figcaption>Before: a new solution at least every 10 mm, 1,271 in a run.</figcaption></figure><figure><svg data-draw="solves" data-new="1" aria-hidden="true"></svg><figcaption>Now: the gap grows with the distance flown, up to 100 mm. First 309 in a run, today 230.</figcaption></figure></div>
+<div class="two"><figure><svg data-along data-draw="solves" data-new="0" aria-hidden="true"></svg><figcaption>Before: a new solution at least every 10 mm, 1,271 in a run.</figcaption></figure><figure><svg data-along data-draw="solves" data-new="1" aria-hidden="true"></svg><figcaption>Now: the gap grows with the distance flown, up to 100 mm. First 309 in a run, today 230.</figcaption></figure></div>
 <div class="lines">{{code:shared/live/rust/src/track.rs|let every = if s.solve_fixed|if self.time >= self.solved + every}}<p>Near the cathode the bunch is slow and pushes itself hard, so its field is solved often there. Later it changes slowly.</p></div>
 <div class="lines">{{code:shared/live/rust/src/flock.rs|let o = |c: usize||v + on *}}<p>Between two solutions the field goes on changing as it did last.</p></div>
 </article>
@@ -167,7 +168,7 @@
 <article id="step-5"><h3>5. What did not change is kept</h3>
 <p>Turn a magnet far down the line, and nothing before it changes. The run then starts at the last place where the old and the new beam are still the same. Press a setting:</p>
 <div class="keys" id="knobs" role="group" aria-label="The setting that changes"><button type="button" data-from="0" data-at="0.3" data-s="0.102" aria-pressed="false">Solenoid SolM</button><button type="button" data-from="0.7" data-at="1.19" data-s="0.042" aria-pressed="false">First linac L1</button><button type="button" data-from="8.3" data-at="8.86" data-s="0.023" aria-pressed="true">Fifth linac L5</button><button type="button" data-from="11.37" data-at="12.2" data-s="0.016" aria-pressed="false">Magnet DQ1</button></div>
-<figure class="again"><svg id="again-line" role="img" aria-label="The beamline: what is kept from the last run, and what is computed again"></svg><figcaption id="again-say">&nbsp;</figcaption></figure>
+<figure class="again"><svg id="again-line" data-along role="img" aria-label="The beamline: what is kept from the last run, and what is computed again"></svg><figcaption id="again-say">&nbsp;</figcaption></figure>
 <div class="lines">{{code:shared/live/rust/src/again.rs|let z = differ(|let i = o.places}}<p><code>z</code> is the first place where the two runs differ. <code>i</code> counts the stored bunches before it.</p></div>
 <p class="gain"><b>A whole run: 0.14 s to 0.10 s. A late setting: 0.14 s to 0.02 s.</b> The result stays the same, within 0.02 percent for whole runs.</p>
 </article>

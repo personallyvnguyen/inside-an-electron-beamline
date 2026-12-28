@@ -72,7 +72,7 @@ export async function baked(index, options = {}) {
     p.looks = { M, G, ghosts, lit, behind }; build(p, g, p.runs); api.on?.();
   };
   // the small things of a piece (screws, clamps), only where one is near enough to see them
-  const small = async (p) => { if (!p.fine || light || p.small) return p.small; weigh(p, "fine"); return p.small = read(p, true).then((g) => { build(p, g, p.fine.runs); api.on?.(); }, (e) => { p.small = null; throw e; }); };
+  const small = async (p, main) => { if (!p.fine || light || p.small) return p.small; weigh(p, "fine"); return p.small = Promise.all([read(p, true), main]).then(([g]) => { build(p, g, p.fine.runs); api.on?.(); }, (e) => { p.small = null; throw e; }); };
   const build = (p, g3, runs) => {
     const { M, G, ghosts, lit, behind } = p.looks, A = { position: new T.BufferAttribute(g3.position, 3), normal: new T.BufferAttribute(g3.normal, 4, true), uv: new T.BufferAttribute(g3.uv, 2, true), mr: new T.BufferAttribute(g3.mr, 2, true) }, ix = new T.BufferAttribute(g3.index, 1);
     for (const [k, [name, lid, from, count, kind]] of runs.entries()) {
@@ -129,7 +129,7 @@ export async function baked(index, options = {}) {
   // `ask`: a page that shows single parts loads only the pieces it needs, api.need(0 to 5), and their finer textures, api.fine(id, 2048 or 4096)
   if (options.ask) {
     const asked = new Map(), of = (id) => pieces.find((p) => p.i === id);
-    api.need = (id) => { if (!asked.has(id)) asked.set(id, Promise.all([load(of(id)), light || small(of(id))]).then(() => of(id), (e) => { asked.delete(id); throw e; })); return asked.get(id); };
+    api.need = (id) => { if (!asked.has(id)) { const main = load(of(id)); asked.set(id, Promise.all([main, light || small(of(id), main)]).then(() => of(id), (e) => { asked.delete(id); throw e; })); } return asked.get(id); };
     api.fine = async (id, size) => { const p = await api.need(id); if (light || p.want >= size || p.size >= size) return; p.want = size; const t = await picture(`${id}-${size}.webp`, 8), u = p.uniforms.light; if (p.size > size) { t.dispose(); return; } u.value.dispose(); u.value = t; p.size = size; api.on?.(); };
     return api;
   }

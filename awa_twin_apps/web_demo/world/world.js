@@ -21,7 +21,7 @@ const cloud = (c, x, y, rx, ry, r = 2.2) => { for (const [u, v] of SPREAD) elect
 // --- five steps
 
 const toy = act($("toy"), (t) => {
-  const { c, w, h } = size($("toy")), y = h / 2, S = (i) => (i + 0.5) * w / 5, small = w < 600, r = small ? 13 : 25, tall = h / 2 - r - 8, x0 = S(0) - w * 0.04, x1 = S(4) - w * 0.03;
+  const { c, w, h } = size($("toy")); Direction.canvas(c, w); const y = h / 2, S = (i) => (i + 0.5) * w / 5, small = w < 600, r = small ? 13 : 25, tall = h / 2 - r - 8, x0 = S(0) - w * 0.04, x1 = S(4) - w * 0.03;
   const f = moving ? (t / 7) % 1 : 0.42, x = lerp(x0, x1, Math.min(1, Math.max(0, (f - 0.08) / 0.8)));
   tube(c, x0, x1, y, r); const k = small ? 0.8 : 1;
   for (const down of [false, true]) { const at = down ? y + r + 5 : y - r - 5, q = tall * k; for (const m of [-0.052, 0.052]) part(c, "cavity", S(1) + m * w, at, w * 0.088, q, down); part(c, "solenoid", S(2) - w * 0.045, at, w * 0.05, q, down); part(c, "quadrupole", S(2) + w * 0.045, at, w * 0.03, q, down); }
@@ -39,7 +39,7 @@ const toy = act($("toy"), (t) => {
 // --- straight or round
 
 act($("straight"), (t) => {
-  const { c, w, h } = size($("straight")), y = h / 2, r = 18, n = 5, f = moving ? (t / 5) % 1 : 0.6; tube(c, 8, w - 8, y, r);
+  const { c, w, h } = size($("straight")); Direction.canvas(c, w); const y = h / 2, r = 18, n = 5, f = moving ? (t / 5) % 1 : 0.6; tube(c, 8, w - 8, y, r);
   for (let i = 0; i < n; i++) for (const down of [false, true]) part(c, "cavity", lerp(50, w - 50, i / (n - 1)), down ? y + r + 5 : y - r - 5, (w - 60) / n * 0.72, 46, down);
   const x = lerp(16, w - 16, f * f * 0.45 + f * 0.55); cloud(c, x, y, 9, 8);
   for (let i = 0; i < n; i++) { const X = lerp(50, w - 50, i / (n - 1)); if (x > X) { c.fillStyle = css("--glow"); c.fillRect(X - 9, h - 18 - i * 0, 18, 6); } else { c.fillStyle = css("--raised"); c.fillRect(X - 9, h - 18, 18, 6); } }
@@ -69,14 +69,14 @@ function line(c, x0, y, k) {
 }
 function ground(c, w, y) { path(c, [[0, y], [w, y]], css("--edge"), 2); }
 act($("whole"), () => {
-  if (!d) return; const { c, w, h } = size($("whole")), k = (w - 20) / 18.6, x0 = 10 + 0.3 * k, y = 1.85 * k + 4, o = { color: css("--ink-2") }; ground(c, w, y); line(c, x0, y, k);
+  if (!d) return; const { c, w, h } = size($("whole")); Direction.canvas(c, w); const k = (w - 20) / 18.6, x0 = 10 + 0.3 * k, y = 1.85 * k + 4, o = { color: css("--ink-2") }; ground(c, w, y); line(c, x0, y, k);
   for (let m = 0; m <= 18; m++) { const X = x0 + m * k, long = m % 3 === 0; path(c, [[X, y], [X, y + (long ? 10 : 5)]], css("--ink-2"), 1.5); if (m % (w < 500 ? 6 : 3) === 0) text(c, m ? `${m} m` : "0", X, y + 28, { ...o, align: "center" }); }
   // known lengths, as lines at the same scale
   [["the machine", 17.8, css("--copper-lit")], ["a city bus", 12, css("--steel")], ["a car", 4.5, css("--steel")]].forEach(([n, m, col], i) => { const Y = y + 62 + i * 34; c.fillStyle = col; c.fillRect(x0, Y, m * k, 6); text(c, n, x0, Y - 6, { bold: !i }); text(c, `${m} m`, x0 + m * k, Y - 6, { ...o, align: "right" }); });
 });
 let beam = null, spots = null; const walk = $("walk"); let still = calm;
 const near = act($("near"), (t, dt) => {
-  if (!beam) return; const { c, w, h } = size($("near"));
+  if (!beam) return; const { c, w, h } = size($("near")); Direction.canvas(c, w);
   if (!still && dt) { walk.value = Math.round((1 - Math.cos(t / 9)) / 2 * 1779); say(); }
   const z = walk.value / 100, k = (h - 34) / 2.75, y = h - 12, at = spots(z), X = w * (w < 600 ? 0.4 : 0.36), x0 = X - z * k; ground(c, w, y);
   c.save(); const a = line(c, x0, y, k); c.restore();

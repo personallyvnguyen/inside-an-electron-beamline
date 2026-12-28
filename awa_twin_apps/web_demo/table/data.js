@@ -123,7 +123,7 @@ function where() {
 }
 
 function draw() {
-  const b = page.beam, all = screens().map((s) => [s, Runs.stats(b.at, s), Runs.stats(page.start, s)]);
+  const b = page.beam, all = Direction.order(screens()).map((s) => [s, Runs.stats(b.at, s), Runs.stats(page.start, s)]);
   // one scale for all pictures, in which the widest beam has room
   let mm = 9.5; for (const s of screens()) for (const v of [b.screens[s].x, b.screens[s].y]) for (const x of v) mm = Math.max(mm, 1.04 * Math.abs(x));
   for (const [s, v] of all) { const e = $(`view-${s}`); drawGlow(e.firstChild, b.screens[s], mm, [v[4] || 1, v[5] || 1]); e.setAttribute("aria-pressed", String(s === page.screen)); }
@@ -250,7 +250,7 @@ function define() {
 // Width, height and energy along the line, with the start's width dashed
 function graph() {
   const cv = $("graph"), r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, c = cv.getContext("2d"), b = page.beam, L = 40, R = 40, T = 24, F = h - 24, end = d.range_m.z2[1];
-  cv.width = Math.round(w * r); cv.height = Math.round(h * r); c.setTransform(r, 0, 0, r, 0, 0);
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r); c.setTransform(r, 0, 0, r, 0, 0); Direction.canvas(c, w);
   const X = (z) => L + z / end * (w - L - R), most = Math.max(0.5, ...[b.z1, b.z2].flatMap((z) => [...z.rms_x_mm, ...z.rms_y_mm])), q = nice(most / 4), top = q * Math.ceil(most / q), Y = (v) => F - v / top * (F - T), E = (v) => F - v / 80 * (F - T);
   c.font = "16px Barlow, sans-serif"; c.fillStyle = css("--ink-2"); c.strokeStyle = css("--edge"); c.lineWidth = 1;
   c.textAlign = "right"; for (let v = 0; v <= top + 1e-9; v += q) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillText(String(Number(v.toPrecision(3))), L - 6, Y(v) + 5); }

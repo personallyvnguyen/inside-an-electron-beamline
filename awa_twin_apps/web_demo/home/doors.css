@@ -17,6 +17,9 @@
 .near[data-film="wakefield"] .see, html:not(.js) [data-film="wakefield"] .see { background-image: url(door-wakefield-dark.webp); } [data-mode="light"] .near[data-film="wakefield"] .see { background-image: url(door-wakefield-light.webp); }
 .near[data-film="learn"] .see, html:not(.js) [data-film="learn"] .see { background-image: url(door-learn-dark.webp); } [data-mode="light"] .near[data-film="learn"] .see { background-image: url(door-learn-light.webp); }
 
+/* its film has words at the left: turned round, the still's words stand where the film's would be mirrored */
+.door .still { position: absolute; inset: 0; background: inherit; } html[data-beam="rtl"] [data-film="compare"] .see::before { content: ""; position: absolute; z-index: 1; inset: 0 0 0 59.1%; background: inherit; background-size: 244.5% 100%; background-position: 0 0; }
+
 /* The first door works: the real machine, and over it one coil's slider and the spot at the end (doors-demo.js) */
 .demo { position: relative; container-type: inline-size; } .door.demo:hover > b { text-decoration: none; } .demo:active .see { transform: none; }
 .demo > .btn { position: absolute; right: 0; bottom: 2px; }

@@ -33,6 +33,7 @@ async function begin() {
     s.show(beam); s.on("lost", () => s === scene && stay()); s.on("press", (part) => part && now?.dataset.view === "machine" && showPart(part.name));
     return s;
   };
+  document.addEventListener("beam-direction", () => { const b = document.querySelector('#parts [aria-pressed="true"]'); if (scene && !gone && b && now?.id === "stage-machine") showPart(b.dataset.name); });
   document.addEventListener("mode", () => scene?.theme(document.documentElement.dataset.mode));
   const shows = which(), s = await stand(canvas, shows === "real");
   machineView(wrap, { shows, change: async (id) => { const was = scene; await over(wrap.querySelector("canvas"), async (c) => { scene = await stand(c, id === "real"); }); look(now); was.end(); was.renderer.forceContextLoss(); } });
@@ -44,7 +45,7 @@ function showPart(name) {
   scene.field(null); scene.screen(null); if (e) { scene.at(e.z_m - (e.kind === "screen" ? 0.12 : 0)); if (e.kind === "screen") scene.screen(name); }
   scene.camera(name === "machine" ? machine() : name, calm.matches ? 0 : 0.8); scene.start();
   document.querySelectorAll("#parts button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
-  say.textContent = e ? `${name}, at ${e.z_m.toFixed(2)} m, is ${e.name === "Gun" ? "where the electrons start" : KINDS[e.kind] || "a part of the line"}.` : `Drag to turn it, or press a part. ${which() === "real" ? "The machine is rebuilt in 3D after photographs and mirrored, so that the beam flies from left to right" : "The outsides are drawn by us after photographs"}; the bunch is drawn 4 times wider and 30 times longer than it is.`;
+  say.textContent = e ? `${name}, at ${e.z_m.toFixed(2)} m, is ${e.name === "Gun" ? "where the electrons start" : KINDS[e.kind] || "a part of the line"}.` : `Drag to turn it, or press a part. ${which() === "real" ? `The machine is rebuilt in 3D after photographs${Direction.say("", " and mirrored, so that the beam flies from left to right")}` : "The outsides are drawn by us after photographs"}; the bunch is drawn 4 times wider and 30 times longer than it is.`;
 }
 /** The scene is taken away for good, and the stills below it are seen: the graphics chip gave up, or it did not load */
 function stay() { gone = true; scene?.stop(); wrap?.remove(); document.getElementById("parts").hidden = true; document.getElementById("part-says").textContent = ""; }

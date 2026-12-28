@@ -25,4 +25,6 @@ const DRAWN = {
   spray: `<ellipse class="beam" cx="12" cy="32" rx="7" ry="10"/><path d="M24 26 56 10m-8-1 8 1-4 7M24 32h34m-6-5 6 5-6 5M24 38l32 16m-4-7 4 7-8 1"/>`, arrive: `<path d="M4 14h40M4 50h40"/><path class="faint" d="M54 8v48"/>${beam(16, 32, 5)}${beam(32, 26, 5)}${beam(47, 34, 5)}`,
   steps: '<path class="step" d="M6 28h11v10H6zM21 28h11v10H21zM36 28h11v10H36z"/><path class="faint" d="M51 28h9v10h-9z"/>', frame: `<path d="M8 20V8h12M44 8h12v12M56 44v12H44M20 56H8V44"/>${beam(32, 32, 12)}`,
 };
-export const sign = (name) => `<svg viewBox="0 0 64 64" aria-hidden="true">${DRAWN[name] || DRAWN.steps}</svg>`;
+// these show the way of the flight: turned with it (../../direction.js)
+const ALONG = ["forward", "metal", "unlike", "spray", "narrows", "arrive", "steps", "tilt"];
+export const sign = (name) => `<svg${ALONG.includes(name) || !DRAWN[name] ? " data-along" : ""} viewBox="0 0 64 64" aria-hidden="true">${DRAWN[name] || DRAWN.steps}</svg>`;

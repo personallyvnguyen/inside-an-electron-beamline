@@ -11,7 +11,7 @@ const STEER = 0.3, STRONG = 6; // how far the steering magnets go [T mm], and th
 const SCAN = [-2, -1, 0, 1, 2]; // DQ4's strengths while it is scanned
 const NEAR = 3, STILL = 0.4, SMALL = 0.6, FOUND = 0.2; // the goals [mm]; the smallest size our own search found on twelve such machines
 const STEERERS = [["DT1", "before YAG1"], ["DT4", "before YAG2"], ["DT7", "before YAG4"], ["DT8", "behind YAG4"]], QUADS = ["DQ4", "DQ5", "DQ6", "DQ7"];
-const SAY = ["Bring the beam to the middle of the last screen. Work from left to right.", "DQ4 is being scanned. Steer until the spot stands still: then the beam goes through its middle.", "Squeeze the spot under 0.6 mm both ways. Each magnet squeezes one way and widens the other.", "This is what was hidden."];
+const SAY = ["Bring the beam to the middle of the last screen. Work from the first screen to the last.", "DQ4 is being scanned. Steer until the spot stands still: then the beam goes through its middle.", "Squeeze the spot under 0.6 mm both ways. Each magnet squeezes one way and widens the other.", "This is what was hidden."];
 
 const DARK = "#101614"; // beside a screen a camera sees nothing
 
@@ -174,9 +174,9 @@ function reveal() {
   if (!W || !H || !page.path) return;
   c.width = W * r; c.height = H * r;
   const g = c.getContext("2d"), css = getComputedStyle(c), color = (n) => css.getPropertyValue(n).trim(), PAINT = { solenoid: "--solenoid", cavity: "--copper", quadrupole: "--quadrupole" }, X = (z) => 8 + z / 17.7927 * (W - 16);
-  g.scale(r, r); g.font = `${W < 500 ? 14 : 16}px ${css.fontFamily}`;
+  g.scale(r, r); Direction.canvas(g, W); g.font = `${W < 500 ? 14 : 16}px ${css.fontFamily}`;
   [["Seen from above", "x", "dx_mm", 0], ["Seen from the side", "y", "dy_mm", 1]].forEach(([name, u, d, i]) => {
-    const top = i * H / 2 + 24, h = H / 2 - 34, mid = top + h / 2, most = Math.max(3, ...page.path[u].map(Math.abs)) * 1.1, Y = (v) => mid - v / most * h / 2;
+    const top = i * H / 2 + 24, h = H / 2 - 34, mid = top + h / 2, most = Math.max(3, ...page.path[u].map(Math.abs)) * 1.1, up = i ? 1 : Direction.say(-1, 1), Y = (v) => mid - up * v / most * h / 2; // seen from above with the beam to the left, the other side is up
     g.fillStyle = color("--ink-2"); g.textAlign = "left"; g.fillText(`${name}, ${mm(most)} mm${W < 500 ? "" : " up and down"}. ${i ? "Lines: each part's middle" : "Green: your beam"}`, 8, top - 8);
     g.strokeStyle = color("--edge"); g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(0), mid); g.lineTo(X(17.7927), mid); g.stroke(); g.setLineDash([]);
     for (const e of Runs.index.elements) {
@@ -186,7 +186,7 @@ function reveal() {
       // the part, moved as it really is, with its own middle as a line
       g.fillStyle = color(PAINT[e.kind]); g.globalAlpha = 0.5; const t = Math.min(h * 0.3, 44); g.fillRect(X(e.z_m) - w / 2, Y(off[d]) - t / 2, w, t); g.globalAlpha = 1;
       g.strokeStyle = color("--ink"); g.lineWidth = 2; g.beginPath(); g.moveTo(X(e.z_m) - w / 2, Y(off[d])); g.lineTo(X(e.z_m) + w / 2, Y(off[d])); g.stroke();
-      if (e.name === "DQ4" || e.name === "SolM") { g.fillStyle = color("--ink"); g.textAlign = "center"; g.fillText(e.name, X(e.z_m), Y(off[d]) + (off[d] > 0 ? -t / 2 - 5 : t / 2 + 16)); }
+      if (e.name === "DQ4" || e.name === "SolM") { g.fillStyle = color("--ink"); g.textAlign = "center"; g.fillText(e.name, X(e.z_m), Y(off[d]) + (up * off[d] > 0 ? -t / 2 - 5 : t / 2 + 16)); }
     }
     g.strokeStyle = color("--glow"); g.lineWidth = 2.5; g.beginPath(); page.path.z.forEach((z, j) => { const v = page.path[u][j]; if (v === v) g.lineTo(X(z), Y(v)); }); g.stroke();
   });

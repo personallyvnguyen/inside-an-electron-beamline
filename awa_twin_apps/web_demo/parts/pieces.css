@@ -125,3 +125,5 @@ html[data-machine="real"] .stage[data-model="gun-solenoids"] canvas:not(.drawn) 
 html[data-machine="real"] .stage[data-model="gun"] canvas:not(.drawn) { background-image: url(pictures/real-gun.webp); }
 html[data-machine="real"] .stage[data-model="cavity"] canvas:not(.drawn) { background-image: url(pictures/real-cavity.webp); }
 html[data-machine="real"] .stage[data-model="screen"] canvas:not(.drawn) { background-image: url(pictures/real-screen.webp); }
+/* the stills were taken with the beam to the right */
+html[data-beam="rtl"] .stage canvas:not(.drawn) { scale: -1 1; }

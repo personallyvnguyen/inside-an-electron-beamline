@@ -10,6 +10,7 @@ export function taking(data) {
   const pulse = (t) => (t === null ? 1 : clamp(Math.exp(-2.4 * ((t % 1.6) / 1.6 - 0.3)) * ((t % 1.6) / 1.6 > 0.3 ? 1 : 0) + 0.12));
 
   const again = [stage($("hall"), (c, w, h, t) => {
+    Direction.canvas(c, w);
     clock = t ?? clock;
     const small = w < 520, y = 0.47 * h, X = (z) => 14 + (z / 3) * (0.62 * w - 14), k = (0.3 * h) / 14, end = X(2.99), half = now.w.at(-1), u = t === null ? 1 : (t % 1.6) / 1.6;
     // pipe, gun, the main magnet cut open, one cavity

@@ -18,6 +18,10 @@ const Framed = {
     const root = document.documentElement, mode = () => { root.dataset.theme = this.page.documentElement.dataset.mode || "dark"; };
     root.classList.add("framed");
     mode();
+    // the way the beam flies on that page (direction.js): the drawing of the line is turned by adapter.css
+    const beam = () => { root.dataset.beam = this.page.documentElement.dataset.beam || "ltr"; };
+    beam();
+    this.page.addEventListener("beam-direction", beam);
     // the plots take their colours when they are drawn
     this.page.addEventListener("mode", () => { const was = root.dataset.theme; mode(); if (was !== root.dataset.theme && window.loadStep) window.loadStep(); });
   },

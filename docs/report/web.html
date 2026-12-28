@@ -9,6 +9,7 @@
 <meta name="description" content="A draft research report on the simulation of an electron beamline: what was found, how it was checked, and what is not verified yet.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="report.css">
@@ -24,7 +25,7 @@
 <ul class="answer-lines"><li>Three programs give about 0.02 mm for the smallest spot. With only four magnets changed it is about 0.08 mm.</li><li>At 1 nC the best setting we found has an emittance of [[n:ChOneSixRf]] mm mrad. 50 nC is not settled.</li><li>This is simulated, not measured.</li></ul>
 <p class="answer-sure is-sure"><b>[[settings]] settings compared.</b> Every number is computed, none measured.</p>
 </section>
-<p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]</span></p>
+<p class="get"><a class="take" href="[[pdf]]" download>Download the PDF</a> <span>The full paper with equations, all tables and sources, [[pdf-size]]. Its printed figures run from left to right, the gun on the left</span></p>
 <p class="who">Research and text by Claude, an AI (Anthropic), for somebody who is learning about accelerators. Not peer reviewed. Simulation only, no measurement. Contact: on <a href="https://github.com/personallyvnguyen/inside-an-electron-beamline">GitHub</a>.</p>
 <div class="beside"><div><h2>An electron beamline in the browser: simulation, checks and limits</h2>
 <p>At the Argonne Wakefield Accelerator, a laser knocks electrons out of a thin layer called the cathode, radio waves push them to nearly the speed of light, and magnets keep them together. The company RadiaSoft has written a computer model of this machine. We used that model, wrote a second, much faster one that runs in a web browser, and asked how far either can be trusted.</p></div>
@@ -40,7 +41,7 @@
 <section id="machine"><h2>The machine: gun, six cavities, magnets and screens</h2>
 <p>A photocathode sits inside the gun. The solenoids SolBF and SolM focus the beam, the cavities L1 to L6 accelerate it, and the screens YAG1 to YAG7 show it. Behind YAG4 stand the quadrupole magnets.</p>
 <div class="there wide-view" id="stage-machine" data-view="machine">[[there:machine]]</div>
-<div id="parts" class="parts" role="group" aria-label="Look at a part" hidden></div><p id="part-says" aria-live="polite"></p>
+<div id="parts" data-along class="parts" role="group" aria-label="Look at a part" hidden></div><p id="part-says" aria-live="polite"></p>
 [[figure:machine]]
 <p>Unless something else is said, runs start from the state the twin's authors stored for 19 November 2026: 2 nC, a laser disk of 3.75 mm radius, L4 and L6 off, all quadrupoles at zero. It gives [[n:StartEnergy]] MeV, an rms length of [[n:StartLength]] ps and an emittance of [[n:StartEmit]] mm mrad at YAG4. We do not know that anybody wanted a small beam that day.</p></section>
 

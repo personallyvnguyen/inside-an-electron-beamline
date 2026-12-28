@@ -9,6 +9,7 @@
 <meta name="description" content="The Argonne Wakefield Accelerator's beamline in 3D. Fly along it, take a magnet apart, change its strength and see the bunch of electrons change. Simulated.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="{{root}}beam3d/ride.css">
@@ -33,7 +34,7 @@
   <div id="track">
     <button type="button" id="play" aria-label="Let the bunch fly"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="go" fill="currentColor" d="M8 4.5v15l12-7.5z"/><path class="stop" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
     <button type="button" class="step" id="back" aria-label="One step back, 5 centimetres">−5 cm</button><button type="button" class="step" id="on" aria-label="One step on, 5 centimetres">+5 cm</button>
-    <div id="line"><div id="graph"></div><div id="parts" role="group" aria-label="Parts of the machine"></div><input type="range" id="z" min="0" max="17.79" step="0.01" aria-label="Place of the bunch on the line, in metres"></div>
+    <div id="line"><div id="graph"></div><div id="parts" role="group" aria-label="Parts of the machine"></div><input type="range" id="z" data-along min="0" max="17.79" step="0.01" aria-label="Place of the bunch on the line, in metres"></div>
     <label id="opener"><span>Open</span><input type="range" id="open" min="0" max="1" step="0.01" value="1" dir="rtl" aria-label="How far the machine is cut open"><span>Closed</span></label>
     <button type="button" id="whole">Whole machine</button>
     <button type="button" id="wiring" aria-pressed="false">Only the wiring</button>
@@ -68,7 +69,7 @@
       <p id="at" hidden></p>
       <p id="said" role="status"></p>
     </fieldset>
-  <p id="true">Computed, not measured. The machine and its bunker are rebuilt after <a href="{{root}}parts/">photographs of 2012 and 2013</a>; it is not a photograph. Positions and lengths are the machine's. The picture is mirrored, so that the beam flies from left to right like in the graphs. No photograph shows the quadrupoles, the steering magnets, the insides and what stands between 14.5 and 16 metres: those are drawn by us. The beam is drawn 4 times wider and the bunch 30 times longer than they are. Between two screens the single electrons' paths are filled in at the simulated size of the bunch; once our own tracker has computed them (for colours, forces, one electron and slices), they are its paths. <label>Detail of the picture <select id="detail"><option value="auto">chosen for this device</option><option value="full">full, about 25 MB</option><option value="light">light, about 6 MB</option></select></label></p>
+  <p id="true">Computed, not measured. The machine and its bunker are rebuilt after <a href="{{root}}parts/">photographs of 2012 and 2013</a>; it is not a photograph. Positions and lengths are the machine's.<span class="for-ltr"> The picture is mirrored, so that the beam flies from left to right like in the graphs.</span> No photograph shows the quadrupoles, the steering magnets, the insides and what stands between 14.5 and 16 metres: those are drawn by us. The beam is drawn 4 times wider and the bunch 30 times longer than they are. Between two screens the single electrons' paths are filled in at the simulated size of the bunch; once our own tracker has computed them (for colours, forces, one electron and slices), they are its paths. <label>Detail of the picture <select id="detail"><option value="auto">chosen for this device</option><option value="full">full, about 25 MB</option><option value="light">light, about 6 MB</option></select></label></p>
 </main>
 {{footer}}
 <noscript><p>The 3D scene needs JavaScript.</p></noscript>

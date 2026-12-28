@@ -69,7 +69,7 @@
   "term": "A",
   "plain": "ampere",
   "text": "The strength of the current in the coil. A kettle on 230 volts takes about 10 A.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "A"
@@ -81,7 +81,7 @@
   "term": "T·mm",
   "plain": "tesla millimetre",
   "text": "The strength of the magnet times its length: how hard a push the beam gets on its way through.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "T·mm"
@@ -213,7 +213,7 @@
   "term": "solenoid",
   "plain": "a lens for electrons",
   "text": "A ring-shaped coil around the pipe that squeezes the beam together, from all sides at once.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "solenoid"
@@ -224,7 +224,7 @@
   "term": "corrector",
   "plain": "a steering magnet",
   "text": "It pushes the whole beam sideways, or up and down, and leaves its shape alone.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "corrector",
@@ -489,7 +489,7 @@
   "term": "SolM",
   "plain": "the main focusing coil behind the gun",
   "text": "It squeezes the beam while the electrons still push each other hard, so its current decides much of the beam quality.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "SolM",
@@ -785,7 +785,7 @@
   "term": "mrad",
   "plain": "thousandth of a radian",
   "text": "A small angle: 1 mm to the side after 1 metre.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "mrad"
@@ -885,7 +885,7 @@
   "term": "T",
   "plain": "tesla",
   "text": "The strength of a magnetic field. A fridge magnet has about a hundredth of a tesla, a hospital scanner 1.5 or 3.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "T",
@@ -898,7 +898,7 @@
   "term": "mT",
   "plain": "millitesla",
   "text": "A thousandth of a tesla. A fridge magnet has about 10.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "",
   "words": [
    "mT"
@@ -909,7 +909,7 @@
   "term": "T·m",
   "plain": "tesla metre",
   "text": "How hard it is to bend this beam: the strength of field times length that a given angle needs. More energy, more of it.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "T·m"
@@ -1035,7 +1035,7 @@
   "term": "waist",
   "plain": "where the beam is narrowest",
   "text": "Behind a magnet lens the beam gets narrower, reaches its waist, and spreads again.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "waist"
@@ -1186,7 +1186,7 @@
   "term": "SolBF",
   "plain": "the pair of coils around the gun",
   "text": "One focuses the beam. The other cancels the field at the plate, so that the electrons start without a twist.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "SolBF"
@@ -1197,7 +1197,7 @@
   "term": "SolL1, SolL2, SolL4",
   "plain": "focusing coils between the cavities",
   "text": "Each squeezes the beam together again on its way through the accelerator.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"4\" width=\"10\" height=\"9\" rx=\"1\"/><rect style=\"stroke:var(--solenoid)\" x=\"19\" y=\"35\" width=\"10\" height=\"9\" rx=\"1\"/><path style=\"stroke:var(--glow)\" d=\"M4 17h16q8 0 24 7M4 31h16q8 0 24-7\"/></svg>",
   "lesson": "solenoid",
   "words": [
    "SolL1",
@@ -1211,7 +1211,7 @@
   "term": "DT1 to DT12",
   "plain": "the steering magnets",
   "text": "Counted from the gun. Each pushes the whole beam sideways, or up and down.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "DT1",
@@ -1233,7 +1233,7 @@
   "term": "ET2",
   "plain": "the last steering magnet",
   "text": "It stands between the four-pole magnets DQ9 and DQ10, near the last screen.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "ET2"
@@ -1297,7 +1297,7 @@
   "term": "trim",
   "plain": "a small steering magnet",
   "text": "Another name for corrector: it moves the beam a little and leaves its shape alone.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "trim"
@@ -1378,7 +1378,7 @@
   "term": "Lorentz force",
   "plain": "how fields push a charge",
   "text": "An electric field pushes along its own direction, a magnetic one sideways to the flight.",
-  "drawing": "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
+  "drawing": "<svg data-along viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"5\" width=\"8\" height=\"6\" rx=\"1\"/><rect style=\"fill:var(--corrector);stroke:none\" x=\"17\" y=\"37\" width=\"8\" height=\"6\" rx=\"1\"/><path style=\"stroke:var(--edge)\" stroke-dasharray=\"3 4\" d=\"M21 24h23\"/><path style=\"stroke:var(--glow)\" d=\"M4 24h16l22 10m-6 1 6-1-2-6\"/></svg>",
   "lesson": "steering",
   "words": [
    "Lorentz force"

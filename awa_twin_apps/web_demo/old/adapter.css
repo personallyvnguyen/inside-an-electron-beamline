@@ -25,3 +25,6 @@
   #settings td:nth-child(2)::before { content: "Logged: "; }
   .knobs input { font-size: 16px; }
 }
+/* the line as the website's pages show it, the gun on the right: the drawing is turned, each part with its name is turned back */
+.framed[data-beam="rtl"] #synoptic { transform: scaleX(-1); }
+.framed[data-beam="rtl"] #synoptic g { scale: -1 1; transform-box: fill-box; transform-origin: center; }

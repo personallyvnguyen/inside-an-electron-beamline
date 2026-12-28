@@ -4,7 +4,7 @@ import * as T from "../beam3d/three.js";
 const LONG = 4200;
 export function open(box, ask) {
   const r = new T.WebGLRenderer({ antialias: true, alpha: true }), scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 0.1, 400), turn = { a: -0.3, b: 0.52, far: 1 };
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = T.SRGBColorSpace; box.append(r.domElement);
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = T.SRGBColorSpace; r.domElement.dataset.flies = "ltr"; /* turned by site.css (../direction.js) */ box.append(r.domElement);
   const sun = new T.DirectionalLight(0xffffff, 2.6); sun.position.set(3, 8, 6); scene.add(sun, new T.HemisphereLight(0xffffff, 0x554433, 1.5));
   let made = "", parts = new T.Group(), moving = new T.Group(), length = 10, period = 1; scene.add(parts, moving);
   const mat = (color, rough = 0.5, metal = 0) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, side: T.DoubleSide });
@@ -52,7 +52,7 @@ export function open(box, ask) {
   }
   let from = null; const c = r.domElement;
   c.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
-  c.addEventListener("pointermove", (e) => { if (!from) return; turn.a = Math.max(-1.45, Math.min(1.45, turn.a - (e.clientX - from[0]) * 0.006)); turn.b = Math.max(0.12, Math.min(1.5, turn.b + (e.clientY - from[1]) * 0.006)); from = [e.clientX, e.clientY]; ask(); });
+  c.addEventListener("pointermove", (e) => { if (!from) return; turn.a = Math.max(-1.45, Math.min(1.45, turn.a - (e.clientX - from[0]) * 0.006 * Direction.say(-1, 1))); turn.b = Math.max(0.12, Math.min(1.5, turn.b + (e.clientY - from[1]) * 0.006)); from = [e.clientX, e.clientY]; ask(); });
   for (const t of ["pointerup", "pointercancel"]) c.addEventListener(t, () => { from = null; });
   new ResizeObserver(ask).observe(box);
   return { draw };

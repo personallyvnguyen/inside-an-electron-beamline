@@ -101,7 +101,7 @@ export function graph(to, r, scene, end = 17.79) {
   const size = () => { w = c.clientWidth; h = c.clientHeight; }; new ResizeObserver(size).observe(c); size();
   s.on("frame", () => {
     const key = `${s.stamp} ${w} ${h} ${document.documentElement.dataset.mode}`; if (!s.way || !w) return;
-    const to_ = `translateX(${(clamp(s.z / end, 0, 1) * w).toFixed(1)}px)`; if (to_ !== place) mark.style.transform = place = to_; if (key === drawn) return; drawn = key;
+    const to_ = `translateX(${(Direction.place(clamp(s.z / end, 0, 1)) * w).toFixed(1)}px)`; if (to_ !== place) mark.style.transform = place = to_; if (key === drawn) return; drawn = key;
     const q = Math.min(2, devicePixelRatio || 1), g = c.getContext("2d"), way = s.way, style = getComputedStyle(to); let most = 0; for (const k of ["rms_x_mm", "rms_y_mm"]) for (const v of way[k]) most = Math.max(most, v); most = Math.ceil(most * 2) / 2; c.width = w * q; c.height = h * q; g.scale(q, q);
     g.strokeStyle = style.getPropertyValue("--edge"); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke(); g.globalAlpha = 1; g.lineWidth = 2;
     for (const [k, col] of [["rms_y_mm", "--ride-high"], ["rms_x_mm", "--ride-wide"]]) { g.strokeStyle = style.getPropertyValue(col); g.beginPath(); way.z.forEach((z, i) => { const y = h - 1 - way[k][i] / most * (h - 4); i ? g.lineTo(z / end * w, y) : g.moveTo(z / end * w, y); }); g.stroke(); }

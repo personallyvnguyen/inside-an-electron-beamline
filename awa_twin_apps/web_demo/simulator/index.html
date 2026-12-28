@@ -9,6 +9,7 @@
 <meta name="description" content="Fly a bunch of electrons down the Argonne Wakefield Accelerator, turn its magnets, and compare up to seven settings in 3D at the same time. Simulated by RadiaSoft's digital twin.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="preload" href="{{root}}barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="style.css">
@@ -50,7 +51,7 @@
   <section id="one" aria-label="The controls and the beam">
     <div id="desk">
       <div id="knobs"></div>
-      <div id="parts" role="group" aria-label="All parts that can be set"></div>
+      <div id="parts" data-along role="group" aria-label="All parts that can be set"></div>
       <p id="more"><button type="button" id="faders" aria-pressed="false">All settings at once</button><a id="every" href="../data/">Tables of this setting</a><button type="button" id="link">Copy link</button><button type="button" id="reset">Put all back to the start</button></p>
     </div>
     <div id="mixer" role="group" aria-label="All settings"></div>

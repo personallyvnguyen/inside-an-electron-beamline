@@ -49,13 +49,13 @@ const PARTS = {
     } },
   "steering-magnet": { color: "--corrector", stops: () => axis("DT8_strength_x"), start: 2, say: (v) => (v === 0 ? "0, off" : `${v > 0 ? "+" : "\u2212"}${Math.abs(v)} T\u00b7mm`), over: -2, spot: (v) => [{ DT8_strength_x: v }, "YAG7", 17],
     toy(c, g, v, t) {
-      const { x0, x1, y, r } = g, L = x1 - x0, m = x0 + 0.3 * L, k = v / 0.3 * 0.62;
+      const { x0, x1, y, r } = g, L = x1 - x0, m = x0 + 0.3 * L, k = v / 0.3 * 0.62 * Direction.say(-1, 1); // from above: seen the other way round, the other side is up
       part(c, "corrector", m, y - r - 6, 46, 72); part(c, "corrector", m, y + r + 6, 46, 72, true);
       const at = (x) => y + (x > m ? k * r * (x - m) / (x1 - m) : 0);
       path(c, [[x0, y], [x1, y]], "rgba(255,255,255,.35)", 1.5, [5, 6]);
       c.save(); c.beginPath(); c.rect(x0, y - r, L, 2 * r); c.clip(); for (let i = -3; i <= 3; i++) path(c, [[x0, y + i * 5], [m, y + i * 5], [x1, at(x1) + i * 5]], "rgba(120,220,80,.5)", 2);
       c.globalCompositeOperation = "lighter"; const x = x0 + ((t * 0.42) % 1.1) * L; for (let i = 0; i < 24; i++) { const q = x + 13 * Math.cos(i * 2.4) * Math.sqrt(i / 24); electron(c, q, at(q) + 17 * Math.sin(i * 2.4) * Math.sqrt(i / 24), 4.5); }
-      c.restore(); if (v) arrow(c, m, y, m, y + Math.sign(v) * r * 0.62, "#ffe07a", 4); text(c, "seen from above", x0, y - r - 48, { px: 16 });
+      c.restore(); if (v) arrow(c, m, y, m, y + Math.sign(k) * r * 0.62, "#ffe07a", 4); text(c, "seen from above", x0, y - r - 48, { px: 16 });
     } },
   "four-pole-magnet": { color: "--quadrupole", stops: () => axis("DQ4_K1"), start: 2, say: (v) => (v === 0 ? "0, off" : `${v > 0 ? "+" : "\u2212"}${Math.abs(v)} 1/m\u00b2`), over: -2, spot: (v) => [{ DQ4_K1: v }, "YAG7", 15],
     toy(c, g, v, t) {
@@ -102,14 +102,14 @@ function parts() {
     since += dt;
     if (free && !over) { if (since > 9.5) { k.set(p.start); choose(names[(names.indexOf(on) + 1) % names.length]); return; } }
     if (free) { const s = clamp(Math.floor((since - 1.2) / 1.05), 0, 99), up = n - 1 - p.start, seq = [...Array.from({ length: up + 1 }, (_, i) => p.start + i), ...Array.from({ length: n + 3 }, (_, i) => Math.max(0, n - 1 - i))]; const was = k.v; k.set(seq[Math.min(s, seq.length - 1)]); if (was !== k.v) mark(); }
-    const { c, w, h } = size($("toy")), small = w < 560, R = small ? Math.min(w * 0.19, 74) : Math.min(h * 0.33, w * 0.17), X = w - R - 6, y = h * (small ? 0.46 : 0.47), x1 = X - R - (small ? 14 : 34), r = small ? 52 : h * 0.2, g = { x0: 2, x1, y, r, R, X, h, top: 0 }, v = p.xs[k.v];
+    const { c, w, h } = size($("toy")); Direction.canvas(c, w); const small = w < 560, R = small ? Math.min(w * 0.19, 74) : Math.min(h * 0.33, w * 0.17), X = w - R - 6, y = h * (small ? 0.46 : 0.47), x1 = X - R - (small ? 14 : 34), r = small ? 52 : h * 0.2, g = { x0: 2, x1, y, r, R, X, h, top: 0 }, v = p.xs[k.v];
     if (on !== "four-pole-magnet") tube(c, g.x0, x1, y, r);
     const own = p.toy(c, g, v, t);
     if (own) { text(c, own[0], X, y + R + 28, { px: small ? 18 : 22, bold: true, align: "center" }); text(c, own[1], Math.min(X, w - 4 - (small ? 62 : 80)), y + R + 50, { px: small ? 14 : 16, color: css("--ink-2"), align: "center" }); } else {
       const s = at(...p.spot(v)); plate(c, s, X, y, R);
       if (s) { const [, , , , sx, sy] = s.stats, one = Math.abs(sx / sy - 1) < 0.03; text(c, one ? `${num(sx, 2)} mm` : `${num(sx, 1)} by ${num(sy, 1)} mm`, X, y + R + 28, { px: small ? 17 : 22, bold: true, align: "center" }); text(c, small ? "rms size" : "rms size, computed", X, y + R + 50, { px: small ? 14 : 16, color: css("--ink-2"), align: "center" }); }
     }
-    const says = on === "cavity" ? "Left: a sketch. Right: how much energy the electrons have." : `Left: a sketch. In the round window: the real computed beam on the ${p.caption || (on === "screen" ? "chosen screen" : "last screen")}.`;
+    const says = on === "cavity" ? `A sketch, and ${Direction.say("left", "right")} of it how much energy the electrons have.` : `A sketch. In the round window: the real computed beam on the ${p.caption || (on === "screen" ? "chosen screen" : "last screen")}.`;
     if ($("toy-says").textContent !== says) $("toy-says").textContent = says;
   });
   choose("gun");
@@ -134,7 +134,7 @@ function sizes() {
     c.globalAlpha = 1;
     // this line: the machine itself, then a line of its length, never thinner than one can see
     const L = 17.8 * k, H = clamp(3.6 * k, 0, 104), near = clamp((90 - m) / 45, 0, 1);
-    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); c.globalAlpha = 1; }
+    if (near) { c.globalAlpha = near; const l = new Line(d, L, Math.max(H, 10), 0, 17.8, 0.21); c.save(); c.translate(x0, base - 14 - H); c.beginPath(); c.rect(0, 0, L, H); c.clip(); Direction.canvas(c, L); l.draw(c); const g = c.createLinearGradient(0, l.y - 0.2 * l.ph, 0, l.y + 0.2 * l.ph); g.addColorStop(0, "rgba(120,220,80,0)"); g.addColorStop(0.5, "rgba(190,250,140,.95)"); g.addColorStop(1, "rgba(120,220,80,0)"); c.fillStyle = g; c.fillRect(0, l.y - 0.2 * l.ph, L, 0.4 * l.ph); c.restore(); c.globalAlpha = 1; }
     c.fillStyle = light ? "#1c7427" : GLOW; c.fillRect(x0, base - 8, Math.max(4, L), 6); if (L < 12) { c.strokeStyle = light ? "#1c7427" : GLOW; c.lineWidth = 2; c.beginPath(); c.arc(x0 + 2, base - 5, 11, 0, TAU); c.stroke(); }
     say(m < 1500 ? "this beamline, 18 m" : "this beamline", L < 12 ? x0 + 20 : x0, m < 900 ? base + 22 : base - 14);
     c.restore();
@@ -148,7 +148,7 @@ function wake() {
   const GAIN = 30, fly = control("ride", (v) => `${num(v)} cm`);
   act($("wake"), (t) => {
     if (fly.free) { const u = t % 13; fly.set(u < 3 ? 0 : Math.min(10, (u - 3) * 1.25)); }
-    const { c, w, h } = size($("water")), light = document.documentElement.dataset.mode === "light", small = w < 500, ink = css("--ink"), dim = css("--ink-2"), v = fly.free ? clamp(((t % 13) - 3) * 1.25, 0, 10) : fly.v, got = v / 10, fs = small ? 14.5 : 17, first = fly.free ? ease(clamp((t % 13) / 0.9, 0, 1)) : 1, trail = fly.free ? ease(clamp(((t % 13) - 0.7) / 1.1, 0, 1)) : 1, second = fly.free ? ease(clamp(((t % 13) - 1.7) / 1.2, 0, 1)) : 1;
+    const { c, w, h } = size($("water")); Direction.canvas(c, w); const light = document.documentElement.dataset.mode === "light", small = w < 500, ink = css("--ink"), dim = css("--ink-2"), v = fly.free ? clamp(((t % 13) - 3) * 1.25, 0, 10) : fly.v, got = v / 10, fs = small ? 14.5 : 17, first = fly.free ? ease(clamp((t % 13) / 0.9, 0, 1)) : 1, trail = fly.free ? ease(clamp(((t % 13) - 0.7) / 1.1, 0, 1)) : 1, second = fly.free ? ease(clamp(((t % 13) - 1.7) / 1.2, 0, 1)) : 1;
     // the tube: a narrow copper one with fine ribs, cut open; the ribs run past
     const y = h * 0.165, r = h * 0.105, wall = h * 0.058, a = w * 0.745, b = a - w * 0.31, run = (t * 260) % 22;
     c.save(); c.beginPath(); c.roundRect(0, y - r - wall, w, 2 * (r + wall), 5); c.clip();
@@ -177,7 +177,7 @@ function twin() {
   const xs = axis("SolM_current"), feed = control("feed", (v) => `${num(xs[v])} A`), at = shelf(() => a); let beam = null, asked = null;
   const a = act($("twin"), (t) => {
     if (feed.free) { const o = [3, 4, 5, 6, 5, 4, 3, 2, 1, 2]; feed.set(o[Math.floor(t / 1.6) % o.length]); }
-    const { c, w, h } = size($("both")), small = w < 700, ink = css("--ink"), dim = css("--ink-2"), blue = css("--solenoid"), s = at({ SolM_current: xs[feed.v] }, "YAG7", 13), light = document.documentElement.dataset.mode === "light";
+    const { c, w, h } = size($("both")); Direction.canvas(c, w); const small = w < 700, ink = css("--ink"), dim = css("--ink-2"), blue = css("--solenoid"), s = at({ SolM_current: xs[feed.v] }, "YAG7", 13), light = document.documentElement.dataset.mode === "light";
     if (asked !== feed.v) { const k = asked = feed.v; Runs.beam(Runs.find({ SolM_current: xs[k] })).then((b) => { if (asked === k) { beam = b; a.stale = true; } }); }
     const R = small ? 46 : Math.min(74, h * 0.18), x0 = small ? 0 : w * 0.31, x1 = w - 2 * R - (small ? 16 : 44), W = x1 - x0, H = small ? 96 : h * 0.36, y1 = small ? 28 : 34, y2 = h - H - (small ? 46 : 12), q = w - R - 4;
     text(c, "The real machine", x0, y1 - 12, { px: small ? 18 : 20, bold: true }); text(c, "Its computer copy", x0, y2 - 12, { px: small ? 18 : 20, bold: true });

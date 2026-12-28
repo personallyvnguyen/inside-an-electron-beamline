@@ -68,7 +68,7 @@ async function begin() {
   const moved = () => { if (!comparing) $("recenter").hidden = false; }, back = () => { if ($("recenter").hidden) return; $("recenter").hidden = true; stand($("place").value); };
   $("scene").addEventListener("wheel", moved, { passive: true }); $("scene").addEventListener("keydown", (e) => { if (/^(Arrow|[+-])/.test(e.key)) moved(); }); s.on("turn", moved);
   $("recenter").addEventListener("click", back); $("place").addEventListener("change", () => { $("recenter").hidden = true; }); document.addEventListener("keydown", (e) => { if (e.key === "0" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) back(); });
-  $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); called.again(); });
+  Direction.buttons($("way-round")); $("play").addEventListener("click", () => fly(!flying)); $("open").addEventListener("input", () => { if (comparing) compare(false); s.cut(Number($("open").value)); called.again(); });
   $("measures").addEventListener("click", () => { if (comparing) compare(false); measure(!lengths.on); }); if (q.has("measures")) measure(true); if (q.has("inventory")) list.show(true);
   $("place").addEventListener("change", () => { if (comparing) compare(false); stand($("place").value); }); $("compare").addEventListener("click", () => compare(!comparing)); $("split").addEventListener("input", () => line(Number($("split").value)));
   $("details").addEventListener("click", () => { called.close(); if (list.on) list.show(false); details($("more").hidden); }); $("less").addEventListener("click", () => details(false));

@@ -76,7 +76,7 @@ function tries() {
   const S = ["YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7"], name = (k) => D.knobs[k]?.unit ?? (k.includes("_P_") ? "of its power" : k.includes("strength") ? "T·mm" : "pC");
   const most = Math.max(...D.tries.flatMap((t) => S.map((x) => t.at[x]?.sx || 0)));
   const line = (at, c) => sv("path", { class: c, d: "M" + S.map((x, i) => at[x] && `${6 + i * 33.6} ${38 - at[x].sx / most * 32}`).filter(Boolean).join("L") });
-  const see = (t) => sv("svg", { viewBox: "0 0 180 42", width: 180, height: 42, role: "img", "aria-label": `Width of the beam on the screens, in mm: ${S.filter((x) => t.at[x]).map((x) => `${x} ${num(t.at[x].sx)}`).join(", ")}` }, sv("path", { class: "axis", d: "M0 39.5H180" }), line(t.at, "is"));
+  const see = (t) => sv("svg", { "data-along": "", viewBox: "0 0 180 42", width: 180, height: 42, role: "img", "aria-label": `Width of the beam on the screens, in mm: ${S.filter((x) => t.at[x]).map((x) => `${x} ${num(t.at[x].sx)}`).join(", ")}` }, sv("path", { class: "axis", d: "M0 39.5H180" }), line(t.at, "is"));
   const last = (t) => { const x = S.filter((x) => t.at[x]).pop(); return el("span", { className: "last" }, `${num(t.size ?? t.at[x].sx)} mm`, el("small", { textContent: `on ${x}` })); };
   $("tries").replaceChildren(...D.tries.map((t) => { const p = new URLSearchParams({ ...t.k, push: "all" }), y = Object.entries(t.k).map(([k, v]) => `${k}: ${v}`).join("\n");
     const ch = Object.entries(t.k).filter(([k, v]) => k !== "charge_pC" || v !== 2000);
@@ -102,14 +102,16 @@ function cloud(n, a, b, arrows) {   // electrons spread evenly by the golden ang
 }
 function waist(small, wide, end, after) {   // the beam's outline: narrow at the screen, wide before it and after it
   const x0 = after ? 60 : 130, half = (x) => Math.hypot(small, (x - x0) * (after ? end / 130 : wide / 120)), P = Array.from({ length: 41 }, (_, i) => i * 5).filter((x) => after || x <= x0);
-  return sv("g", {}, sv("path", { class: "fill", d: "M" + P.map((x) => `${x} ${H / 2 - half(x)}`).join("L") + "L" + P.toReversed().map((x) => `${x} ${H / 2 + half(x)}`).join("L") + "Z" }), sv("path", { class: "screen", d: `M${x0} 14V${H - 14}` }));
+  return sv("g", { class: "waist" }, sv("path", { class: "fill", d: "M" + P.map((x) => `${x} ${H / 2 - half(x)}`).join("L") + "L" + P.toReversed().map((x) => `${x} ${H / 2 + half(x)}`).join("L") + "Z" }), sv("path", { class: "screen", d: `M${x0} 14V${H - 14}` }));
 }
 function valley(at) {   // the spot against the magnet's strength, and a mark at the strength `at`: 100 is the best one
   const low = 26, f = (x) => Math.max(14, H - low - ((x - 100) / 24) ** 2 * 40), P = Array.from({ length: 101 }, (_, i) => i * 2).filter((x) => f(x) > 14);
   return sv("g", {}, sv("path", { class: "curve", d: "M" + P.map((x) => `${x} ${f(x)}`).join("L") }), sv("path", { class: "axis", d: `M4 ${H - 12}H196` }), sv("path", { class: "off", d: `M100 ${H - 12}V${H - low}M${at} ${H - 12}V${f(at)}` }), sv("circle", { class: "mark", cx: at, cy: f(at), r: 5 }));
 }
+// the beam's outline is turned with the machine (../direction.js), the other small drawings stay
+const along = (g) => sv("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true", "data-along": g.classList.contains("waist") ? "" : null }, g);
 function fights() {
-  $("fights").replaceChildren(...D.fights.map(([want, price, why], i) => el("figure", {}, ...[["You want ", want, 0], ["You pay with ", price, 1]].map(([a, t, n]) => el("div", { className: n ? "price" : "" }, PAIRS[i] ? sv("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, PAIRS[i][n]()) : "", el("p", {}, el("small", { textContent: a }), t))), el("figcaption", { textContent: `The reason: ${why}.` }))));
+  $("fights").replaceChildren(...D.fights.map(([want, price, why], i) => el("figure", {}, ...[["You want ", want, 0], ["You pay with ", price, 1]].map(([a, t, n]) => el("div", { className: n ? "price" : "" }, PAIRS[i] ? along(PAIRS[i][n]()) : "", el("p", {}, el("small", { textContent: a }), t))), el("figcaption", { textContent: `The reason: ${why}.` }))));
 }
 function trust() { $("trust").replaceChildren(el("ul", {}, ...D.trust.map((t) => el("li", { innerHTML: t })))); }
 

@@ -40,3 +40,5 @@
 /* on a phone below the buttons of the views, which would hide it */
 @media (max-width: 860px) { #state { top: 140px; } }
 @media (max-width: 860px) { #whose { bottom: 52px; } } /* above the line about the 3D model */
+/* "Beam flies" is said by the two buttons where the bar is full */
+@media (max-width: 1799px) { #way-round > span { display: none; } #way-round { padding-left: 2px; } }
