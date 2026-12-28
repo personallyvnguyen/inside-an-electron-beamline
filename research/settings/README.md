@@ -12,6 +12,7 @@ Each file holds the knobs of one setting. **Simulated, not measured; we have not
 | [`least-emittance-50nC-6ps`](least-emittance-50nC-6ps.yaml) | 50,000 pC | least emittance at YAG7, nothing lost in Pocketbeam, mm mrad | 21.89 |  | 19.08 | 99.36 % | with a finer grid RF-Track's numbers at 50 nC still grow: not settled |
 | [`least-emittance-50nC-12ps`](least-emittance-50nC-12ps.yaml) | 50,000 pC | least emittance at YAG7, nothing lost in Pocketbeam, mm mrad | 19.48 |  | 17.12 | 99.41 % | with a finer grid RF-Track gives 29.8 |
 | [`least-emittance-50nC-6ps-SolM-440A`](least-emittance-50nC-6ps-SolM-440A.yaml) | 50,000 pC | least emittance at YAG7, nothing lost in Pocketbeam, mm mrad | 30.53 |  | 26.01 | 99.14 % | SolM at 440 A; not settled at 50 nC |
+| [`emittance-5-at-5.5nC`](emittance-5-at-5.5nC.yaml) | 5,500 pC | an emittance of about 5 mm mrad at YAG7, mm mrad | 4.84 |  | 5 | 99.1 % | at 5 nC the same search gives 4.46 and 4.63; [by charge](../data/sections/emittance_by_charge.csv) |
 | [`smallest-spot-100pC`](smallest-spot-100pC.yaml) | 100 pC | smallest spot at YAG7, mm rms, both planes | 0.0044 |  | 0.0048 | 96.85 % |  |
 | [`smallest-spot-500pC`](smallest-spot-500pC.yaml) | 500 pC | smallest spot at YAG7, mm rms, both planes | 0.0087 |  | 0.0098 | 97.39 % |  |
 | [`smallest-spot-2000pC`](smallest-spot-2000pC.yaml) | 2,000 pC | smallest spot at YAG7, mm rms, both planes | 0.0147 | 0.0181 | 0.0193 | 99.01 % | with 50,000 macroparticles; RF-Track with 10,000: 0.0159. So about 0.02 mm |

@@ -44,7 +44,7 @@ One knob moved in each run from the start setting of 2 nC; 10,000 macroparticles
 Both programs from the same 10,000 start electrons, three laser spots, only the charge changed: [by_charge.csv](../data/accuracy/by_charge.csv). Pocketbeam in percent of RF-Track, at YAG7.
 
 <!--fill:md-charge-->
-6 of 19 runs so far.
+8 of 19 runs. The work was stopped on 27 December 2026; the rest is not computed.
 
 | Laser spot | Charge | Size | Emittance | Length | Lost in RF-Track | Lost in Pocketbeam |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,6 +52,8 @@ Both programs from the same 10,000 start electrons, three laser spots, only the 
 | 1.88 mm | 30 pC | +2.0 % | +0.2 % | -0.1 % | 0.2 % | 0.0 % |
 | 1.88 mm | 100 pC | +2.6 % | +0.1 % | 0.0 % | 0.2 % | 0.0 % |
 | 1.88 mm | 300 pC | +6.8 % | +0.7 % | +0.1 % | 0.2 % | 0.0 % |
+| 1.88 mm | 1 nC | -3.9 % | -3.5 % | +0.3 % | 0.2 % | 0.0 % |
+| 1.88 mm | 3 nC | -3.3 % | -1.6 % | +0.7 % | 0.2 % | 0.0 % |
 | 0.50 mm | 1 nC | +6.2 % | +8.4 % | +1.0 % | 0.4 % | 0.0 % |
 | 3.50 mm | 50 nC | -19.3 % | -18.0 % | +3.2 % | 1.2 % | 0.0 % |
 
@@ -63,7 +65,7 @@ Both programs from the same 10,000 start electrons, three laser spots, only the 
 One thing changed at a time from 10,000 macroparticles on 32x32x64, against the same program's finest run (Pocketbeam: 200,000 on 64x64x128, steps half as long; RF-Track: 50,000 on 64x64x128): [convergence.csv](../data/accuracy/convergence.csv), settings in [settings.json](../programs/accuracy/settings.json). The RF-Track runs at SolM 440 A are older ones from [rftrack_numerics.csv.gz](../data/rftrack_numerics.csv.gz), without the push behind YAG4; Pocketbeam ran without it there too.
 
 <!--fill:md-convergence-->
-89 of 212 RF-Track runs so far.
+113 of 212 RF-Track runs. The work was stopped on 27 December 2026; the rest is not computed.
 
 | Program | Setting | Run | Size at YAG7, against the finest | Emittance | Lost | Seconds x threads |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -144,11 +146,11 @@ Noise: one standard deviation of the usual run, of runs with 9,990 to 10,010 mac
 | --- | --- | --- | --- | --- |
 | 2 nC, start setting | 0.60 % | 0.02 % | 0.08 % | 0.01 % |
 | 2 nC, SolM 440 A | 1.13 % | 0.09 % | not run | not run |
-| 1 nC | 0.78 % | 0.47 % | computing | computing |
-| 50 nC | 0.44 % | 0.32 % | computing | computing |
-| 2 nC, smallest spot | 0.68 % | 0.68 % | computing | computing |
+| 1 nC | 0.78 % | 0.47 % | 0.05 % | 0.03 % |
+| 50 nC | 0.44 % | 0.32 % | 0.05 % | 0.05 % |
+| 2 nC, smallest spot | 0.68 % | 0.68 % | 0.04 % | 0.04 % |
 | 10 pC | 0.07 % | 0.00 % | 0.01 % | 0.01 % |
-| 100 pC | 0.09 % | 0.01 % | computing | computing |
+| 100 pC | 0.09 % | 0.01 % | not computed | not computed |
 | 1 nC, start setting | 0.55 % | 0.03 % | 0.04 % | 0.02 % |
 | 10 nC, wide laser spot | 0.59 % | 0.13 % | 0.30 % | 0.05 % |
 <!--/fill:md-noise-->
@@ -201,7 +203,7 @@ Noise: one standard deviation of the usual run, of runs with 9,990 to 10,010 mac
 <!--/fill:md-disagree-->
 
 - Start setting, 2 nC, beam size at YAG7: RF-Track 3.71 mm, Pocketbeam 3.63, Impact-T 3.60. The difference arises close to the cathode; without the push between electrons RF-Track and Impact-T agree within 0.1 percent.
-- With the laser spot off centre RF-Track loses electrons before the first screen, more the further it is off; Pocketbeam loses none. **The reason is being checked.**
+- With the laser spot off centre RF-Track loses electrons before the first screen, more the further it is off; Pocketbeam loses none. **The reason is open.**
 
 ![Where the programs part](../figures/accuracy_disagree.png)
 

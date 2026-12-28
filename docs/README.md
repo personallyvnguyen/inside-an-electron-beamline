@@ -1,6 +1,6 @@
 # Index: every document, data set and program
 
-As of 27 December 2026. Everything here is **simulated, not measured**, and unofficial. "Being checked" means that the work
+As of 27 December 2026. Everything here is **simulated, not measured**, and unofficial. "Open" means that work
 exists and its result is not settled.
 
 New here? Read [the overview](../.github/README.md) first. Want to go on with the work? Read [CONTINUE.md](CONTINUE.md).
@@ -17,16 +17,16 @@ New here? Read [the overview](../.github/README.md) first. Want to go on with th
 | [The tracker: REVIEWS.md](../awa_twin_apps/web_demo/shared/live/REVIEWS.md) | Faults that reviews found in the tracker, repaired and still open | published |
 | [The website: README](../awa_twin_apps/web_demo/README.md) | How the pages are made and which runs they show | published |
 | [Findings](../research/notes/findings.md) | What we found, by topic, each with its number, how sure it is, the table and the page | published |
-| [How accurate is it?](../research/notes/accuracy.md) | Pocketbeam beside formulas, RF-Track and Impact-T; convergence, noise, computing time; how to repeat it | runs still coming in |
+| [How accurate is it?](../research/notes/accuracy.md) | Pocketbeam beside formulas, RF-Track and Impact-T; convergence, noise, computing time; how to repeat it | 8 of 19 runs by charge and 113 of 212 for convergence and noise; the rest is not computed |
 | [Learnings](../research/notes/learnings.md), [physics](../research/notes/physics.md) | How we worked and what went wrong; what rules this beam, after a textbook | published |
 | [Settings](../research/settings/README.md) | The best settings as files to load, with what each program says | simulated, not measured |
 | [Tried and dropped](../research/notes/tried-and-dropped.md), [open questions](../research/notes/open-questions.md), [how it was made](../research/notes/how-it-was-made.md) | What not to repeat, what to do next | published |
 | [The narrowest beams found](results.md) | What to set for a small beam, for five charges | computed with two programs, not measured |
 | [The report](report/README.md) | Method, checks and results as a paper | draft |
 | [What could be changed on the machine](better-machine.md) | Materials and engineering, with sources | simulated, not measured |
-| [The recipe for a reference run](../research/notes/reference-recipe.md) | Which numerics an RF-Track run needs | published, one point being checked |
+| [The recipe for a reference run](../research/notes/reference-recipe.md) | Which numerics an RF-Track run needs | published, one point open |
 | [The beamline in 3D](../research/3d/README.md) | The models, how to open and build them, what is guessed | published |
-| Verification of the tracker, converged | Whether emittance and Twiss parameters are within 1 percent | being checked |
+| Verification of the tracker, converged | Whether emittance and Twiss parameters are within 1 percent | open |
 
 Written by RadiaSoft, and the base of all this:
 [README](../README.md), [the lattice and its sources](../lattices/README.md), [the fits](../awa_twin_apps/fits/README.md),

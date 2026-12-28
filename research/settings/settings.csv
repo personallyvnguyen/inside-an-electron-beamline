@@ -6,6 +6,7 @@ least-emittance-1nC-small-laser-spot,1000,"least emittance at YAG7, nothing lost
 least-emittance-50nC-6ps,50000,"least emittance at YAG7, nothing lost in Pocketbeam",mm mrad,21.89,19.08,,99.36,with a finer grid RF-Track's numbers at 50 nC still grow: not settled
 least-emittance-50nC-12ps,50000,"least emittance at YAG7, nothing lost in Pocketbeam",mm mrad,19.48,17.12,,99.41,with a finer grid RF-Track gives 29.8
 least-emittance-50nC-6ps-SolM-440A,50000,"least emittance at YAG7, nothing lost in Pocketbeam",mm mrad,30.53,26.01,,99.14,SolM at 440 A; not settled at 50 nC
+emittance-5-at-5.5nC,5500,an emittance of about 5 mm mrad at YAG7,mm mrad,4.843,4.996,,99.1,SolM at 440 A
 smallest-spot-100pC,100,smallest spot at YAG7,"mm rms, both planes",0.0044,0.0048,,96.85,
 smallest-spot-500pC,500,smallest spot at YAG7,"mm rms, both planes",0.0087,0.0098,,97.39,
 smallest-spot-2000pC,2000,smallest spot at YAG7,"mm rms, both planes",0.0147,0.0193,0.0181,99.01,"with 50,000 macroparticles; RF-Track with 10,000: 0.0159. So about 0.02 mm"

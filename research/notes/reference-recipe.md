@@ -15,7 +15,7 @@ repository; `pip install -e '.[twin]'` in the repository's folder installs it fr
 | space-charge step | 1 mm, or 4 to save time | 4 changes size by 0.2 and emittance by 0.1 percent and takes 194 in place of 487 seconds |
 
 **Error to state beside such a number** (2,000 pC): with 50,000 macroparticles about 1 to 2 percent in emittance for their number and 1 percent for the
-grid; with 10,000 about 5 to 7 percent. The push in front of the cathode is still being checked and is not in these errors.
+grid; with 10,000 about 5 to 7 percent. The push in front of the cathode is still open and is not in these errors.
 
 **At other charges.** At 50 nC nothing here suffices yet: a grid of 64x64x128 raised the emittance at YAG7 from 19.5 to 29.8 mm mrad at one setting, with 10,000 macroparticles. With a laser spot under 0.5 mm rms at 1 nC the charge that leaves the cathode is
 uncertain by about 2 of 100, whatever the program. Take 400 emission steps for a flash of 20 ps, and in general 100 for each 6 ps.
