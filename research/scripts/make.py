@@ -19,6 +19,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+import accuracy as journal
+
 HERE = pathlib.Path(__file__).resolve().parents[1]
 SCREENS = ("YAG1", "YAG2", "YAG3", "YAG4", "YAG5", "YAG7")
 BLUE, ORANGE = "#257de0", "#f47230"
@@ -639,8 +641,13 @@ def emulator_tests():
     write("emulator_tests", "quantity,screen,training_runs,half_below_percent,90_of_100_below_percent".split(","), rows, fig)
 
 
+def accuracy():
+    """How far Pocketbeam is from formulas, RF-Track and Impact-T, whether each program settles, and what a run costs"""
+    journal.draw(HERE / "figures", narrow=False, kinds=("png",), dpi=200, before="accuracy_")
+
+
 ALL = (search, knobs, shares, numerics, programs, emulator, source, solenoid, times, sections, beams, crooked, quadscan, smallest, tolerance)
-ALL += (distribution, race, rules, three, pairs, numerics50, measured, improve, emulator_tests)
+ALL += (distribution, race, rules, three, pairs, numerics50, measured, improve, emulator_tests, accuracy)
 
 if __name__ == "__main__":
     known = {f.__name__: f for f in ALL}

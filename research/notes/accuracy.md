@@ -61,7 +61,7 @@ Both programs from the same 10,000 start electrons, three laser spots, only the 
 One thing changed at a time from 10,000 macroparticles on 32x32x64, against the same program's finest run (Pocketbeam: 200,000 on 64x64x128, steps half as long; RF-Track: 50,000 on 64x64x128): [convergence.csv](../data/accuracy/convergence.csv), settings in [settings.json](../programs/accuracy/settings.json). The RF-Track runs at SolM 440 A are older ones from [rftrack_numerics.csv.gz](../data/rftrack_numerics.csv.gz), without the push behind YAG4; Pocketbeam ran without it there too.
 
 <!--fill:md-convergence-->
-25 of 212 RF-Track runs so far.
+63 of 212 RF-Track runs so far.
 
 | Program | Setting | Run | Size at YAG7, against the finest | Emittance | Lost | Seconds x threads |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -140,12 +140,12 @@ Noise: one standard deviation of the usual run, of runs with 9,990 to 10,010 mac
 <!--fill:md-noise-->
 | Setting | Pocketbeam, emittance | Pocketbeam, size | RF-Track, emittance | RF-Track, size |
 | --- | --- | --- | --- | --- |
-| 2 nC, start setting | 0.60 % | 0.02 % | computing | computing |
+| 2 nC, start setting | 0.60 % | 0.02 % | 0.08 % | 0.01 % |
 | 2 nC, SolM 440 A | 1.13 % | 0.09 % | not run | not run |
 | 1 nC | 0.78 % | 0.47 % | computing | computing |
 | 50 nC | 0.44 % | 0.32 % | computing | computing |
 | 2 nC, smallest spot | 0.68 % | 0.68 % | computing | computing |
-| 10 pC | 0.07 % | 0.00 % | computing | computing |
+| 10 pC | 0.07 % | 0.00 % | 0.01 % | 0.01 % |
 | 100 pC | 0.09 % | 0.01 % | computing | computing |
 | 1 nC, start setting | 0.55 % | 0.03 % | computing | computing |
 | 10 nC, wide laser spot | 0.59 % | 0.13 % | computing | computing |

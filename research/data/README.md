@@ -241,6 +241,34 @@ Two settings of ours at 1 nC and 50 nC (`settings.csv`), not set again for each 
 | `mean_percent` | % | mean difference, below 0: Pocketbeam is smaller |
 | `half_within_percent`, `of_100_95_within_percent`, `worst_percent` | % | size of the difference |
 
+### `accuracy/`: how accurate is it?
+
+What the page [How accurate is it?](https://pocketbeam.pages.dev/accuracy/) shows; method and numbers in [the note](../notes/accuracy.md).
+
+| File | Rows | What |
+|---|---|---|
+| `formulas.csv` | 42 | Pocketbeam and Impact-T against exact formulas for single parts |
+| `settings_130.csv.gz` | 2,340 | 130 settings, one knob moved at a time, in RF-Track and Pocketbeam, both with 10,000 macroparticles on 32x32x64: six quantities on three screens |
+| `settings_130_summary.csv` | 18 | mean, spread and largest difference of these |
+| `by_charge.csv` | 6 a run | both programs from the same start electrons, 10 pC to 60 nC, three laser spots |
+| `convergence.csv` | 1 a run | the same settings with other macroparticles, grids, steps and start electrons, both programs, with the time each run took |
+| `disagree.csv` | 156 | straight and crooked machines, and a laser spot off centre, in both programs |
+| `three_smallest_spot.csv` | 6 | the setting of the smallest spot in three programs |
+| `runs.csv` | 3 | how many runs are in, and how many are planned |
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `formula`, `program_says`, `difference_percent` | as in `check`, % | the exact value, the program's, and the difference; for Impact-T the largest difference of one electron in percent of the beam's own spread |
+| `rftrack`, `pocketbeam` | mm, mm mrad, ps, MeV, keV, m | the value in each program: size, emittance, length, energy, spread, beta; x and y as their geometric mean |
+| `mean_percent`, `standard_deviation`, `standard_error` | % | Pocketbeam in percent of RF-Track, over the 130 settings |
+| `mean_low_95`, `mean_high_95`; `middle_95_low`, `middle_95_high` | % | 95 percent interval of the mean, from 4,000 redraws; the range that holds the middle 95 percent of the settings |
+| `setting`, `case`, `changed` | | the setting ([settings.json](../programs/accuracy/settings.json)), what the run is called, and what is changed from the usual run (`base`) |
+| `start_electrons` | | usual: evenly spread (quasi-random), the same in every run; a number: another draw |
+| `time_step` | | RF-Track: mm of flight at the speed of light; Pocketbeam: 1 is the usual steps, 2 twice as long |
+| `push_step_mm`, `tolerance`, `emission_steps` | mm, , 1 | how often the push between electrons is worked out, the integrator's tolerance, steps while electrons leave the cathode; RF-Track only |
+| `seconds`, `threads` | s | time of the run; see [the note](../notes/accuracy.md#5-computing-time) for the processors |
+| `laser_off_centre_mm` | mm | how far the laser spot is from the cathode's centre; empty where it was moved while steering |
+
 ### `goals/`, `improve/`, `rules/`, `measured_2021/`, `emulator_tests.csv`
 
 | File | Rows | What |

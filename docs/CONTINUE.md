@@ -82,6 +82,7 @@ More, with what each needs and where to start: [open questions](../research/note
 |---|---|
 | About 100,000 runs as tables: settings, sizes, emittances at every screen, study by study | [research/data](../research/data/README.md) |
 | All final numbers, each with unit, program, numerics, error and table | [values.csv](../research/data/values/values.csv) |
+| How accurate it is: against formulas, RF-Track and Impact-T, by charge, and how finely one must compute | [accuracy.md](../research/notes/accuracy.md) |
 | The best settings as files to load | [research/settings](../research/settings/README.md) |
 | Each figure and table again with one command | [make.py](../research/scripts/make.py) |
 | The programs behind them, a folder for each study: searches, sections, crooked machines, emulator, RF-Track, Impact-T | [research/programs](../research/programs/README.md) |

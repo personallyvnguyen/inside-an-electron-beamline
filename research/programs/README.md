@@ -69,6 +69,7 @@ Programs marked RF need [RF-Track through the twin](../notes/reference-recipe.md
 | | `qscan.py`, then `qfit.py`: four-pole scans and their fits | `python3 qscan.py ../out nom.json` |
 | | `rf5.py`, `offs.py`, `offs2.py` (RF): the same in RF-Track | |
 | `three_programs/` | `exact.py` (IT): Impact-T against formulas; `fields.py` (RF), then `line.py` and `again.py` (IT) | `python3 exact.py ../out` |
+| `accuracy/` | `pocketbeam_runs.py`: other macroparticles, grids, steps and draws; `rftrack_runs.py` (RF): the same | `python3 pocketbeam_runs.py ../out/runs.jsonl $FAST_TWIN start` |
 | `goals/` | `hard.py` (RF), `only.py`, `refine.py`, `zone2.py`: the magnets alone, tried hard | `python3 only.py ../out/only` |
 | `improve/` | `jobs.py`, `more.py`, `quads.py`: changes of the machine; `wake.py`: the wave behind a bunch | `python3 jobs.py ../out 4 3000` |
 | `rules/` | `make_in.py` writes the settings, the tracker computes them, `judge.py` and `judge2.py` fit the rules | |
