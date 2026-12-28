@@ -6,6 +6,7 @@
 |---|---|
 | `header.html`, `footer.html` | the head and the foot of every page (`{{header}}`, `{{footer}}`) |
 | `site.css`, `theme.js` | the colours, the lettering, light and dark |
+| `direction.js` | which way the beam flies on every picture, from right to left or the other way: the setting, and the helper that turns a drawing, a row or a film (`data-along`, `data-flies`, `Direction.canvas()`) |
 | `way.js` | the menu, the sidebar, the search |
 | `reading-aid.js`, `reading-aid.css` | on a page that is read: the line of progress, the section one is in and the minutes left, the list of sections, the keys J and K, and each section's conclusion at its heading and in the list. The conclusions are written by hand in `../summaries.json`; when the site is built, a heading without one, or one without its heading, is named, and one of more than 14 words stops it. `../export.py` counts the words and writes the sections in (`_reading_aid()`) |
 | `terms.json`, `terms.js` | every word and unit, and its explanation where it stands |

@@ -101,7 +101,7 @@ ahead of time (`hall.js`, files in `../real/line/`). All calls stay as they are.
 |---|---|
 | `real` | `true`: chosen for the device; `"full"`: up to 20.5 MB, little by little; `"light"`: about 4 MB, textures of 1024, without bolts |
 | `first` | the place [m] whose piece is loaded first; `open()` is done when it is there, `s.machine.rest` when all six are |
-| side | the room can be seen only from its aisle, where the beam flies from right to left. For the other direction (`../direction.js`) the picture is shown mirrored, by itself; the simple drawing is mirrored for right to left. All calls, angles `az` and places on the canvas are as in the simple drawing. `open(canvas, { real: true, mirrored: false })` shows it as it was built. A picture or film taken from the scene is mirrored already: do not mirror it again |
+| side | the room can be seen only from its aisle, where the beam flies from right to left. For the other direction (`../direction.js`) the picture is shown mirrored, by itself; the simple drawing is mirrored for right to left. All calls, angles `az` and places on the canvas are as in the simple drawing. `open(canvas, { direction: "rtl" })` or `"ltr"` holds one of them; `s.direction("ltr")` turns it round at once. A picture or film taken from the scene has the direction it was taken with: mark it `data-flies="ltr"` or `"rtl"` |
 | `cut(k)` | takes the side towards the aisle off, round the beam |
 | `apart(name)` | lays the piece that was cut off into the aisle |
 | `wires(name)` | lights one part's own cables up to their supply and gives `{way, to, kind}`; null puts them out. The ways are ours |
