@@ -1,0 +1,11 @@
+/* a figure as it stands in a journal: black on white in both modes */
+.paper { margin: 14px 0 8px; max-width: 900px; } .paper img { display: block; width: 100%; height: auto; padding: 18px; background: #fff; border-radius: 6px; } .paper figcaption { margin-top: 10px; font-size: 16px; line-height: 1.42; color: var(--ink-2); }
+.files { font-size: var(--t2); } .files a { margin-right: 16px; } .so-far { font-size: var(--t2); color: var(--ink-2); } .so-far b { color: var(--ink); }
+.wide { overflow-x: auto; margin: var(--s3) 0; max-width: 900px; } .wide table { width: 100%; border-collapse: collapse; font-size: var(--t2); line-height: 1.35; font-variant-numeric: tabular-nums; } .wide caption { text-align: left; padding-bottom: var(--s2); color: var(--ink-2); }
+.wide :is(td, th) { padding: 7px 0 7px 14px; text-align: right; border-bottom: 1px solid var(--raised); vertical-align: baseline; } .wide thead th { vertical-align: bottom; border-color: var(--edge); } .wide tr > :first-child { padding-left: 0; text-align: left; }
+.wide .open :is(td, th) { text-align: left; } .wide .open tbody th { width: 9.5em; } .wide .open td:last-child { width: 44%; }
+#not li { margin-bottom: var(--s2); }
+@media (max-width: 860px) {
+  .paper img { padding: 10px; } .files a { display: inline-block; padding: 6px 0; } .wide table { font-size: 15px; } .wide :is(td, th) { padding-left: 8px; } #settings .wide :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { display: none; }
+  .wide .open, .wide .open :is(tbody, tr, th, td) { display: block; width: auto !important; } .wide .open thead { display: none; } .wide .open tr { padding: 10px 0; border-bottom: 1px solid var(--edge); } .wide .open :is(th, td) { padding: 2px 0; border: 0; } .wide .open td:last-child { color: var(--ink-2); }
+}

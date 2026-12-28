@@ -7,6 +7,16 @@
     "true-scale": ["17.8 m", "the whole line, at true size"],
     "world": "The principle is the same everywhere, but the settings are not."
   },
+  "accuracy": {
+    "top": ["3 %", "smaller than in RF-Track; which is right is open"],
+    "formulas": ["0.02 %", "off for magnets, 0.7 for the push of a ball"],
+    "settings": ["2.8 %", "apart in size, 1.0 in emittance"],
+    "charge": "From 10 pC to 60 nC, for three laser spots.",
+    "convergence": "Each program beside its own finest run.",
+    "time": "Seconds here, minutes there, on one processor core.",
+    "disagree": "Losses off centre, the smallest spot, and 50 nC.",
+    "not": "Programs beside programs, not beside the machine."
+  },
   "argonne": {
     "top": ["150 MeV", "gained per metre, best single step, in short tubes"],
     "argonne-and-its-wakefield-accelerator": "If one bunch can push another, accelerators could become much shorter.",

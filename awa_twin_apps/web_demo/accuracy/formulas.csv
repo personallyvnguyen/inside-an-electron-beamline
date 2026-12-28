@@ -1,0 +1,43 @@
+program,part,check,formula,program_says,difference_percent
+Pocketbeam,way without fields,"drift of 3 m, x [mm]",4,4,0
+Pocketbeam,four-pole magnet,"thick quadrupole, x after [mm]",0.981153,0.981153,0
+Pocketbeam,four-pole magnet,"thick quadrupole, x' after [mrad]",-0.223124,-0.223124,0
+Pocketbeam,four-pole magnet,"thick quadrupole, y after [mm]",1.01897,1.01897,0
+Pocketbeam,four-pole magnet,thin quadrupole's focal length [m],445.363,445.391,0.0063
+Pocketbeam,solenoid,solenoid's focal length [m],207.619,207.662,0.02049
+Pocketbeam,solenoid,solenoid's turn of the beam [rad],0.0329139,0.0329139,-3e-05
+Pocketbeam,push between electrons,pull of the cathode on a ball [1/mm],-0.00109926,-0.00109502,-0.38569
+Pocketbeam,push between electrons,"uniform ball's field, grid 8x8x16 [1/mm2]",0.00219853,0.00169448,-22.9266
+Pocketbeam,accelerating cavity,linac's energy gain on crest [MeV],8.98438,8.98237,-0.02231
+Pocketbeam,push between electrons,"uniform ball's field, grid 16x16x32 [1/mm2]",0.00219853,0.00210952,-4.04856
+Pocketbeam,push between electrons,"uniform ball's field, grid 32x32x64 [1/mm2]",0.00219853,0.0021826,-0.72432
+Pocketbeam,push between electrons,"uniform ball's field, grid 64x64x128 [1/mm2]",0.00219853,0.00219774,-0.03554
+Pocketbeam,push between electrons,"ball's free expansion, gamma 1.0, rms x / start",1.5,1.49055,-0.63014
+Pocketbeam,push between electrons,"ball's free expansion, gamma 10.0, rms x / start",1.5,1.49061,-0.62603
+Impact-T 3.1.5,way without fields,drift 2 m: largest difference of one electron in x mm,,,1.79866e-10
+Impact-T 3.1.5,way without fields,drift 2 m: largest difference of one electron in y mm,,,1.59017e-10
+Impact-T 3.1.5,way without fields,drift 2 m: largest difference of one electron in px MeV/c,,,9.84968e-14
+Impact-T 3.1.5,way without fields,drift 2 m: largest difference of one electron in py MeV/c,,,9.25859e-14
+Impact-T 3.1.5,way without fields,drift 2 m: largest difference of one electron in K MeV,,,9.67445e-12
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 3.0 ps: largest difference of one electron in x mm",,,0.00605021
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 3.0 ps: largest difference of one electron in y mm",,,0.0030824
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 3.0 ps: largest difference of one electron in px MeV/c",,,0.00136127
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 3.0 ps: largest difference of one electron in py MeV/c",,,0.000749724
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 3.0 ps: largest difference of one electron in K MeV",,,7.01397e-11
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 1.5 ps: largest difference of one electron in x mm",,,0.00765473
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 1.5 ps: largest difference of one electron in y mm",,,0.00342539
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 1.5 ps: largest difference of one electron in px MeV/c",,,0.000132929
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 1.5 ps: largest difference of one electron in py MeV/c",,,0.000135606
+Impact-T 3.1.5,four-pole magnet,"four-pole magnet, step 1.5 ps: largest difference of one electron in K MeV",,,1.04e-10
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 1.0 ps: largest difference of one electron in x mm",,,0.00940997
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 1.0 ps: largest difference of one electron in y mm",,,0.0103441
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 1.0 ps: largest difference of one electron in px MeV/c",,,0.0263614
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 1.0 ps: largest difference of one electron in py MeV/c",,,0.0328547
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 1.0 ps: largest difference of one electron in K MeV",,,9.67445e-12
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 0.5 ps: largest difference of one electron in x mm",,,0.00406669
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 0.5 ps: largest difference of one electron in y mm",,,0.00395143
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 0.5 ps: largest difference of one electron in px MeV/c",,,0.010717
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 0.5 ps: largest difference of one electron in py MeV/c",,,0.0119852
+Impact-T 3.1.5,solenoid,"solenoid field 0.1 T over 1 m, step 0.5 ps: largest difference of one electron in K MeV",,,9.67445e-12
+Impact-T 3.1.5,accelerating cavity,"cavity field 20 MV/m over 0.4 m, step 1.0 ps: largest difference of one electron in K MeV",,,1.08197
+Impact-T 3.1.5,accelerating cavity,"cavity field 20 MV/m over 0.4 m, step 0.25 ps: largest difference of one electron in K MeV",,,0.274266

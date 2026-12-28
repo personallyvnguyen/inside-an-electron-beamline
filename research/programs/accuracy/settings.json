@@ -1,0 +1,168 @@
+{
+ "start": {
+  "what": "start setting, 2 nC",
+  "knobs": {},
+  "emission_steps": 100,
+  "push_behind_YAG4": true
+ },
+ "SolM440": {
+  "what": "start setting with SolM at 440 A, 2 nC",
+  "knobs": {
+   "SolM_current": 440.0
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": false
+ },
+ "1nC": {
+  "what": "1 nC, small emittance",
+  "knobs": {
+   "SolBF_current": 550.0,
+   "L4_P_actual": 1.0,
+   "L6_P_actual": 1.0,
+   "charge_pC": 1000.0,
+   "SolM_current": 440.0,
+   "laser_sigma_mm": 0.5,
+   "laser_length_ps": 5.99369,
+   "Gun_phid": -12.13473,
+   "L1_phid": 6.51905,
+   "SolL1_current": 157.81589,
+   "L2_phid": -11.16364,
+   "SolL2_current": 8.87421,
+   "SolL4_current": 41.6108,
+   "DQ4_K1": -10.0,
+   "DQ5_K1": -7.09266,
+   "DQ6_K1": 10.0,
+   "DQ7_K1": 3.49571
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ]
+ },
+ "50nC": {
+  "what": "50 nC, small emittance",
+  "knobs": {
+   "SolBF_current": 550.0,
+   "L4_P_actual": 1.0,
+   "L6_P_actual": 1.0,
+   "charge_pC": 50000.0,
+   "SolM_current": 474.83011,
+   "laser_sigma_mm": 3.75205,
+   "laser_length_ps": 6.00383,
+   "Gun_phid": -22.9635,
+   "L1_phid": -8.25872,
+   "SolL1_current": 1.82603,
+   "L2_phid": -6.89796,
+   "SolL2_current": 119.31387,
+   "SolL4_current": 123.85194,
+   "DQ4_K1": -5.70064,
+   "DQ5_K1": 1.58681,
+   "DQ6_K1": 5.37053,
+   "DQ7_K1": -0.7328
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ]
+ },
+ "small": {
+  "what": "2 nC, smallest spot at YAG7",
+  "knobs": {
+   "charge_pC": 2000.0,
+   "laser_sigma_mm": 0.589234,
+   "laser_length_ps": 12.125,
+   "SolBF_current": 506.424,
+   "Gun_phid": -10.155999999999999,
+   "SolM_current": 413.56399999999996,
+   "L1_phid": 0.4464000000000006,
+   "SolL1_current": 20.979,
+   "L2_phid": -2.605800000000002,
+   "SolL2_current": 2.1350000000000002,
+   "SolL4_current": 0.0,
+   "DQ4_K1": 0.9972841086288285,
+   "DQ5_K1": 0.6231356949985696,
+   "DQ6_K1": -6.573310588874945,
+   "DQ7_K1": 5.357120809313143
+  },
+  "emission_steps": 200,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   15,
+   15
+  ]
+ },
+ "c10": {
+  "what": "start setting, 10 pC",
+  "knobs": {
+   "charge_pC": 10.0
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ],
+  "noise_only": true
+ },
+ "c100": {
+  "what": "start setting, 100 pC",
+  "knobs": {
+   "charge_pC": 100.0
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ],
+  "noise_only": true
+ },
+ "c1000": {
+  "what": "start setting, 1 nC",
+  "knobs": {
+   "charge_pC": 1000.0
+  },
+  "emission_steps": 100,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ],
+  "noise_only": true
+ },
+ "c10000": {
+  "what": "10 nC, wide laser spot",
+  "knobs": {
+   "SolBF_current": 550.0,
+   "L1_P_actual": 1.0,
+   "L2_P_actual": 1.0,
+   "L3_P_actual": 1.0,
+   "L4_P_actual": 1.0,
+   "L5_P_actual": 1.0,
+   "L6_P_actual": 1.0,
+   "charge_pC": 10000.0,
+   "laser_sigma_mm": 3.500360480196632,
+   "laser_length_ps": 13.89656458338732,
+   "Gun_phid": -20.0,
+   "SolM_current": 489.19618162495203,
+   "SolL1_current": 8.225031713470404,
+   "SolL2_current": 17.19086265733556,
+   "SolL4_current": 148.64511858378552,
+   "DQ4_K1": 3.0,
+   "DQ5_K1": 2.4243382655276395,
+   "DQ6_K1": -2.5955472345971105,
+   "DQ7_K1": -2.8641032097002435
+  },
+  "emission_steps": 232,
+  "push_behind_YAG4": true,
+  "pipe_mm": [
+   25,
+   15
+  ],
+  "noise_only": true
+ }
+}

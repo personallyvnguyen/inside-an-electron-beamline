@@ -93,7 +93,3 @@ html[data-kind="read"] main > section:is(#experts, #others, #out, #files) { max-
 .sims .inside ol { display: grid; } .sims .inside ol li { display: block; border-top: 0; }
 @media (max-width: 760px) { .sims .inside { grid-row: 4; } .inside #stage { height: 300px; } .plan { width: 720px; max-width: none; } .inside { overflow-x: auto; min-width: 0; } }
 html[data-kind="read"] main > section#experts > details[open] { width: auto; max-width: none; margin-right: 0; }
-
-/* a figure as it stands in a journal: black on white in both modes */
-.paper { margin: 14px 0 18px; max-width: 900px; } .paper img { display: block; width: 100%; height: auto; padding: 18px; background: #fff; border-radius: 6px; } .paper figcaption { margin-top: 10px; font-size: 16px; line-height: 1.42; color: var(--ink-2); } #accuracy .small a { margin-right: 16px; }
-#accuracy table { width: 100%; } @media (max-width: 860px) { #accuracy :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { display: none; } #accuracy table { font-size: 15px; } #accuracy :is(th, td) { white-space: normal; } #accuracy .small a { display: inline-block; padding: 6px 0; } }

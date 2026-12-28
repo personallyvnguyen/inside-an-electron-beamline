@@ -84,6 +84,7 @@ PAGES = {
     "wakefield": ("wakefield", "The beam that chases", "Simulate"),
     "original": ("original", "Original simulator", "Simulate"),
     "results": ("results", "What we found", "Results"),
+    "accuracy": ("accuracy", "How accurate is it?", "Results"),
     "best-settings": ("best", "Best settings", "Results"),
     "findings": ("findings", "Findings", "Results"),
     "real-beam": ("measured", "Against real measurements", "Results"),
@@ -129,6 +130,7 @@ VIEWS = (
     ("side", "Side by side", "side-by-side/?compare=solenoid"),
 )
 SHORT = {
+    "accuracy": "How accurate",
     "not-perfect": "If not perfect",
     "finding-the-best": "How rare is a good one",
     "data": "Settings and data",
@@ -159,6 +161,7 @@ ABOUT = {
     "parts": "Open each magnet and cavity, take it apart",
     "photographs": "What the 3D model was built from",
     "results": "How small the beam can get, and how sure",
+    "accuracy": "Beside formulas, RF-Track and Impact-T",
     "best-settings": "The best setting for each wish",
     "findings": "What came out, one by one",
     "better-machine": "Eight changes that might help",
@@ -210,6 +213,7 @@ READING = (
     "words",
     "next",
     "results",
+    "accuracy",
     "best-settings",
     "findings",
     "what-we-learned",
@@ -251,6 +255,7 @@ _FILLED = {
 # The pages that begin with their conclusion (`_answer()`), in the order of the table of all answers on results/
 ANSWERS = (
     "results",
+    "accuracy",
     "what-we-learned",
     "better-machine",
     "report",
@@ -281,6 +286,7 @@ DATED = (
     "continue",
     "argonne",
     "results",
+    "accuracy",
     "better-machine",
     "report",
 )
