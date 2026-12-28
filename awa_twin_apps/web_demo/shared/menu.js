@@ -58,6 +58,8 @@
   if (!b) return;
   let quiet = 0;
   const say = (t) => { said.textContent = t; said.hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { said.hidden = true; }, 3200); };
+  // on a phone GitHub stands in the head, and Share in the list of all pages
+  document.getElementById("share-phone")?.addEventListener("click", () => { document.getElementById("way-close")?.click(); b.click(); });
   b.addEventListener("click", async () => {
     const url = Direction.shared(location.href), title = document.title;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title, url }); } catch { /* closed again */ } return; }

@@ -156,3 +156,6 @@ p.whatis, #film .whatis { position: absolute; z-index: 4; right: 20px; top: 62px
 @media (max-width: 1180px) { #share span { display: none; } }
 /* a word that explains itself always takes the pointer, also where its text lies over a 3D picture and lets the pointer through */
 [data-term] { pointer-events: auto; }
+/* on a phone the head has GitHub where Share stands on a computer; Share is in the list of all pages (menu.js) */
+#code-phone, #share-phone { display: none; }
+@media (max-width: 860px) { .head #share { display: none; } #code-phone { display: grid; place-items: center; width: 44px; min-height: 44px; color: inherit; } #share-phone { display: block; min-height: 44px; margin: 4px 0 8px; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 4px; color: inherit; background: none; border: 0; padding: 0; } }
