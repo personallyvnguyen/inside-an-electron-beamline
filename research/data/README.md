@@ -172,6 +172,7 @@ All six linac cavities on, SolBF at 550 A, pipe assumed: 25 mm radius to YAG4 an
 | `energy.csv` | 17 | the energy with stronger fields |
 | `parallel.csv` | 13 | runs a minute with three ways to compute side by side |
 | `two_programs_twiss.csv` | 80 | eight winners in RF-Track and Pocketbeam with Twiss parameters |
+| `emittance_by_charge.csv` | 5 | the smallest emittance found from 2 to 8 nC with a 6 ps pulse and SolM up to 440 A, and its setting; Pocketbeam alone |
 | `rftrack_where_lost.csv` | 144 | where RF-Track loses electrons on the way to YAG4 |
 
 | Column | Unit | Meaning |
@@ -344,7 +345,7 @@ All tables are below 5 MB, so none of them had to go to the release.
 - **Emittances with 2,000 macroparticles are too large**, by 5 to 20 percent at the settings we checked, and with a random start bunch by up to 60
   percent (`rftrack_numerics.csv.gz`). Use them to compare settings, not as values.
 - **The programs differ.** In these tables our tracker gives sizes about 2 percent smaller than RF-Track at 2,000 pC, nearly the same everywhere. How the
-  electrons are pushed just in front of the cathode is being checked, in both programs.
+  electrons are pushed just in front of the cathode is open, in both programs.
 - **Small laser spots lose electrons at the cathode**, and how many depends on the numerics. The tracker version used here loses none.
 - **After YAG4 there is no push between the electrons** in these tables, as in the twin.
 - The tracker has been improved since. At five settings the newer version gave sizes up to 4 percent smaller, and

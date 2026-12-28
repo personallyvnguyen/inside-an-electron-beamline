@@ -42,17 +42,19 @@ Also there: [the film](https://pocketbeam.pages.dev/story/), [lessons](https://p
 
 ## Where this stands (27 December 2026)
 
-| Done | Being worked on | To do |
+The work stopped here on 27 December 2026; nothing is computing. **To go on with it, start with [Continue this work](../docs/CONTINUE.md).**
+
+| Done | Left open | To do |
 |---|---|---|
 | Pocketbeam, our own simulator, in three sizes: fine, coarse and quick | How small the spot can get at best, and what is proven about the limit | Compare with OPAL and ASTRA on a published case; Impact-T is done at two settings |
 | The smallest spot found on the last screen: about 0.02 mm at 2,000 pC, simulated; three programs give 0.015 to 0.019 mm; [how sure it is](https://pocketbeam.pages.dev/results/#limit) | Why the three programs differ close to the cathode | Find a small spot that is easier to hold |
 | 875 stored runs of RF-Track, about 100,000 runs in all, [public as tables](../research/data/README.md) with [every final number](../research/data/values/values.csv) and [how rare a good setting is](../research/notes/findings.md#searching) | RF-Track beside the crooked machines and at 50 nC | A check by the people who run the machine |
 | [Best settings at 1 nC and 50 nC](https://pocketbeam.pages.dev/results/), the charges the machine mostly runs at: about 1.4 mm mrad at 1 nC in two programs | 50 nC: the two programs do not agree yet | Try the 1 nC setting on the real machine |
 | The narrowest beams for five charges, computed with two programs | A search that needs few runs, and works for other machines too; [in sections, as at the machine](https://pocketbeam.pages.dev/finding-the-best/#sections) | Put wakefields into the model |
-| [If laser and machine are not perfect](https://pocketbeam.pages.dev/not-perfect/): 20 other starting beams and 100 crooked machines, simulated; an uneven laser spot costs far more than parts that are 0.3 mm off | The same in RF-Track | Set the machine again for each starting beam; a picture of the real laser spot |
-| [How accurate is it?](https://pocketbeam.pages.dev/accuracy/) Pocketbeam beside exact formulas, RF-Track and Impact-T, with [method and numbers](../research/notes/accuracy.md): 2.8 percent smaller than RF-Track in beam size at 130 settings; which one is right is open | RF-Track by charge, 10 pC to 60 nC, and how far each program settles; why RF-Track loses electrons when the laser spot is off centre | Compare with the real machine at known settings |
-| The machine in 3D, [as files](../research/3d/README.md) | What makes the real beam less orderly than the simulated one; an uneven laser spot is a possible cause | Run the tracker's own tests again after the changes of today |
-| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 12.5 percent off at settings the fit had not seen; the real beam is less orderly, in RF-Track as in ours, at all 51 settings of the scan | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft 0.3](https://pocketbeam.pages.dev/report/) is not verified |
+| [If laser and machine are not perfect](https://pocketbeam.pages.dev/not-perfect/): 20 other starting beams and 100 crooked machines, simulated; an uneven laser spot costs far more than parts that are 0.3 mm off | The same in RF-Track: a part is computed, and the programs disagree | Set the machine again for each starting beam; a picture of the real laser spot |
+| [How accurate is it?](https://pocketbeam.pages.dev/accuracy/) Pocketbeam beside exact formulas, RF-Track and Impact-T, with [method and numbers](../research/notes/accuracy.md): 2.8 percent smaller than RF-Track in beam size at 130 settings; which one is right is open | RF-Track by charge (8 of 19 runs) and how far it settles (113 of 212); why RF-Track loses electrons when the laser spot is off centre | Compare with the real machine at known settings |
+| The machine in 3D, [as files](../research/3d/README.md) | What makes the real beam less orderly than the simulated one; an uneven laser spot is a possible cause | Run the tracker's own tests again after the changes of 26 and 27 December |
+| A first [comparison with real measurements](https://pocketbeam.pages.dev/real-beam/): beam heights 12.5 percent off at settings the fit had not seen; the real beam is less orderly, in RF-Track as in ours, at all 51 settings of the scan | Finer RF-Track runs, and the push of the electrons close to the cathode | A paper; the [draft 0.4](https://pocketbeam.pages.dev/report/) is not verified |
 
 ### The simulators, from quick to slow
 

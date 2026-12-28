@@ -5,7 +5,7 @@ Short paragraphs for whoever goes on, person or AI. The numbers behind them are 
 **Judge a section by the next screen, not by YAG1.** The beam with the least emittance at YAG1 comes to a waist there and flies apart behind it. At 50 nC the searches that took it lost 39 to 60 percent of the electrons on the way to YAG7.
 Gun to YAG4 as one section, then the four magnets, did as well as turning all 13 knobs at once, in 53 to 64 percent of the computing time, because the second search starts from a stored beam.
 
-**An even laser spot matters more than 0.3 mm of alignment.** We expected crooked parts to be the trouble. They cost 0.6 percent of emittance at 1 nC in Pocketbeam (RF-Track loses electrons there, which is being checked); a spot that is 20 percent patchy costs 70. So a picture of the laser on the cathode is worth more to a simulation than a better survey.
+**An even laser spot matters more than 0.3 mm of alignment.** We expected crooked parts to be the trouble. They cost 0.6 percent of emittance at 1 nC in Pocketbeam (RF-Track loses electrons there, which is open); a spot that is 20 percent patchy costs 70. So a picture of the laser on the cathode is worth more to a simulation than a better survey.
 Crooked parts lose the beam before they spoil it: steer first, then look at the emittance.
 
 **How many particles, cells and steps a number needs.** For a look, 2,000 macroparticles on 16x16x32. For a comparison of settings, 10,000 on 32x32x64, the same in all. For a number to keep, 50,000. With too few particles the emittance is too large at 1 and 2 nC, by 5 to 30 percent;
@@ -15,7 +15,7 @@ Change one of these at a time until nothing changes, and do it at the setting yo
 **A start bunch in a fixed order beats a random one.** Quasi-random macroparticles give with 10,000 what a random draw does not reach with 50,000. The price: another seed does not show the error, so change the number of particles instead.
 
 **Programs differ, and a third one helped.** Two programs that differ by 3 percent do not say which is off. A third one, which shares no code with them, did two things: without the push between electrons it agreed with RF-Track within 0.1 percent on every screen, so fields, signs and phases were carried over rightly;
-with the push it showed that the difference is made in the first centimetres behind the cathode. Why is still being checked. What all three share, the description of the machine, no program can test. Give every program the same electrons, or you compare the draws.
+with the push it showed that the difference is made in the first centimetres behind the cathode. Why is still open. What all three share, the description of the machine, no program can test. Give every program the same electrons, or you compare the draws.
 
 **A fast model first, a slow one for the last word.** A formula-like model tries hundreds of settings in the time of one tracked run and points to a few; the tracker computes those, and its answers teach the quick one where it is off. That saved most runs at the start and less later on.
 The quick model must not judge: its small spots are 1.3 to 2.3 times too small. And the tracker must not have the last word either: our winner at 1,000 pC lost 8 percent of its electrons in RF-Track, more than we allow, and does not count.

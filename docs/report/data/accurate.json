@@ -2,11 +2,11 @@
  "about": "How accurate is it: from research/data/accuracy. charge: laser spot rms mm, charge pC, Pocketbeam in percent of RF-Track at YAG7 in size and emittance, electrons lost in percent in RF-Track and Pocketbeam. settle: program, setting, emittance with 2,000, 10,000 and 50,000 macroparticles on 32x32x64 and size with 10,000 in percent of the same program's finest run, noise of the emittance (one standard deviation, percent). two: lost and emittance, smallest and largest, in RF-Track and Pocketbeam. seconds: of the usual run on one core, smallest and largest",
  "runs": {
   "by_charge": [
-   4,
+   8,
    19
   ],
   "convergence_rftrack": [
-   63,
+   113,
    212
   ],
   "convergence_pocketbeam": [
@@ -29,6 +29,38 @@
    1.991,
    0.1727,
    0.25,
+   0.0
+  ],
+  [
+   1.875,
+   100,
+   2.643,
+   0.1408,
+   0.25,
+   0.0
+  ],
+  [
+   1.875,
+   300,
+   6.792,
+   0.7382,
+   0.24,
+   0.0
+  ],
+  [
+   1.875,
+   1000,
+   -3.943,
+   -3.477,
+   0.24,
+   0.0
+  ],
+  [
+   1.875,
+   3000,
+   -3.307,
+   -1.557,
+   0.23,
    0.0
   ],
   [

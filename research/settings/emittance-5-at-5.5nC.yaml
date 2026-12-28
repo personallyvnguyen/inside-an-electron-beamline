@@ -1,0 +1,26 @@
+# A normalized emittance of about 5 mm mrad at the last screen, at 5.5 nC. Simulated, not measured: RF-Track 4.84, Pocketbeam 5.00 mm mrad.
+# All six linac cavities on, SolBF 550 A, SolM 440 A, a straight machine, an even laser spot; pipe 25 mm to YAG4 and 15 mm behind it (assumed).
+# Every knob that is not named is as in lattices/state_2026-11-19.yaml. mm rms, ps, degrees from each part's crest, A, 1/m2 for 60 MeV/c.
+# Pocketbeam loads this file: Workbench, Save and load, Load a file.
+knobs:
+  SolBF_current: 550
+  L1_P_actual: 1
+  L2_P_actual: 1
+  L3_P_actual: 1
+  L4_P_actual: 1
+  L5_P_actual: 1
+  L6_P_actual: 1
+  charge_pC: 5500
+  laser_sigma_mm: 1.15051
+  laser_length_ps: 6
+  Gun_phid: -20
+  SolM_current: 440
+  SolL1_current: 119.273
+  SolL2_current: 0
+  SolL4_current: 0
+  DQ4_K1: -1.49628
+  DQ5_K1: 0.01947
+  DQ6_K1: -0.79883
+  DQ7_K1: -1.82171
+  pipe_front_mm: 25
+  pipe_back_mm: 15
