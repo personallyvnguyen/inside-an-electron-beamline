@@ -44,12 +44,14 @@ One knob moved in each run from the start setting of 2 nC; 10,000 macroparticles
 Both programs from the same 10,000 start electrons, three laser spots, only the charge changed: [by_charge.csv](../data/accuracy/by_charge.csv). Pocketbeam in percent of RF-Track, at YAG7.
 
 <!--fill:md-charge-->
-4 of 19 runs so far.
+6 of 19 runs so far.
 
 | Laser spot | Charge | Size | Emittance | Length | Lost in RF-Track | Lost in Pocketbeam |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1.88 mm | 10 pC | +1.8 % | +0.2 % | -0.1 % | 0.2 % | 0.0 % |
 | 1.88 mm | 30 pC | +2.0 % | +0.2 % | -0.1 % | 0.2 % | 0.0 % |
+| 1.88 mm | 100 pC | +2.6 % | +0.1 % | 0.0 % | 0.2 % | 0.0 % |
+| 1.88 mm | 300 pC | +6.8 % | +0.7 % | +0.1 % | 0.2 % | 0.0 % |
 | 0.50 mm | 1 nC | +6.2 % | +8.4 % | +1.0 % | 0.4 % | 0.0 % |
 | 3.50 mm | 50 nC | -19.3 % | -18.0 % | +3.2 % | 1.2 % | 0.0 % |
 
@@ -61,7 +63,7 @@ Both programs from the same 10,000 start electrons, three laser spots, only the 
 One thing changed at a time from 10,000 macroparticles on 32x32x64, against the same program's finest run (Pocketbeam: 200,000 on 64x64x128, steps half as long; RF-Track: 50,000 on 64x64x128): [convergence.csv](../data/accuracy/convergence.csv), settings in [settings.json](../programs/accuracy/settings.json). The RF-Track runs at SolM 440 A are older ones from [rftrack_numerics.csv.gz](../data/rftrack_numerics.csv.gz), without the push behind YAG4; Pocketbeam ran without it there too.
 
 <!--fill:md-convergence-->
-63 of 212 RF-Track runs so far.
+89 of 212 RF-Track runs so far.
 
 | Program | Setting | Run | Size at YAG7, against the finest | Emittance | Lost | Seconds x threads |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -147,8 +149,8 @@ Noise: one standard deviation of the usual run, of runs with 9,990 to 10,010 mac
 | 2 nC, smallest spot | 0.68 % | 0.68 % | computing | computing |
 | 10 pC | 0.07 % | 0.00 % | 0.01 % | 0.01 % |
 | 100 pC | 0.09 % | 0.01 % | computing | computing |
-| 1 nC, start setting | 0.55 % | 0.03 % | computing | computing |
-| 10 nC, wide laser spot | 0.59 % | 0.13 % | computing | computing |
+| 1 nC, start setting | 0.55 % | 0.03 % | 0.04 % | 0.02 % |
+| 10 nC, wide laser spot | 0.59 % | 0.13 % | 0.30 % | 0.05 % |
 <!--/fill:md-noise-->
 
 ![Convergence](../figures/accuracy_convergence.png)
