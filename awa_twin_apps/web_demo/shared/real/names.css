@@ -14,6 +14,8 @@
 .name-card .more { display: flex; gap: 18px; align-items: center; } .name-card a { font-weight: 600; }
 .name-card button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .name-card .more { flex-wrap: wrap; gap: 2px 16px; } .name-card .step { display: inline-flex; gap: 9px; align-items: center; white-space: nowrap; }
+/* the small pictures were taken with the beam to the right */
+html[data-beam="rtl"] .name-card img, html[data-beam="rtl"] .inventory .shot { scale: -1 1; }
 /* the list of all things (inventory.js): at the left side of the picture, on a narrow window a sheet over the lower part */
 .inventory { position: absolute; z-index: 5; left: 0; top: var(--list-top, 0px); bottom: var(--list-bottom, 0px); width: min(380px, 45%); box-sizing: border-box; display: flex; flex-direction: column; background: var(--panel); color: var(--ink); box-shadow: 1px 0 0 var(--edge); font-size: 16px; line-height: 1.34; } .inventory[hidden], .inventory [hidden] { display: none !important; }
 .inventory.sheet { position: fixed; z-index: 60; top: auto; bottom: 0; width: 100%; height: 66dvh; border-radius: 14px 14px 0 0; box-shadow: 0 -4px 24px rgba(0, 0, 0, .35); }

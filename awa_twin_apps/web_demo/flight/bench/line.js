@@ -27,7 +27,7 @@ export class Line {
     box.append(this.canvas, this.read);
     this.canvas.addEventListener("pointermove", (e) => this._point(e));
     this.canvas.addEventListener("pointerleave", () => { this.at = null; this.read.hidden = true; this.paint(); });
-    this.canvas.addEventListener("click", (e) => { const p = this._part(e.offsetX, e.offsetY); if (p) on.part(p.name); });
+    this.canvas.addEventListener("click", (e) => { const p = this._part(this._in(e.offsetX), e.offsetY); if (p) on.part(p.name); });
   }
 
   show(beam, { over, moving, soft }) {
@@ -48,21 +48,23 @@ export class Line {
   // The settings' part that is shown in the row of parts, or null
   mark(name) { if (this.marked === name) return; this.marked = name; this.paint(); }
 
+  // Places are counted from the gun's side, whichever that is (../../direction.js)
+  _in(x) { return Direction.rtl ? this.canvas.clientWidth - x : x; }
   _x(z) { const w = this.canvas.clientWidth - LEFT - RIGHT; return LEFT + z / 17.7927 * w; }
   _part(x, y) {
     if (y < TOP - 4 || y > TOP + PARTS + 8) return null;
     return Runs.index.elements.filter((e) => PAINT[e.kind]).map((e) => [Math.max(0, Math.abs(this._x(e.z_m) - x) - (this._x(e.width_m) - LEFT) / 2), e]).filter(([d]) => d < 7).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
   }
   _point(e) {
-    const p = this._part(e.offsetX, e.offsetY), z = (e.offsetX - LEFT) / (this.canvas.clientWidth - LEFT - RIGHT) * 17.7927;
+    const p = this._part(this._in(e.offsetX), e.offsetY), z = (this._in(e.offsetX) - LEFT) / (this.canvas.clientWidth - LEFT - RIGHT) * 17.7927;
     this.canvas.style.cursor = p ? "pointer" : "";
     if (!this.beam || z < 0 || z > 17.7927) return;
     this.at = p ? null : z;
     const l = this.beam.line, i = l.z.findIndex((v) => v >= z), [name, columns, unit] = KINDS[this.kind], n = (c) => three(of(l, c)[i < 0 ? l.z.length - 1 : i]);
     put(this.read, p ? `${{ solenoid: "Focusing coil", cavity: p.name === "Gun" ? "Electron gun" : "Accelerating cavity", quadrupole: "Four-pole magnet", corrector: "Steering magnet" }[p.kind]} ${p.name === "Gun" ? "" : p.name} at ${p.z_m.toFixed(1)} m` : `${z.toFixed(1)} m: ${name.toLowerCase()} ${columns.map(n).join(" / ")} ${unit}`);
     this.read.hidden = false;
-    const wide = this.canvas.clientWidth, x = p ? this._x(p.z_m) : e.offsetX;
-    this.read.style.left = `${Math.max(LEFT, Math.min(wide - this.read.offsetWidth - 4, x - this.read.offsetWidth / 2))}px`;
+    const wide = this.canvas.clientWidth, x = p ? this._in(this._x(p.z_m)) : e.offsetX;
+    this.read.style.left = `${Math.max(Direction.say(4, LEFT), Math.min(wide - this.read.offsetWidth - 4, x - this.read.offsetWidth / 2))}px`;
     this.paint();
   }
 
@@ -72,9 +74,9 @@ export class Line {
     const w = Math.round(W * r), h = Math.round(H * r);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const c = canvas.getContext("2d"), css = getComputedStyle(canvas), color = (n) => css.getPropertyValue(n).trim(), [, columns, unit, zero] = KINDS[this.kind], X = (z) => this._x(z), F = H - FOOT, T = TOP + PARTS + HEAD, Y = zero ? (v) => F - v / this.top * (F - T) : (v) => (F + T) / 2 - v / this.top * (F - T) / 2;
-    c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H);
+    c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); Direction.canvas(c, W);
     // each picture's thread to its place
-    const ties = this.ties();
+    const ties = this.ties().map((x) => (x === undefined ? x : this._in(x)));
     c.strokeStyle = color("--edge"); c.lineWidth = 1; c.globalAlpha = 0.8;
     SCREENS.forEach((s, i) => { const x = Math.round(X(Runs.index.positions[s])) + 0.5; c.beginPath(); if (ties[i] !== undefined) { c.moveTo(ties[i], 0); c.bezierCurveTo(ties[i], 14, x, 8, x, TOP - 2); } else c.moveTo(x, TOP - 2); c.lineTo(x, F); c.stroke(); });
     c.globalAlpha = 1;

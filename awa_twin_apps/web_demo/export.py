@@ -837,7 +837,7 @@ def _place(index: dict, zone: str, values: dict) -> int:
 
 
 def _within(out, page, text: str) -> str:
-    """The page `text` with its style sheets and the script of the light or dark mode in itself: the first picture then
+    """The page `text` with its style sheets and the scripts of the light or dark mode and of the beam's direction in itself: the first picture then
     needs nothing but the page."""
 
     def style(m):
@@ -854,8 +854,8 @@ def _within(out, page, text: str) -> str:
 
     text = re.sub(r'<link rel="stylesheet" href="([^":]+)">', style, text)
     return re.sub(
-        r'<script src="(?:\.\.?/)*theme\.js"></script>',
-        lambda _: f"<script>\n{(out / 'theme.js').read_text().strip()}\n</script>",
+        r'<script src="(?:\.\.?/)*(theme|direction)\.js"></script>',
+        lambda m: f"<script>\n{(out / (m[1] + '.js')).read_text().strip()}\n</script>",
         text,
     )
 

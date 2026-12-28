@@ -34,7 +34,7 @@
     x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h];
   }
   function draw() {
-    let [x, w, h] = sheet(side); if (!w) return;
+    let [x, w, h] = sheet(side); if (!w) return; Direction.canvas(x, w);
     const px = (z) => w * (0.5 + z / (2 * VIEW)), mm = h / 2 / HIGH, wall = TUBE * mm;
     x.fillStyle = "#59635e"; for (const y of [0, h / 2 + wall]) x.fillRect(px(-HALF), y, px(HALF) - px(-HALF), h / 2 - wall);
     for (const e of crowd.slice(0, SHOWN)) {
@@ -52,7 +52,7 @@
   }
   function step(now) { if (!on || still.matches) return; time += Math.min(0.05, (now - last) / 1000); last = now; draw(); requestAnimationFrame(step); }
   bar.addEventListener("input", () => { moved = true; set(); draw(); });
-  new ResizeObserver(draw).observe(side);
+  new ResizeObserver(draw).observe(side); document.addEventListener("beam-direction", draw);
   new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); draw(); requestAnimationFrame(step); } }).observe(side);
   set(); draw();
 })();

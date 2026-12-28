@@ -182,7 +182,7 @@ export async function names(scene, box, { root = "../", taken = () => [], fly = 
   }
   const watch = () => {
     const to = lit ? 1 : 0; if (light.lit.value !== to) { const v = light.lit.value + (to - light.lit.value) * 0.3; light.lit.value = Math.abs(v - to) < 0.02 ? to : v; scene.dirty = true; }
-    if (mode === "off" && !kept) return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${scene.opened} ${document.documentElement.dataset.mode}`;
+    if (mode === "off" && !kept) return; scene._place(); const m = scene.eye.matrixWorld.elements, now = `${scene.hand} ${scene.cssw} ${scene.cssh} ${scene.eye.projectionMatrix.elements[0].toFixed(4)} ${scene.eye.projectionMatrix.elements[8].toFixed(4)} ${scene.eye.projectionMatrix.elements[9].toFixed(4)} ${m.map((v) => v.toFixed(4))} ${scene.opened} ${document.documentElement.dataset.mode}`;
     if (now !== seen) { if (seen) stale = true; seen = now; if (on) place(); }
     const there = scene.machine.pieces?.filter((p) => p.size).length || 0; if (there !== loaded) { loaded = there; stale = true; }
     if (stale && !looking && performance.now() - looked > (on || pointer ? 220 : 500)) look().catch((e) => { console.error(e); looking = false; stale = false; looked = Infinity; });

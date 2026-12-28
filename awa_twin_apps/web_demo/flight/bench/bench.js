@@ -35,7 +35,7 @@ const FRAME = `
   <section class="results" aria-label="Results">
     <div class="tools"><p class="sure" role="status" data-card="sure"><i></i><i></i><i></i><i></i><span></span></p><span class="holds"><button type="button" class="gun">The gun of today</button></span><label class="push" data-card="push"><input type="checkbox"> Push after YAG4</label><button type="button" class="fit" aria-pressed="false" data-card="fit">Fit each picture</button><span class="holds"><button type="button" class="save">Save and share</button></span></div>
     <p class="left" data-card="left" hidden><span></span><button type="button">Take a larger laser spot</button></p>
-    <div class="six"></div>
+    <div class="six" data-along></div>
     <div class="lower"><div class="along"><div class="kinds tabs" role="group" aria-label="What is shown along the line"></div></div>
     <div class="more"><div class="numbers"></div><div class="spaces"></div></div>
       <div class="tray scan" hidden></div><div class="tray search" hidden></div><div class="tray quad" hidden></div></div>
@@ -297,7 +297,7 @@ export function mount(box, shared) {
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); $(".find").focus(); }
     if (/^[1-6]$/.test(e.key)) pick(SCREENS[e.key - 1]);
-    if (large.open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); large.next(e.key === "ArrowLeft" ? -1 : 1); }
+    if (large.open && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); large.next(Direction.step(e.key)); }
   };
   document.addEventListener("keydown", keys, true);
   document.addEventListener("mode", () => { paint(); scan.draw(); find.draw(); quad.draw(); });

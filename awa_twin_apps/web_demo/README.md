@@ -49,6 +49,9 @@ zone 1. The two states of `notebooks/states/` are run once each, with their cali
 - **Values are read in a fixed place.** The graph's legend is its readout: the part, the place and the numbers at the
   cursor, in columns that do not move. A control's own head shows the setting under the pointer and the beam it would
   make, and the picture its ellipse. Nothing floats over the instrument.
+- **The beam's direction.** From right to left, as seen from the aisle, or from left to right, as chosen on any page (`shared/direction.js`).
+  A new drawing along the machine is written with the gun on the left and marked `data-along`, or begins with `Direction.canvas(c, w)`; words
+  name no side ("towards the last screen"). Phase space and the pictures of a screen are never turned.
 - **Light and dark.** As the visitor's system has it, or as chosen (`shared/theme.js`). The pipe and the screens are dark
   in both.
 - **One axis.** The screens' windows, the graph of rms size and mean energy, and the machine share the distance from the

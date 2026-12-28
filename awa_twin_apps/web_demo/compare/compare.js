@@ -212,6 +212,7 @@ function line(at, g, now, after) {
   const W = at.clientWidth, two = matchMedia("(min-width: 980px)").matches, w = two ? (W - 32) / 2 : W, top = 1.2 * Math.max(...has.flatMap((s) => [g.obs[s].x + g.obs[s].ex || 0, g.obs[s].y + g.obs[s].ey || 0]), ...has.flatMap((s) => { const z = sizeOf((after || now).screens[s], g.obs[s].how); return z ? [z.x, z.y] : [0]; }));
   for (const [k, e, name, col] of [["x", "ex", "Width along the machine, mm rms", "rms_x_mm"], ["y", "ey", "Height along the machine, mm rms", "rms_y_mm"]]) {
     const c = chart(w, 236, [0, 17.8], [0, top], { bottom: 50, right: 24, label: `${name}: measured points beside the simulated line` });
+    c.s.setAttribute("data-along", ""); // over the place on the line: turned with the machine (../direction.js)
     SCREENS.forEach((s, i) => { const x = c.X(zOf(s)); c.s.append(svg("path", { class: "place", d: `M${x} ${c.top}V${c.h - c.bottom}` }), svg("text", { class: g.obs[s] ? "has" : "", x, y: c.h - c.bottom + 19, "text-anchor": "middle" }, w < 560 ? s.slice(3) : s)); });
     c.s.append(svg("text", { x: c.left, y: c.h - 6 }, "0 m, the gun"), svg("text", { x: w - c.right, y: c.h - 6, "text-anchor": "end" }, "17.8 m"));
     if (after) c.path("sim before", now.line.z, now.line[col]);

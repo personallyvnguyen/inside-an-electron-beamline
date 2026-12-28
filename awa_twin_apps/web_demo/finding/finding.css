@@ -39,4 +39,7 @@
 .way-head { position: relative; height: 28px; font-size: var(--t2); font-weight: 600; } .way-head > span { position: absolute; transform: translateX(-50%); } .way-head > span:first-child { transform: none; } .way-head > span:last-child { transform: translateX(-100%); }
 #sections h3 { margin-top: var(--s5, 40px); } #sections h3 + figure + p { margin-top: var(--s3); } @media (max-width: 500px) { .way-head > span:first-child { display: none; } }
 .way-bar { display: flex; gap: 0; } .way-bar i { height: 30px; font-style: normal; font-size: var(--t2); line-height: 30px; text-align: center; white-space: nowrap; background: var(--panel); border-right: 3px solid var(--ink); overflow: hidden; } .ways-of .bad { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* the gun on the right (../shared/direction.js) */
+html[data-beam="rtl"] .way-head { scale: -1 1; } html[data-beam="rtl"] .way-head > span { transform: translateX(-50%) scaleX(-1); } html[data-beam="rtl"] .way-head > span:first-child { transform: scaleX(-1); } html[data-beam="rtl"] .way-head > span:last-child { transform: translateX(-100%) scaleX(-1); }
+html[data-beam="rtl"] .way-bar { direction: rtl; } html[data-beam="rtl"] .way-bar i { direction: ltr; border-right: 0; border-left: 3px solid var(--ink); }
 .ways-of figcaption { font-size: var(--t2); color: var(--ink-2); margin-top: var(--s2); }

@@ -1,4 +1,5 @@
-// The transport bar, as in a film editor: play, the line with its parts, the speed. Nothing else.
+// The transport bar, as in a film editor: play, the line with its parts, the speed. Nothing else. The line is written with the
+// gun on the left and turned by flight.css (../direction.js).
 
 const COLOURS = { screen: "screen" };
 const HEIGHTS = { cavity: 14, solenoid: 24, quadrupole: 20, corrector: 10, screen: 28 };
@@ -35,7 +36,7 @@ export class Bar {
   now(name) { for (const r of this.line.querySelectorAll("rect")) r.classList.toggle("now", r.dataset.part === name); }
 
   _hands() {
-    const at = (e) => { const b = this.line.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)) * this.end; };
+    const at = (e) => { const b = this.line.getBoundingClientRect(); return Direction.place(Math.min(1, Math.max(0, (e.clientX - b.left) / b.width))) * this.end; };
     let held = false, from = 0;
     this.line.addEventListener("pointerdown", (e) => { held = true; from = e.clientX; this.line.setPointerCapture(e.pointerId); this.on.hold(); });
     this.line.addEventListener("pointermove", (e) => { if (held && Math.abs(e.clientX - from) > 3) this.on.go(at(e)); });
@@ -50,7 +51,7 @@ export class Bar {
     });
     this.line.addEventListener("pointercancel", () => { held = false; });
     this.line.addEventListener("keydown", (e) => {
-      const step = { ArrowLeft: -0.05, ArrowRight: 0.05, PageUp: -1, PageDown: 1 }[e.key];
+      const step = { PageUp: -1, PageDown: 1, Home: -this.end, End: this.end }[e.key] || (/^Arrow(Left|Right)$/.test(e.key) ? 0.05 * Direction.step(e.key) : 0);
       if (step) { e.preventDefault(); this.on.hold(); this.on.go(Math.min(this.end, Math.max(0, this.z + step))); }
     });
   }

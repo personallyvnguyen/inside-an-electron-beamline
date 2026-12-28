@@ -9,6 +9,7 @@
 <meta name="description" content="All settings of the Argonne Wakefield Accelerator's digital twin in one table. Type any value and see the beam at every screen, computed in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23060807'/><ellipse cx='16' cy='16' rx='9' ry='4' fill='%23a8ee6c'/></svg>">
 <script src="{{root}}theme.js"></script>
+<script src="{{root}}direction.js"></script>
 <link rel="stylesheet" href="{{root}}site.css">
 <link rel="stylesheet" href="data.css">
 </head>
@@ -22,7 +23,7 @@
   </section>
   <section id="beam" aria-label="The beam at this setting">
     <div class="bar"><p id="where" role="status">Loading</p><button type="button" id="reset" disabled>Nothing changed</button><button type="button" id="share">Share</button><a href="#files">Save or load</a><a id="fly" href="../simulator/">See it in the simulator</a></div>
-    <div id="views"></div>
+    <div id="views" data-along></div>
     <p id="wide"></p>
     <section id="near" aria-labelledby="near-title">
       <div class="bar"><h2 id="near-title"></h2><button type="button" id="whole"></button></div>

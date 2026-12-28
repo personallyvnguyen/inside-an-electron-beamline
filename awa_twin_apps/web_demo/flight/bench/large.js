@@ -16,7 +16,9 @@ export class Large {
     this.hows = make("div", { className: "tabs" }, ...HOWS.map(([k, t]) => { const b = make("button", { type: "button", textContent: t }); b.dataset.how = k; b.addEventListener("click", () => { this.how = k; this.draw(); }); return b; }));
     const go = (t, way, d) => { const b = make("button", { type: "button", className: "btn round", title: t }); b.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`; b.setAttribute("aria-label", t); b.addEventListener("click", way); return b; };
     this.canvas = make("canvas");
-    box.append(make("header", {}, this.title, this.hows, go("Screen before", () => this.next(-1), "M12 4l-6 6 6 6"), go("Next screen", () => this.next(1), "M8 4l6 6-6 6"), go("Back to all results", () => this.shut(), "M4 4l12 12M16 4L4 16")), this.canvas, this.say);
+    box.append(make("header", {}, this.title, this.hows, make("span", { className: "steps" }, go("Screen before", () => this.next(-1), "M12 4l-6 6 6 6"), go("Next screen", () => this.next(1), "M8 4l6 6-6 6")), go("Back to all results", () => this.shut(), "M4 4l12 12M16 4L4 16")), this.canvas, this.say);
+    // they stand and point as the beam flies (../../direction.js)
+    const steps = box.querySelector(".steps"); steps.dataset.along = ""; for (const s of steps.querySelectorAll("svg")) s.dataset.along = "";
   }
   show(what) { if (this.open && this.what === what) { this.shut(); return; } this.what = what; this.open = true; this.box.hidden = false; this.draw(); this.on.changed(); }
   shut() { if (!this.open) return; this.open = false; this.box.hidden = true; this.on.changed(); }

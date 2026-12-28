@@ -6,6 +6,8 @@ const stages = new Set();
 /** Everything on the page moves, or stands still. */
 export function move(on) { motion.on = on; for (const again of stages) again(); }
 
+document.addEventListener("beam-direction", () => { for (const again of stages) again(); });
+
 /** `draw(c, w, h, t)` on `canvas` whenever it is in view: `t` in seconds, or null when nothing moves. Returns a function that
  * asks for another picture; with `moves` false there is one only when asked. */
 export function stage(canvas, draw, moves = true) {

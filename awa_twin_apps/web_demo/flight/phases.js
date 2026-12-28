@@ -101,10 +101,12 @@ export function verdict(p, knob, machine) {
 // --- the signs: what a phase does to the beam, in one glance. They move (story.css), the beam is the green dot
 const arrow = (turn, more = "") => `<g transform="rotate(${turn} 32 32)"><path class="${more || "in"}" d="M32 4v13m-6-6 6 6 6-6"/></g>`;
 const wrap = (inside) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inside}</svg>`;
+// what goes along the machine: turned with it (../direction.js)
+const along = (inside) => wrap(inside).replace("<svg", "<svg data-along");
 const dot = (more = 'r="8"') => `<circle class="beam" cx="32" cy="32" ${more}/>`;
 export function sign(p, machine) {
   if (p.kind === "solenoid") return wrap(dot() + [0, 90, 180, 270].map((a) => arrow(a)).join(""));
-  if (p.kind === "Gun" || p.kind === "cavity") return wrap('<circle class="beam" cx="15" cy="32" r="8"/><path class="on" d="M29 32h29m-9-9 9 9-9 9"/><path class="on late" d="M29 19h11M29 45h11"/>');
+  if (p.kind === "Gun" || p.kind === "cavity") return along('<circle class="beam" cx="15" cy="32" r="8"/><path class="on" d="M29 32h29m-9-9 9 9-9 9"/><path class="on late" d="M29 19h11M29 45h11"/>');
   if (p.kind === "quadrupole") {
     const wide = machine.get(`${p.name}_K1`) < 0;
     return wrap(`<g transform="rotate(${wide ? 90 : 0} 32 32)"><ellipse class="beam" cx="32" cy="32" rx="6" ry="12"/>${arrow(90)}${arrow(270)}${arrow(0, "out").replace("M32 4v13m-6-6 6 6 6-6", "M32 15V3m-6 6 6-6 6 6")}${arrow(180, "out").replace("M32 4v13m-6-6 6 6 6-6", "M32 15V3m-6 6 6-6 6 6")}</g>`);
