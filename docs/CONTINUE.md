@@ -66,7 +66,8 @@ More of this: [tried and dropped](../research/notes/tried-and-dropped.md).
 4. **50 nC:** RF-Track with more macroparticles and finer grids until nothing changes, and a search with RF-Track itself.
 5. **Energy:** with all cavities on the model gives 62.6 MeV, and we were told about 65. An energy measured at YAG1 would tell whether the gun's field or the linacs' is too low.
 6. **Wakefields** are not in the model. They matter most at 50 nC.
-7. The pipe's true radii. 100 random crooked machines are computed in Pocketbeam; the same in RF-Track is still running.
+7. The pipe's true radii. And why RF-Track loses electrons in crooked machines, and when the laser spot is off centre, that
+   Pocketbeam keeps ([numbers](../research/notes/accuracy.md#6-where-the-programs-do-not-agree)); being checked.
 8. **A picture of the real laser spot** at the cathode. The largest losses in emittance we found come from uneven spots, and one could explain the beam of 2021.
 9. **A quadrupole scan at 50 nC** that can be fitted: both our fits fail there.
 10. The project's own questions: the gun's phase or its field, the linac solenoids' factor of 2.7, the charge's factor of 1.8

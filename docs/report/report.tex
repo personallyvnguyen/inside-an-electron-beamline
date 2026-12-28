@@ -5,9 +5,9 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \definecolor{ink}{HTML}{1F5FAE}\definecolor{warn}{HTML}{B3471A}
 \usepackage[hidelinks,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.3)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
+\hypersetup{pdftitle={An electron beamline in the browser: simulation, checks and limits (DRAFT 0.4)},pdfauthor={Research and text by Claude, an AI (Anthropic)}}
 \input{numbers}
-\newcommand{\version}{0.3}\newcommand{\rdate}{27 December 2026}
+\newcommand{\version}{0.4}\newcommand{\rdate}{27 December 2026}
 \newcommand{\site}{https://pocketbeam.pages.dev/}
 \newcommand{\repo}{https://github.com/personallyvnguyen/inside-an-electron-beamline}
 \newcommand{\mmmrad}{mm\,mrad}
@@ -48,7 +48,7 @@ The settings at 50\,nC & Two programs differ by about 45\,\% in the spot, and a 
 The energy with all cavities on & The model gives \nAllOn\,MeV. Somebody who works at the machine told us about 65. & The laboratory & \state{open} & Measure the energy at YAG1. It tells whether the gun's field or the linacs' is too low in the model.\\[2pt]
 Wakefields & The fields that a bunch leaves behind in the pipe and the cavities are not in the model. They matter most at 50\,nC. & Us & \state{open} & Add them to the tracker, or compute one case in a program that has them.\\[2pt]
 The pipe & Its radii are assumed. How many crooked machines lose their beam depends on them. & The laboratory & \state{open} & Tell us the radii.\\[2pt]
-Parts off their places & A real machine is never straight. & Us & \state{in part} & 100 random machines for each error in Pocketbeam (Section~\ref{sec:imperfect}). The same machines in RF-Track are still being computed; without charge the two programs agree within 0.011\,mm.\\[2pt]
+Parts off their places & A real machine is never straight. & Us & \state{in part} & 100 random machines for each error in Pocketbeam (Section~\ref{sec:imperfect}). RF-Track has computed ten of them at 1\,nC and two at 50\,nC: it loses electrons that Pocketbeam keeps (Table~\ref{tab:two}). The reason is being checked. Without charge the two programs agree within 0.011\,mm.\\[2pt]
 The laser spot as it really is & An uneven spot costs more than anything else in Section~\ref{sec:imperfect}, and could explain the beam of 2021. & The laboratory & \state{open} & A picture of the laser spot at the cathode. We compute its beam.\\[2pt]
 A quadrupole scan at 50\,nC & Neither of our two fits finds the beam in our own simulated scan at this charge. & Us & \state{open} & Other magnets and screens; a fit with the tracker itself.\\[2pt]
 Strict RF-Track runs at other charges & One charge says little about the others. & Us & \state{done} & The four magnets, set again for each charge, give 0.101, 0.205, 0.084 and 0.087\,mm at 0.1, 0.5, 1 and 3\,nC.\\[2pt]
@@ -140,6 +140,18 @@ We ran both programs at 131 settings that change one knob and at 24 that change 
 
 \begin{table}[t]\small\caption{Difference between Pocketbeam and RF-Track. Finely: 10,000 macroparticles on $32\times32\times64$; coarsely: 2,000 on $16\times16\times32$. The 130 settings change one knob, and RF-Track computes them finely; the 24 change many. Horizontal and vertical counted apart. Median, the value 95\,\% stay below, and the worst.}\label{tab:cmp}\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\input{tables/comparison}}\end{table}
 \begin{figure}[t]\includegraphics[width=\columnwidth]{figures/comparison}\caption{Share of the settings whose difference at YAG4 is below the value on the axis. Solid: one knob changed, both programs finely; dotted: the same with Pocketbeam coarsely; dashed: many knobs, both coarsely.}\label{fig:cmp}\end{figure}
+
+\subsection{By charge}\label{sec:bycharge}
+The 130 settings above have about 2\,nC. Table~\ref{tab:bycharge} changes only the charge, for three laser spots, with the same 10,000 start electrons in both programs. So far \nRunsCharge\ of \nRunsChargeAll\ runs are in. The programs are closest at low charge and differ by 18\,\% in emittance at 50\,nC.
+
+\begin{table}[t]\small\centering\caption{Pocketbeam against RF-Track 2.7.3 at YAG7, by charge, and the electrons lost in each. 10,000 macroparticles, $32\times32\times64$, push between electrons to the last screen.}\label{tab:bycharge}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/bycharge}}\end{table}
+
+\subsection{Does each program settle?}\label{sec:settle}
+We changed one thing at a time and compared with the same program's finest run (Table~\ref{tab:settle}). For Pocketbeam that is 200,000 macroparticles on $64\times64\times128$ with steps half as long, for RF-Track 50,000 on the same grid. From 10,000 on $32\times32\times64$ to its finest run Pocketbeam's emittance changes by up to \nSettleEmit\,\% and its size by up to \nSettleSize\,\%. \textbf{At 1 and 50\,nC part of this is luck:} few macroparticles make the emittance larger, a coarse grid makes it smaller. With 50,000 on the usual grid it is \nSettleFifty\,\% too small at 50\,nC. With 2,000 it is up to \nSettleFew\,\% too large. Of RF-Track's runs \nRunsSettle\ of \nRunsSettleAll\ are in.
+
+\begin{table}[t]\small\centering\caption{Emittance at YAG7 with 2,000, 10,000 and 50,000 macroparticles on $32\times32\times64$, and size with 10,000, in percent of the same program's finest run. Noise: one standard deviation of the emittance, in percent, over runs that differ by up to ten macroparticles or by another draw of the start electrons. --: not run or not in yet.}\label{tab:settle}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/settle}}\end{table}
+
+\textbf{Time.} With 10,000 macroparticles a run takes Pocketbeam \nSecOursLo\ to \nSecOursHi\,s on one core of an Apple M5 Pro, and RF-Track \nSecTheirsLo\ to \nSecTheirsHi\ minutes, counted on one core of an Intel processor beside other work. Processors and exactness differ, so this is an order of magnitude.
 
 \subsection{A third program: Impact-T}\label{sec:third}
 Impact-T 3.1.5, written at Lawrence Berkeley National Laboratory \cite{qiang06}, shares no code with RF-Track or Pocketbeam. We gave it the same start electrons and the same description of the machine (Table~\ref{tab:third}). So agreement speaks for the programs, not for the machine.
@@ -237,12 +249,16 @@ So far the laser spot was round and even and the machine straight. Here neither 
 \begin{table*}[tp]\small\centering\caption{Other starting beams: emittance at YAG7 in \mmmrad, 12 random draws each, with the standard deviation (s.d.) and the standard error of the mean (s.e.). The settings were found for the even spot and not set again. Gaussian, cut Gaussian and ring are as wide as the even spot (rms); the uneven spots have its edge. Lost electrons are not in the emittance; at 1\,nC less than 0.01\,\% are lost.}\label{tab:beams}\resizebox{\textwidth}{!}{\input{tables/beams}}\end{table*}
 
 \subsection{Other starting beams}
-Table~\ref{tab:beams} has 20 other beams. A Gaussian spot and a ring cost most. Patches of 20\,\% raise the emittance by \nPatchOne\,\% at 1\,nC and \nPatchFifty\,\% at 50\,nC. How widely the electrons leave the cathode, and a spot up to 1\,mm off centre, matter little. Setting the machine again for each beam would win some of it back; we have not done that. Twiss parameters, size, energy and loss at three screens are in a \href{\site not-perfect/}{file on the website}. RF-Track computed four of the beams at 1\,nC from the same electrons; the emittances differ by 2 to 8\,\%.
+Table~\ref{tab:beams} has 20 other beams. A Gaussian spot and a ring cost most. Patches of 20\,\% raise the emittance by \nPatchOne\,\% at 1\,nC and \nPatchFifty\,\% at 50\,nC. How widely the electrons leave the cathode, and a spot up to 1\,mm off centre, matter little in Pocketbeam; RF-Track disagrees on the spot off centre (Table~\ref{tab:two}). Setting the machine again for each beam would win some of it back; we have not done that. Twiss parameters, size, energy and loss at three screens are in a \href{\site not-perfect/}{file on the website}. RF-Track computed four of the beams at 1\,nC from the same electrons; the emittances differ by 2 to 8\,\%.
 
 \subsection{A crooked machine}
 We built 100 machines by lot for each row of Table~\ref{tab:crooked}. Every cavity, solenoid and quadrupole, the laser spot and every screen are off by a random amount and tilted by 0.1\,mrad rms, or 0.5\,mrad in the rows with 1\,mm. A program then worked as an operator does, seeing one spot on one screen at a time: it steered the beam to the end, centred it in the magnets, and focused with DQ4 to DQ7. At 50\,nC and 1\,mm, 32 machines bring the beam to the end before steering and 97 after it. Wakefields would make a crooked machine worse than shown, above all at 50\,nC.
 
 \begin{table}[t]\small\centering\caption{100 random machines a row. How many bring 99\,\% of the beam to YAG7, before and after steering. Emittance: of the middle machine of those, against a straight machine, before anything is done and after all three steps. Last columns: looks at a screen, for steering and for all three steps.}\label{tab:crooked}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/crooked}}\end{table}
+
+\textbf{Here the two programs disagree.} RF-Track computed ten of the machines at 1\,nC, with parts 0.3\,mm off, and two at 50\,nC, before steering (Table~\ref{tab:two}). It loses electrons before the first screen, more the further the laser spot is from the centre of the cathode, and its emittance grows with the loss. Pocketbeam loses almost none. The beam lands on the same place in both, within 0.2\,mm at 1\,nC. A straight machine whose laser spot alone is off centre shows the same. The reason is being checked. Until then, what parts cost here is the answer of Pocketbeam alone.
+
+\begin{table}[t]\small\centering\caption{Straight and crooked machines in RF-Track 2.7.3 and Pocketbeam, from the same start electrons: electrons lost on the way to YAG7 and emittance there in \mmmrad; the smallest and largest of several machines.}\label{tab:two}\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\input{tables/twoprograms}}\end{table}
 
 \subsection{A quadrupole scan of a beam we know}
 People measure emittance and Twiss parameters by changing one quadrupole and watching the spot on a screen behind it. We did this in the simulation with errors of 2\,\% in a size and in the screen's scale, 1\,\% in the magnet and 0.5\,\% in energy, and fitted it with the push between electrons and without (Table~\ref{tab:scan}). At 1\,nC both fits come within 4\,\% in emittance on average. The fit's own error bar says 1\,\%, which is too little. At 0.1\,nC a single scan is about 20\,\% off. \textbf{At 50\,nC neither fit works:} the textbook formula gives no beam, and with the push the emittance comes out at a tenth of the true one.
@@ -296,6 +312,7 @@ Sizes at one setting cannot separate four source values & RF-Track, usual numeri
 \multicolumn{2}{@{}l}{\textbf{Not settled on \rdate}}\\
 The settings for 50\,nC & two programs that do not agree\\
 An uneven laser spot as the cause of what is missing in 2021 & possible, not shown\\
+What a crooked machine and a laser spot off centre cost & two programs that do not agree\\
 Which program is right close to the cathode; cathode materials & no result given\\
 \bottomrule\end{tabularx}\end{table}
 
@@ -375,6 +392,7 @@ All in \texttt{docs/report/data}; each begins with a line that says how it was m
 \item[\texttt{three\_programs}] Table~\ref{tab:third}.
 \item[\texttt{charges}, \texttt{searches}] Tables~\ref{tab:charges}, \ref{tab:chargeknobs}, \ref{tab:sections} and \ref{tab:race}.
 \item[\texttt{imperfect}] Tables~\ref{tab:beams}, \ref{tab:crooked}, \ref{tab:scan} and \ref{tab:past}.
+\item[\texttt{accurate}] Tables~\ref{tab:bycharge}, \ref{tab:settle} and \ref{tab:two}; every run in \texttt{research/data/accuracy}.
 \item[\texttt{literature}, \texttt{hand}] Values typed by hand, from papers and from the work log.
 \end{description}
 
@@ -383,6 +401,7 @@ The model of the beamline, its field maps and its calibration are the work of Ra
 
 \section*{Changes}
 \begin{description}[leftmargin=2.6em,style=sameline]
+\item[0.4] \rdate. How accurate it is: by charge (Section~\ref{sec:bycharge}), whether each program settles and what a run costs (Section~\ref{sec:settle}), and where the two programs disagree on crooked machines (Table~\ref{tab:two}).
 \item[0.3] \rdate. If laser and machine are not perfect (Section~\ref{sec:imperfect}): other starting beams, crooked machines, a quadrupole scan, and a possible cause of what is missing beside the beam of 2021; the list of checks brought up to date.
 \item[0.2] \rdate. Best settings at 1\,nC and 50\,nC, the search in sections and the race of programs (Section~\ref{sec:charges}); Impact-T as a third program (Section~\ref{sec:third}); the smallest spot given as about 0.02\,mm, from three programs; the list of checks brought up to date.
 \item[0.1.9] \rdate. Section~\ref{sec:smallest}: the smallest spot computed with 50,000 macroparticles, 0.0147\,mm.

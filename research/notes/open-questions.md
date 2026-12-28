@@ -14,7 +14,7 @@ The most useful first. [The page "What next"](https://pocketbeam.pages.dev/next/
 | What do wakefields do? | none are in any of our runs. They matter most at 50 nC and for a beam off centre | |
 | Is there a small spot that is easier to hold? | a search that pays for the magnets' errors | [`tolerance.csv`](../data/smallest_spot/tolerance.csv), [`search.py`](../programs/smallest_spot/search.py) |
 | How many electrons really leave the cathode at a small laser spot? | programs disagree by 2 of 100 and more | [the recipe](reference-recipe.md) |
-| Do crooked machines look the same in RF-Track? | three machines are computed at 1 nC, before and after mending; more of them and 50 nC are missing | [`rf5.py`](../programs/imperfect/rf5.py), [`two_programs.csv`](../data/imperfect/two_programs.csv) |
+| Do crooked machines look the same in RF-Track? | no: in ten machines at 1 nC RF-Track loses 1.5 to 14.5 percent of the electrons, Pocketbeam none, more the further the laser spot is off centre; the reason is being checked | [`rf5.py`](../programs/imperfect/rf5.py), [`disagree.csv`](../data/accuracy/disagree.csv), [accuracy](accuracy.md#6-where-the-programs-do-not-agree) |
 | How good can the emulator get? | more training runs helped a little; next is a correction from some hundred finer ones | `sample_knobs.py --design train`, `emulator_train.py` |
 | Does the tracker hold on another beamline? | tried on the older gun and on the APEX gun; next one with published results up to high charge | [`machines/`](../../awa_twin_apps/web_demo/shared/live/machines), [`second_gun_apex.csv`](../data/measured_2021/second_gun_apex.csv) |
 

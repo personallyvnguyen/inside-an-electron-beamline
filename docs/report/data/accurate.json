@@ -1,0 +1,233 @@
+{
+ "about": "How accurate is it: from research/data/accuracy. charge: laser spot rms mm, charge pC, Pocketbeam in percent of RF-Track at YAG7 in size and emittance, electrons lost in percent in RF-Track and Pocketbeam. settle: program, setting, emittance with 2,000, 10,000 and 50,000 macroparticles on 32x32x64 and size with 10,000 in percent of the same program's finest run, noise of the emittance (one standard deviation, percent). two: lost and emittance, smallest and largest, in RF-Track and Pocketbeam. seconds: of the usual run on one core, smallest and largest",
+ "runs": {
+  "by_charge": [
+   4,
+   19
+  ],
+  "convergence_rftrack": [
+   63,
+   212
+  ],
+  "convergence_pocketbeam": [
+   178,
+   178
+  ]
+ },
+ "charge": [
+  [
+   1.875,
+   10,
+   1.803,
+   0.2399,
+   0.25,
+   0.0
+  ],
+  [
+   1.875,
+   30,
+   1.991,
+   0.1727,
+   0.25,
+   0.0
+  ],
+  [
+   0.500459,
+   1000,
+   6.19,
+   8.367,
+   0.38,
+   0.0
+  ],
+  [
+   3.50036,
+   50000,
+   -19.27,
+   -18.04,
+   1.18,
+   0.0
+  ]
+ ],
+ "settle": [
+  [
+   "Pocketbeam",
+   "2 nC, start",
+   32.46,
+   2.65,
+   0.4451,
+   -0.3363,
+   0.6046
+  ],
+  [
+   "Pocketbeam",
+   "2 nC, SolM 440 A",
+   56.83,
+   6.303,
+   2.511,
+   -0.5242,
+   1.127
+  ],
+  [
+   "Pocketbeam",
+   "1 nC",
+   85.31,
+   1.378,
+   -8.364,
+   1.491,
+   0.7835
+  ],
+  [
+   "Pocketbeam",
+   "50 nC",
+   91.34,
+   5.206,
+   -11.13,
+   -1.766,
+   0.4434
+  ],
+  [
+   "Pocketbeam",
+   "2 nC, smallest spot",
+   70.56,
+   6.0,
+   -1.626,
+   6.051,
+   0.6835
+  ],
+  [
+   "RF-Track",
+   "2 nC, SolM 440 A",
+   null,
+   3.084,
+   -0.819,
+   -0.4795,
+   null
+  ]
+ ],
+ "two": [
+  [
+   "1 nC, straight",
+   [
+    0.38,
+    0.38
+   ],
+   [
+    0.9674,
+    0.9674
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.048,
+    1.048
+   ]
+  ],
+  [
+   "1 nC, laser spot 0.5 mm off",
+   [
+    8.07,
+    8.07
+   ],
+   [
+    1.344,
+    1.344
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.057,
+    1.057
+   ]
+  ],
+  [
+   "1 nC, laser spot 1 mm off",
+   [
+    25.06,
+    25.06
+   ],
+   [
+    2.567,
+    2.567
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.08,
+    1.08
+   ]
+  ],
+  [
+   "1 nC, ten crooked machines",
+   [
+    1.49,
+    14.47
+   ],
+   [
+    0.9825,
+    1.912
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.049,
+    1.065
+   ]
+  ],
+  [
+   "50 nC, straight",
+   [
+    1.18,
+    1.18
+   ],
+   [
+    19.28,
+    19.28
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    15.8,
+    15.8
+   ]
+  ],
+  [
+   "50 nC, two crooked machines",
+   [
+    4.35,
+    9.38
+   ],
+   [
+    23.11,
+    26.64
+   ],
+   [
+    0.0,
+    0.07
+   ],
+   [
+    16.24,
+    16.38
+   ]
+  ]
+ ],
+ "seconds": {
+  "Pocketbeam": [
+   0.499,
+   0.883
+  ],
+  "RF-Track 2.7.3": [
+   231.8,
+   579.6
+  ]
+ }
+}
