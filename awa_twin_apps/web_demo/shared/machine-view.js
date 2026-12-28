@@ -57,7 +57,7 @@ export function machineView(box, { first = "real", change, cut, shows, turns }) 
     d.setAttribute("aria-label", "Which way the beam flies");
     d.className = "machine-turn";
     d.innerHTML = '<span>Beam flies</span><button type="button" data-beam="rtl">Right to left</button><button type="button" data-beam="ltr">Left to right</button>';
-    e.append(Direction.buttons(d));
+    row.before(Direction.buttons(d));
   }
   // a press here is no drag of the picture below
   for (const n of ["pointerdown", "dblclick", "wheel"]) e.addEventListener(n, (x) => x.stopPropagation(), { passive: true });

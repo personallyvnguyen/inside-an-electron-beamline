@@ -89,7 +89,7 @@ export class Stage {
     this.name.hidden = !this.real;
     this.view.element.querySelector("label").after(this.name);
     box.style.setProperty("--card-left", "calc(var(--mv-left) + 0px)");
-    box.style.setProperty("--card-bottom", "calc(var(--mv-bottom) + 146px)");
+    box.style.setProperty("--card-bottom", "calc(var(--mv-bottom) + 190px)");
     this.on("press", (part, at) => { if (at && this.real && this.called !== "off") this.names?.touch(...at); });
     this.call();
   }
